@@ -4,7 +4,6 @@ research/
 validation/
 backups/
 __pycache__/
-views.json
 *.cjs
 *.mjs
 *.py
