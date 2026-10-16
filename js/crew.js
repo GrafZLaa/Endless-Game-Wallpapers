@@ -1,0 +1,446 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { rigGeometry,animateMaterial } from './crew-rig.js';
+const cache=new Map();
+async function template(nation,rank,shared,patch){
+  const key=nation+'_'+rank;
+  if(!cache.has(key))cache.set(key,(async()=>{
+    const gltf=await new GLTFLoader().loadAsync('assets/crew/'+key+'.glb'),scene=gltf.scene;scene.updateMatrixWorld(true);
+    const b=new THREE.Box3().setFromObject(scene),scale=1.75/(b.max.y-b.min.y),matrix=new THREE.Matrix4().makeRotationY(Math.PI/2).multiply(new THREE.Matrix4().makeScale(scale,scale,scale));matrix.setPosition(0,-b.min.y*scale,0);
+    const nodes=await gltf.parser.getDependencies('node');
+    const joints=[17,18,19,27,28,29,5,6,7,9,10,11].map(i=>nodes[i].getWorldPosition(new THREE.Vector3()).applyMatrix4(matrix));
+    const parts=new Map(),time=shared.uTime;
+    scene.traverse(o=>{if(!o.isMesh)return;const id=o.material.uuid;
+      if(!parts.has(id)){const material=o.material.clone();material.roughness=.88;material.metalness=0;material.envMapIntensity=.8;patch(material,shared);animateMaterial(material,joints,time);parts.set(id,{material,geometries:[]});}
+      const g=o.geometry.clone().applyMatrix4(o.matrixWorld).applyMatrix4(matrix);
+      // Baking a mirrored GLB node loses the renderer's automatic front-face
+      // reversal. Preserve its winding, otherwise PBR flips visible normals inward.
+      if(o.matrixWorld.determinant()*matrix.determinant()<0){
+        if(g.index){const ix=g.index.array;for(let i=0;i<ix.length;i+=3)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]];}
+        else for(const attr of Object.values(g.attributes)){const a=attr.array,n=attr.itemSize;for(let i=0;i<attr.count;i+=3)for(let k=0;k<n;k++){const t=a[(i+1)*n+k];a[(i+1)*n+k]=a[(i+2)*n+k];a[(i+2)*n+k]=t;}}
+      }
+      for(const a of Object.keys(g.attributes))if(!['position','normal','uv','uv1'].includes(a))g.deleteAttribute(a);
+      if(!g.attributes.normal)g.computeVertexNormals();parts.get(id).geometries.push(g);
+    });
+    const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});animateMaterial(depth,joints,time);
+    return {parts:[...parts.values()].map(p=>{const geometry=mergeGeometries(p.geometries,false);rigGeometry(geometry,joints);return {material:p.material,geometry};}),depth,joints};
+  })());return cache.get(key);
+}
+
+// Placing the crew casts tens of thousands of rays (13 s for Bismarck). The result depends only on the model, so
+// it is computed once (build-crew.cjs) and kept next to the model as crew-<ship>.json; CREW_VERSION must be
+// raised whenever the placement below changes, and the files rebuilt. ?crewcache=0 places afresh.
+export const CREW_VERSION=16;
+export class Crew{
+  constructor(ship,shared,patch){Object.assign(this,{ship,shared,patch});this.group=new THREE.Group();this.group.name='Экипаж';ship.root.add(this.group);this.stations=[];this.instances=[];this.routes=[];this.enabled=true;this.density=1;this.time=0;}
+  async load(){
+    const s=this.ship,ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0);s.root.updateMatrixWorld(true);
+    // The placement casts tens of thousands of short rays. Bismarck's hull is one mesh of ~200 000 triangles,
+    // so the model is cut once into 6 m cells of world-space triangles (ray proxies, never drawn), and a ray
+    // tests only the cells its segment touches.
+    const meshes=[],CELL=6,cells=new Map(),pa=new THREE.Vector3(),pb=new THREE.Vector3(),pc=new THREE.Vector3();
+    s.model.updateMatrixWorld(true);
+    s.model.traverse(o=>{
+      if(!o.isMesh||!o.visible)return;
+      const pos=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:pos.count;
+      for(let t=0;t<n;t+=3){
+        const i0=ix?ix.getX(t):t,i1=ix?ix.getX(t+1):t+1,i2=ix?ix.getX(t+2):t+2;
+        pa.fromBufferAttribute(pos,i0).applyMatrix4(o.matrixWorld);pb.fromBufferAttribute(pos,i1).applyMatrix4(o.matrixWorld);pc.fromBufferAttribute(pos,i2).applyMatrix4(o.matrixWorld);
+        const k=Math.floor((pa.x+pb.x+pc.x)/3/CELL)+','+Math.floor((pa.y+pb.y+pc.y)/3/CELL)+','+Math.floor((pa.z+pb.z+pc.z)/3/CELL);
+        let c=cells.get(k);if(!c){c=[];cells.set(k,c);}
+        c.push(pa.x,pa.y,pa.z,pb.x,pb.y,pb.z,pc.x,pc.y,pc.z);
+      }
+    });
+    for(const arr of cells.values()){
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));g.computeBoundingBox();g.computeBoundingSphere();
+      const proxy=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));proxy.updateMatrixWorld(true);
+      meshes.push({o:proxy,b:g.boundingBox.clone()});
+    }
+    s.rayCells=meshes;   // the camera's clearance field and the lamp mountings use the same cells
+    // a ship shown without people (the H-44 study): the cells above still serve the camera
+    if(s.definition.noCrew)return;
+    if(await this.restore()){await this.makeInstances();return;}
+    const seg=new THREE.Box3(),end=new THREE.Vector3();
+    const cast=()=>{ray.ray.at(ray.far,end);seg.makeEmpty().expandByPoint(ray.ray.origin).expandByPoint(end);return ray.intersectObjects(meshes.filter(m=>m.b.intersectsBox(seg)).map(m=>m.o),false);};
+    const horizontal=h=>h.face&&h.face.normal.clone().transformDirection(h.object.matrixWorld).y>.94;
+    const floor=(x,z,top=11.5,bottom=3,head=1.78)=>{
+      ray.set(new THREE.Vector3(x,top,z),down);ray.far=top-bottom;const hit=cast().find(horizontal);if(!hit)return null;
+      const y=hit.point.y;ray.set(new THREE.Vector3(x,y+.12,z),new THREE.Vector3(0,1,0));ray.far=head;if(cast().length)return null;
+      for(const dx of [-.22,.22]){ray.set(new THREE.Vector3(x+dx,y+.25,z),down);ray.far=.45;if(!cast().some(h=>Math.abs(h.point.y-y)<.12&&horizontal(h)))return null;}
+      return new THREE.Vector3(x,y+.025,z);
+    };
+    // nothing within ~0.2 m of the body at the given heights: not inside a wall, a shield or a gun
+    const clearAround=(p,heights=[.9,1.4],r=.2)=>{
+      for(const h of heights)for(let i=0;i<8;i++){const a=i*Math.PI/4;ray.set(new THREE.Vector3(p.x,p.y+h,p.z),new THREE.Vector3(Math.sin(a),0,Math.cos(a)));ray.far=r;if(cast().length)return false;}
+      return true;
+    };
+    // duty: 'gun' (AA crews), 'post' (lookouts at directors and rangefinders), 'aircraft' (handling party),
+    // 'bridge' (officers, lookouts), 'rail' (off-duty at the rails, free mode), 'walk' (messengers)
+    const eyes=[...['bridge','captainBridge'].map(k=>s.definition[k]),...Object.values(s.definition.deckViews??{}).map(v=>v.eye)].filter(Boolean);
+    const add=(p,role=0,rank='sailor',yaw=0,spacing=3.5,duty='rail')=>{
+      if(!p||this.stations.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<spacing&&Math.abs(q.y-p.y)<2))return null;
+      // nobody idles on a turret roof, and nobody but a mount's own crew stands where a turret or mount trains
+      if((duty==='rail'||duty==='walk')&&s.turrets?.carrierAt(p))return null;
+      if(duty!=='gun'&&duty!=='bridge'&&s.turrets?.inSweep(p))return null;
+      // the onboard cameras are someone's eyes: nobody stands in that place or right in front of it
+      for(const e of eyes)if(Math.abs(p.y+1.6-e[1])<1.6&&Math.hypot(p.x-e[0],p.z-e[2])<1.3)return null;
+      const id=this.stations.length,actor={x:p.x,y:p.y,z:p.z,rank,role,yaw,baseYaw:yaw,duty,phase:id*2.399,position:p.clone(),walk:0,distance:0,sit:0};this.stations.push(actor);return actor;
+    };
+    // escorts are merged meshes without named mounts, so they have no stations.json
+    let spec={mounts:[],posts:[],aircraft:[]};if(!s.definition.escort)try{spec={...spec,...await fetch(s.definition.base+'stations.json').then(r=>r.ok?r.json():{})};}catch{/* no stations */}
+    // Gun crews at the open AA mounts (build-stations.cjs). Layer and trainer sit on the seats either side of the
+    // cradle of a 25 mm triple, a 3.7 cm or a 10.5 cm twin, facing along the barrels; loaders and the mount
+    // captain stand behind. A single 2 cm gun has one gunner, standing in its shoulder rests right behind it.
+    // The blast-shielded mounts along Yamato's sides are manned inside, out of sight: no figures there.
+    // A seat is a horizontal surface 0.25-0.8 m above the platform the feet rest on (0.45 m forward), with room
+    // above it; the pelvis comes down onto it (hip ~0.1 m above the surface).
+    const seatAt=(x,z,top,dx,dz,minSeat=.25,headroom=.95,feetCheck=true)=>{
+      ray.set(new THREE.Vector3(x,top,z),down);ray.far=3.2;
+      const ys=[...new Set(cast().filter(horizontal).map(h=>+h.point.y.toFixed(3)))].sort((a,b)=>b-a);
+      for(let i=0;i<ys.length;i++)for(let j=i+1;j<ys.length;j++){
+        const seat=ys[i],deck=ys[j],h=seat-deck;if(h<minSeat)continue;if(h>.8)break;
+        ray.set(new THREE.Vector3(x,seat+.05,z),new THREE.Vector3(0,1,0));ray.far=headroom;if(cast().length)continue;
+        if(feetCheck){const feet=floor(x+dx*.45,z+dz*.45,deck+.2,deck-.2,.16);if(!feet||Math.abs(feet.y-deck)>.15)continue;}
+        return {p:new THREE.Vector3(x,deck+.025,z),drop:THREE.MathUtils.clamp(.92-(h+.1),.1,.6)};
+      }
+      return null;
+    };
+    const seated=(cx,cy,cz,dx,dz,lat,back,facing)=>{
+      const actors=[];
+      const rx=-dz,rz=dx;
+      for(const sg of [1,-1])for(const [l,bk] of [[lat,back],[lat*.85,back+.15],[lat*1.15,back],[lat,back+.35],[lat*.75,back]]){
+        const st=seatAt(cx+sg*rx*l-dx*bk,cz+sg*rz*l-dz*bk,cy+1.6,dx,dz);
+        if(!st||st.p.y>cy+.35||st.p.y<cy-.65||!clearAround(st.p,[.75,1.05],.12))continue;
+        const a=add(st.p,1,'sailor',facing,.5,'gun');if(a){a.sit=st.drop;actors.push(a);break;}
+      }
+      return actors;
+    };
+    // mounts that train (turrets.js) get their crews below, on their own platforms
+    const trained=(c)=>(s.turrets?.mounts??[]).some(t=>t.open&&Math.abs(t.pivot.y-c[1])<2.5&&Math.hypot(t.pivot.x-c[0],t.pivot.z-c[2])<3);
+    for(const m of spec.mounts){
+      if(m.enclosed||trained(m.c))continue;
+      const [cx,cy,cz]=m.c,dx=m.dir[0],dz=m.dir[1],rx=-dz,rz=dx,facing=Math.atan2(dx,dz);
+      const barrels=m.barrels||1,japanese=s.definition.crew==='japan';
+      // Only the working positions belong next to the weapon. A full assigned
+      // detachment also includes ammunition supply away from this platform.
+      const operatorCount=barrels===1||(!japanese&&barrels===4)?1:2;
+      const loaderCount=barrels===1?1:barrels===3?3:2;
+      const complement=operatorCount+loaderCount;
+      const mark=(a,job)=>{if(a){a.postId=m.id;a.assignment=job;a.complement=complement;}return a;};
+      const operators=operatorCount===2?seated(cx,cy,cz,dx,dz,Math.max(.68,m.size*.34),.3,facing):[];
+      operators.forEach(a=>mark(a,'operator'));
+      const place=(lat,back,role,job)=>{
+        for(const [dl,db] of [[0,0],[.15,0],[-.15,0],[0,.25],[0,-.2]]){
+          const x=cx+rx*(lat+dl)-dx*(back+db),z=cz+rz*(lat+dl)-dz*(back+db);
+          const p=floor(x,z,cy+.35,cy-.65);if(!p||!clearAround(p,role===1?[1,1.45]:[.7,1.35],.15))continue;
+          const a=add(p,role,'sailor',role===1?facing:Math.atan2(cx-p.x,cz-p.z),.8,'gun');if(a)return mark(a,job);
+        }
+      };
+      // Operating numbers stay at the handwheels/breech; loaders and ammunition
+      // handlers occupy the working arc behind them, rather than a pair of ranks.
+      if(operatorCount===1)place(0,m.reach*.35+.35,1,'operator');
+      else for(const lat of [-Math.max(.68,m.size*.34),Math.max(.68,m.size*.34)]){
+        if(!operators.some(a=>(((a.x-cx)*rx+(a.z-cz)*rz)>0)===(lat>0)))place(lat,.45,1,'operator');
+      }
+      const ideal=barrels===1?[[.95,1.4],[-.95,1.6]]:
+        barrels===3?[[-1,1.5],[0,1.85],[1,1.5]]:
+        [[-.9,1.6],[.9,1.6]];
+      // the ideal places first, then the nearest free spots on the platform behind the mount, so that every
+      // mount of a kind gets its whole crew even where a bulkhead or a locker takes an ideal place
+      const spaces=[...ideal];
+      for(let lat=-1.5;lat<=1.51;lat+=.3)for(let back=.5;back<=2.71;back+=.3)spaces.push([lat,back]);
+      const near=(q)=>Math.min(...ideal.map(([l,b])=>Math.hypot(q[0]-l,q[1]-b)));
+      spaces.splice(ideal.length,Infinity,...spaces.slice(ideal.length).sort((a,b)=>near(a)-near(b)));
+      let loaders=0;
+      for(const [lat,back] of spaces){
+        if(loaders>=loaderCount)break;
+        if(place(lat,back,1,'loader'))loaders++;
+      }
+      // Bismarck's 3.7 cm twins: six men on the mount (layer, trainer, two loaders and two ammunition numbers
+      // passing the clips up from the ready-use lockers)
+      if(!japanese&&barrels===2){let n=0;for(const [lat,back] of [[-1.3,2.4],[1.3,2.4],[-.6,2.8],[.6,2.8],[-1.6,2.0],[1.6,2.0]]){if(n>=2)break;
+        for(const [dl,db] of [[0,0],[.2,0],[-.2,0],[0,.3]]){const x=cx+rx*(lat+dl)-dx*(back+db),z=cz+rz*(lat+dl)-dz*(back+db);
+          const p=floor(x,z,cy+.35,cy-.65);if(!p||!clearAround(p))continue;
+          const a=add(p,3,'sailor',Math.atan2(cx-p.x,cz-p.z),.8,'gun');if(a){mark(a,'ammunition');a.complement=6;n++;break;}}}}
+    }
+    // Bismarck's 10.5 cm twins (Dop. L. C/31 forward, C/37 aft): the crew works on the mount's own platform,
+    // inside the shield, and trains with it. Places are measured from the cradle's trunnions: layer and
+    // trainer either side of the cradle at their handwheels, facing along the barrels; two loaders behind the
+    // breeches; an ammunition number behind them at the fuze-setting machine.
+    for(const m of s.turrets?.mounts??[]){
+      if(!m.open||(m.kind!=='C31'&&m.kind!=='C37'))continue;
+      const dx=-Math.sin(m.rest*Math.PI/180),dz=Math.cos(m.rest*Math.PI/180),facing=Math.atan2(dx,dz),rx=-dz,rz=dx;
+      const tr=m.guns[0].node.getWorldPosition(new THREE.Vector3()),c=m.pivot;
+      // the trunnions projected on the mount's training axis line
+      const along=(tr.x-c.x)*dx+(tr.z-c.z)*dz,ox=c.x+dx*along,oz=c.z+dz*along;
+      const place=(lat,back,role,tries)=>{
+        for(const [dl,db] of tries){
+          const x=ox+rx*(lat+dl)-dx*(back+db),z=oz+rz*(lat+dl)-dz*(back+db);
+          const st=role===1&&Math.abs(lat)>.5?seatAt(x,z,tr.y+.6,dx,dz):null;
+          if(st&&clearAround(st.p,[.75,1.05],.1)){const a=add(st.p,1,'sailor',facing,.45,'gun');if(a){a.sit=st.drop;return a;}}
+          const f=floor(x,z,tr.y+.9,c.y-1.2,1.45);if(!f||Math.abs(f.y-c.y)>1.6||!clearAround(f,[.95,1.3],.11))continue;
+          const a=add(f,role,'sailor',facing,.45,'gun');if(a)return a;
+        }
+        return null;
+      };
+      const side=[[0,0],[.12,0],[-.1,0],[0,.2],[.15,.25],[0,-.15]];
+      const start=this.stations.length;
+      // Seats are abaft the trunnions, under the shield, not at the exposed rear
+      // rim of the platform. The footwell lies beneath the cradle.
+      const lat=m.kind==='C31'?1:.7,back=m.kind==='C31'?.6:1.5;
+      place(lat,back,1,side);place(-lat,back,1,side);
+      const behind=[[0,0],[0,.25],[.15,.1],[-.15,.1],[0,.5]];
+      place(.48,1.75,1,behind);place(-.48,1.75,1,behind);
+      place(0,2.55,0,[[0,0],[.3,0],[-.3,0],[0,.3]]);
+      for(const a of this.stations.slice(start)){a.postId=m.id;a.assignment=a.sit?'operator':'loader';a.complement=10;}
+    }
+    // Yamato's open 12.7 cm Type 89 twins (Conway, Anatomy of the Ship: Yamato, E14): layer and trainer sit
+    // on either side of the cradle at their sights and handwheels, on seats ~0.4 m high (not on the 0.28 m
+    // base plate of the carriage); two loaders stand behind the breeches at the shell trays; the mount captain
+    // and an ammunition number at the rear of the tub. They train with the mount.
+    for(const m of s.turrets?.mounts??[]){
+      if(!m.open||m.kind!=='dp')continue;
+      const dx=-Math.sin(m.rest*Math.PI/180),dz=Math.cos(m.rest*Math.PI/180),facing=Math.atan2(dx,dz),c=m.pivot,rx=-dz,rz=dx;
+      const start=this.stations.length;
+      for(const sg of [1,-1]){
+        let best=null;
+        // the trainer's seat is open; the layer's is under the hood of his sight, his head up in it (0.7 m above
+        // the seat) and his feet under the carriage's base plate: that seat is taken on a looser test
+        for(const loose of [false,true]){if(best)break;
+          for(let lat=.8;lat<=1.86;lat+=.1)for(let back=-.8;back<=.71;back+=.1){
+            const st=loose?seatAt(c.x+sg*rx*lat-dx*back,c.z+sg*rz*lat-dz*back,c.y+.75,dx,dz,.33,.68,false):seatAt(c.x+sg*rx*lat-dx*back,c.z+sg*rz*lat-dz*back,c.y+.75,dx,dz,.36,.8);
+            if(!st||st.p.y>c.y+.35||st.p.y<c.y-.65||(!loose&&!clearAround(st.p,[.75,1.05],.06)))continue;
+            const score=Math.abs(.82-st.drop-.45)+.15*Math.abs(back)+.1*Math.abs(lat-1.2);
+            if(!best||score<best.score)best={st,score};
+          }
+        }
+        let a=best?add(best.st.p,1,'sailor',facing,.5,'gun'):null;
+        if(a)a.sit=best.st.drop;
+        else for(const [lat,back] of [[1.15,.2],[1.3,.4],[1.0,.5]]){
+          const p=floor(c.x+sg*rx*lat-dx*back,c.z+sg*rz*lat-dz*back,c.y+1.0,c.y-.6);if(!p||!clearAround(p,[1,1.45],.15))continue;
+          if((a=add(p,1,'sailor',facing,.5,'gun')))break;
+        }
+        if(a)a.assignment='operator';
+      }
+      const put=(spots,role,job,yaw)=>{for(const [lat,back] of spots){
+        const p=floor(c.x+rx*lat-dx*back,c.z+rz*lat-dz*back,c.y+1.0,c.y-.6);if(!p||!clearAround(p,[.9,1.3],.15))continue;
+        const a=add(p,role,'sailor',yaw??Math.atan2(c.x-p.x,c.z-p.z),.7,'gun');if(a){a.assignment=job;return a;}}};
+      for(const sg of [1,-1])put([[sg*.85,1.4],[sg*.95,1.7],[sg*.7,1.9],[sg*1.1,1.3]],1,'loader',facing);
+      put([[0,2.5],[.4,2.4],[-.4,2.4],[0,2.2]],2,'mount captain',facing);
+      put([[1.3,2.2],[-1.3,2.2],[1.5,1.9],[-1.5,1.9]],3,'ammunition');
+      for(const a of this.stations.slice(start)){a.postId=m.id;a.complement=6;}
+    }
+    // the aircraft handling party by each floatplane on its catapult
+    for(const q of spec.aircraft){
+      const [ax,ay,az]=q.c,hx=q.size[0]/2+.7,hz=q.size[1]/2+.8;
+      for(const [ox,oz] of [[hx*.6,-hz*.55],[-hx*.6,-hz*.55],[0,-hz]]){
+        const p=floor(ax+ox,az+oz,ay+1.5,ay-6);if(!p||!clearAround(p))continue;
+        add(p,0,'sailor',Math.atan2(ax-p.x,az-p.z),1.2,'aircraft');
+      }
+    }
+    const lanes=[[],[]],centre=(s.zMax+s.zMin)/2;
+    for(let row=0;row<34;row++){
+      const z=centre+(row-16.5)*s.length*.0255,wi=THREE.MathUtils.clamp(Math.round((s.zMax-z)/s.length*(s.meta.waterline.halfBeam.length-1)),0,s.meta.waterline.halfBeam.length-1),hb=s.meta.waterline.halfBeam[wi];
+      if(hb<4)continue;
+      for(let side=0;side<2;side++){
+        const x=(side?1:-1)*hb*.79,p=floor(x,z);if(p)lanes[side].push(p);
+        // Vary the station spacing and setback, rather than placing paired ranks.
+        if((row*7+side*11)%9<3){const q=floor((side?1:-1)*hb*(.62+.13*((row*13%7)/7)),z+Math.sin(row*4.3+side)*2.0);add(q,row%7===0?2:0,'sailor',(side?1:-1)*Math.PI/2+.35*Math.sin(row));}
+      }
+    }
+    // Use measured AA mount centres where metadata is available. One working
+    // figure faces the mounting, on the actual surrounding deck.
+    // without extracted mounts, fall back to the metadata's auxiliary turrets
+    if(!spec.mounts.length)for(const t of s.meta.turrets??[])if(/^AT/.test(t.id)){
+      const [x,z,y]=t.pivot;
+      for(const sign of [1,-1]){const p=floor(x*.98,-z+sign*1.8,y+.15,Math.max(3,y-3));if(p){const yaw=Math.atan2(x-p.x,-z-p.z);if(add(p,1,'sailor',yaw,1.8))break;}}
+    }
+    for(const key of ['bridge','captainBridge']){
+      const p=s.definition[key];if(!p)continue;
+      // Search the actual deck behind the front screen. Keep the middle clear for
+      // the camera and give the watch separate stations along the windows.
+      let placed=0;
+      for(const dx of [-2,2,-3.1,3.1]){
+        for(const back of [1.2,1.7,2.2,.5]){
+          const q=floor(p[0]+dx,p[2]-back,p[1]-.8,p[1]-2.2);if(!q||!clearAround(q,[.7,1.3],.16))continue;
+          const a=add(q,placed%3===0?2:0,'officer',.08*Math.sin(placed),1.35,'bridge');
+          if(a){a.postId=key;a.assignment=placed%3===0?'lookout':'watch';placed++;break;}
+        }
+      }
+    }
+    // Lookouts with binoculars along the open edges of the bridge decks, facing outboard or ahead
+    // (definition.lookoutDecks: [deck height, from z, to z, number])
+    for(const [deckY,z0,z1,count] of s.definition.lookoutDecks??[]){
+      const found=[];
+      for(let z=z1;z>=z0;z-=.6)for(let x=-15;x<=15;x+=.6){
+        const p=floor(x,z,deckY+.35,deckY-.35,2.0);if(!p)continue;
+        ray.set(new THREE.Vector3(p.x,p.y+.12,p.z),new THREE.Vector3(0,1,0));ray.far=6;if(cast().length)continue;   // open above
+        for(const [ox,oz] of [[0,1],[1,0],[-1,0],[.7,.7],[-.7,.7]]){
+          if(floor(p.x+ox*.9,p.z+oz*.9,deckY+.4,deckY-.8,1.0))continue;   // the deck goes on: not an edge
+          const q=floor(p.x-ox*.35,p.z-oz*.35,deckY+.35,deckY-.35,2.0);if(!q||!clearAround(q,[.9,1.4],.18))continue;
+          found.push({q,yaw:Math.atan2(ox,oz),score:oz*2+Math.abs(ox)});break;
+        }
+      }
+      found.sort((a,b)=>b.score-a.score);
+      let n=0;for(const f of found){if(n>=count)break;if(add(f.q,2,'sailor',f.yaw,3,'lookout'))n++;}
+    }
+    const clearSegment=(a,b)=>{
+      // the deck's sheer and camber change the height along a lane by tens of centimetres: allowed; a step
+      // between deck levels is caught below, where the deck must follow the straight line within 14 cm
+      if(a.distanceTo(b)<3||a.distanceTo(b)>16||Math.abs(a.y-b.y)>.8)return false;
+      const d=b.clone().sub(a),length=d.length();d.normalize();
+      for(const h of [.45,1.1,1.65]){ray.set(a.clone().add(new THREE.Vector3(0,h,0)),d);ray.far=length;if(cast().length)return false;}
+      for(let t=0;t<=length;t+=.7){const p=a.clone().addScaledVector(d,t),q=floor(p.x,p.z,p.y+.35,p.y-.3);if(!q||Math.abs(q.y-p.y)>.14)return false;if(this.stations.some(s=>Math.abs(s.y-p.y)<1&&Math.hypot(s.x-p.x,s.z-p.z)<.95))return false;if(s.turrets?.inSweep(p))return false;}
+      return true;
+    };
+    // Independent short messenger rounds, shared between both sides of the ship.
+    const maxWalkers=s.definition.escort?1:8;
+    const candidates=[],routeLanes=[...lanes];
+    for(const lane of lanes)for(const scale of [.92,1.05])routeLanes.push(lane.map(p=>floor(p.x*scale,p.z,p.y+.35,p.y-.3)).filter(Boolean));
+    for(let i=0;i<Math.max(...routeLanes.map(l=>l.length))-1;i+=2)for(const lane of routeLanes)if(lane[i+1])candidates.push({lane,i});
+    for(const {lane,i} of candidates){if(this.routes.length>=maxWalkers)break;
+      const a=lane[i];let b=lane[Math.min(i+2,lane.length-1)];if(!clearSegment(a,b)){b=lane[i+1];if(!clearSegment(a,b))continue;}
+      const actor=add(a,0,'sailor',0,2.2,'walk');if(!actor)continue;
+      const route={a:a.clone(),b:b.clone(),length:a.distanceTo(b),phase:this.routes.length*7.73,speed:.62+(this.routes.length%5)*.085,pause:4+(this.routes.length%4)*2.3};
+      actor.route=route;this.routes.push(route);
+    }
+    // Small maintenance parties face deck fittings. Their hand and upper-body
+    // cycles are staggered and are hidden during historical action stations.
+    if(!s.definition.escort)for(const lane of lanes)for(let i=2;i<lane.length-2;i+=5){
+      const base=lane[i],p=floor(base.x*.86,base.z+1.1,base.y+.5,base.y-.4);
+      if(!p||!clearAround(p)||s.turrets?.inSweep(p))continue;
+      const a=add(p,3,'sailor',Math.atan2(-p.x,0),2,'maintenance');if(a)a.assignment='deck work';
+    }
+    if(!s.definition.escort)for(const z of [s.zMax-14,s.zMax-24,s.zMin+15])for(const x of [-5,5,-8,8]){
+      const p=floor(x,z);if(!p||!clearAround(p)||s.turrets?.inSweep(p))continue;
+      // A fitting has to be within arm's reach ahead; don't mime work in empty space.
+      for(const yaw of [0,Math.PI/2,-Math.PI/2,Math.PI]){
+        ray.set(p.clone().add(new THREE.Vector3(0,.95,0)),new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)));ray.far=1.4;
+        const h=cast()[0];if(!h||h.distance<.45)continue;
+        const a=add(p,3,'sailor',yaw,2,'maintenance');if(a)a.assignment='deck fitting';break;
+      }
+    }
+    // Scrubbing parties (free mode only, like all deck work): men abreast across the planking of the forecastle
+    // and the quarterdeck, working aft with long-handled deck brushes
+    if(!s.definition.escort)for(const z0 of [s.zMax-28,s.zMin+18,s.zMin+30]){
+      const row=[];for(let x=-6.5;x<=6.51;x+=1.3){const p=floor(x,z0+.25*Math.sin(x*1.7));if(p&&clearAround(p)&&!s.turrets?.inSweep(p)&&!s.turrets?.carrierAt(p))row.push(p);}
+      if(row.length<4)continue;
+      for(const p of row.slice(0,6)){const a=add(p,3,'sailor',Math.PI+.15*Math.sin(p.x),1.1,'maintenance');if(a)a.assignment='scrubbing';}
+    }
+    if(!this.stations.some(p=>p.rank==='sailor'))for(const lane of lanes)for(let i=0;i<lane.length;i+=4)add(lane[i]);
+    // Last check of every figure, so that nobody stands unnaturally: both soles on a deck (not hovering over an
+    // edge, not sunk into it), the body clear of walls, rails and fittings, and no face pressed against metal.
+    // A gun number at his handwheels or shoulder rests may stand closer.
+    const audit=(a)=>{
+      const p=new THREE.Vector3(a.x,a.y,a.z),fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),rx=fz,rz=-fx,gun=a.duty==='gun';
+      // a seated man's seat and footing were measured when the seat was chosen (seatAt)
+      if(a.sit)return null;
+      for(const sd of [-.12,.12]){ray.set(new THREE.Vector3(p.x+rx*sd,p.y+.3,p.z+rz*sd),down);ray.far=.42;const h=cast().find(horizontal);if(!h||Math.abs(h.point.y-p.y)>.06)return 'feet';}
+      for(const hgt of gun?[.55,1.05]:[.55,1.05,1.4])for(let i=0;i<8;i++){const t=i*Math.PI/4;ray.set(new THREE.Vector3(p.x,p.y+hgt,p.z),new THREE.Vector3(Math.sin(t),0,Math.cos(t)));ray.far=gun?.1:.14;if(cast().length)return 'body';}
+      ray.set(new THREE.Vector3(p.x,p.y+1.6,p.z),new THREE.Vector3(fx,0,fz));ray.far=gun?.18:a.duty==='lookout'?.3:.4;if(cast().length)return 'face';
+      return null;
+    };
+    this.audit={kept:0};
+    for(let i=this.stations.length-1;i>=0;i--){
+      const a=this.stations[i];if(a.route)continue;
+      const why=audit(a);if(why){this.audit[why]=(this.audit[why]??0)+1;this.stations.splice(i,1);}else this.audit.kept++;
+    }
+    // men standing on a turret roof (the 25 mm crews on Yamato's No. 2 and 3 turrets) train with the turret
+    for(const a of this.stations){
+      let m=s.turrets?.carrierAt(a);
+      if(!m&&a.duty==='gun')m=s.turrets?.mounts.find(t=>t.open&&Math.abs(a.y-t.pivot.y)<1.6&&Math.hypot(a.x-t.pivot.x,a.z-t.pivot.z)<Math.max(3.2,t.reach*.7))??null;
+      if(m)a.carrier={m,dx:a.x-m.pivot.x,dz:a.z-m.pivot.z,yaw:a.yaw};
+    }
+    this.placed=this.exportCache();
+    await this.makeInstances();
+  }
+  // the placement as data: positions, duties, the mounts that carry men round, the messengers' routes
+  exportCache(){
+    const mounts=this.ship.turrets?.mounts??[];
+    const r3=(v)=>+v.toFixed(4);
+    return {version:CREW_VERSION,ship:this.ship.id,
+      routes:this.routes.map(r=>({a:r.a.toArray().map(r3),b:r.b.toArray().map(r3),length:r3(r.length),phase:r.phase,speed:r.speed,pause:r.pause})),
+      stations:this.stations.map(a=>({x:r3(a.x),y:r3(a.y),z:r3(a.z),rank:a.rank,role:a.role,yaw:r3(a.baseYaw),duty:a.duty,phase:r3(a.phase),sit:r3(a.sit??0),
+        postId:a.postId,assignment:a.assignment,complement:a.complement,
+        route:a.route?this.routes.indexOf(a.route):-1,carrier:a.carrier?{m:mounts.indexOf(a.carrier.m),dx:r3(a.carrier.dx),dz:r3(a.carrier.dz),yaw:r3(a.carrier.yaw)}:null}))};
+  }
+  async restore(){
+    if(new URLSearchParams(location.search).get('crewcache')==='0')return false;
+    let c=null;
+    try{const r=await fetch(this.ship.definition.base+'crew-'+this.ship.id+'.json');if(r.ok)c=await r.json();}catch{/* not built */}
+    if(!c||c.version!==CREW_VERSION||c.ship!==this.ship.id)return false;
+    const mounts=this.ship.turrets?.mounts??[];
+    this.routes=c.routes.map(r=>({a:new THREE.Vector3(...r.a),b:new THREE.Vector3(...r.b),length:r.length,phase:r.phase,speed:r.speed,pause:r.pause}));
+    this.stations=c.stations.map(q=>{
+      const a={x:q.x,y:q.y,z:q.z,rank:q.rank,role:q.role,yaw:q.yaw,baseYaw:q.yaw,duty:q.duty,phase:q.phase,postId:q.postId,assignment:q.assignment,complement:q.complement,position:new THREE.Vector3(q.x,q.y,q.z),walk:0,distance:0,sit:q.sit};
+      if(q.route>=0)a.route=this.routes[q.route];
+      if(q.carrier&&mounts[q.carrier.m])a.carrier={m:mounts[q.carrier.m],dx:q.carrier.dx,dz:q.carrier.dz,yaw:q.carrier.yaw};
+      return a;
+    });
+    this.audit={cached:this.stations.length};
+    return true;
+  }
+  async makeInstances(){
+    const s=this.ship;
+    // How each man stands or works (crew-rig.js): the integer part is what he does (0 standing, 1 at a gun,
+    // 2 binoculars, 3 at work), the tenths the variant, chosen per man so that no two neighbours are alike
+    const poseOf=(a,i)=>{
+      const r=Math.abs(Math.sin(i*12.9898+a.x*78.233+a.z*37.719)*43758.5453)%1;
+      if(a.assignment==='ammunition')return 3.3;
+      if(a.duty==='walk')return r<.3?3.3:0;                        // some carry a box, a bag or a coil
+      if(a.duty==='aircraft')return r<.5?3.1:3;                    // lines and the trolley of the floatplane
+      if(a.duty==='maintenance')return a.assignment==='scrubbing'?3.2:a.assignment==='deck fitting'?3:r<.55?3.2:3.1;
+      if(a.role===1)return a.sit||a.assignment==='operator'?1:r<.5?1.1:1.2;
+      if(a.role===2||a.role===3)return a.role;
+      if(a.rank==='officer')return r<.6?.1:r<.8?.3:.5;             // hands behind the back, arms folded, clasped
+      return [0,.1,.2,.3,.4,.5][Math.floor(r*6)];
+    };
+    this.stations.forEach((a,i)=>{a.pose=poseOf(a,i);});
+    // Each rank is instanced; the recovered joint envelope and gait are evaluated
+    // per instance on the GPU, including its shadow silhouette.
+    for(const rank of ['sailor','officer']){
+      const actors=this.stations.filter(p=>p.rank===rank);if(!actors.length)continue;
+      const rig=await template(s.definition.crew,rank,this.shared,this.patch);
+      for(const part of rig.parts){
+        const geometry=part.geometry.clone(),motion=new THREE.InstancedBufferAttribute(new Float32Array(actors.length*4),4);motion.setUsage(THREE.DynamicDrawUsage);geometry.setAttribute('iCrew',motion);
+        const mesh=new THREE.InstancedMesh(geometry,part.material,actors.length);mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.name=s.definition.crew+'_'+rank;mesh.customDepthMaterial=rig.depth;mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.layers.enable(1);this.group.add(mesh);this.instances.push({mesh,spots:actors,motion});
+      }
+    }this.update(0,{wind:8});
+  }
+  update(dt,env){
+    this.time+=dt;this.group.visible=this.enabled;if(!this.enabled)return;
+    for(const a of this.stations){
+      a.walk=0;a.position.set(a.x,a.y,a.z);
+      if(a.carrier){const c=a.carrier,f=-c.m.rel*Math.PI/180,cs=Math.cos(f),sn=Math.sin(f);a.position.set(c.m.pivot.x+cs*c.dx+sn*c.dz,a.y,c.m.pivot.z-sn*c.dx+cs*c.dz);a.yaw=c.yaw+f;}
+      // lookouts sweep their sector with the binoculars, a few degrees a second
+      else if(a.role===2&&!a.route)a.yaw=a.baseYaw+.45*Math.sin(this.time*.06+a.phase);
+      if(a.route){
+        const r=a.route,speed=r.speed*(env.wind>13?.7:1),travel=r.length/speed,cycle=2*(travel+r.pause),time=(this.time+r.phase)%cycle;
+        let f,direction=1;
+        if(time<travel){f=time/travel;a.walk=Math.min(1,time*2,(travel-time)*2);}
+        else if(time<travel+r.pause)f=1;
+        else if(time<2*travel+r.pause){f=1-(time-travel-r.pause)/travel;direction=-1;a.walk=Math.min(1,(time-travel-r.pause)*2,(2*travel+r.pause-time)*2);}
+        else{f=0;direction=-1;}
+        a.position.lerpVectors(r.a,r.b,f);const delta=r.b.clone().sub(r.a).multiplyScalar(direction);const target=Math.atan2(delta.x,delta.z);
+        a.yaw+=Math.atan2(Math.sin(target-a.yaw),Math.cos(target-a.yaw))*(1-Math.exp(-dt*4));a.distance+=speed*Math.max(0,a.walk)*dt;
+      }
+    }
+    const object=new THREE.Object3D();
+    for(const {mesh,spots,motion} of this.instances){let n=0;
+      for(let i=0;i<spots.length;i++){
+        const a=spots[i];
+        // historical scenes are at action stations: gun crews, lookouts, bridges and two messengers on their
+        // rounds; the deck watch at the rails (density slider) only in the free mode
+        const battle=!!env.activeScenario;
+        if(a.duty==='walk'&&battle&&this.routes.indexOf(a.route)>4)continue;
+        if(a.duty==='maintenance'&&battle)continue;
+        if(a.duty==='rail'&&(battle||(i*37%101)/101>this.density))continue;
+        object.position.copy(a.position);object.rotation.set(0,a.yaw,.004*Math.sin(this.time*.5+a.phase));object.updateMatrix();mesh.setMatrixAt(n,object.matrix);
+        // a stride (two steps) of 0.73 m: the foot on the deck moves back under the body exactly as fast as the
+        // body goes forward, so the soles don't slide; at action stations the men on the move carry ammunition
+        motion.setXYZW(n,a.phase+a.distance*2*Math.PI/.73,Math.max(0,a.walk),battle&&a.duty==='walk'?3.3:a.pose??a.role,a.sit);n++;
+      }mesh.count=n;mesh.instanceMatrix.needsUpdate=true;motion.needsUpdate=true;
+    }
+  }
+}

@@ -1,0 +1,330 @@
+// Time of day (astronomical sun), moon, weather presets with smooth transitions.
+import * as THREE from 'three';
+import { moonAt } from './astronomy.js';
+
+export const WEATHER = {
+  clear:    { name: 'Ясно',          coverage: 0.10, type: 0.55, density: 0.9, base: 1500, thick: 2200, cirrus: 0.55, wind: 6,  haze: 1.7, fog: 0,      rain: 0,   lightning: 0, swell: 0.5, foam: 1.0 },
+  fair:     { name: 'Кучевые',       coverage: 0.44, type: 0.40, density: 0.9, base: 1200, thick: 1800, cirrus: 0.35, wind: 8,  haze: 1.7, fog: 0,      rain: 0,   lightning: 0, swell: 0.7, foam: 1.0 },
+  cloudy:   { name: 'Облачно',       coverage: 0.62, type: 0.55, density: 1.1, base: 1200, thick: 2800, cirrus: 0.2,  wind: 11, haze: 2.8, fog: 0,      rain: 0,   lightning: 0, swell: 0.9, foam: 1.1 },
+  overcast: { name: 'Пасмурно',      coverage: 0.90, type: 0.30, density: 1.2, base: 900,  thick: 2400, cirrus: 0.0,  wind: 14, haze: 3.5, fog: 0.00006, rain: 0,  lightning: 0, swell: 1.0, foam: 1.2 },
+  rain:     { name: 'Дождь',         coverage: 0.96, type: 0.45, density: 1.35, base: 700, thick: 3200, cirrus: 0.0,  wind: 16, haze: 4.5, fog: 0.00025, rain: 0.65, lightning: 0, swell: 1.2, foam: 1.3 },
+  storm:    { name: 'Шторм',         coverage: 1.00, type: 0.90, density: 1.6, base: 550,  thick: 5500, cirrus: 0.0,  wind: 23, haze: 5.5, fog: 0.0004, rain: 1.0, lightning: 1, swell: 1.6, foam: 1.5 },
+  fog:      { name: 'Туман',         coverage: 0.55, type: 0.20, density: 0.9, base: 600,  thick: 1500, cirrus: 0.0,  wind: 4,  haze: 4.0, fog: 0.0028, rain: 0,   lightning: 0, swell: 0.4, foam: 0.8 },
+  // NW gale, force 8: low ragged overcast, passing squalls, a long heavy swell
+  gale:     { name: 'Штормовой ветер', coverage: 0.93, type: 0.5, density: 1.3, base: 650, thick: 3000, cirrus: 0.0, wind: 19, haze: 4.2, fog: 0.00016, rain: 0.28, lightning: 0, swell: 1.7, foam: 1.35 },
+  atlantic: { name: 'Атлантика · шквалы', coverage: 0.78, type: 0.30, density: 1.25, base: 650, thick: 2600, cirrus: 0, wind: 14.5, haze: 3.1, fog: 0.00010, rain: 0.22, lightning: 0, swell: 1.5, foam: 1.25, swellPeriod: 13 },
+  // 27 May 1941, KGV log at sunrise and Tovey's despatch: NW 8 (KGV: 8-9), rising sea, heavy NW swell (German
+  // interrogation report; Tovey would not risk a Walrus), squalls, cloud base ~2,000 ft. Dorsetshire's photograph
+  // shows a sea covered with whitecaps under heaped cumulus with brighter gaps: a cold-air outbreak behind a front.
+  atlanticGale: { name: 'Атлантика · 8 баллов', coverage: 0.86, type: 0.62, density: 1.3, base: 610, thick: 3200, cirrus: 0, wind: 19, haze: 3.8, fog: 0.00012, rain: 0.3, lightning: 0, swell: 2.6, foam: 1.35, swellPeriod: 13 },
+  // 24 May 1941, Prinz Eugen log: overcast, wind E force 3; Hood survivor Briggs: heavy NE swell. Wind at the top
+  // of force 3 (5.4 m/s), where Beaufort's "scattered white horses" match NH 69723.
+  denmark: { name:'Датский пролив', coverage:.95,type:.25,density:1.25,base:760,thick:2300,cirrus:0,wind:5.4,haze:2.3,fog:.00006,rain:0,lightning:0,swell:2.2,foam:1.05,swellPeriod:12 },
+  tengo: { name:'Восточно-Китайское море',coverage:.78,type:.28,density:1.1,base:1100,thick:2300,cirrus:0,wind:4.5,haze:2.5,fog:.00008,rain:0,lightning:0,swell:.7,foam:1.0,swellPeriod:9 },
+};
+for (const w of Object.values(WEATHER)) w.swellPeriod ??= 12;
+export const WEATHER_ORDER = ['clear', 'fair', 'cloudy', 'overcast', 'rain', 'gale', 'storm', 'fog'];
+
+// Meteorological optical range, km: clear-sector / precipitation-sector estimates.
+// Only the May 27 clear-sector value has a historical distance anchor (Tovey: 12–13 miles).
+// These are rendering inputs, not reconstructed instrument readings; see HISTORICAL_NOTES.
+const VISIBILITY = {clear:[60,60],fair:[45,45],cloudy:[32,32],overcast:[25,25],
+  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],denmark:[30,30],tengo:[20,12]};
+for (const [key, [visibilityKm, rainVisibilityKm]] of Object.entries(VISIBILITY))
+  Object.assign(WEATHER[key], {visibilityKm, rainVisibilityKm});
+// Effective fetch estimates keep the spectrum within a plausible sea-state range; not measured tracks.
+const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,denmark:120,tengo:120};
+for(const [key,fetchKm] of Object.entries(FETCH_KM))WEATHER[key].fetchKm=fetchKm;
+
+function weatherNoise(t, seed) {
+  const i = Math.floor(t), f = t-i, k=f*f*f*(f*(f*6-15)+10);
+  const hash = n => { const x=Math.sin(n*127.1+seed*311.7)*43758.5453; return x-Math.floor(x); };
+  return THREE.MathUtils.lerp(hash(i),hash(i+1),k);
+}
+
+// Evidence and uncertainty are recorded in HISTORICAL_NOTES.md. No exact track survives here.
+export const SCENARIOS = {
+  may27: {
+    name: '27 мая · перед последним боем',
+    caption: ['27 мая 1941 · 08:43', 'Перед последним боем · время донесения (UTC+2)'],
+    // Approximate battle area, not an asserted fix at 08:43. Tovey uses zone -2 = UTC+2.
+    year:1941, latitude: 48.17, longitude: -16.12, timezone: 2, dayOfYear: 147, hours: 8 + 43 / 60,
+    weather: 'atlantic',
+    windDir: 50 * Math.PI / 180,     // wind FROM 320°, blowing towards 140° (world XZ angle 50°)
+    heading: Math.PI - 8 * Math.PI / 180, // towards KGV, reciprocating its 188° bearing at 08:43
+    speedKnots: 7,                  // Dramiński p.47, 07:53; also earlier signals in Wellings p.224
+    listDegrees: 2, trimMetres: 0.6, // illustrative residual damage, NOT measured pre-battle values
+    motion: 'damaged', swellDir: Math.PI/4,
+  },
+  // Ship's clocks of both sides ran at UTC+2 (German summer time, British double summer time): the reported
+  // sunset of 23 May, 01:51, is what the solar model gives there for UTC+2. The battle (05:52-06:01) was
+  // therefore fought in bright civil twilight, sun ~3.5 deg below the horizon in the NNE, sunrise 06:38.
+  // Overcast, cloud base ~760 m (Sunderland at 2,500 ft), wind E force 3 (Prinz Eugen's KTB), heavy swell
+  // from the NE (Briggs), visual sighting at ~17-20 nm.
+  may24: {name:'24 мая · Датский пролив',caption:['24 мая 1941 · 05:35','Перед боем · Prinz Eugen впереди Bismarck · сумерки до восхода'],
+    year:1941,latitude:63.33,longitude:-31.83,timezone:2,dayOfYear:144,hours:5+35/60,weather:'denmark',
+    windDir:Math.PI, swellDir:3*Math.PI/4, heading:Math.PI-220*Math.PI/180,speedKnots:27,
+    listDegrees:0,trimMetres:0,motion:'straight',formationSpacing:2500},
+  // Two hours after the battle, ~100 km on 220 deg. Prince of Wales's 14-inch hit through the forecastle let in
+  // ~2,000 t (some accounts 1,000 t): with MCT1cm ~540 t*m and the water's centre ~110 m forward of the
+  // centre of flotation that is ~4 m of trim by the head (~0.9 deg). The 9 deg port list reported before
+  // counterflooding was largely taken out; a small residual list is shown. Fuel oil trails astern.
+  may24after: {name:'24 мая · после боя',caption:['24 мая 1941 · 08:00','После боя · дифферент на нос, за кормой нефтяной след'],
+    year:1941,latitude:62.64,longitude:-33.1,timezone:2,dayOfYear:144,hours:8,weather:'denmark',
+    windDir:Math.PI, swellDir:3*Math.PI/4, heading:Math.PI-220*Math.PI/180,speedKnots:27,
+    listDegrees:2,trimMetres:4,motion:'straight',formationSpacing:2500,oilSlick:true},
+  yamato45: {name:'7 апреля · Ямато перед атаками',caption:['7 апреля 1945 · 12:20 JST','Операция Ten-Go · до первого массированного налёта'],
+    year:1945,latitude:30.75,longitude:128.45,timezone:9,dayOfYear:97,hours:12+20/60,weather:'tengo',
+    windDir:0,swellDir:0,heading:Math.PI-205*Math.PI/180,speedKnots:22,
+    listDegrees:0,trimMetres:0,motion:'zigzag'},
+  bismarckLast:{name:'27 мая · Бисмарк перед гибелью',vessel:'bismarck',region:'atlantic',damage:'bismarckLast',
+    caption:['27 мая 1941 · около 10:36','Последние минуты · условный срез повреждений · без огня, дыма и людей'],
+    year:1941,latitude:48.15,longitude:-16.12,timezone:2,dayOfYear:147,hours:10+36/60,
+    weather:'atlanticGale',windDir:50*Math.PI/180,swellDir:Math.PI/4,heading:Math.PI-8*Math.PI/180,
+    speedKnots:0,listDegrees:20,trimMetres:-2,immersionMetres:2.1,motion:'disabled'},
+  yamatoLast:{name:'7 апреля · Ямато перед гибелью',vessel:'yamato',region:'eastChina',damage:'yamatoLast',
+    caption:['7 апреля 1945 · около 14:20 JST','Перед опрокидыванием · условный срез повреждений · без огня, дыма и людей'],
+    year:1945,latitude:30+22/60,longitude:128+4/60,timezone:9,dayOfYear:97,hours:14+20/60,
+    weather:'tengo',windDir:0,swellDir:0,heading:Math.PI-205*Math.PI/180,
+    speedKnots:0,listDegrees:35,trimMetres:0,immersionMetres:1.6,motion:'disabled'},
+};
+
+export const TIMES = {
+  dawn: 5.3, morning: 8.0, noon: 12.5, afternoon: 15.5, golden: 18.4, sunset: 19.6, dusk: 20.6, night: 23.5,
+};
+
+export function sunDirection(hours, dayOfYear, latDeg, longitude = null, timezone = 0) {
+  const lat = THREE.MathUtils.degToRad(latDeg);
+  // NOAA fractional-year approximation; free mode retains apparent solar clock presets.
+  const g = 2 * Math.PI / 365 * (dayOfYear - 1 + (hours - timezone - 12) / 24);
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
+    - 0.006758 * Math.cos(2*g) + 0.000907 * Math.sin(2*g) - 0.002697 * Math.cos(3*g) + 0.00148 * Math.sin(3*g);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2*g) - 0.040849 * Math.sin(2*g));
+  const solarHours = longitude === null ? hours : hours + (eq + 4 * longitude - 60 * timezone) / 60;
+  const H = THREE.MathUtils.degToRad(15 * (solarHours - 12));
+  const sinE = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(H);
+  const e = Math.asin(THREE.MathUtils.clamp(sinE, -1, 1));
+  const A = Math.atan2(-Math.sin(H), Math.tan(decl) * Math.cos(lat) - Math.sin(lat) * Math.cos(H));
+  // north = -Z, east = +X
+  return new THREE.Vector3(Math.cos(e) * Math.sin(A), Math.sin(e), -Math.cos(e) * Math.cos(A));
+}
+
+// Solve named moments using the SAME solar model as the renderer. Clock hours alone
+// cannot describe sunset across seasons, longitudes and civil time zones.
+export function solarPresetHour(key, env) {
+  const wrap = h => (h % 24 + 24) % 24;
+  const altitude = h => sunDirection(wrap(h), env.dayOfYear, env.latitude, env.longitude, env.timezone).y;
+  let noon = 0;
+  for (let h = 0; h < 24; h += .1) if (altitude(h) > altitude(noon)) noon = h;
+  let lo = noon - .15, hi = noon + .15;
+  for (let i = 0; i < 35; i++) {
+    const a = lo + (hi-lo)/3, b = hi - (hi-lo)/3;
+    if (altitude(a) < altitude(b)) lo = a; else hi = b;
+  }
+  noon = (lo+hi)/2;
+  const event = (degrees, rising) => {
+    const target = Math.sin(degrees * Math.PI/180);
+    let a = rising ? noon-12 : noon, b = rising ? noon : noon+12;
+    // Polar day/night: select the closest available altitude, never invent a sun below the horizon.
+    if (target <= Math.min(altitude(a),altitude(b))) return rising ? a : b;
+    if (target >= Math.max(altitude(a),altitude(b))) return noon;
+    for (let i=0;i<40;i++) {
+      const m=(a+b)/2;
+      if ((altitude(m)<target) === rising) a=m; else b=m;
+    }
+    return (a+b)/2;
+  };
+  const hours = {
+    dawn: () => event(-4,true), morning: () => (event(-.833,true)+noon)/2,
+    noon: () => noon, afternoon: () => (noon+event(-.833,false))/2,
+    golden: () => event(4,false), sunset: () => event(-.833,false),
+    dusk: () => event(-6,false), night: () => noon+12,
+  };
+  return wrap(hours[key]?.() ?? TIMES[key] ?? noon);
+}
+
+export class Environment {
+  constructor() {
+    this.latitude = 52;          // North Atlantic, west of the Channel approaches
+    this.dayOfYear = 146;        // 26 May
+    this.hours = 17.5;
+    this.timeMode = 'fixed';     // fixed | realtime | cycle
+    this.cycleMinutes = 30;      // real minutes per full day in cycle mode
+    this.weatherKey = 'fair';
+    this.weatherAuto = false;
+    this.weatherTimer = 0;
+    this.cur = { ...WEATHER.fair };
+    this.target = { ...WEATHER.fair };
+    this.transition = 240;       // gradual fronts; no instant jump from fair to storm
+    this.windDir = 0.6;          // radians (direction the wind blows towards, xz angle)
+    this.windOffset = new THREE.Vector2();
+    this.sunDir = new THREE.Vector3();
+    this.moonDir = new THREE.Vector3();
+    this.moonPhase = 0.45;
+    this.lightning = { t: -1, pos: new THREE.Vector3(), intensity: 0, next: 6 };
+    this.windOverride = null;
+    this.clockRate = 1;
+    this.weatherRate = 1;
+    this.elapsed = 0;
+    this.gust = 1;
+    this.rain = this.cur.rain;
+    this.weatherElapsed = 0;
+    this.waveWind = this.cur.wind;
+    this.waveSwell = this.cur.swell;
+    this.waveFetch = this.cur.fetchKm*1000;
+    this.cloudCoverage = this.cur.coverage;
+    this.cloudDensity = this.cur.density;
+    this.visibilityMetres = this.cur.visibilityKm * 1000;
+    this.rainMmHour = 0;
+    this.activeScenario = null;
+    this.year=2026;this.manualWeather=false;this.controls={};
+  }
+
+  setWeather(key, instant = false, manual = false) {
+    if (!WEATHER[key]) return;
+    this.weatherKey = key;
+    this.target = { ...WEATHER[key] };
+    this.manualWeather=manual;
+    if (instant) {
+      const sea=[this.waveWind,this.waveSwell,this.waveFetch];
+      this.cur = { ...WEATHER[key] };
+      this.waveWind = this.seaWind; this.waveSwell = this.cur.swell;
+      this.waveFetch = this.cur.fetchKm*1000;
+      this.rain=this.cur.rain;this.cloudCoverage=this.cur.coverage;this.cloudDensity=this.cur.density;
+      if(manual&&sea.every(Number.isFinite))[this.waveWind,this.waveSwell,this.waveFetch]=sea;
+    }
+    this.weatherTimer = 2700 + Math.random()*4500;
+  }
+
+  setTimePreset(key) {
+    if (key === 'realtime') { this.timeMode = 'realtime'; return; }
+    if (key === 'cycle') { this.timeMode = 'cycle'; return; }
+    if (TIMES[key] !== undefined) { this.timeMode = 'fixed'; this.hours = solarPresetHour(key, this); }
+  }
+
+  get seaWind() { return this.windOverride ?? this.cur.wind; }
+  get wind() { return this.seaWind * this.gust; }
+
+  applyScenario(sc) {
+    if (this.activeScenario === sc) return;
+    this.activeScenario = sc;
+    if (sc) {
+      this.latitude = sc.latitude;
+      this.year=sc.year;
+      this.longitude = sc.longitude; this.timezone = sc.timezone;
+      this.dayOfYear = sc.dayOfYear;
+      this.timeMode = 'fixed';
+      this.hours = sc.hours;
+      this.windDir = sc.windDir;
+      this.weatherAuto = false;
+      this.windOverride = null;
+      this.setWeather(sc.weather, true);
+    }
+  }
+
+  update(dt) {
+    this.elapsed += dt;
+    if (this.timeMode === 'realtime') {
+      const d = new Date();
+      this.hours = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+      const start = new Date(d.getFullYear(), 0, 0);
+      this.dayOfYear = Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/86400000);
+      this.year=d.getFullYear();
+    } else if (this.timeMode === 'cycle') {
+      const next=this.hours+dt*24/(this.cycleMinutes*60);
+      this.advanceDays(Math.floor(next/24));this.hours=next%24;
+    } else if (this.timeMode === 'flow') {
+      const hours = this.hours + dt * this.clockRate / 3600;
+      this.advanceDays(Math.floor(hours/24));
+      this.hours = hours % 24;
+    }
+    // weather blend
+    const weatherDt = dt * this.weatherRate;
+    this.weatherElapsed += weatherDt;
+    const k = this.manualWeather&&this.transition<=0?1:1 - Math.exp(-weatherDt / (this.manualWeather?Math.max(.1,this.transition):240));
+    for (const key of Object.keys(this.target)) {
+      if (typeof this.target[key] === 'number') this.cur[key] += (this.target[key] - this.cur[key]) * k;
+    }
+    if (this.weatherAuto) {
+      this.weatherTimer -= weatherDt;
+      if (this.weatherTimer <= 0) {
+        this.weatherTimer = 2700 + Math.random() * 4500;
+        const neighbours = { clear: ['fair'], fair: ['clear', 'cloudy'], cloudy: ['fair', 'overcast'], overcast: ['cloudy', 'rain', 'fog'], rain: ['overcast', 'gale'], gale: ['rain', 'storm'], storm: ['gale', 'rain'], fog: ['overcast', 'fair'] };
+        const n = neighbours[this.weatherKey] || ['fair'];
+        this.setWeather(n[Math.floor(Math.random() * n.length)]);
+      }
+    }
+    // Fronts and rain bands evolve over minutes; short gusts only affect air and small surface detail.
+    const t = this.elapsed;
+    const bandNoise = .7*weatherNoise(this.weatherElapsed/260,4) + .3*weatherNoise(this.weatherElapsed/83,9);
+    const band = THREE.MathUtils.smoothstep(bandNoise,.28,.76);
+    const continuous = THREE.MathUtils.smoothstep(this.cur.rain,.4,.8);
+    const precipitation = THREE.MathUtils.lerp(band,.45+.55*band,continuous)
+      * THREE.MathUtils.smoothstep(this.cur.coverage,.62,.88);
+    // A manual rain selection is a local condition, not a chance of a later squall.
+    if(!this.activeScenario){
+      if(this.controls.coverage>=0)this.cur.coverage=this.controls.coverage;
+      if(this.controls.cloudBase>0)this.cur.base=this.controls.cloudBase;
+    }
+    this.rain = this.cur.rain * (this.manualWeather?Math.max(.65,precipitation):precipitation);
+    if(!this.activeScenario&&this.controls.rain>=0)this.rain=this.controls.rain;
+    this.rainMmHour = this.rain * 12; // estimated intensity scale for particles/audio, not historical rainfall
+    this.gust = 1 + .045*(Math.sin(t*.23)+.55*Math.sin(t*.071+2.1)) + this.cur.rain*.22*band;
+    this.cloudCoverage = THREE.MathUtils.clamp(this.cur.coverage + this.cur.rain*.035*(band-.5),0,1);
+    this.cloudDensity = this.cur.density * (1+this.cur.rain*.12*band);
+    if(!this.activeScenario&&this.controls.rain>0&&this.controls.coverage<0){this.cloudCoverage=Math.max(this.cloudCoverage,.65+.3*this.rain);this.cloudDensity=Math.max(this.cloudDensity,1.1);}
+    this.visibilityMetres = 1000 / THREE.MathUtils.lerp(1/this.cur.visibilityKm,1/this.cur.rainVisibilityKm,precipitation);
+    if(!this.activeScenario&&this.controls.visibility>0)this.visibilityMetres=this.controls.visibility*1000;
+    else if(!this.activeScenario&&this.controls.rain>0)this.visibilityMetres=Math.min(this.visibilityMetres,1000/THREE.MathUtils.lerp(1/25,1/5,this.rain));
+    // Sea-state memory: growing wind waves take time; an existing swell decays still more slowly.
+    this.waveWind += (this.seaWind-this.waveWind)*(1-Math.exp(-weatherDt/(this.seaWind>this.waveWind?900:1800)));
+    this.waveSwell += (this.cur.swell-this.waveSwell)*(1-Math.exp(-weatherDt/2400));
+    this.waveFetch += (this.cur.fetchKm*1000-this.waveFetch)*(1-Math.exp(-weatherDt/1800));
+    if(!this.activeScenario&&this.controls.swell>=0)this.waveSwell=this.controls.swell;
+    if(!this.activeScenario&&this.controls.seaWind>=0)this.waveWind=this.controls.seaWind;
+    // wind drives cloud drift
+    const ws = this.wind;
+    this.windOffset.x -= Math.cos(this.windDir) * ws * dt * 1.6;
+    this.windOffset.y -= Math.sin(this.windDir) * ws * dt * 1.6;
+
+    this.sunDir.copy(sunDirection(this.hours, this.dayOfYear, this.latitude, this.longitude, this.timezone));
+    // optional fixed sun for a scene whose clock cannot be reconciled (none at present)
+    if(this.activeScenario?.sunAltitude!==undefined){
+      const e=THREE.MathUtils.degToRad(this.activeScenario.sunAltitude),a=THREE.MathUtils.degToRad(this.activeScenario.sunAzimuth);
+      this.sunDir.set(Math.cos(e)*Math.sin(a),Math.sin(e),-Math.cos(e)*Math.cos(a));
+    }
+    const moon=moonAt(this.year,this.dayOfYear,this.hours,this.timezone??0,this.latitude,this.longitude??0);
+    this.moonDir.copy(moon.direction);this.moonPhase=moon.phase;this.moonIllumination=moon.illumination;
+
+    // lightning
+    const L = this.lightning;
+    L.intensity = 0;
+    if (this.cur.lightning > 0.3) {
+      L.next -= dt;
+      if (L.next <= 0) {
+        L.t = 0;
+        L.next = 4 + Math.random() * 14;
+        const a = Math.random() * Math.PI * 2, r = 2500 + Math.random() * 9000;
+        L.pos.set(Math.cos(a) * r, 900 + Math.random() * 1500, Math.sin(a) * r);
+        L.strikes = 1 + Math.floor(Math.random() * 3);
+        L.bolt = Math.random() < 0.55;
+        L.seed = Math.random() * 1000;
+      }
+      if (L.t >= 0) {
+        L.t += dt;
+        const f = (t) => Math.exp(-((L.t - t) ** 2) / 0.0012);
+        let v = 0;
+        for (let i = 0; i < L.strikes; i++) v += f(0.05 + i * 0.13) * (1 - i * 0.2);
+        v += Math.exp(-L.t * 6) * 0.3;
+        L.intensity = v * this.cur.lightning;
+        if (L.t > 1.2) L.t = -1;
+      }
+    }
+  }
+
+  advanceDays(n){
+    this.dayOfYear+=n;
+    const days=y=>y%4===0&&(y%100!==0||y%400===0)?366:365;
+    while(this.dayOfYear>days(this.year)){this.dayOfYear-=days(this.year);this.year++;}
+  }
+}

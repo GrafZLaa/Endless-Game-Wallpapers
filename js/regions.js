@@ -1,0 +1,50 @@
+// Sea regions and their water. The colour of open-ocean (Case 1) water follows from its chlorophyll content:
+// absorption of pure water (Pope & Fry 1997), of phytoplankton (Bricaud et al. 1998) and of dissolved and
+// detrital matter (Morel 2009), backscattering by water (Morel 1974) and by particles (Morel & Maritorena 2001).
+// Chlorophyll values are seasonal estimates for the places and dates, not measurements of 1941/1945:
+//  - North Atlantic west of the Channel approaches (PAP observatory, 49°N 16.5°W, ~100 km from Bismarck's wreck):
+//    satellite surface chlorophyll peaks ~0.55 mg/m3 around 30 April and falls to ~0.15 by 1 June -> 0.3 late May;
+//  - Irminger Sea / Denmark Strait in late May: the high-latitude spring bloom -> ~0.8;
+//  - Yamato's grave (30°22'N 128°04'E) lies at the East China Sea shelf break on the edge of the Kuroshio,
+//    oligotrophic "black current" water of deep indigo colour -> ~0.15 in April;
+//  - Pacific off Japan in the Kuroshio proper -> ~0.1.
+const NM = [620, 540, 460];                      // effective wavelengths of the R, G, B channels
+const A_WATER = [0.2755, 0.0558, 0.00916];       // m^-1, Pope & Fry 1997
+const B_WATER = NM.map((l) => 0.00288 * (l / 500) ** -4.32);   // m^-1, molecular scattering (Morel 1974)
+const APH = [[0.0123, 0.88], [0.0163, 0.82], [0.0590, 0.74]];    // aph = A C^E (Bricaud et al. 1998)
+
+export function waterOptics(chl) {
+  const C = Math.max(0.02, chl), lg = Math.log10(C);
+  const a = [], bb = [], b = [], R = [];
+  for (let i = 0; i < 3; i++) {
+    const l = NM[i];
+    const aph = APH[i][0] * C ** APH[i][1];
+    const adg = 0.032 * C ** 0.63 * Math.exp(-0.018 * (l - 440));
+    const v = C < 2 ? 0.5 * (lg - 0.3) : 0;
+    const bbp = 0.416 * C ** 0.766 * (0.002 + 0.01 * (0.5 - 0.25 * lg) * (l / 550) ** v);
+    a[i] = A_WATER[i] + aph + adg;
+    bb[i] = 0.5 * B_WATER[i] + bbp;
+    b[i] = B_WATER[i] + 0.416 * C ** 0.766 * (550 / l);
+    // irradiance reflectance just below the surface (Gordon et al. 1988)
+    R[i] = 0.33 * bb[i] / (a[i] + bb[i]);
+  }
+  // radiance leaving the water per unit downwelling irradiance x pi: transmission through the surface (t/n^2
+  // ~ 0.54) and the ocean's Q factor (~4 rather than pi); the shader divides by pi itself
+  const color = R.map((r) => r * 0.54 * Math.PI / 4);
+  const diffuse = a.map((x, i) => (x + bb[i]) / 0.85);                 // Kd, m^-1
+  const c = a.map((x, i) => x + b[i]);                                  // beam attenuation, m^-1
+  const visibility = 4.8 / c[1];                                        // horizontal sighting range, m
+  // light that crosses a thin wave crest: scattered in the water and attenuated over ~1.5 m, the water's own hue
+  const sss = bb.map((x, i) => x * Math.exp(-a[i] * 1.5));
+  const sssMax = Math.max(...sss);
+  return { chl: C, color, diffuse, attenuation: c.map((x) => x * visibility / 22), visibility, sss: sss.map((x) => x / sssMax * 0.11) };
+}
+
+const region = (r) => ({ ...r, ...waterOptics(r.chl) });
+export const REGIONS = {
+  atlantic: region({ name: 'Северная Атлантика', latitude: 48.17, longitude: -16.12, timezone: 0, temperature: 11, chl: 0.3 }),
+  denmark: region({ name: 'Датский пролив · море Ирмингера', latitude: 63.5, longitude: -32.5, timezone: -2, temperature: 5, chl: 0.8 }),
+  eastChina: region({ name: 'Восточно-Китайское море · Куросио', latitude: 30.37, longitude: 128.07, timezone: 9, temperature: 20, chl: 0.15 }),
+  pacific: region({ name: 'Тихий океан · Япония', latitude: 30, longitude: 142, timezone: 9, temperature: 22, chl: 0.1 }),
+};
+export function regionFor(settings) { return settings.region === 'auto' ? (['yamato','satsuma'].includes(settings.vessel) ? 'eastChina' : 'atlantic') : settings.region in REGIONS ? settings.region : 'atlantic'; }

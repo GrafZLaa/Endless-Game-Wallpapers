@@ -1,0 +1,360 @@
+{
+ "af5ae03d-5470-4491-aad4-01cd1bcd8511": {
+  "map": "turret_sockellafette30_c30_c_camo_hellgrau_50.jpg",
+  "spec": "turret_sockellafette30_c30_n_s.jpg",
+  "normal": "turret_sockellafette30_c30_n.jpg",
+  "ao": "turret_sockellafette30_c30_ao.jpg"
+ },
+ "b0d50b70-7812-4991-88d9-b698c4fe60c5": {
+  "map": "net_e_c.jpg",
+  "spec": "net_e_n_s.jpg",
+  "normal": "net_e_n.jpg",
+  "ao": "net_e_ao.jpg",
+  "alpha": "net_e_c_a.png"
+ },
+ "c1132345-17a1-40d1-af51-beac69650b78": {
+  "map": "mg_c38_c_camo_hellgrau_50.jpg",
+  "spec": "mg_c38_n_s.jpg",
+  "normal": "mg_c38_n.jpg",
+  "ao": "mg_c38_ao.jpg"
+ },
+ "1912ebb1-d624-4119-b3d6-6f5adf0f0b90": {
+  "map": "sight_navy_01_c.jpg",
+  "spec": "sight_navy_01_n_s.jpg",
+  "normal": "sight_navy_01_n_n.jpg",
+  "ao": "sight_navy_01_n_ao.jpg",
+  "alpha": "sight_navy_01_c_a.png"
+ },
+ "d19e8446-3d0d-4632-ae5b-b91637b8b083": {
+  "map": "turret_vierlingslafette_c38_c_camo_hellgrau_50.jpg",
+  "spec": "turret_vierlingslafette_c38_n_s.jpg",
+  "normal": "turret_vierlingslafette_c38_n.jpg",
+  "ao": "turret_vierlingslafette_c38_ao.jpg"
+ },
+ "327e610c-3be0-4cb0-ab3e-7fea67fa3c1c": {
+  "map": "turret_vierlingslafette_c38_c_camo_hellgrau_50.jpg",
+  "spec": "turret_vierlingslafette_c38_n_s.jpg",
+  "normal": "turret_vierlingslafette_c38_n.jpg",
+  "ao": "turret_vierlingslafette_c38_ao.jpg"
+ },
+ "6a79c697-5d4a-4527-bafe-4c5d41423111": {
+  "map": "mg_c38_c_camo_hellgrau_50.jpg",
+  "spec": "mg_c38_n_s.jpg",
+  "normal": "mg_c38_n.jpg",
+  "ao": "mg_c38_ao.jpg"
+ },
+ "684fb8e2-488c-4b1a-bb92-35c3f66cfa4c": {
+  "map": "turret_skc30_lc30_c_camo_hellgrau_50.jpg",
+  "spec": "turret_skc30_lc30_n_s.jpg",
+  "normal": "turret_skc30_lc30_n.jpg",
+  "ao": "turret_skc30_lc30_ao.jpg"
+ },
+ "289e1eb8-4b7b-4bc3-a342-d26ed8c0e624": {
+  "map": "gun_37mm_skc30_c_camo_hellgrau_50.jpg",
+  "spec": "gun_37mm_skc30_n_s.jpg",
+  "normal": "gun_37mm_skc30_n.jpg",
+  "ao": "gun_37mm_skc30_ao.jpg"
+ },
+ "601b56b3-0efa-4fa9-87f4-19c610a95621": {
+  "map": "rifled_barrel_a_c.jpg",
+  "spec": "rifled_barrel_a_n_s.jpg",
+  "normal": "rifled_barrel_a_n_n.jpg",
+  "ao": "rifled_barrel_a_n_ao.jpg"
+ },
+ "fca57e76-6e57-4e88-95b2-dd14c472f14d": {
+  "map": "turret_105mm_l65_skc33na_lc37_c_camo_hellgrau_50.jpg",
+  "spec": "turret_105mm_l65_skc33na_lc37_n_s.jpg",
+  "normal": "turret_105mm_l65_skc33na_lc37_n.jpg",
+  "ao": "turret_105mm_l65_skc33na_lc37_ao.jpg"
+ },
+ "98c71729-9c11-4704-8a39-01a6b01014a7": {
+  "map": "rifled_barrel_c_c.jpg",
+  "spec": "rifled_barrel_c_n_s.jpg",
+  "normal": "rifled_barrel_c_n_n.jpg",
+  "ao": "rifled_barrel_c_n_ao.jpg"
+ },
+ "56c1d944-2046-4276-a501-eb715c0435eb": {
+  "map": "hull_c.jpg",
+  "skin": true,
+  "spec": "battleship_bismarck_n_s.jpg",
+  "normal": "battleship_bismarck_n.jpg",
+  "ao": "battleship_bismarck_ao.jpg"
+ },
+ "5c55f208-4ebd-44a7-bc81-a2c1db524402": {
+  "map": "airplane_ger_ar196_c_camo_dunkelgrau_51.jpg",
+  "spec": "airplane_ger_ar196_n_s.jpg",
+  "normal": "airplane_ger_ar196_n.jpg",
+  "ao": "airplane_ger_ar196_ao.jpg"
+ },
+ "2d76ed3f-c046-46eb-99b5-1dc2ee134f7a": {
+  "map": "airplane_ger_ar196_c_camo_inside_white.jpg",
+  "spec": "airplane_ger_ar196_n_s.jpg",
+  "normal": "airplane_ger_ar196_n.jpg",
+  "ao": "airplane_ger_ar196_ao.jpg"
+ },
+ "04603ce5-86c1-4d95-9d34-93b26149a2db": {
+  "map": "airplane_ger_ar196_c_camo_hellgrau_50.jpg",
+  "spec": "airplane_ger_ar196_n_s.jpg",
+  "normal": "airplane_ger_ar196_n.jpg",
+  "ao": "airplane_ger_ar196_ao.jpg"
+ },
+ "bd6f1aa9-c180-4716-b05f-7bccb951c116": {
+  "map": "sight_navy_02_c.jpg",
+  "spec": "sight_navy_02_n_s.jpg",
+  "normal": "sight_navy_02_n.jpg",
+  "ao": "_white_ao.jpg",
+  "alpha": "sight_navy_02_c_a.png"
+ },
+ "065a7ab7-ff03-47f1-b5ed-443ee199d44b": {
+  "map": "airplane_ger_ar196_c.jpg",
+  "spec": "airplane_ger_ar196_n_s.jpg",
+  "normal": "airplane_ger_ar196_n.jpg",
+  "alpha": "airplane_ger_ar196_c_a.png"
+ },
+ "bd13e366-b7da-40aa-9edd-5864d22f8c1d": {
+  "map": "turret_150_c.jpg",
+  "skin": true,
+  "spec": "turret_150mm_l55_skc28_lc34_n_s.jpg",
+  "normal": "turret_150mm_l55_skc28_lc34_n.jpg",
+  "ao": "turret_150mm_l55_skc28_lc34_ao.jpg"
+ },
+ "44d30a68-fff7-48ad-ba8f-2ae8da64733a": {
+  "map": "hull_c.jpg",
+  "skin": true,
+  "spec": "battleship_bismarck_n_s.jpg",
+  "normal": "battleship_bismarck_n.jpg",
+  "ao": "battleship_bismarck_ao.jpg"
+ },
+ "57d0913b-6ac8-4ff6-a350-258f1223a743": {
+  "map": "hull_c.jpg",
+  "skin": true,
+  "spec": "battleship_bismarck_n_s.jpg",
+  "normal": "battleship_bismarck_n.jpg",
+  "ao": "battleship_bismarck_ao.jpg"
+ },
+ "a025d05d-8f43-4a4d-bd32-9f00af9f76ec": {
+  "map": "hull_c.jpg",
+  "skin": true,
+  "spec": "battleship_bismarck_n_s.jpg",
+  "normal": "battleship_bismarck_n.jpg",
+  "ao": "battleship_bismarck_ao.jpg"
+ },
+ "738b699e-d197-42b3-803f-125eb0f3afd5": {
+  "map": "hull_c.jpg",
+  "skin": true,
+  "spec": "battleship_bismarck_n_s.jpg",
+  "normal": "battleship_bismarck_n.jpg",
+  "ao": "battleship_bismarck_ao.jpg"
+ },
+ "f12c00ac-26a6-4798-9377-5763c0b2a5ed": {
+  "map": "rope_c.jpg",
+  "alpha": "rope_c_a.png"
+ },
+ "d90ba17d-333f-43ae-871c-8423f5597e1b": {
+  "map": "porthole_glass_c.jpg",
+  "spec": "porthole_glass_n_s.jpg",
+  "normal": "porthole_glass_n.jpg",
+  "alpha": "porthole_glass_c_a.png"
+ },
+ "e8bd6c15-4aec-4ef9-964e-3de040abf100": {
+  "map": "turret_380_c.jpg",
+  "skin": true,
+  "spec": "turret_380mm_l48_n_s.jpg",
+  "normal": "turret_380mm_l48_n.jpg",
+  "ao": "turret_380mm_l48_ao.jpg"
+ },
+ "37d74be2-bd8f-4f38-be00-763a603a8620": {
+  "map": "net_d_c.jpg",
+  "spec": "net_d_n_s.jpg",
+  "normal": "net_d_n.jpg",
+  "ao": "net_d_ao.jpg",
+  "alpha": "net_d_c_a.png"
+ },
+ "57e24406-991e-4db9-bbc2-320fb15ca508": {
+  "map": "hull_c.jpg",
+  "skin": true,
+  "spec": "battleship_bismarck_n_s.jpg",
+  "normal": "battleship_bismarck_n.jpg",
+  "ao": "battleship_bismarck_ao.jpg"
+ },
+ "08a848e4-0029-46a0-8a4f-1ab79a9bd397": {
+  "map": "lifeboat_ger_11_5m_motorboat_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_11_5m_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_11_5m_motorboat_n.jpg",
+  "ao": "lifeboat_ger_11_5m_motorboat_ao.jpg"
+ },
+ "28008d18-9fd9-4c0c-b1db-1dc7a2826beb": {
+  "map": "lifeboat_ger_11_5m_motorboat_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_11_5m_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_11_5m_motorboat_n.jpg",
+  "ao": "lifeboat_ger_11_5m_motorboat_ao.jpg"
+ },
+ "996e0b58-63b6-4179-a051-3be0d596cd74": {
+  "map": "headlight_glass_c.jpg",
+  "spec": "headlight_glass_n_s.jpg",
+  "normal": "headlight_glass_n_n.jpg",
+  "ao": "headlight_glass_n_ao.jpg"
+ },
+ "e188b49e-552b-4d38-ba0c-50c9ed4c4cfc": {
+  "map": "lifeboat_ger_motorboat_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_motorboat_n.jpg",
+  "ao": "lifeboat_ger_motorboat_ao.jpg"
+ },
+ "8c88249f-899c-46de-b726-2bbaa0290c1e": {
+  "map": "lifeboat_ger_motorboat_c_camo_deckbasaltgrau.jpg",
+  "spec": "lifeboat_ger_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_motorboat_n.jpg",
+  "ao": "lifeboat_ger_motorboat_ao.jpg"
+ },
+ "dab41213-3f47-421b-943e-2fb11cd40736": {
+  "map": "lifeboat_ger_motorboat_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_motorboat_n.jpg",
+  "ao": "lifeboat_ger_motorboat_ao.jpg"
+ },
+ "96b0d4f5-1e43-499e-ba77-c254a9641449": {
+  "map": "net_f_c.jpg",
+  "spec": "net_f_n_s.jpg",
+  "normal": "net_f_n.jpg",
+  "ao": "net_f_ao.jpg",
+  "alpha": "net_f_c_a.png"
+ },
+ "e1e23316-3a38-408d-a1dd-1de8d0a3d77c": {
+  "map": "lifeboat_ger_8m_motorbarkasse_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_8m_motorbarkasse_n_s.jpg",
+  "normal": "lifeboat_ger_8m_motorbarkasse_n.jpg",
+  "ao": "lifeboat_ger_8m_motorbarkasse_ao.jpg"
+ },
+ "160ef305-da43-4f28-a7bb-75255244fee3": {
+  "map": "lifeboat_ger_8m_motorbarkasse_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_8m_motorbarkasse_n_s.jpg",
+  "normal": "lifeboat_ger_8m_motorbarkasse_n.jpg",
+  "ao": "lifeboat_ger_8m_motorbarkasse_ao.jpg"
+ },
+ "925be152-536f-4d3f-9238-28a476d58d52": {
+  "map": "lifeboat_ger_8m_motorbarkasse_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_8m_motorbarkasse_n_s.jpg",
+  "normal": "lifeboat_ger_8m_motorbarkasse_n.jpg",
+  "ao": "lifeboat_ger_8m_motorbarkasse_ao.jpg"
+ },
+ "b759dadf-f659-4111-9213-036e5f7ff680": {
+  "map": "lifeboat_ger_8m_motorbarkasse_c_camo_rot_5.jpg",
+  "spec": "lifeboat_ger_8m_motorbarkasse_n_s.jpg",
+  "normal": "lifeboat_ger_8m_motorbarkasse_n.jpg",
+  "ao": "lifeboat_ger_8m_motorbarkasse_ao.jpg"
+ },
+ "bba89284-95ad-4fc3-9437-52a036a99711": {
+  "map": "lifeboat_ger_8m_motorbarkasse_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_8m_motorbarkasse_n_s.jpg",
+  "normal": "lifeboat_ger_8m_motorbarkasse_n.jpg",
+  "ao": "lifeboat_ger_8m_motorbarkasse_ao.jpg"
+ },
+ "782fd483-bb38-4a0f-8eb1-4ff077b54aa3": {
+  "map": "lifeboat_ger_6m_motordingi_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_6m_motordingi_n_s.jpg",
+  "normal": "lifeboat_ger_6m_motordingi_n.jpg",
+  "ao": "lifeboat_ger_6m_motordingi_ao.jpg"
+ },
+ "54c176ef-3487-45fa-a393-1364de7b82fe": {
+  "map": "lifeboat_ger_6m_motordingi_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_6m_motordingi_n_s.jpg",
+  "normal": "lifeboat_ger_6m_motordingi_n.jpg",
+  "ao": "lifeboat_ger_6m_motordingi_ao.jpg"
+ },
+ "0e6f8f08-29ad-4ff9-98ff-4456064b24f7": {
+  "map": "lifeboat_ger_6m_motordingi_c_camo_rot_5.jpg",
+  "spec": "lifeboat_ger_6m_motordingi_n_s.jpg",
+  "normal": "lifeboat_ger_6m_motordingi_n.jpg",
+  "ao": "lifeboat_ger_6m_motordingi_ao.jpg"
+ },
+ "c9e95bfa-f20f-4c21-85fa-a302cc01a4e9": {
+  "map": "lifeboat_ger_verkehrsboot_c_camo_rot_5.jpg",
+  "spec": "lifeboat_ger_verkehrsboot_n_s.jpg",
+  "normal": "lifeboat_ger_verkehrsboot_n.jpg",
+  "ao": "lifeboat_ger_verkehrsboot_ao.jpg"
+ },
+ "62ceb63a-c7b7-4803-8d7b-4c96b6ab037f": {
+  "map": "lifeboat_ger_verkehrsboot_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_verkehrsboot_n_s.jpg",
+  "normal": "lifeboat_ger_verkehrsboot_n.jpg",
+  "ao": "lifeboat_ger_verkehrsboot_ao.jpg"
+ },
+ "862e4265-71a0-4636-a40b-5d0d4129b77f": {
+  "map": "lifeboat_ger_verkehrsboot_c_camo_deckbasaltgrau.jpg",
+  "spec": "lifeboat_ger_verkehrsboot_n_s.jpg",
+  "normal": "lifeboat_ger_verkehrsboot_n.jpg",
+  "ao": "lifeboat_ger_verkehrsboot_ao.jpg"
+ },
+ "ae15f069-79aa-48ed-b76f-83ac2cf84500": {
+  "map": "lifeboat_ger_verkehrsboot_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_verkehrsboot_n_s.jpg",
+  "normal": "lifeboat_ger_verkehrsboot_n.jpg",
+  "ao": "lifeboat_ger_verkehrsboot_ao.jpg"
+ },
+ "2fec5757-b48c-4741-9f8a-b3828b9f469b": {
+  "map": "lifeboat_ger_verkehrsboot_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_verkehrsboot_n_s.jpg",
+  "normal": "lifeboat_ger_verkehrsboot_n.jpg",
+  "ao": "lifeboat_ger_verkehrsboot_ao.jpg"
+ },
+ "ad7a3458-926a-41a7-afe6-5dc6290fbd61": {
+  "map": "headlight_glass_c.jpg",
+  "spec": "headlight_glass_n_s.jpg",
+  "normal": "headlight_glass_n.jpg",
+  "alpha": "headlight_glass_c_a.png"
+ },
+ "3b9b7501-ccc4-43bf-9158-3d9fb9c6a03a": {
+  "map": "lifeboat_ger_a_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_a_n_s.jpg",
+  "normal": "lifeboat_ger_a_n.jpg",
+  "ao": "lifeboat_ger_a_ao.jpg"
+ },
+ "0bd9f90c-5800-47a5-8f5f-ad1e4e1c000c": {
+  "map": "flag_c.jpg",
+  "spec": "flag_n_s.jpg",
+  "normal": "flag_n_n.jpg",
+  "ao": "flag_n_ao.jpg",
+  "alpha": "flag_c_a.png"
+ },
+ "4cb2e06c-5266-409c-aa82-76424169f78f": {
+  "map": "hull_c.jpg",
+  "skin": true,
+  "spec": "battleship_bismarck_n_s.jpg",
+  "normal": "battleship_bismarck_n.jpg",
+  "ao": "battleship_bismarck_ao.jpg"
+ },
+ "b404616a-fe3a-46db-9b2d-c54e73fd6af6": {
+  "map": "turret_380_c.jpg",
+  "skin": true,
+  "spec": "turret_380mm_l48_n_s.jpg",
+  "normal": "turret_380mm_l48_n.jpg",
+  "ao": "turret_380mm_l48_ao.jpg"
+ },
+ "be938d83-21a9-4f34-9be3-8e90bcbee5ec": {
+  "map": "hull_c.jpg",
+  "skin": true,
+  "spec": "battleship_bismarck_n_s.jpg",
+  "normal": "battleship_bismarck_n.jpg",
+  "ao": "battleship_bismarck_ao.jpg"
+ },
+ "eacd17ce-c5a6-4b0c-8645-e52746aa2fb8": {
+  "map": "hull_c.jpg",
+  "skin": true,
+  "spec": "battleship_bismarck_n_s.jpg",
+  "normal": "battleship_bismarck_n.jpg",
+  "ao": "battleship_bismarck_ao.jpg"
+ },
+ "50b5d4ab-ec91-4f0e-b7dd-909ae7032192": {
+  "map": "mg_c30_c_camo_hellgrau_50.jpg",
+  "spec": "mg_c30_n_s.jpg",
+  "normal": "mg_c30_n.jpg",
+  "ao": "mg_c30_ao.jpg"
+ },
+ "47f3ee58-1711-4222-928a-aa9d4e9b112f": {
+  "map": "turret_105mm_l65_skc33_lc31_c_camo_hellgrau_50.jpg",
+  "spec": "turret_105mm_l65_skc33_lc31_n_s.jpg",
+  "normal": "turret_105mm_l65_skc33_lc31_n.jpg",
+  "ao": "turret_105mm_l65_skc33_lc31_ao.jpg"
+ }
+}

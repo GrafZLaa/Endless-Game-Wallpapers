@@ -1,0 +1,14 @@
+# only what the scene needs to run is published
+source_models/
+research/
+validation/
+backups/
+__pycache__/
+views.json
+*.cjs
+*.mjs
+*.py
+ASTRA_FINAL_BATTLE_PROMPT_RU.md
+FINAL_MOMENTS.html
+analyze-props.cjs
+debug.log

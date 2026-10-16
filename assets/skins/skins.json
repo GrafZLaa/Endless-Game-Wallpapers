@@ -1,0 +1,82 @@
+[
+ {
+  "id": "dogfights",
+  "name": "Dogfights: «Охота на Бисмарк»",
+  "note": "по документальному фильму (History Channel)",
+  "fictional": false,
+  "maps": {
+   "hull_c.jpg": "skins/dogfights/hull_c.jpg",
+   "turret_380_c.jpg": "skins/dogfights/turret_380_c.jpg",
+   "turret_150_c.jpg": "skins/dogfights/turret_150_c.jpg"
+  }
+ },
+ {
+  "id": "baltic",
+  "name": "Март–май 1941 · балтийские полосы",
+  "note": "Балтика, учения и выход 18–20 мая",
+  "fictional": false,
+  "maps": {
+   "hull_c.jpg": "skins/baltic/hull_c.jpg",
+   "turret_380_c.jpg": "skins/baltic/turret_380_c.jpg",
+   "turret_150_c.jpg": "skins/baltic/turret_150_c.jpg"
+  }
+ },
+ {
+  "id": "may21",
+  "name": "21 мая 1941 · полосы закрашены частично",
+  "note": "Гримстад-фьорд у Бергена",
+  "fictional": false,
+  "maps": {
+   "hull_c.jpg": "skins/may21/hull_c.jpg",
+   "turret_380_c.jpg": "skins/may21/turret_380_c.jpg",
+   "turret_150_c.jpg": "skins/may21/turret_150_c.jpg"
+  }
+ },
+ {
+  "id": "may24",
+  "name": "23–24 мая 1941 · Датский пролив",
+  "note": "бой с Худом и Принс оф Уэлс",
+  "fictional": false,
+  "maps": {
+   "hull_c.jpg": "skins/may24/hull_c.jpg",
+   "turret_380_c.jpg": "skins/may24/turret_380_c.jpg",
+   "turret_150_c.jpg": "skins/may24/turret_150_c.jpg"
+  }
+ },
+ {
+  "id": "may26",
+  "name": "26–27 мая 1941",
+  "note": "после попадания торпеды «Суордфиша»",
+  "fictional": false,
+  "maps": {
+   "hull_c.jpg": "skins/may26/hull_c.jpg",
+   "turret_380_c.jpg": "skins/may26/turret_380_c.jpg",
+   "turret_150_c.jpg": "skins/may26/turret_150_c.jpg"
+  }
+ },
+ {
+  "id": "may27",
+  "name": "27 мая 1941 · 09:15 (повреждения)",
+  "note": "через полчаса после начала последнего боя",
+  "fictional": false,
+  "maps": {
+   "hull_c.jpg": "skins/may27/hull_c.jpg",
+   "turret_380_c.jpg": "skins/may27/turret_380_c.jpg",
+   "turret_150_c.jpg": "skins/may27/turret_150_c.jpg"
+  },
+  "normal": {
+   "battleship_bismarck_n.jpg": "skins/may27/hull_n.jpg"
+  }
+ },
+ {
+  "id": "alta",
+  "name": "Альта 1944 · вымышленный",
+  "note": "Бисмарк погиб в 1941 г.; схема по Тирпицу",
+  "fictional": true,
+  "maps": {
+   "hull_c.jpg": "skins/alta/hull_c.jpg",
+   "turret_380_c.jpg": "skins/alta/turret_380_c.jpg",
+   "turret_150_c.jpg": "skins/alta/turret_150_c.jpg"
+  }
+ }
+]

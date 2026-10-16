@@ -1,0 +1,387 @@
+// Particle effects: funnel smoke, bow spray, rain, lightning bolts.
+import * as THREE from 'three';
+import { GLSL_COMMON } from './gpu.js';
+import { SKY_LOOKUP_GLSL } from './atmosphere.js';
+
+const FUNNEL = new THREE.Vector3(0, 26.6, 8.4);   // model space, under the funnel cap
+
+const P_VERT = /* glsl */`
+in vec3 iPos;
+in vec4 iData;   // x size, y rotation, z alpha, w atlas cell
+in vec3 iColor;  // albedo (lit) or emission (additive)
+out vec2 vUv;
+out vec3 vWorld;
+out vec4 vData;
+out vec3 vColor;
+out vec3 vRight;
+out vec3 vUp;
+void main() {
+  vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+  vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  float c = cos(iData.y), s = sin(iData.y);
+  vec2 q = vec2(c * position.x - s * position.y, s * position.x + c * position.y);
+  vec3 wp = iPos + (right * q.x + up * q.y) * iData.x;
+  vRight = right * c + up * s;
+  vUp = -right * s + up * c;
+  vUv = position.xy + 0.5;
+  vWorld = wp;
+  vData = iData;
+  vColor = iColor;
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+}
+`;
+
+const P_FRAG = /* glsl */`
+${GLSL_COMMON}
+${SKY_LOOKUP_GLSL}
+uniform sampler2D tSmoke;
+uniform sampler2D tCloudShadow;
+uniform vec4 uCloudShadowRect;
+uniform vec3 uKeyDir;
+uniform vec3 uKeyColor;
+uniform vec3 uAmbient;
+uniform float uAdditive;
+in vec2 vUv;
+in vec3 vWorld;
+in vec4 vData;
+in vec3 vColor;
+in vec3 vRight;
+in vec3 vUp;
+out vec4 fragColor;
+void main() {
+  float cell = vData.w;
+  vec2 uv = (vUv + vec2(mod(cell, 2.0), floor(cell / 2.0))) * 0.5;
+  vec4 t = texture(tSmoke, uv);
+  if (uAdditive > 0.5) {
+    float r = length(vUv - 0.5) * 2.0;
+    float glow = exp(-r * r * 3.5) * (0.6 + 0.4 * t.a);
+    fragColor = vec4(vColor * glow * vData.z, 0.0);
+    return;
+  }
+  float a = t.a * vData.z;
+  if (a < 0.004) discard;
+  vec3 V = normalize(cameraPosition - vWorld);
+  vec3 n = normalize(vRight * (t.r * 2.0 - 1.0) + vUp * (t.g * 2.0 - 1.0) + V * (t.b * 2.0 - 1.0));
+  float ndl = max(dot(n, uKeyDir) * 0.6 + 0.4, 0.0);
+  float fwd = hgPhase(dot(-V, uKeyDir), 0.45) * 4.0 * PI;
+  vec2 cuv = (vWorld.xz - uCloudShadowRect.xy) / uCloudShadowRect.zw;
+  float csh = (cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0) ? texture(tCloudShadow, cuv).r : 1.0;
+  vec3 lit = uKeyColor * csh * ndl * mix(1.0, fwd, 0.35 * (1.0 - a)) / PI + uAmbient * 1.5 / PI;
+  vec3 col = vColor * lit;
+  col = aerialPerspective(col, vWorld, cameraPosition);
+  fragColor = vec4(col * a, a);
+}
+`;
+
+class ParticleSystem {
+  constructor(max, material) {
+    this.max = max;
+    this.list = [];
+    const g = new THREE.InstancedBufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    this.aPos = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+    this.aData = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
+    this.aCol = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+    for (const a of [this.aPos, this.aData, this.aCol]) a.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('iPos', this.aPos);
+    g.setAttribute('iData', this.aData);
+    g.setAttribute('iColor', this.aCol);
+    g.instanceCount = 0;
+    this.mesh = new THREE.Mesh(g, material);
+    this.mesh.frustumCulled = false;
+  }
+  add(p) { if (this.list.length < this.max) this.list.push(p); }
+  shift(dx, dz) { for (const p of this.list) { p.pos.x -= dx; p.pos.z -= dz; } }
+  update(dt, wind, cam, sort) {
+    const alive = [];
+    for (const p of this.list) {
+      p.age += dt;
+      if (p.age >= p.life) continue;
+      const k = 1 - Math.exp(-dt / p.drag);
+      p.vel.x += (wind.x - p.vel.x) * k;
+      p.vel.z += (wind.z - p.vel.z) * k;
+      p.vel.y += (p.rise * Math.exp(-p.age / p.riseT) - p.vel.y) * k - p.gravity * dt;
+      if (p.turbulence) {
+        const phase = p.age * 0.8 + p.phase;
+        p.vel.x += Math.sin(phase + p.pos.y * 0.08) * p.turbulence * dt;
+        p.vel.z += Math.cos(phase * 0.73 + p.pos.y * 0.1) * p.turbulence * dt;
+      }
+      p.pos.addScaledVector(p.vel, dt);
+      if (p.floor !== undefined && p.pos.y < p.floor) { p.pos.y = p.floor; p.vel.y = 0; p.life = Math.min(p.life, p.age + 0.6); }
+      p.rot += p.spin * dt;
+      alive.push(p);
+    }
+    this.list = alive;
+    if (sort) {
+      for (const p of alive) p.d2 = p.pos.distanceToSquared(cam);
+      alive.sort((a, b) => b.d2 - a.d2);
+    }
+    const P = this.aPos.array, D = this.aData.array, C = this.aCol.array;
+    let i = 0;
+    for (const p of alive) {
+      const t = p.age / p.life;
+      const fadeIn = Math.min(1, p.age / p.fadeIn);
+      const fadeOut = 1 - Math.pow(t, p.fadePow);
+      P[i * 3] = p.pos.x; P[i * 3 + 1] = p.pos.y; P[i * 3 + 2] = p.pos.z;
+      const growth = p.gravity ? Math.sqrt(t) : (1 - Math.exp(-p.age / 10)) / (1 - Math.exp(-p.life / 10));
+      const size = p.size0 + (p.size1 - p.size0) * growth;
+      D[i * 4] = size;
+      D[i * 4 + 1] = p.rot;
+      // Dilution conserves projected smoke mass as each puff entrains air and expands.
+      const opticalDepth = p.alpha * (p.gravity ? 1 : Math.pow(p.size0 / size, 2));
+      D[i * 4 + 2] = (1-Math.exp(-opticalDepth)) * fadeIn * fadeOut;
+      D[i * 4 + 3] = p.cell;
+      const g = p.colorEnd ? t : 0;
+      C[i * 3] = p.color[0] + ((p.colorEnd?.[0] ?? 0) - p.color[0]) * g;
+      C[i * 3 + 1] = p.color[1] + ((p.colorEnd?.[1] ?? 0) - p.color[1]) * g;
+      C[i * 3 + 2] = p.color[2] + ((p.colorEnd?.[2] ?? 0) - p.color[2]) * g;
+      i++;
+    }
+    this.mesh.geometry.instanceCount = i;
+    this.aPos.needsUpdate = this.aData.needsUpdate = this.aCol.needsUpdate = true;
+  }
+}
+
+function particle(o) {
+  return {
+    pos: o.pos.clone(), vel: o.vel ? o.vel.clone() : new THREE.Vector3(), age: 0, life: o.life ?? 10,
+    size0: o.size0 ?? 5, size1: o.size1 ?? 20, rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * (o.spin ?? 0.2),
+    alpha: o.alpha ?? 1, fadeIn: o.fadeIn ?? 0.5, fadePow: o.fadePow ?? 2, cell: Math.floor(Math.random() * 4),
+    color: o.color ?? [0.3, 0.3, 0.3], colorEnd: o.colorEnd, drag: o.drag ?? 2, rise: o.rise ?? 0, riseT: o.riseT ?? 10,
+    gravity: o.gravity ?? 0, floor: o.floor,
+    turbulence: o.turbulence ?? 0, phase: Math.random() * Math.PI * 2,
+  };
+}
+
+// ---------------------------------------------------------------- rain
+const RAIN_VERT = /* glsl */`
+in vec3 iOff;
+uniform vec3 uCamPos;
+uniform vec3 uVel;
+uniform vec3 uViewVelocity;
+uniform vec3 uRainDrift;
+uniform float uTime;
+uniform float uBox;
+out float vA;
+out vec2 vUv;
+void main() {
+  vec3 p = iOff * uBox;
+  p += uRainDrift;
+  p = mod(p - uCamPos + uBox * 0.5, uBox) - uBox * 0.5 + uCamPos;
+  vec3 relativeVelocity = uVel-uViewVelocity;
+  vec3 dir = normalize(relativeVelocity);
+  vec3 toCam = normalize(cameraPosition - p);
+  vec3 side = normalize(cross(dir, toCam));
+  float len = length(relativeVelocity) * 0.016 * (0.6+0.4*iOff.z);
+  vec3 wp = p + dir * position.y * len + side * position.x * (0.004+0.006*iOff.z);
+  float d = length(cameraPosition - p);
+  vA = smoothstep(uBox * 0.5, uBox * 0.2, d) * smoothstep(0.5, 2.5, d) * step(0.0, p.y);
+  vUv = position.xy + 0.5;
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+}
+`;
+const RAIN_FRAG = /* glsl */`
+uniform vec3 uColor;
+uniform float uAlpha;
+in float vA;
+in vec2 vUv;
+out vec4 fragColor;
+void main() {
+  float a = vA * uAlpha * (1.0 - abs(vUv.x * 2.0 - 1.0)) * smoothstep(0.0, 0.3, vUv.y) * smoothstep(1.0, 0.7, vUv.y);
+  fragColor = vec4(uColor * a, a);
+}
+`;
+
+// ---------------------------------------------------------------- lightning bolt
+function makeBolt(seed) {
+  let s = seed;
+  const rnd = () => { s = (s * 16807) % 2147483647; return (s / 2147483647); };
+  const pts = [];
+  const segs = 48;
+  let x = 0, z = 0;
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    x += (rnd() - 0.5) * 70; z += (rnd() - 0.5) * 70;
+    pts.push(new THREE.Vector3(x, 1.0 - t, z));
+  }
+  return pts;
+}
+
+export class Effects {
+  constructor(app, tex) {
+    this.app = app;
+    this.group = new THREE.Group();
+    this.group.name = 'Effects';
+    const U = app.U;
+    const lightU = {
+      uKeyDir: app.oceanU.uKeyDir, uKeyColor: app.oceanU.uKeyColor, uAmbient: app.oceanU.uAmbient,
+    };
+    const mk = (additive) => new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3, vertexShader: P_VERT, fragmentShader: P_FRAG,
+      uniforms: { ...U, ...lightU, tSmoke: { value: tex.smoke }, uAdditive: { value: additive ? 1 : 0 } },
+      transparent: true, depthWrite: false,
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor, blendDst: additive ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor,
+    });
+    // a Ten-Go screen of eight escorts needs room for their plumes too
+    this.smoke = new ParticleSystem((app.fleet?.length ?? 1) > 2 ? 6500 : 1900, mk(false));
+    this.spray = new ParticleSystem(2500, mk(false));
+    this.smoke.mesh.renderOrder = 10;
+    this.spray.mesh.renderOrder = 11;
+    this.group.add(this.smoke.mesh, this.spray.mesh);
+
+    // rain
+    const RN = 9000;
+    const rg = new THREE.InstancedBufferGeometry();
+    rg.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));
+    rg.setIndex([0, 1, 2, 0, 2, 3]);
+    const offs = new Float32Array(RN * 3);
+    for (let i = 0; i < RN * 3; i++) offs[i] = Math.random();
+    rg.setAttribute('iOff', new THREE.InstancedBufferAttribute(offs, 3));
+    rg.instanceCount = 0;
+    this.rainU = {
+      uCamPos: { value: new THREE.Vector3() }, uVel: { value: new THREE.Vector3(0, -9, 0) }, uTime: U.uTime,
+      uViewVelocity:{value:new THREE.Vector3()},uRainDrift:{value:new THREE.Vector3()},
+      uBox: { value: 60 }, uColor: { value: new THREE.Vector3(1, 1, 1) }, uAlpha: { value: 0 },
+    };
+    this.rain = new THREE.Mesh(rg, new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3, vertexShader: RAIN_VERT, fragmentShader: RAIN_FRAG, uniforms: this.rainU,
+      transparent: true, depthWrite: false, blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide,
+    }));
+    this.rain.frustumCulled = false;
+    this.rain.renderOrder = 20;
+    this.rainMax = RN;
+    this.group.add(this.rain);
+
+    // lightning bolt ribbon
+    this.boltMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    this.bolt = new THREE.Mesh(new THREE.BufferGeometry(), this.boltMat);
+    this.bolt.frustumCulled = false;
+    this.bolt.visible = false;
+    this.group.add(this.bolt);
+    this.boltSeed = -1;
+
+    this.smokeAcc = 0;
+    this.sprayCooldown = 0;
+    this.waterSamples = null;
+    this.smokeAmount = 1;
+    this.wind = new THREE.Vector3();
+    this.previousCamera = null;
+  }
+
+  resize() {}
+  samplePoints() { return []; }
+  shift(dx, dz) {
+    for (const s of [this.smoke, this.spray]) s.shift(dx, dz);
+    if(this.previousCamera){this.previousCamera.x-=dx;this.previousCamera.z-=dz;}
+    this.rainU.uRainDrift.value.x-=dx;this.rainU.uRainDrift.value.z-=dz;
+  }
+  onCut() { this.previousCamera=null;this.rainU.uViewVelocity.value.set(0,0,0); }
+  renderOverlay() {}
+
+  funnelWorld() { return FUNNEL.clone().applyMatrix4(this.app.ship.root.matrixWorld); }
+
+  update(dt) {
+    const app = this.app, ship = app.ship, env = app.env, cam = app.camera;
+    // wind vector (world) for drifting smoke
+    const ws = env.wind;
+    this.wind.set(Math.cos(env.windDir) * ws, 0, Math.sin(env.windDir) * ws);
+
+    // funnel smoke
+    this.smokePhase = (this.smokePhase ?? 0) + dt;
+    for(const ship of app.fleet || [app.ship]) if (ship.ready) {
+      // emission pulses: the boilers' output varies, giving a lumpy, irregular plume
+      const pulse = .92+.08*Math.sin(this.smokePhase*.29+ship.length)*Math.sin(this.smokePhase*.13+1.3);
+      const load=ship.engineLoad??.2, width=ship.definition.exhaustWidth;
+      // fewer, smaller puffs from a destroyer's narrow funnels than from a capital ship's
+      const rate = (8+19*Math.sqrt(load)) * this.smokeAmount * pulse * (ship.definition.escort ? Math.min(1, Math.sqrt(width / 6)) : 1);
+      ship.smokeAcc = (ship.smokeAcc??0)+dt*rate;
+      const funnel=ship.definition.funnels;
+      while (ship.smokeAcc > 1) {
+        ship.smokeAcc -= 1;
+        const fp=new THREE.Vector3(...funnel[Math.floor(Math.random()*funnel.length)]).applyMatrix4(ship.root.matrixWorld);
+        const turb = new THREE.Vector3((Math.random() - 0.5) * 3, Math.random() * 2.5, (Math.random() - 0.5) * 3);
+        const dark = .26-load*.1+Math.random()*.025;
+        this.smoke.add(particle({
+          pos: fp.clone().add(new THREE.Vector3((Math.random() - 0.5)*width*.55, Math.random()*.7, (Math.random()-.5)*width*.5)),
+          vel: ship.velocity.clone().add(new THREE.Vector3(0,6+load*4+Math.random()*1.5,0)).add(turb),
+          life: 38+Math.random()*12, size0: width*(.65+Math.random()*.2), size1: 25+Math.random()*18,
+          alpha: (.08+load*.22)*(0.85+Math.random()*.3)*pulse, fadeIn:.08, fadePow:1.5,
+          color: [dark, dark * 0.98, dark * 0.96], colorEnd: [0.29, 0.3, 0.31], drag: 1.6 + Math.random() * 1.5,
+          rise: 3+load*2+Math.random(), riseT:10, spin:.06, turbulence:.35,
+        }));
+      }
+      // bow spray when plunging into waves / at speed in a seaway
+      ship.sprayCooldown = (ship.sprayCooldown??0)-dt;
+      const plunge = ship.bowImpact;
+      if (ship.sprayCooldown <= 0 && ship.speed > 1 && plunge > 0.3) {
+        ship.sprayCooldown = 0.35 + Math.random() * 0.25;
+        const n = Math.min(70, Math.floor(plunge * 28));
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < n; i++) {
+            // sheets of fine droplets thrown off the stem, quickly torn into mist by the wind
+            const lp = new THREE.Vector3(side * (2 + Math.random() * 7), 1 + Math.random() * 2.5, ship.zMax - 8 - Math.random() * 34).applyMatrix4(ship.root.matrixWorld);
+            lp.y = Math.max(lp.y, ship.bowWaveHeight + 0.3);
+            const out = new THREE.Vector3(side * (4 + Math.random() * 10), 4 + Math.random() * 11 * Math.min(plunge, 2), 3 + Math.random() * 6)
+              .applyAxisAngle(new THREE.Vector3(0, 1, 0), ship.heading);
+            this.spray.add(particle({
+              pos: lp, vel: out.add(ship.velocity.clone().multiplyScalar(0.85)), life: 1.0 + Math.random() * 1.3,
+              size0: 0.25 + Math.random() * 0.5, size1: 1.4 + Math.random() * 2.8, alpha: 0.24 + Math.random() * 0.16, fadeIn: 0.04, fadePow: 1.6,
+              color: [0.82, 0.86, 0.88], drag: 1.6, gravity: 9.81, spin: 1.0, floor: ship.bowWaveHeight - 0.2,
+            }));
+          }
+        }
+      }
+    }
+    const cp = cam.position;
+    this.smoke.update(dt, this.wind, cp, true);
+    this.spray.update(dt, this.wind.clone().multiplyScalar(0.5), cp, true);
+
+    // rain
+    const rain = env.rain;
+    const ru = this.rainU;
+    this.rain.visible = rain > 0.002 && cp.y>app.rig.waterHeight;
+    this.rain.geometry.instanceCount = Math.floor(this.rainMax * Math.min(1, rain));
+    ru.uCamPos.value.copy(cp);
+    ru.uVel.value.set(this.wind.x*.85,-7.5,this.wind.z*.85);
+    ru.uRainDrift.value.addScaledVector(ru.uVel.value,dt);
+    for(const axis of ['x','y','z'])ru.uRainDrift.value[axis]%=ru.uBox.value;
+    if(this.previousCamera){
+      const delta=cp.clone().sub(this.previousCamera);
+      const velocity=delta.length()<30 ? delta.multiplyScalar(1/Math.max(dt,.001)) : new THREE.Vector3();
+      ru.uViewVelocity.value.lerp(velocity,1-Math.exp(-dt*12));
+    }
+    this.previousCamera=cp.clone();
+    const amb = app.oceanU.uAmbient.value;
+    ru.uColor.value.set(amb.x, amb.y, amb.z).multiplyScalar(0.22).add(app.oceanU.uKeyColor.value.clone().multiplyScalar(0.02));
+    ru.uAlpha.value = .09+.045*Math.min(1,rain);
+
+    // lightning bolt
+    const L = env.lightning;
+    if (L.t >= 0 && L.bolt && L.intensity > 0.15) {
+      if (this.boltSeed !== L.seed) {
+        this.boltSeed = L.seed;
+        const pts = makeBolt(Math.floor(L.seed * 1000) + 1);
+        const base = env.cur.base;
+        const top = new THREE.Vector3(cp.x + L.pos.x, base, cp.z + L.pos.z);
+        const pos = [];
+        const w = 7;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = new THREE.Vector3(top.x + pts[i].x, pts[i].y * base, top.z + pts[i].z);
+          const b = new THREE.Vector3(top.x + pts[i + 1].x, pts[i + 1].y * base, top.z + pts[i + 1].z);
+          const side = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(cp, a)).normalize().multiplyScalar(w);
+          pos.push(a.x - side.x, a.y - side.y, a.z - side.z, a.x + side.x, a.y + side.y, a.z + side.z, b.x + side.x, b.y + side.y, b.z + side.z);
+          pos.push(a.x - side.x, a.y - side.y, a.z - side.z, b.x + side.x, b.y + side.y, b.z + side.z, b.x - side.x, b.y - side.y, b.z - side.z);
+        }
+        this.bolt.geometry.dispose();
+        this.bolt.geometry = new THREE.BufferGeometry();
+        this.bolt.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      }
+      this.bolt.visible = true;
+      const k = L.intensity * 160 * (app.preExposure ?? 1);
+      this.boltMat.color.setRGB(k * 0.8, k * 0.85, k);
+    } else this.bolt.visible = false;
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naval Voyages</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-title"></div>
+    <div class="loader-sub"></div>
+    <div class="loader-bar"><div id="loader-fill"></div></div>
+    <div id="loader-text">Загрузка…</div>
+  </div>
+</div>
+
+<div id="caption" class="hidden"></div>
+
+<!-- viewer HUD (browser mode only) -->
+<div id="hud" class="hidden">
+  <div id="hud-left">
+    <div class="hud-block">
+      <div class="hud-label">ХОД</div>
+      <div id="hud-speed" class="hud-big">0.0 <span>уз</span></div>
+      <div id="hud-telegraph"></div>
+    </div>
+    <div class="hud-block">
+      <div class="hud-label">КУРС</div>
+      <div id="hud-heading" class="hud-big">000°</div>
+      <div class="hud-rudder"><div id="hud-rudder-mark"></div></div>
+    </div>
+  </div>
+  <div id="hud-right">
+    <div class="hud-block">
+      <div class="hud-label">ОБСТАНОВКА</div>
+      <div id="hud-env"></div>
+    </div>
+  </div>
+  <div id="hud-help">Свободная: ЛКМ — вокруг корабля, ПКМ — взгляд, колесо — ближе/дальше · X — свободный полёт (мышь — взгляд, W/S — лететь по взгляду, A/D — вбок, Q/E — поворот, Shift — быстрее, колесо — FOV, F — к кораблю) · W/S, ↑/↓ — телеграф · A/D, ←/→ — руль · V — мостик · C — авто-ракурсы · H — скрыть интерфейс</div>
+</div>
+
+<div id="panel" class="hidden">
+  <div class="panel-head">ПУЛЬТ <button id="panel-close" title="Скрыть (Esc)">×</button></div>
+  <div id="panel-body"></div>
+</div>
+
+<div id="error" class="hidden"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
