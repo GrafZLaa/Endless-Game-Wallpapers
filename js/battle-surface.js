@@ -203,9 +203,9 @@ float up=smoothstep(.35,.85,bn.y);
 float specks=smoothstep(.55,.72,bNoise(bp*1.9))*smoothstep(.4,.85,bNoise(bp*5.7+vec3(0.0,uBattleTime*.12,0.0)));
 specks=mix(specks,.1,clamp(px*5.7-.5,0.0,1.0));
 float flick=.7+.3*bNoise(vec3(bp.xz*.35,uBattleTime*1.7));
-// glowing char is a black body near 1,000-1,200 K: tens to a hundred or two cd/m², a dull red that daylight
-// almost drowns; the burning heart of a hit glows somewhat brighter
-float ember=(heat*heat*up*specks*.012+glow*.035*(.55+.45*bNoise(bp*3.0+uBattleTime*.9)))*flick*uFireOn;
+// glowing char is a black body near 1,000 K: some tens of cd/m², a dull red that daylight almost drowns;
+// the burning heart of a hit glows somewhat brighter
+float ember=(heat*heat*up*specks*.004+glow*.02*(.55+.45*bNoise(bp*3.0+uBattleTime*.9)))*flick*uFireOn;
 totalEmissiveRadiance+=vec3(1.0,.3,.055)*ember*uPreExposure;`}
 ${holes?`
 // The wooden weather deck: strakes ~14 cm wide run fore and aft, butts staggered every ~5 m. Round the hits

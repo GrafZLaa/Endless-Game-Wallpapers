@@ -30,7 +30,7 @@ function lean(site,wind){
 
 // Soot from fuel oil, paint and stores is brown-black where it leaves the fire (unburnt oil droplets tint it)
 // and thins to a warm grey; each puff differs a little in tone.
-const SMOKE={black:{color:[.03,.025,.02],end:[.12,.103,.088]},grey:{color:[.09,.084,.076],end:[.23,.22,.205]}};
+const SMOKE={black:{color:[.03,.025,.02],end:[.12,.103,.088]},grey:{color:[.055,.05,.046],end:[.15,.143,.134]}};
 
 // Separate from boiler exhaust. Particles live in world space after emission;
 // changing camera or moving the ship never drags an already emitted plume.
@@ -96,13 +96,13 @@ export class BattleFire {
       const advance=(q,lag)=>{q.pos.addScaledVector(q.vel,lag);q.age=lag;return q;};
       const small=site.width<2;
       // A small fire gives a thin, continuous wisp: many faint, soft puffs, never single dark blobs.
-      if(this.smokeOn)emit('smoke',site.smokeRate*strength*(small?2.5:1.3),lag=>{
+      if(this.smokeOn)emit('smoke',site.smokeRate*strength*(small?1.6:1.3),lag=>{
         const pl=site.plume,tone=SMOKE[site.smoke??'black'],v=.6+.8*Math.random(),warm=1+(Math.random()-.5)*.12;
         const tint=c=>[c[0]*v*warm,c[1]*v,c[2]*v/warm];
         const pos=p.clone().add(new T.Vector3((Math.random()-.5)*site.width,site.height*.45,(Math.random()-.5)*site.width));
         this.smoke.add(advance(this.particle({pos,vel:new T.Vector3(wind.x*.3,2+Math.random()*2.5,wind.z*.3),
           life:(small?16:42)+Math.random()*(small?8:16),size0:small?Math.max(3,site.width*1.8):site.width*1.25,size1:Math.min(70,site.width*1.5+pl.rise*(small?.6:.9)),
-          riseK:pl.k*(.8+.4*Math.random()),riseTf:pl.tf,alpha:small?.45+Math.random()*.6:4.5+Math.random()*4,fadeIn:small?1.2:.4,fadePow:small?1.5:3,color:tint(tone.color),colorEnd:tint(tone.end),
+          riseK:pl.k*(.8+.4*Math.random()),riseTf:pl.tf,alpha:small?.35+Math.random()*.45:4.5+Math.random()*4,fadeIn:small?1.2:.4,fadePow:small?1.5:3,color:tint(tone.color),colorEnd:tint(tone.end),
           drag:1.8,turbulence:1.5,spin:.08,glow:.018*K*strength,glowT:.35}),lag));
       });
       emit('flame',(8+7*site.width)*strength,lag=>{

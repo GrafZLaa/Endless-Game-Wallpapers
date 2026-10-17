@@ -202,21 +202,6 @@ export class Turrets {
       for(let i=0;i<v.count;i++){p.fromBufferAttribute(v,i).applyMatrix4(W);
         m.guns.forEach((gun,j)=>{q.copy(p).sub(pos[j]);const s=q.dot(along[j]);if(Math.abs(q.y)<.4&&q.addScaledVector(along[j],-s).setY(0).length()<.8&&s<6)face[j]=Math.max(face[j],s);});}
     });
-    // height of each gun's part of the cover about its axis, to tell its upper from its lower edge
-    const span=m.guns.map(()=>1e-3);
-    for(let i=0;i<a.count;i++)span[gunIndex[i]]=Math.max(span[gunIndex[i]],Math.abs(rest[i*3+1]-pos[gunIndex[i]].y));
-    const S=THREE.MathUtils.smoothstep;
-    for(let i=0;i<a.count;i++){
-      const j=gunIndex[i],f=Number.isFinite(face[j])?face[j]:.45,ahead=q.fromArray(rest,i*3).sub(pos[j]).dot(along[j]);
-      const near=S(ahead,f-.25,f+.35);
-      // The farther the trunnions lie behind the plate, the farther the sleeve climbs the port slot (46 cm:
-      // ~2.3 m behind, ~1.5 m up the slot at 40 deg; 15.5 cm: 0.45 m). The cover is laced round the slot: its
-      // edge on the plate keeps to the bottom of the slot while its upper side rides up with the sleeve, so it
-      // stretches over the whole slot instead of lifting off it.
-      const deep=THREE.MathUtils.clamp((f-.45)/1.5,0,1),v=(rest[i*3+1]-pos[j].y)/span[j];
-      const slot=Math.max(S(ahead,f+.05,f+.45),S(v,-.6,.8)*S(ahead,f-.45,f-.1));
-      weight[i]=THREE.MathUtils.lerp(near,slot,deep);
-    }
     // Outline of each gun (sleeve and barrel) about its own axis from the plate forward, 10 cm steps: the canvas
     // is drawn over it and may never cut into it, whatever the elevation.
     const BIN=.1,outline=m.guns.map((gun,j)=>{
@@ -234,7 +219,46 @@ export class Turrets {
       for(let b=0;b<r.length;b++)r[b]=Math.min(r[b],own2[b]*.92);
       return {from,r};
     });
-    (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null,face,along,outline});
+    // The face plate round each port, as a plane fitted to the gunhouse triangles facing forward there.
+    const plane=m.guns.map((gun,j)=>{
+      const f=Number.isFinite(face[j])?face[j]:.45,nrm=new THREE.Vector3(),cen=new THREE.Vector3(),A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),e=new THREE.Vector3();let wsum=0;
+      frame.traverse(o=>{
+        if(!o.isMesh||o.userData.flexibleBlastBag||inGun(o))return;
+        const W=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),v=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:v.count;
+        for(let t=0;t<n;t+=3){
+          A.fromBufferAttribute(v,ix?ix.getX(t):t).applyMatrix4(W);B.fromBufferAttribute(v,ix?ix.getX(t+1):t+1).applyMatrix4(W);C.fromBufferAttribute(v,ix?ix.getX(t+2):t+2).applyMatrix4(W);
+          q.copy(A).add(B).add(C).multiplyScalar(1/3);e.copy(q).sub(pos[j]);const s=e.dot(along[j]);
+          if(s<f-1.2||s>f+1.2||Math.abs(e.y)>1.6||e.addScaledVector(along[j],-s).setY(0).length()>1.4)continue;
+          p.subVectors(B,A).cross(e.subVectors(C,A));const area=p.length();if(area<1e-6)continue;p.multiplyScalar(1/area);
+          if(p.dot(along[j])<0)p.negate();if(p.dot(along[j])<.35)continue;
+          nrm.addScaledVector(p,area);cen.addScaledVector(q,area);wsum+=area;
+        }
+      });
+      return wsum>0?{p0:cen.multiplyScalar(1/wsum),n:nrm.normalize()}:{p0:pos[j].clone().addScaledVector(along[j],f),n:along[j].clone()};
+    });
+    // height of each gun's part of the cover about its axis, to tell its upper from its lower edge
+    const span=m.guns.map(()=>1e-3);
+    for(let i=0;i<a.count;i++)span[gunIndex[i]]=Math.max(span[gunIndex[i]],Math.abs(rest[i*3+1]-pos[gunIndex[i]].y));
+    const S=THREE.MathUtils.smoothstep,front=new Float32Array(a.count);
+    for(let i=0;i<a.count;i++){
+      const j=gunIndex[i],f=Number.isFinite(face[j])?face[j]:.45;q.fromArray(rest,i*3);
+      const pl=plane[j],dp=p.copy(q).sub(pl.p0).dot(pl.n);front[i]=dp;
+      const rel=q.sub(pos[j]),ahead=rel.dot(along[j]),radial=rel.addScaledVector(along[j],-ahead).length();
+      const near=S(ahead,f-.25,f+.35);
+      // The cover is a membrane between two fastenings: laced round the port on the plate, clamped round the
+      // sleeve. Each point follows the gun by how much nearer it is to the sleeve than to the plate. On the
+      // plate its lower edge keeps to the bottom of the slot while its upper edge rides up with the sleeve
+      // (46 cm and 38 cm trunnions lie ~2-2.3 m behind the plate, the sleeve climbs ~1.5 m up the slot).
+      const o=outline[j],b=Math.floor((ahead-o.from)/BIN),rg=b>=0&&b<o.r.length?o.r[b]:0;
+      const dGun=rg>0?Math.max(0,radial-rg):3,dPlate=Math.max(0,dp),v=(rest[i*3+1]-pos[j].y)/span[j];
+      const rim=S(v,-.6,.8),t=dp<0?0:dPlate/(dPlate+dGun+.02);
+      const membrane=dp<0?rim*S(dp,-.6,0):rim+(1-rim)*t;
+      const deep=THREE.MathUtils.clamp((f-.45)/1.5,0,1);
+      weight[i]=THREE.MathUtils.lerp(near,membrane,deep);
+    }
+    // canvas seen from inside where it folds over
+    mesh.material.side=THREE.DoubleSide;
+    (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null,face,along,outline,plane,front});
   }
 
   updateBlastBags(m){
@@ -255,7 +279,10 @@ export class Turrets {
           const need=Math.max(o.r[b],o.r[Math.min(b+1,o.r.length-1)])*1.03+.03;radial.copy(d).addScaledVector(ax,-s);const r=radial.length();
           if(r<need){if(r<1e-4)radial.set(0,1,0);else radial.multiplyScalar(1/r);p.copy(ax).multiplyScalar(s).addScaledVector(radial,need).applyQuaternion(turn.rot);}
         }
-        p.add(turn.centre).applyMatrix4(bag.toMesh);a.setXYZ(i,p.x,p.y,p.z);
+        p.add(turn.centre);
+        // and canvas that hung in front of the plate stays in front of it, never drawn into the gunhouse
+        const pl=bag.plane[j];if(bag.front[i]>=0){const dp=d.copy(p).sub(pl.p0).dot(pl.n);if(dp<.025)p.addScaledVector(pl.n,.025-dp);}
+        p.applyMatrix4(bag.toMesh);a.setXYZ(i,p.x,p.y,p.z);
       }
       a.needsUpdate=true;bag.mesh.geometry.computeVertexNormals();bag.mesh.geometry.computeBoundingSphere();bag.mesh.geometry.computeBoundingBox();
     }
