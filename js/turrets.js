@@ -203,8 +203,10 @@ export class Turrets {
         m.guns.forEach((gun,j)=>{q.copy(p).sub(pos[j]);const s=q.dot(along[j]);if(Math.abs(q.y)<.4&&q.addScaledVector(along[j],-s).setY(0).length()<.8&&s<6)face[j]=Math.max(face[j],s);});}
     });
     for(let i=0;i<a.count;i++){
+      // the farther the trunnions lie behind the plate, the more the sleeve rises at the port: the cover must
+      // then follow it already at the plate (46 cm: ~2.3 m behind; 15.5 cm: 0.45 m)
       const j=gunIndex[i],f=Number.isFinite(face[j])?face[j]:.45,ahead=q.fromArray(rest,i*3).sub(pos[j]).dot(along[j]);
-      weight[i]=THREE.MathUtils.smoothstep(ahead,f-.25,f+.35);
+      weight[i]=THREE.MathUtils.smoothstep(ahead,f-.25-.55*Math.max(0,f-.45),f+.35);
     }
     (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null,face});
   }
