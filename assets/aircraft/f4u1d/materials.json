@@ -1,0 +1,114 @@
+{
+  "45e3f99b-40d0-4b45-af5f-368c79819226": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "f4u_1d_c_.jpg",
+    "spec": "f4u_1d_n_s.jpg",
+    "normal": "f4u_1d_n_n.jpg",
+    "ao": "f4u_1d_n_ao.jpg"
+  },
+  "639e5655-dc4b-4818-8f99-cea00d74ef97": {
+    "color": [
+      0.498,
+      0.498,
+      0.498
+    ],
+    "opacity": 0.1
+  },
+  "255f8dd6-6abf-462e-bdc6-d4a2f7e14e25": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "f4u_4_bomb_pylon_1_a_.jpg",
+    "spec": "f4u_4_bomb_pylon_1_n_s.jpg",
+    "normal": "f4u_4_bomb_pylon_1_n_n.jpg",
+    "ao": "f4u_4_bomb_pylon_1_n_ao.jpg"
+  },
+  "ea965bd5-29eb-4bc5-8c55-3882ba2f5034": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "browning_m2_50_fixed_a_.jpg",
+    "spec": "browning_m2_50_fixed_n_s.jpg",
+    "normal": "browning_m2_50_fixed_n_n.jpg",
+    "ao": "browning_m2_50_fixed_n_ao.jpg"
+  },
+  "e84da56a-e2cd-47fb-83bd-cda4be12407b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "f4u_1a_interior_c_.jpg",
+    "spec": "f4u_1a_interior_n_s.jpg",
+    "normal": "f4u_1a_interior_n_n.jpg",
+    "ao": "f4u_1a_interior_n_ao.jpg"
+  },
+  "aea831f3-a2d9-47f5-98d2-155aebed312f": {
+    "color": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1
+  },
+  "cd61b749-dd60-49d0-84ef-6c1de0c80bde": {
+    "color": [
+      0.0,
+      1.0,
+      0.118
+    ],
+    "opacity": 0.1
+  },
+  "dfaf15ed-7ac5-460d-994e-0630ebe05ae5": {
+    "color": [
+      0.98,
+      0.392,
+      0.0
+    ],
+    "opacity": 0.1
+  },
+  "153fb8b6-0b27-4e0e-a61a-23f21b0c7c61": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "f4u_1_cockpit_c_.jpg",
+    "spec": "f4u_1_cockpit_n_s.jpg",
+    "normal": "f4u_1_cockpit_n_n.jpg",
+    "ao": "f4u_1_cockpit_n_ao.jpg"
+  },
+  "2d4fd47e-f98e-440a-a8c3-dc04a0aae07b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "engine_pw_r_2800_c_.jpg",
+    "spec": "engine_pw_r_2800_n_s.jpg",
+    "normal": "engine_pw_r_2800_n_n.jpg",
+    "ao": "engine_pw_r_2800_n_ao.jpg"
+  },
+  "efb50ee2-0073-4952-8f24-b168b208f295": {
+    "color": [
+      0.235,
+      0.471,
+      1.0
+    ],
+    "opacity": 0.1
+  }
+}

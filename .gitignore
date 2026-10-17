@@ -7,6 +7,8 @@ __pycache__/
 *.cjs
 *.mjs
 *.py
+!tools/prepare_download_assets.py
+!tools/verify_prepared_assets.py
 ASTRA_FINAL_BATTLE_PROMPT_RU.md
 FINAL_MOMENTS.html
 analyze-props.cjs

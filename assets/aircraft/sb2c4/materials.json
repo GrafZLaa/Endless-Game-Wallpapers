@@ -1,0 +1,93 @@
+{
+  "b1f9ec05-074d-4acf-81d4-cef27f9559bf": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "sb2c_4_a.jpg",
+    "spec": "sb2c_4_n_s.jpg",
+    "normal": "sb2c_4_n_n.jpg",
+    "ao": "sb2c_4_n_ao.jpg"
+  },
+  "8218e145-8424-4c44-a36a-d63f033eb539": {
+    "color": [
+      0.498,
+      0.498,
+      0.498
+    ],
+    "opacity": 0.1
+  },
+  "eea7c228-0706-46a8-a322-264876e88f9b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "browning_an_m2_main_tex_d.jpg",
+    "spec": "browning_an_m2_main_tex_n_s.jpg",
+    "normal": "browning_an_m2_main_tex_n_n.jpg",
+    "ao": "browning_an_m2_main_tex_n_ao.jpg"
+  },
+  "dfc1711e-536f-446a-b25f-f25b12ee3dcf": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "sb2c_1c_gun_a.jpg",
+    "spec": "sb2c_1c_gun_n_s.jpg",
+    "normal": "sb2c_1c_gun_n_n.jpg",
+    "ao": "sb2c_1c_gun_n_ao.jpg"
+  },
+  "64a362b4-89a4-4e90-8017-39898a9d99b6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "sb2c_1c_cockpit_c.jpg",
+    "spec": "sb2c_1c_cockpit_n_s.jpg",
+    "normal": "sb2c_1c_cockpit_n_n.jpg",
+    "ao": "sb2c_1c_cockpit_n_ao.jpg"
+  },
+  "f268d962-442c-48e1-bcbf-1bf9ee7d24ea": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "sb2c_1c_interior_a.jpg",
+    "spec": "sb2c_1c_interior_n_s.jpg",
+    "normal": "sb2c_1c_interior_n_n.jpg",
+    "ao": "sb2c_1c_interior_n_ao.jpg",
+    "alpha": "sb2c_1c_interior_a_a.png"
+  },
+  "c399502d-a8b0-4021-aeba-a0c5220ff2c0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "5_inch_hvar_a_.jpg",
+    "spec": "5_inch_hvar_n_s.jpg",
+    "normal": "5_inch_hvar_n_n.jpg",
+    "ao": "5_inch_hvar_n_ao.jpg"
+  },
+  "460cfc4b-f815-4972-8840-af09310afa96": {
+    "color": [
+      0.498,
+      0.498,
+      0.498
+    ],
+    "opacity": 1.0,
+    "map": "barrage_balloon_rope.jpg",
+    "alpha": "barrage_balloon_rope_a.png"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "rodney",
+  "name": "HMS_Rodney",
+  "kind": "ship",
+  "path": "assets/british/rodney",
+  "model": "ship.glb",
+  "sourceArchive": "HMS_Rodney.zip",
+  "sourceSha256": "5120193120d677eeb3f9d9d0863cf98894b23dedbfb2d2d45a6f877794409cac",
+  "modelSha256": "bd9adace1e544fc5f3329c8ce22eb70fc04d412a28324db0eaddf89217cd9c65",
+  "bounds": {
+    "min": [
+      -19.664121627807617,
+      -10.282360076904297,
+      -108.39232635498047
+    ],
+    "max": [
+      19.504669189453125,
+      48.43842315673828,
+      108.43922424316406
+    ]
+  },
+  "extent": [
+    39.168792724609375,
+    58.72078323364258,
+    216.83154296875
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 431,
+  "materialCount": 76,
+  "vertices": 507743,
+  "sourceTriangles": 412040,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

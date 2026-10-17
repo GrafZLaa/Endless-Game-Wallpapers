@@ -1,0 +1,471 @@
+{
+  "a4964384-75ed-47bd-9409-a38c9ae8e22c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "destroyer_yukikaze_c_camo_warshipgray.jpg",
+    "spec": "destroyer_yukikaze_n_s.jpg",
+    "normal": "destroyer_yukikaze_n.jpg",
+    "ao": "destroyer_yukikaze_ao.jpg"
+  },
+  "6e67393b-8187-4c97-8a3c-6613e2150c43": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "destroyer_yukikaze_c_camo_warshipgray.jpg",
+    "spec": "destroyer_yukikaze_n_s.jpg",
+    "normal": "destroyer_yukikaze_n.jpg",
+    "ao": "destroyer_yukikaze_ao.jpg"
+  },
+  "35291c04-4658-40c7-b57b-50a88266938c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "destroyer_yukikaze_c_camo_warshipgray.jpg",
+    "spec": "destroyer_yukikaze_n_s.jpg",
+    "normal": "destroyer_yukikaze_n.jpg",
+    "ao": "destroyer_yukikaze_ao.jpg"
+  },
+  "f40ec035-7017-451b-b965-95636d413588": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "rope_c.jpg",
+    "alpha": "rope_c_a.png"
+  },
+  "72e1821f-ac14-4cce-b18a-1c79b3afb7f4": {
+    "color": [
+      0.384,
+      0.706,
+      0.784
+    ],
+    "opacity": 0.1,
+    "map": "porthole_glass_c.jpg",
+    "spec": "porthole_glass_n_s.jpg",
+    "normal": "porthole_glass_n.jpg",
+    "alpha": "porthole_glass_c_a.png"
+  },
+  "353194ab-b964-4d87-9b0d-86314fe4c848": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_127mm_type3_type_d_c_camo_warshipgray.jpg",
+    "spec": "turret_127mm_type3_type_d_n_s.jpg",
+    "normal": "turret_127mm_type3_type_d_n.jpg",
+    "ao": "turret_127mm_type3_type_d_ao.jpg"
+  },
+  "d6c3cb70-2575-4a9e-b151-6b00b688c2d3": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_127mm_type3_type_d_c_camo_warshipgray.jpg",
+    "spec": "turret_127mm_type3_type_d_n_s.jpg",
+    "normal": "turret_127mm_type3_type_d_n.jpg",
+    "ao": "turret_127mm_type3_type_d_ao.jpg"
+  },
+  "e94512a9-318c-4cb0-96d7-2312ca21cb04": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_127mm_type3_type_d_c_camo_sboat_white.jpg",
+    "spec": "turret_127mm_type3_type_d_n_s.jpg",
+    "normal": "turret_127mm_type3_type_d_n.jpg",
+    "ao": "turret_127mm_type3_type_d_ao.jpg"
+  },
+  "eaa1d688-5901-4c5e-85af-b6ca8cf1c8a0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rifled_barrel_c_c.jpg",
+    "spec": "rifled_barrel_c_n_s.jpg",
+    "normal": "rifled_barrel_c_n_n.jpg",
+    "ao": "rifled_barrel_c_n_ao.jpg"
+  },
+  "21f701d7-2558-4096-9d4a-5c4d1963ae41": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "tt_610mm_type92_c_camo_warshipgray.jpg",
+    "spec": "tt_610mm_type92_n_s.jpg",
+    "normal": "tt_610mm_type92_n.jpg",
+    "ao": "tt_610mm_type92_ao.jpg"
+  },
+  "70ef5929-0615-4294-ac11-46a39c64d195": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "tt_610mm_type92_c_camo_warshipgray.jpg",
+    "spec": "tt_610mm_type92_n_s.jpg",
+    "normal": "tt_610mm_type92_n.jpg",
+    "ao": "tt_610mm_type92_ao.jpg"
+  },
+  "6b227d3e-196e-4a36-95a2-d1adb5ce47a6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "flag_c.jpg",
+    "spec": "flag_n_s.jpg",
+    "normal": "flag_n_n.jpg",
+    "ao": "flag_n_ao.jpg",
+    "alpha": "flag_c_a.png"
+  },
+  "0b840d23-1dce-4dd7-8600-adb9ce54a4d2": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "destroyer_yukikaze_c_camo_linoleum_deck.jpg",
+    "spec": "destroyer_yukikaze_n_s.jpg",
+    "normal": "destroyer_yukikaze_n.jpg",
+    "ao": "destroyer_yukikaze_ao.jpg"
+  },
+  "63053596-ea1e-4b16-a8a0-322ea5fbdf80": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "destroyer_yukikaze_c_camo_bottom_red.jpg",
+    "spec": "destroyer_yukikaze_n_s.jpg",
+    "normal": "destroyer_yukikaze_n.jpg",
+    "ao": "destroyer_yukikaze_ao.jpg"
+  },
+  "9c88d78b-0fa9-426f-99b0-fb35f278a34e": {
+    "color": [
+      0.918,
+      0.757,
+      0.0
+    ],
+    "opacity": 0.1,
+    "map": "headlight_glass_c.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n.jpg",
+    "alpha": "headlight_glass_c_a.png"
+  },
+  "17cb4612-900a-4f9d-9494-2df745777a22": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_it_7_25m_whaleboat_c_camo_warshipgray.jpg",
+    "spec": "lifeboat_it_7_25m_whaleboat_n_s.jpg",
+    "normal": "lifeboat_it_7_25m_whaleboat_n.jpg",
+    "ao": "lifeboat_it_7_25m_whaleboat_ao.jpg"
+  },
+  "b6a7f072-51b9-4335-8bcd-1ce8eb15a119": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_it_7_25m_whaleboat_c_camo_warshipgray.jpg",
+    "spec": "lifeboat_it_7_25m_whaleboat_n_s.jpg",
+    "normal": "lifeboat_it_7_25m_whaleboat_n.jpg",
+    "ao": "lifeboat_it_7_25m_whaleboat_ao.jpg"
+  },
+  "c5f2ce3c-c768-4e54-82f4-fafb4387cb3b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "destroyer_yukikaze_c_camo_warshipgray.jpg",
+    "spec": "destroyer_yukikaze_n_s.jpg",
+    "normal": "destroyer_yukikaze_n.jpg",
+    "ao": "destroyer_yukikaze_ao.jpg"
+  },
+  "8ef875ca-720f-434b-8268-50bf4cb12e3d": {
+    "color": [
+      0.247,
+      0.506,
+      0.69
+    ],
+    "opacity": 0.1,
+    "map": "porthole_glass_c.jpg",
+    "spec": "porthole_glass_n_s.jpg",
+    "normal": "porthole_glass_n.jpg",
+    "alpha": "porthole_glass_c_a.png"
+  },
+  "a1557a5e-51c3-42c4-b792-6d1545993287": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "destroyer_yukikaze_c_camo_warshipgray.jpg",
+    "spec": "destroyer_yukikaze_n_s.jpg",
+    "normal": "destroyer_yukikaze_n.jpg",
+    "ao": "destroyer_yukikaze_ao.jpg"
+  },
+  "7dfe7c2f-876e-4eaa-8e9c-88b7d8903f49": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "net_f_c.jpg",
+    "spec": "net_f_n_s.jpg",
+    "normal": "net_f_n_n.jpg",
+    "ao": "net_f_n_ao.jpg",
+    "alpha": "net_f_c_a.png"
+  },
+  "3791ad09-21f4-4446-aa1e-3419da4263c3": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_motor_c_camo_warshipgray.jpg",
+    "spec": "lifeboat_japan_motor_n_s.jpg",
+    "normal": "lifeboat_japan_motor_n.jpg",
+    "ao": "lifeboat_japan_motor_ao.jpg"
+  },
+  "e530b822-cd5a-4342-8fed-4ab05ccac806": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_motor_c_camo_warshipgray.jpg",
+    "spec": "lifeboat_japan_motor_n_s.jpg",
+    "normal": "lifeboat_japan_motor_n.jpg",
+    "ao": "lifeboat_japan_motor_ao.jpg"
+  },
+  "a4c2c27f-4b4b-4d4b-812e-df643f9c17f4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_motor_c_camo_warshipgray.jpg",
+    "spec": "lifeboat_japan_motor_n_s.jpg",
+    "normal": "lifeboat_japan_motor_n.jpg",
+    "ao": "lifeboat_japan_motor_ao.jpg"
+  },
+  "e0794ef6-4ef9-4122-b531-b93af6daebf0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_motor_c_camo_warshipgray.jpg",
+    "spec": "lifeboat_japan_motor_n_s.jpg",
+    "normal": "lifeboat_japan_motor_n.jpg",
+    "ao": "lifeboat_japan_motor_ao.jpg"
+  },
+  "8c374794-9689-45ff-a1ac-20a5abb981d1": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "headlight_glass_c_.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n_n.jpg",
+    "ao": "headlight_glass_n_ao.jpg"
+  },
+  "a4e45d2a-f90d-426c-86c6-6dd85261df60": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_triplex_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_triplex_25mm_type96_n_s.jpg",
+    "normal": "turret_triplex_25mm_type96_n.jpg",
+    "ao": "turret_triplex_25mm_type96_ao.jpg"
+  },
+  "36a63a1e-738d-4e29-a5d8-9930719875cc": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "depth_charge_mount_type94_c_camo_warshipgray.jpg",
+    "spec": "depth_charge_mount_type94_n_s.jpg",
+    "normal": "depth_charge_mount_type94_n.jpg",
+    "ao": "depth_charge_mount_type94_ao.jpg"
+  },
+  "953bd180-1b72-44e9-ac34-38b248d840d6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "depth_charge_type95_c_camo_warshipgray.jpg",
+    "spec": "depth_charge_type95_n_s.jpg",
+    "normal": "depth_charge_type95_n.jpg",
+    "ao": "depth_charge_type95_ao.jpg"
+  },
+  "a291c662-8d6d-42a9-9f99-3ababd65ab59": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_triplex_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_triplex_25mm_type96_n_s.jpg",
+    "normal": "turret_triplex_25mm_type96_n.jpg",
+    "ao": "turret_triplex_25mm_type96_ao.jpg"
+  },
+  "21a1c489-b55b-42ac-9e43-9371776113d0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_25mm_type96_n_s.jpg",
+    "normal": "turret_25mm_type96_n.jpg",
+    "ao": "turret_25mm_type96_ao.jpg"
+  },
+  "68562ca7-2850-48ee-91bd-dd73be39a498": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_triplex_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_triplex_25mm_type96_n_s.jpg",
+    "normal": "turret_triplex_25mm_type96_n.jpg",
+    "ao": "turret_triplex_25mm_type96_ao.jpg"
+  },
+  "d77b7b6b-37d7-4b32-9528-0e83d76078bc": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "sight_navy_01_c.jpg",
+    "spec": "sight_navy_01_n_s.jpg",
+    "normal": "sight_navy_01_n_n.jpg",
+    "ao": "sight_navy_01_n_ao.jpg",
+    "alpha": "sight_navy_01_c_a.png"
+  },
+  "8025b468-c31b-4801-937a-51d90d597038": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "mg_25mm_type96_n_s.jpg",
+    "normal": "mg_25mm_type96_n.jpg",
+    "ao": "mg_25mm_type96_ao.jpg"
+  },
+  "20468a9d-3333-4db9-86fe-098f9c86f32e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "mg_25mm_type96_n_s.jpg",
+    "normal": "mg_25mm_type96_n.jpg",
+    "ao": "mg_25mm_type96_ao.jpg"
+  },
+  "c7e510c7-76d5-4743-ae87-6190378d8e91": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_25mm_type96_n_s.jpg",
+    "normal": "turret_25mm_type96_n.jpg",
+    "ao": "turret_25mm_type96_ao.jpg"
+  },
+  "2c53635c-3e63-4d40-b0e5-edcdb050b56d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_twin_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_twin_25mm_type96_n_s.jpg",
+    "normal": "turret_twin_25mm_type96_n.jpg",
+    "ao": "turret_twin_25mm_type96_ao.jpg"
+  },
+  "75df7752-9bb6-444d-b7d0-13b842fec39c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_twin_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_twin_25mm_type96_n_s.jpg",
+    "normal": "turret_twin_25mm_type96_n.jpg",
+    "ao": "turret_twin_25mm_type96_ao.jpg"
+  },
+  "0c7fe7ee-6796-4030-b92a-41994fed6c9c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_twin_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_twin_25mm_type96_n_s.jpg",
+    "normal": "turret_twin_25mm_type96_n.jpg",
+    "ao": "turret_twin_25mm_type96_ao.jpg"
+  }
+}
