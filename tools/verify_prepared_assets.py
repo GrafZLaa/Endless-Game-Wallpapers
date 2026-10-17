@@ -6,6 +6,7 @@ Requires numpy and Pillow, like prepare_download_assets.py.
 import hashlib
 import json
 import struct
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -57,7 +58,7 @@ def verify(asset):
     assert triangles == asset['sourceTriangles'], 'Triangle loss during conversion'
     assert vertices == asset['vertices']
     assert np.allclose(low, asset['bounds']['min']) and np.allclose(high, asset['bounds']['max'])
-    for image in gltf['images']:
+    for image in gltf.get('images', []):
         path = folder / image['uri']
         assert path.resolve().is_relative_to(folder.resolve()) and path.is_file()
         with Image.open(path) as source:
@@ -76,7 +77,10 @@ def verify(asset):
 
 
 if __name__ == '__main__':
-    assets = json.loads((ROOT / 'assets' / 'imports-2026-10-17.json').read_text(encoding='utf-8'))['assets']
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--manifest', default='assets/imports-2026-10-17.json')
+    args = parser.parse_args()
+    assets = json.loads((ROOT / args.manifest).read_text(encoding='utf-8'))['assets']
     assert len(assets) == 7
     results = [verify(a) for a in assets]
     for r in results:

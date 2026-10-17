@@ -1,0 +1,39 @@
+{
+  "id": "kiyoshimo",
+  "name": "IJN_Kiyoshimo",
+  "kind": "ship",
+  "path": "assets/tengo/kiyoshimo",
+  "model": "ship.glb",
+  "sourceArchive": "IJN_Kiyoshimo.zip",
+  "sourceSha256": "21618e8a82c308cfffe77e49c3c4a9ddd50a798a66929a529e34f354259ca7c2",
+  "modelSha256": "ec66abdea4211b47f0ce35689bacde09ea7c2caecd9e214bb5685293e085f046",
+  "bounds": {
+    "min": [
+      -6.060482978820801,
+      -4.381849765777588,
+      -57.12981033325195
+    ],
+    "max": [
+      6.060482025146484,
+      22.072175979614258,
+      62.393531799316406
+    ]
+  },
+  "extent": [
+    12.120965003967285,
+    26.454025268554688,
+    119.52334594726562
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 483,
+  "materialCount": 56,
+  "vertices": 379048,
+  "sourceTriangles": 327969,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

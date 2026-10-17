@@ -25,6 +25,16 @@ ASSETS = [
     ('TBF-1C', 'tbf1c', 'aircraft', 'assets/aircraft/tbf1c'),
 ]
 MAPS = {'map_Kd': 'map', 'map_Ks': 'spec', 'map_normal': 'normal', 'map_ao': 'ao', 'map_d': 'alpha'}
+JAPANESE = [
+    ('IJN_Suzutsuki', 'suzutsuki', 'ship', 'assets/tengo/suzutsuki'),
+    ('IJN_Hatsuzuki', 'hatsuzuki', 'ship', 'assets/tengo/hatsuzuki'),
+    ('IJN_Yukikaze', 'yukikaze', 'ship', 'assets/tengo/yukikaze'),
+    ('IJN_Kagero', 'kagero', 'ship', 'assets/tengo/kagero'),
+    ('IJN_Hatsuharu', 'hatsuharu', 'ship', 'assets/tengo/hatsuharu'),
+    ('IJN_Kiyoshimo', 'kiyoshimo', 'ship', 'assets/tengo/kiyoshimo'),
+    ('IJN_Agano', 'agano', 'ship', 'assets/tengo/agano'),
+]
+EXISTING_JAPANESE = {'suzutsuki', 'hatsuzuki', 'yukikaze', 'hatsuharu', 'agano'}
 
 
 def save_json(path, value):
@@ -32,7 +42,8 @@ def save_json(path, value):
 
 
 def sha(path):
-    return hashlib.file_digest(path.open('rb'), 'sha256').hexdigest()
+    with path.open('rb') as source:
+        return hashlib.file_digest(source, 'sha256').hexdigest()
 
 
 def extract(archive, destination):
@@ -265,12 +276,59 @@ def convert(stem, key, kind, relative, downloads):
     return report
 
 
+def inspect_existing(stem, key, kind, relative, downloads):
+    """Prove an already-published model matches the archive without rewriting it."""
+    archive, folder = downloads / (stem + '.zip'), ROOT / relative
+    positions, used, triangles, lines = [], set(), 0, 0
+    with zipfile.ZipFile(archive) as z:
+        if z.testzip():
+            raise ValueError('Archive CRC failed: ' + stem)
+        for raw in z.read(stem + '.obj').decode('utf-8-sig').splitlines():
+            bits = raw.split()
+            if not bits:
+                continue
+            if bits[0] == 'v':
+                positions.append(tuple(map(float, bits[1:4])))
+            elif bits[0] == 'f':
+                triangles += len(bits) - 3
+                used.update(int(t.split('/')[0]) - 1 for t in bits[1:])
+            elif bits[0] == 'l':
+                lines += 1
+    vertices = np.asarray(positions, dtype=np.float32)[sorted(used)]
+    data = (folder / 'ship.glb').read_bytes()
+    length = struct.unpack_from('<I', data, 12)[0]
+    g = json.loads(data[20:20 + length])
+    primitives = [p for m in g['meshes'] for p in m['primitives']]
+    actual_triangles = sum(g['accessors'][p['indices']]['count'] // 3 for p in primitives)
+    low = np.min([g['accessors'][p['attributes']['POSITION']]['min'] for p in primitives], axis=0)
+    high = np.max([g['accessors'][p['attributes']['POSITION']]['max'] for p in primitives], axis=0)
+    if actual_triangles != triangles or not np.allclose(low, vertices.min(0)) or not np.allclose(high, vertices.max(0)):
+        raise ValueError('Published geometry differs from source archive: ' + stem)
+    report = dict(id=key, name=stem, kind=kind, path=relative, model='ship.glb',
+                  sourceArchive=archive.name, sourceSha256=sha(archive), modelSha256=sha(folder / 'ship.glb'),
+                  bounds={'min': low.tolist(), 'max': high.tolist()}, extent=(high-low).tolist(),
+                  meshCount=len(g['meshes']), materialCount=len(g['materials']),
+                  vertices=sum(g['accessors'][p['attributes']['POSITION']]['count'] for p in primitives),
+                  sourceTriangles=triangles, lineRecordsOmitted=lines, alreadyPublished=True,
+                  integration='Existing runtime asset; preserved byte-for-byte.',
+                  fileCount=len([p for p in folder.rglob('*') if p.is_file()]),
+                  totalBytes=sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()))
+    print(f'{stem}: already published; source triangle count and bounds match', flush=True)
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--downloads', type=Path, default=Path.home() / 'Downloads')
+    parser.add_argument('--pack', choices=['british-aircraft', 'japanese'], default='british-aircraft')
     args = parser.parse_args()
-    reports = [convert(*asset, args.downloads) for asset in ASSETS]
-    save_json(ROOT / 'assets' / 'imports-2026-10-17.json', {'schemaVersion': 1, 'assets': reports})
+    if args.pack == 'japanese':
+        reports = [(inspect_existing if asset[1] in EXISTING_JAPANESE else convert)(*asset, args.downloads) for asset in JAPANESE]
+        manifest = 'imports-japanese-2026-10-17.json'
+    else:
+        reports = [convert(*asset, args.downloads) for asset in ASSETS]
+        manifest = 'imports-2026-10-17.json'
+    save_json(ROOT / 'assets' / manifest, {'schemaVersion': 1, 'assets': reports})
 
 
 if __name__ == '__main__':

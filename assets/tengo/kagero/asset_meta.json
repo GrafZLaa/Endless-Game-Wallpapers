@@ -1,0 +1,39 @@
+{
+  "id": "kagero",
+  "name": "IJN_Kagero",
+  "kind": "ship",
+  "path": "assets/tengo/kagero",
+  "model": "ship.glb",
+  "sourceArchive": "IJN_Kagero.zip",
+  "sourceSha256": "ea84b6051dcee8c03640ae390dd59778419ab2637a85d8632f5646af41fe668c",
+  "modelSha256": "c338fab58a6fe6e839a3243ffbd83eb05cefc9ed9eccf515bd476084c0b379fe",
+  "bounds": {
+    "min": [
+      -5.642189979553223,
+      -4.4702911376953125,
+      -58.06296157836914
+    ],
+    "max": [
+      5.642189979553223,
+      23.373159408569336,
+      60.45603942871094
+    ]
+  },
+  "extent": [
+    11.284379959106445,
+    27.84345054626465,
+    118.51899719238281
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 248,
+  "materialCount": 39,
+  "vertices": 336534,
+  "sourceTriangles": 291659,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}
