@@ -370,6 +370,7 @@ export class Crew{
     const clearAround=(p,h,r)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4;ray.set(new THREE.Vector3(p.x,p.y+h,p.z),new THREE.Vector3(Math.sin(a),0,Math.cos(a)));ray.far=r;if(cast().length)return false;}return true;};
     let seed=(spec.seed??7)>>>0;const rnd=()=>{seed=seed+0x6D2B79F5>>>0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
     const men=[],near=(p,d)=>men.some(m=>Math.abs(m.p.y-p.y)<1.2&&Math.hypot(m.p.x-p.x,m.p.z-p.z)<d);
+    const onMount=p=>(s.turrets?.mounts??[]).some(m=>p.y>m.pivot.y+.6&&p.y<m.yMax+.3&&Math.hypot(p.x-m.pivot.x,p.z-m.pivot.z)<Math.max(1.5,(m.house?Math.max(...m.house):m.reach)*.95));
     const fires=s.battleFireSites??[],burnt=p=>{let b=0;for(const f of fires){const d=Math.hypot(f.position[0]-p.x,f.position[2]-p.z);if(Math.abs(f.position[1]-p.y)<4)b=Math.max(b,1-d/(f.width*1.5+3));}return Math.max(0,b);};
     const lying=(p)=>{
       for(let t=0;t<6;t++){
@@ -391,7 +392,8 @@ export class Crew{
     const place=(zone,kind)=>{
       for(let tries=0,made=0;made<zone.n&&tries<zone.n*25;tries++){
         const x=zone.c[0]+(rnd()*2-1)*zone.r[0],z=zone.c[2]+(rnd()*2-1)*zone.r[2],p=floorAt(x,z,zone.c[1]+zone.r[1],zone.c[1]-zone.r[1]-1);
-        if(!p||near(p,kind==='living'?.75:1.1)||s.turrets?.carrierAt?.(p))continue;
+        // nobody on the roof of a turret, a gunhouse or a shielded mount
+        if(!p||near(p,kind==='living'?.75:1.1)||s.turrets?.carrierAt?.(p)||onMount(p))continue;
         if(kind==='dead'){
           if(!free(p,.5))continue;const yaw=lying(p);if(yaw===null)continue;
           const r=rnd(),lost=r<.07?[3,9,6,12][Math.floor(rnd()*4)]:r<.27?[1,2,4,8][Math.floor(rnd()*4)]:0;
