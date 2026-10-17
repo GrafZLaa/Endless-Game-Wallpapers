@@ -122,7 +122,7 @@ float px=max(length(fwidth(bp)),1e-4);
 // irregular deposits and vertical run-off streaks
 float nA=.6*bNoise(bp*.45)+.4*bNoise(bp*1.3+3.7);
 float streak=bNoise(vec3(bp.x*1.6,bp.y*.18,bp.z*1.6)+7.3);
-float soot=clamp(bf.r*(.45+.8*nA)*(.75+.5*streak),0.0,1.0);
+float soot=clamp(bf.r*(.6+.7*nA)*(.8+.4*streak),0.0,1.0);
 float heat=bf.g,blister=clamp(bf.a*(.6+.6*bNoise(bp*.8+1.9)),0.0,1.0);
 float core=0.0,rim=0.0,glow=0.0;
 ${marks?`
