@@ -3,7 +3,9 @@
 // bower anchors and for structures torn loose in the final-state scenes.
 import * as T from 'three';
 
-export function detachParts(ship, boxes, skip = () => false) {
+// minSize (per box, optional): only parts at least that long are taken, e.g. a crane jib out of its
+// bounding box without the small fittings that also lie inside it.
+export function detachParts(ship, boxes, skip = () => false, minSize = []) {
   const model = ship.model;
   model.updateMatrixWorld(true);
   const toModel = model.matrixWorld.clone().invert(), reach = boxes.map((b) => b.clone().expandByScalar(1));
@@ -26,11 +28,12 @@ export function detachParts(ship, boxes, skip = () => false) {
       const ks = [0, 1, 2].map((j) => key(vertex(t + j)));
       for (const k of ks) if (!parent.has(k)) parent.set(k, k);
       parent.set(find(ks[1]), find(ks[0])); parent.set(find(ks[2]), find(ks[0]));
-      near.push({ t, root: ks[0], box: boxes.findIndex((b) => b.containsPoint(c)) });
+      near.push({ t, root: ks[0], box: boxes.findIndex((b) => b.containsPoint(c)), c: c.clone() });
     }
-    // a part belongs to box i only if every one of its triangles lies in box i
-    const owner = new Map();
-    for (const e of near) { const r = find(e.root), o2 = owner.get(r); owner.set(r, o2 === undefined ? e.box : o2 === e.box ? o2 : -1); }
+    // a part belongs to box i only if every one of its triangles lies in box i (and it is long enough)
+    const owner = new Map(), extent = new Map();
+    for (const e of near) { const r = find(e.root), o2 = owner.get(r); owner.set(r, o2 === undefined ? e.box : o2 === e.box ? o2 : -1); if (!extent.has(r)) extent.set(r, new T.Box3()); extent.get(r).expandByPoint(e.c); }
+    for (const [r, b] of owner) if (b >= 0 && minSize[b] && extent.get(r).getSize(new T.Vector3()).length() < minSize[b]) owner.set(r, -1);
     const take = new Map();
     for (const e of near) { const b = owner.get(find(e.root)); if (b >= 0) take.set(e.t, b); }
     if (!take.size) continue;

@@ -46,7 +46,7 @@ const WE_MAP = {
   region:['region'],weathertransition:['weatherTransition'],rainamount:['rainAmount'],cloudcover:['cloudCover'],cloudbase:['cloudBase'],visibilitykm:['visibilityKm'],seawind:['seaWind'],swell:['swell'],windbearing:['windBearing'],watervisibility:['waterVisibility'],watertemperature:['waterTemperature'],crew:['crew'],crewdensity:['crewDensity',.01],nightlights:['nightLights'],
   quality: ['quality'], renderscale: ['renderScale', 0.01], timeofday: ['time'], hours: ['hours'], cycleminutes: ['cycleMinutes'],
   weather: ['weather'], wind: ['wind'], shipspeed: ['shipSpeed'], shotduration: ['shotDuration'], camera: ['camera'],
-  sunlighting: ['sunLighting'], parallax: ['parallax'], letterbox: ['letterbox'], battlefire: ['battleFire'], smoke: ['smoke', 0.01], audio: ['audio'],
+  sunlighting: ['sunLighting'], parallax: ['parallax'], letterbox: ['letterbox'], battlefire: ['battleFire'], battlesmoke: ['battleSmoke'], smoke: ['smoke', 0.01], audio: ['audio'],
   volume: ['volume', 0.01], exposure: ['exposure'], grain: ['grain', 0.01], vignette: ['vignette', 0.01],
   scenario: ['scenario'], caption: ['caption'], zoom: ['zoom', 0.01], cameramotion: ['cameraMotion', 0.01],
   timerate: ['timeRate'], seavolume: ['seaVolume', 0.01], windvolume: ['windVolume', 0.01], enginevolume: ['engineVolume', 0.01],
@@ -59,7 +59,7 @@ const DEFAULTS = {
   quality: 'high', renderScale: 1, frameCap: 60,
   time: 'realtime', hours: 15.5, cycleMinutes: 1440,
   weather: 'fair', wind: 0, shipSpeed: 20, shotDuration: 40, camera: 'director', sunLighting: false,
-  parallax: true, letterbox: false, smoke: 1, battleFire:true, audio: false, volume: 0.6,
+  parallax: true, letterbox: false, smoke: 1, battleFire:true, battleSmoke:true, audio: false, volume: 0.6,
   exposure: 0, grain: 0.02, vignette: 0.3, bloom: 0.05,
   scenario: 'free', caption: true,
   zoom: 1, cameraMotion: 0.7, timeRate: 1, seaVolume: 1, windVolume: 0.8, engineVolume: 0.55,
@@ -285,7 +285,7 @@ export class Settings {
     app.applySkin(sc ? 'auto' : this.skin, this.scenario);
     app.sunLighting = this.sunLighting && !sc;
     app.effects.smokeAmount = ruined?0:sc ? 1 : this.smoke;
-    app.effects.battle.setEnabled(ruined&&this.battleFire);
+    app.effects.battle.setEnabled(ruined&&this.battleFire);app.effects.battle.setSmoke(this.battleSmoke);
     for(const s of app.fleet){s.crew.enabled=!ruined&&this.crew;s.crew.density=sc?1:this.crewDensity;s.lightsMode=ruined?'blackout':sc?'auto':this.nightLights;}
     const fu = app.post.finalPass.uniforms;
     fu.uExposureBias.value = this.exposure;
@@ -555,6 +555,7 @@ export class Settings {
     }
     hint(s, 'Исторический режим: параметры сцены закреплены. В финальных состояниях повреждения и положения орудий частично реконструированы; огонь можно скрыть для осмотра.', () => !free());
     select(s, 'Пожары и дым', [['true','Показать'],['false','Скрыть для осмотра']], () => String(this.battleFire), v=>{this.battleFire=v==='true';},()=>!!app.ship.battleDamage);
+    select(s, 'Дым пожаров', [['true','Показать'],['false','Только пламя']], () => String(this.battleSmoke), v=>{this.battleSmoke=v==='true';},()=>!!app.ship.battleDamage&&this.battleFire);
     select(s, 'Движение', [['historical', 'Как в сцене'], ['manual', 'Телеграф и руль'], ['straight', 'Прямой курс'], ['port', 'Циркуляция влево'], ['starboard', 'Циркуляция вправо']], () => this.movement, (v) => { this.movement = v; }, free);
     slider(s, 'Ход', () => this.shipSpeed, (x) => { this.shipSpeed = x; }, 0, vessel.maxSpeed, 0.5, (x) => `${x} уз`, { key:'shipSpeed', when: () => free() && this.movement !== 'manual' });
     slider(s, 'Дым', () => this.smoke, (x) => { this.smoke = x; }, 0, 2, 0.05, (x) => `${Math.round(x * 100)}%`, { key:'smoke', when: free });

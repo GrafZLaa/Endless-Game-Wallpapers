@@ -46,6 +46,14 @@ export const FINAL_DAMAGE = {
       {c:[0,11,38],r:[4,1.6,1.5],n:7,dir:'fore',size:[.45,.9],core:[.35,.5],burning:0,minY:8},
     ],
     woodDeckBelow:9.6,
+    // Where the teak was wrecked (plan: deck x across, z fore and aft; s planks blown out, char burnt): the
+    // forecastle round Anton and Bruno, the decks either side amidships under the secondary battery and the
+    // quarterdeck, as in Webb's plan and the survivors' accounts of a deck "torn up and burning".
+    deckWreck:[
+      {c:[0,80],r:[11,26],s:.5,char:.5},{c:[3,58],r:[9,8],s:.8,char:.9},{c:[0,104],r:[6,12],s:.35,char:.3},
+      {c:[9,10],r:[6,30],s:.6,char:.8},{c:[-9,5],r:[6,28],s:.5,char:.7},
+      {c:[0,-62],r:[10,10],s:.45,char:.6},{c:[0,-88],r:[10,20],s:.5,char:.55},
+    ],
     // Light mounts near the bridge and hangar hits, barrels bent and left at odd angles (assignment illustrative;
     // the accounts agree that Bismarck's secondary and AA guns were silenced and wrecked).
     wreckedMounts:[{id:'HT6',elev:[-8,31],bend:7},{id:'HT7',elev:[52,-3],bend:9,cant:{axis:[0,0,1],deg:4,sink:.06}}],
@@ -54,6 +62,12 @@ export const FINAL_DAMAGE = {
     // edge, the main-mast yard cock-billed. Illustrative within the documented wreckage of boat deck and funnel.
     hanging:[
       {box:[[5,12.2,-16.5],[8.5,15.4,-4.6]],hinge:[5.1,13,-10.5],axis:[0.1,0,1],angle:34,drop:[.1,-.2,0],label:'port motor launch'},
+      // boats by the forward funnel smashed off their chocks and fallen towards the low (port) side
+      {box:[[-11.95,11.1,11.8],[-8.95,14.15,23.6]],hinge:[-9.05,11.25,17.7],axis:[0,0,1],angle:-27,drop:[0,-.15,0],label:'starboard 11.5 m motor boat'},
+      {box:[[5.55,12.4,11.9],[8.25,14.55,20.35]],hinge:[8.15,12.55,16.1],axis:[.05,0,1],angle:-21,drop:[.1,-.25,0],label:'port 8 m pinnace, outboard'},
+      {box:[[.05,14.45,-15.9],[5.1,17,-4.3]],hinge:[5,14.6,-10],axis:[0,0,1],angle:-13,drop:[.35,-.3,.2],label:'port centre launch, shoved off its chocks'},
+      // the port boat crane's jib, its stowed head shot from its crutch by the funnel, dropped about its heel
+      {box:[[3.5,10.9,5.5],[13.45,22.85,18.1]],minSize:10,hinge:[13.3,11,5.7],axis:[-.785,0,-.62],angle:-17,label:'port crane jib'},
       {box:[[3.6,19.8,8.3],[6.6,22.9,13.3]],hinge:[6.5,19.9,10.8],axis:[0,0,1],angle:-38,label:'port funnel searchlight'},
       {box:[[-4.2,38.8,-12.4],[4.2,39.4,-11.5]],hinge:[0,39.1,-11.95],axis:[0,0,1],angle:21,label:'main-mast yard'},
     ],
@@ -62,8 +76,19 @@ export const FINAL_DAMAGE = {
     craters:[{mount:'MT2',along:-13,up:2.6,R:1.4,core:.4,burning:1,label:'Bruno rear wall'},
       // USNI Proceedings 1991: a shell struck near the top of Bruno's barbette and tore away armour.
       {from:[0,8.6,48],dir:[0,0,1],far:16,R:1.5,core:.3,burning:0,label:'Bruno barbette top (USNI 1991)'}],
-    // Splinters of 16-in, 14-in and 8-in shells riddled thin superstructure plating and the funnel.
-    splinters:[{c:[0,18,5],r:[15,12,44],s:1},{c:[0,22,8],r:[6,7,6],s:1},{c:[0,7,0],r:[19,3,95],s:.35}],
+    // Splinters of 16-in, 14-in and 8-in shells riddled thin superstructure plating, the funnel and the boats.
+    splinters:[{c:[0,18,5],r:[15,12,44],s:1},{c:[0,22,8],r:[6,7,6],s:1},{c:[0,7,0],r:[19,3,95],s:.35},{c:[0,14,5],r:[12,3,20],s:1}],
+    // Some 300-400 hits: the superstructure from the bridge to the after control position was holed all over
+    // (Rodney and King George V closed to 3-4 km); the holes in each zone are scattered, not individually known.
+    holeZones:[
+      {c:[0,22,29],r:[0,8,10],n:18,size:[.35,1.15],burning:.2},
+      {c:[0,21,7],r:[0,6,5],n:9,size:[.3,.9]},
+      {c:[0,13,2],r:[0,2.5,20],n:12,size:[.4,1.2],burning:.15},
+      {c:[0,16,-27],r:[0,6,11],n:12,size:[.35,1.05],burning:.2},
+      {c:[0,22,40],r:[6,8,0],n:9,size:[.4,1.1],face:'fore'},
+      {c:[0,15,-38],r:[6,5,0],n:5,size:[.4,1],face:'aft'},
+      {c:[0,6,0],r:[0,1.6,95],n:10,size:[.3,.65],kind:'armor'},
+    ],
     debrisZones:[{c:[0,14,5],r:[12,6,40],n:40},{c:[0,8,90],r:[8,2,25],n:8},{c:[0,8,-88],r:[8,2,18],n:8}],
     char:[
       {c:[0,22,28],r:[11,16,18],s:.9},{c:[0,22,7],r:[8,12,13],s:.85},
@@ -73,6 +98,9 @@ export const FINAL_DAMAGE = {
       {c:[0,8,108],r:[13,4,17],s:.68},
       {c:[0,7,25],r:[17,9,35],s:.95},{c:[0,8,-30],r:[16,10,24],s:.95},
       {c:[0,12,58],r:[10,7,12],s:.95},{c:[0,7,-66],r:[10,6,14],s:.86},
+      // a blackened wreck from the bridge to the after control position, boats burnt on their chocks
+      {c:[0,24,10],r:[14,18,40],s:.75},{c:[0,30,26],r:[8,10,10],s:.8},{c:[7,14,16],r:[6,3,8],s:.9},{c:[-7,14,16],r:[6,3,8],s:.8},
+      {c:[0,15,-10],r:[10,4,9],s:.85},
     ],
     folds:[
       {c:[8,24,29],r:[5,5,9],shift:[1.1,-1.2,.5]},
@@ -122,6 +150,10 @@ export const FINAL_DAMAGE = {
     // The six 15 cm gunhouses in the same plan; less legible than the main
     // battery (~10 degrees). IDs map to the extracted model's barbette centres.
     secondaryBearings:{AT1:-38,AT2:0,AT3:-90,AT4:50,AT5:-45,AT6:45},
+    // a surface action at 2-10 km: the 15 cm and 10.5 cm guns that still fired did so at low elevation
+    gunElevation:{secondary:[0,12],aa:[-2,28]},
+    // 3.7 cm and 2 cm mounts abandoned (their crews sheltered or were killed): trained anywhere, a fifth wrecked
+    lightAA:{elevation:[0,22],wrecked:.2},
     debris:[[8,5],[-7,3],[8,24],[-8,28],[10,-25],[-7,-30],[6,55]],
   },
   yamatoLast: {
@@ -129,18 +161,20 @@ export const FINAL_DAMAGE = {
     motion:{massRatio:1.22,rollStiffnessRatio:.55,heaveDamping:.6,pitchDamping:.58,rollDamping:.28,quadraticRoll:2.5},
     evidence:'research/BATTLE_RECONSTRUCTION_RU.md#yamato',
     fires:[
-      {id:'aft-secondary',position:[2,14,-48],width:6,height:9,intensity:1,smokeRate:8},
-      {id:'aft-mast',position:[-3,12,-38],width:4,height:7,intensity:.85,smokeRate:5},
-      {id:'aft-aa-port',position:[10,11,-45],width:3,height:5,intensity:.8,smokeRate:3},
-      {id:'aft-aa-starboard',position:[-10,11,-44],width:3,height:4,intensity:.7,smokeRate:3},
-      {id:'port-amidships',position:[11,12,-18],width:4,height:6,intensity:.85,smokeRate:4},
-      {id:'amidships-upper',position:[6,16,-9],width:3,height:5,intensity:.8,smokeRate:3},
-      {id:'fore-superstructure',position:[7,13,20],width:3,height:4,intensity:.65,smokeRate:3},
+      // Burning paint, bedding, wood and AA ammunition in the superstructure give grey smoke; the fire round the
+      // wrecked after 15.5 cm turret and its handling rooms burned blackest. No burning oil on deck is recorded.
+      {id:'aft-secondary',position:[2,14,-48],width:6,height:9,intensity:1,smokeRate:5},
+      {id:'aft-mast',position:[-3,12,-38],width:4,height:7,intensity:.85,smokeRate:3,smoke:'grey'},
+      {id:'aft-aa-port',position:[10,11,-45],width:3,height:5,intensity:.8,smokeRate:2,smoke:'grey'},
+      {id:'aft-aa-starboard',position:[-10,11,-44],width:3,height:4,intensity:.7,smokeRate:2,smoke:'grey'},
+      {id:'port-amidships',position:[11,12,-18],width:4,height:6,intensity:.85,smokeRate:2.5,smoke:'grey'},
+      {id:'amidships-upper',position:[6,16,-9],width:3,height:5,intensity:.8,smokeRate:2,smoke:'grey'},
+      {id:'fore-superstructure',position:[7,13,20],width:3,height:4,intensity:.65,smokeRate:2,smoke:'grey'},
     ],
     // Appendix 102: 12:41 two bombs near the after mast (after fire control, No. 2 auxiliary gun, No. 13 radar);
     // fires aft persisted to the end; bombs and strafing wrecked the open AA positions amidships.
     fireZones:[
-      {c:[0,14,-42],r:[10,6,10],n:6,width:[1,2.6],intensity:[.55,.95]},
+      {c:[0,14,-42],r:[10,6,10],n:6,width:[1,2.6],intensity:[.55,.95],smoke:'grey'},
       {c:[3,12,-16],r:[11,4,14],n:6,width:[.8,2],intensity:[.45,.85],smoke:'grey'},
       {c:[7,12,22],r:[5,3,6],n:1,width:[.8,1.4],intensity:[.4,.6]},
       // the wrecked starboard after 12.7 cm mount and the bomb through the forecastle
@@ -165,6 +199,12 @@ export const FINAL_DAMAGE = {
     // gunhouse shell is kept (no recovered evidence of its final shape).
     craters:[{mount:'secondary2',along:-9,up:1.8,R:1.4,core:0,burning:1,label:'after 15.5 cm turret'}],
     woodDeckBelow:10,
+    // Bombs forward of No. 3 turret and round the after mast, rockets and bombs over the open AA decks
+    // amidships, the bomb through the forecastle; fires aft burned for over an hour.
+    deckWreck:[
+      {c:[0,-56],r:[12,8],s:.7,char:.85},{c:[6,-40],r:[12,10],s:.6,char:.8},{c:[0,-92],r:[10,14],s:.25,char:.35},
+      {c:[12,-12],r:[6,22],s:.55,char:.7},{c:[-11,-15],r:[5,18],s:.35,char:.5},{c:[-5,80],r:[5,6],s:.6,char:.6},
+    ],
     // The third bomb of the first wave wrecked the radar room and the starboard after 12.7 cm mount; bombs and
     // strafing also wrecked the port after mount. Barrels bent, the starboard mount canted on its base.
     wreckedMounts:[{id:'dp13',elev:[-6,22],bend:11,cant:{axis:[1,0,0],deg:5,sink:.1}},{id:'dp8',elev:[38,2],bend:7}],
@@ -175,6 +215,12 @@ export const FINAL_DAMAGE = {
       {box:[[5.6,11.5,-40.1],[9.8,13.8,-35.8]],hinge:[5.8,12.1,-38],axis:[1,0,.3],angle:16,drop:[0,-.15,0],label:'second triple 25 mm by the after mast'},
       {box:[[3.9,19.7,-27.8],[5.4,21.6,-25.7]],hinge:[4.6,19.8,-25.8],axis:[1,0,0],angle:28,label:'port after funnel searchlight'},
       {box:[[13.2,9.3,-4.4],[17.3,12.1,-0.2]],hinge:[17.1,9.5,-2.3],axis:[0,0,1],angle:-22,label:'port triple 25 mm amidships, tipped over the edge'},
+    ],
+    // 5-in rockets and bomb fragments holed the after superstructure, the funnel base and the lower tower.
+    holeZones:[
+      {c:[0,17,-41],r:[0,6,11],n:9,size:[.3,.9],burning:.2},
+      {c:[0,16,-8],r:[0,5,12],n:8,size:[.25,.7]},
+      {c:[0,24,12],r:[0,6,6],n:4,size:[.25,.6]},
     ],
     // Bomb splinters and strafing over the AA positions, after superstructure, funnel and lower tower.
     splinters:[{c:[0,13,-18],r:[15,6,22],s:1},{c:[0,18,-40],r:[9,10,10],s:1},{c:[0,22,-3],r:[8,14,8],s:.55},{c:[0,24,-24],r:[7,8,7],s:.7}],
@@ -222,6 +268,12 @@ export const FINAL_DAMAGE = {
     // Independent sleeves and separate turret training; illustrative stopped
     // settings, NOT claimed readings of nine guns from a final photograph.
     main:[[-22,[3,28,18]],[8,[34,12,41]],[-145,[16,3,27]]],
+    // the forward 15.5 cm turret last engaged to port, where most attacks came from; the after one was put
+    // out of action at 12:41 near its rest bearing. The 12.7 cm and 25 mm mounts were firing at aircraft to
+    // the end: high elevations, every mount on its own bearing (illustrative), some wrecked.
+    secondaryBearings:{secondary1:-64,secondary2:171},
+    gunElevation:{secondary:[4,22],aa:[18,82]},
+    lightAA:{elevation:[12,78],wrecked:.22},
     debris:[[8,-44],[-8,-45],[9,-32],[-9,-35],[6,-52],[-5,-58]],
   },
 };

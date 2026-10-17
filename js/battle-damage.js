@@ -10,6 +10,7 @@ import { bakeBattleField, patchBattleSurface } from './battle-surface.js';
 import { scatterDebris } from './battle-debris.js';
 import { damageFittings } from './battle-fittings.js';
 import { detachParts } from './detach-parts.js';
+import { trainLightGuns } from './battle-arms.js';
 const D2R=Math.PI/180;
 const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
 // Generic hull damage must never shift a gun relative to its mechanical pivot
@@ -36,13 +37,18 @@ function setPose(ship,profile){
     const [bearing,elev]=profile.main[i];turrets.train(m,bearing);m.rel=m.target;
     m.guns.forEach((g,j)=>{g.elev=g.target=elev[j]??elev[0];});
   }
-  for(const [i,m] of turrets.mounts.filter(m=>turrets.groupOf(m)!=='main').entries()){
-    const bearing=profile.secondaryBearings?.[m.id]??(m.pivot.x>0?-75+i%3*11:95-i%3*9);
-    turrets.train(m,bearing);m.rel=m.target;
-    m.guns.forEach((g,j)=>{g.elev=g.target=Math.min(m.data.max,6+(i*13+j*7)%46);});
+  // Secondary and heavy AA mounts stand where each last fought or was abandoned: anywhere over its own side,
+  // a few across the deck, each gun of an independently sleeved mount at its own elevation.
+  const rng=random((profile.seed??1)+77);
+  for(const m of turrets.mounts.filter(m=>turrets.groupOf(m)!=='main')){
+    const side=Math.abs(m.pivot.x)<2?(rng()<.5?-1:1):(m.pivot.x>0?-1:1);
+    turrets.train(m,profile.secondaryBearings?.[m.id]??side*(20+rng()*140));m.rel=m.target;
+    const [lo,hi]=profile.gunElevation?.[turrets.groupOf(m)]??[0,40],e=lo+rng()*(hi-lo);
+    m.guns.forEach(g=>{g.elev=g.target=T.MathUtils.clamp(m.data.independent?e+(rng()-.5)*14:e,m.data.min,m.data.max);});
   }
   // Every gunhouse stays seated on its barbette: a lifted or tilted turret is not supported by the evidence.
   turrets.update(0);wreckMounts(ship,profile.wreckedMounts);ship.damageFrozen=true;ship.model.updateMatrixWorld(true);
+  ship.lightGuns=trainLightGuns(ship,random((profile.seed??1)+91),profile.lightAA);
   damageFittings(ship);
 }
 
@@ -65,9 +71,17 @@ function wreckMounts(ship,list=[]){
 function hangParts(ship,list=[]){
   if(!list.length)return [];
   const boxes=list.map(h=>new T.Box3(new T.Vector3(...h.box[0]),new T.Vector3(...h.box[1])));
-  const groups=detachParts(ship,boxes,o=>armament(o)||!visible(o)||/flag|PROP_|propeller|rudder/i.test(o.name));
+  const groups=detachParts(ship,boxes,o=>armament(o)||!visible(o)||/flag|PROP_|propeller|rudder/i.test(o.name),list.map(h=>h.minSize??0));
+  // separate gun objects (Yamato's light AA, and mounts already trained) go with the structure they stand on
+  ship.model.updateMatrixWorld(true);
+  const toModel=ship.model.matrixWorld.clone().invert(),arms=[];
+  ship.model.traverse(o=>{if(o.isMesh&&visible(o)&&armament(o)&&!/^(?:mount:|axis:)/.test(o.parent?.name??'')&&!o.userData.flexibleBlastBag){
+    let gun=false;for(let p=o;p;p=p.parent)if(/^(?:mount:|axis:(?:MT|AT)|(?:MT|AT)\d+$)/.test(p.name))gun=true;
+    if(!gun)arms.push({o,c:new T.Box3().setFromObject(o).getCenter(new T.Vector3()).applyMatrix4(toModel)});}});
   return list.map((h,i)=>{
     const hinge=new T.Vector3(...h.hinge),pivot=new T.Group();pivot.name='hanging:'+h.label;
+    pivot.position.copy(hinge);ship.model.add(pivot);pivot.updateMatrixWorld(true);
+    for(const a of arms)if(boxes[i].containsPoint(a.c))pivot.attach(a.o);
     for(const part of groups[i]){part.matrix.premultiply(new T.Matrix4().makeTranslation(-hinge.x,-hinge.y,-hinge.z));pivot.add(part);}
     pivot.position.copy(hinge).add(new T.Vector3(...(h.drop??[0,0,0])));
     pivot.quaternion.setFromAxisAngle(new T.Vector3(...h.axis).normalize(),h.angle*D2R);
@@ -76,19 +90,36 @@ function hangParts(ship,list=[]){
   });
 }
 
-function anchorHoles(ship,profile){
-  const meshes=[];ship.model.traverse(o=>{if(o.isMesh&&visible(o)&&!armament(o)&&!o.material.transparent&&!/flag|PROP_|propeller/.test(o.name))meshes.push(o);});
+// Shell holes scattered over the plating of a documented zone: the zone is the claim, each hole in it is not.
+function zoneHoles(profile,rng){
+  const sites=[];
+  for(const z of profile.holeZones??[])for(let i=0;i<z.n;i++){
+    const u=rng(),size=lerp(z.size,u**1.5),r=[size*(.8+.4*rng()),size*(1+.5*rng())];
+    const site={r,kind:z.kind??'structure',depth:z.kind==='armor'?undefined:1+size*1.4,label:z.label??'zone hole',burning:rng()<(z.burning??0)?.6:0};
+    if(z.face){Object.assign(site,{face:z.face==='fore'?1:-1,x:z.c[0]+(rng()*2-1)*z.r[0],y:z.c[1]+(rng()*2-1)*z.r[1]});}
+    else Object.assign(site,{side:z.side??(rng()<.5?1:-1),y:z.c[1]+(rng()*2-1)*z.r[1],z:z.c[2]+(rng()*2-1)*z.r[2]});
+    sites.push(site);
+  }
+  return sites;
+}
+
+function anchorHoles(ship,profile,extra=[]){
+  // nets and railings (alpha-tested) are not plating to punch
+  const meshes=[];ship.model.traverse(o=>{if(o.isMesh&&visible(o)&&!armament(o)&&!o.material.transparent&&!o.material.alphaMap&&!/flag|PROP_|propeller/.test(o.name))meshes.push(o);});
   const ray=new T.Raycaster(),holes=[];
-  for(const site of profile.holes){
-    const origin=site.top?new T.Vector3(site.x,80,site.z):new T.Vector3(site.side*60,site.y,site.z);
-    const dir=site.top?new T.Vector3(0,-1,0):new T.Vector3(-site.side,0,0);ray.set(origin,dir);ray.far=85;
+  for(const site of [...profile.holes,...extra]){
+    const origin=site.top?new T.Vector3(site.x,80,site.z):site.face?new T.Vector3(site.x,site.y,site.face*200):new T.Vector3(site.side*60,site.y,site.z);
+    const dir=site.top?new T.Vector3(0,-1,0):site.face?new T.Vector3(0,0,-site.face):new T.Vector3(-site.side,0,0);ray.set(origin,dir);ray.far=site.face?260:85;
     const hits=ray.intersectObjects(meshes,false);
     const hit=hits.find(h=>Math.abs(h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(dir))>.65)??hits[0];if(!hit)continue;
     const normal=dir.clone().negate();
     // Imported/mirrored primitives can report a back-facing stored normal.
     // The ray came from outside: cavities must recede into, never out of, plating.
     if(normal.dot(dir)>0)normal.negate();
-    const centre=hit.point.clone(),r=site.top?new T.Vector3(site.r[0],1.4,site.r[1]):new T.Vector3(site.depth??1.8,site.r[0],site.r[1]);
+    // a zone hole that strikes the edge of a structure at a glance is not drawn
+    if(site.label==='zone hole'&&Math.abs(hit.face.normal.clone().transformDirection(hit.object.matrixWorld).dot(dir))<.6)continue;
+    if(site.label==='zone hole'&&holes.some(h=>h.centre.distanceTo(hit.point)<Math.max(...h.site.r)+Math.max(...site.r)+.3))continue;
+    const centre=hit.point.clone(),r=site.top?new T.Vector3(site.r[0],1.4,site.r[1]):site.face?new T.Vector3(site.r[0],site.r[1],site.depth??1.8):new T.Vector3(site.depth??1.8,site.r[0],site.r[1]);
     holes.push({site,centre,normal,r,removed:0});
   }
   return holes;
@@ -190,7 +221,7 @@ function placeFires(ship,profile,holes,craters,cast,rng){
 export function applyBattleDamage(ship,id,patch){
   const profile=FINAL_DAMAGE[id];if(!profile||profile.vessel!==ship.id)throw Error('Invalid final-state profile');
   setPose(ship,profile);const hanging=hangParts(ship,profile.hanging);ship.model.updateMatrixWorld(true);
-  const foldedVertices=foldPlating(ship,profile.folds),holes=anchorHoles(ship,profile),materials=new Map(),report={profile:id,holes:[],removed:0,triangles:0,foldedVertices};
+  const foldedVertices=foldPlating(ship,profile.folds),holes=anchorHoles(ship,profile,zoneHoles(profile,random((profile.seed??1)+13))),materials=new Map(),report={profile:id,holes:[],removed:0,triangles:0,foldedVertices};
   ship.damageWorldInverse={value:ship.model.matrixWorld.clone().invert()};
   ship.damageResponse=profile.motion;
   holes.forEach(prepareCut);
@@ -201,6 +232,7 @@ export function applyBattleDamage(ship,id,patch){
   const rng=random(profile.seed??1),cast=caster(ship,solid);
   const craters=placeCraters(ship,profile,holes,cast,rng),fires=placeFires(ship,profile,holes,craters,cast,rng);
   ship.battleUniforms={uDamageWorldInverse:ship.damageWorldInverse,...bakeBattleField(ship,{zones:profile.char,splinters:profile.splinters,fires,strafe:profile.strafe,
+    deck:{wood:profile.woodDeckBelow??0,zones:profile.deckWreck??[]},
     craters:craters.map(c=>({...c,centre:c.centre.toArray(),normal:c.normal.toArray()}))})};
   const surface=(m,kind)=>patchBattleSurface(m,ship,patch,kind);
   const armour=new Map(),skin=(o,kind,map)=>{const base=o.material;if(!map.has(base)){const m=base.clone();m.userData={...base.userData};m.vertexColors=true;surface(m,kind);map.set(base,m);}o.material=map.get(base);};
@@ -210,8 +242,8 @@ export function applyBattleDamage(ship,id,patch){
   ship.skinMaterials=ship.skinMaterials.map(m=>materials.get(m)??m);
   report.structure=addInternalStructure(ship,holes,surface);
   // compartments the sea can reach (side holes from below the waterline to the low, awash side): the ocean
-  // shader leaves its surface out inside them
-  ship.battleCavities=holes.filter(h=>!h.site.top&&h.centre.y<9&&h.edges.length).sort((a,b)=>Math.abs(a.centre.y)-Math.abs(b.centre.y)).slice(0,16)
+  // shader leaves its surface out inside them. Both ships lie with a heavy list to port (+x): the lowest first.
+  ship.battleCavities=holes.filter(h=>!h.site.top&&h.centre.y<9&&h.edges.length).sort((a,b)=>(a.centre.y-.34*a.centre.x)-(b.centre.y-.34*b.centre.x)).slice(0,16)
     .map(h=>[new T.Vector4(...h.centre.toArray(),h.depth*.9),new T.Vector4(...h.normal.toArray(),h.site.r[0]*1.3),new T.Vector4(...h.tangent.toArray(),h.site.r[1]*1.3)]);
   ship.battleFireSites=fires;
   const scrap=new T.MeshStandardMaterial({color:0x4a4c4b,roughness:.9,metalness:.4,vertexColors:true,side:T.DoubleSide});surface(scrap,'debris');

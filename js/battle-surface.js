@@ -6,7 +6,38 @@ import * as T from 'three';
 
 const VOXEL=1.25,SLOTS=4;
 
-export function bakeBattleField(ship,{zones=[],splinters=[],fires=[],craters=[],strafe=[]}){
+// Wooden weather deck, seen from above: a 0.25 m map over the deck plan. R planks blown out (bare steel deck),
+// G planking charred, B freshly split wood thrown up round hits, A splinter gouges along the strakes.
+const DECK_CELL=.25;
+function bakeDeck(ship,{wood=0,zones=[],fires=[],craters=[],strafe=[]}){
+  const x0=-22,z0=ship.zMin-3,w=Math.ceil(44/DECK_CELL),h=Math.ceil((ship.zMax-ship.zMin+6)/DECK_CELL),D=new Float32Array(w*h*4);
+  const splat=(cx,cz,rx,rz,reach,fn)=>{
+    const i0=Math.max(0,Math.floor((cx-rx*reach-x0)/DECK_CELL)),i1=Math.min(w-1,Math.floor((cx+rx*reach-x0)/DECK_CELL));
+    const k0=Math.max(0,Math.floor((cz-rz*reach-z0)/DECK_CELL)),k1=Math.min(h-1,Math.floor((cz+rz*reach-z0)/DECK_CELL));
+    for(let k=k0;k<=k1;k++)for(let i=i0;i<=i1;i++){const dx=(x0+(i+.5)*DECK_CELL-cx)/rx,dz=(z0+(k+.5)*DECK_CELL-cz)/rz,q=dx*dx+dz*dz;if(q<=reach*reach)fn((k*w+i)*4,q);}
+  };
+  const raise=(o,v)=>{if(v>D[o])D[o]=v;};
+  for(const z of zones)splat(z.c[0],z.c[1],z.r[0],z.r[1],2,(o,q)=>{const f=Math.exp(-1.6*q);raise(o,z.s*f);raise(o+1,(z.char??z.s)*Math.exp(-1.1*q));raise(o+2,.5*z.s*f);raise(o+3,.6*z.s*Math.exp(-q));});
+  for(const c of craters){
+    if(!c.top||c.centre[1]>wood+1.2)continue;const R=c.R;
+    // planking blown out round the burst, split and thrown wood beyond it, splinter furrows further out
+    splat(c.centre[0],c.centre[2],R*1.6,R*2.2,2,(o,q)=>raise(o,.97*Math.exp(-1.2*q)));
+    splat(c.centre[0],c.centre[2],R*3,R*3.6,2,(o,q)=>{raise(o+1,(.45+.5*c.burning)*Math.exp(-q));raise(o+2,.9*Math.exp(-2*(Math.sqrt(q)-.55)**2/.1));raise(o+3,.8*Math.exp(-.7*q));});
+  }
+  for(const f of fires){
+    const [x,y,z]=f.position;if(y>wood+1.5)continue;
+    splat(x,z,f.width*1.4+1,f.width*1.6+1.2,2,(o,q)=>{raise(o+1,f.intensity*Math.exp(-q));raise(o,.55*f.intensity*Math.exp(-2.2*q));});
+  }
+  for(const [ax,az,bx,bz] of strafe){
+    const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/.5);
+    for(let i=0;i<=n;i++){const t=i/n;splat(ax+(bx-ax)*t,az+(bz-az)*t,.7,.7,1.5,(o,q)=>raise(o+3,.55*Math.exp(-q)));}
+  }
+  const bytes=new Uint8Array(D.length);for(let i=0;i<D.length;i++)bytes[i]=Math.round(Math.min(1,D[i])*255);
+  const t=new T.DataTexture(bytes,w,h,T.RGBAFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;
+  return {tBattleDeck:{value:t},uDeckRect:{value:new T.Vector4(x0,z0,w*DECK_CELL,h*DECK_CELL)},uWoodBelow:{value:wood||-99}};
+}
+
+export function bakeBattleField(ship,{zones=[],splinters=[],fires=[],craters=[],strafe=[],deck={}}){
   const min=new T.Vector3(-22,-12,ship.zMin-3);
   const n=[Math.ceil(44/VOXEL),Math.ceil(68/VOXEL),Math.ceil((ship.zMax-ship.zMin+6)/VOXEL)];
   const size=new T.Vector3(n[0]*VOXEL,n[1]*VOXEL,n[2]*VOXEL),count=n[0]*n[1]*n[2];
@@ -52,6 +83,7 @@ export function bakeBattleField(ship,{zones=[],splinters=[],fires=[],craters=[],
     uFieldMin:{value:min},uFieldSize:{value:size},uFireOn:{value:0},
     uFireLights:{value:Array.from({length:8},()=>new T.Vector4())},uFireLightShape:{value:Array.from({length:8},()=>new T.Vector2(1,1))},
     uStrafe:{value:Array.from({length:12},(_,i)=>new T.Vector4(...(strafe[i]??[0,0,0,0])))},uStrafeCount:{value:Math.min(12,strafe.length)},
+    ...bakeDeck(ship,{...deck,fires,craters,strafe}),
   };
 }
 
@@ -68,6 +100,9 @@ uniform float uFireOn;
 uniform float uBattleTime;
 uniform vec4 uStrafe[12];
 uniform int uStrafeCount;
+uniform sampler2D tBattleDeck;
+uniform vec4 uDeckRect;
+uniform float uWoodBelow;
 float bHash(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float bNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
   return mix(mix(mix(bHash(i),bHash(i+vec3(1,0,0)),f.x),mix(bHash(i+vec3(0,1,0)),bHash(i+vec3(1,1,0)),f.x),f.y),
@@ -172,6 +207,33 @@ float flick=.7+.3*bNoise(vec3(bp.xz*.35,uBattleTime*1.7));
 // almost drowns; the burning heart of a hit glows somewhat brighter
 float ember=(heat*heat*up*specks*.012+glow*.035*(.55+.45*bNoise(bp*3.0+uBattleTime*.9)))*flick*uFireOn;
 totalEmissiveRadiance+=vec3(1.0,.3,.055)*ember*uPreExposure;`}
+${holes?`
+// The wooden weather deck: strakes ~14 cm wide run fore and aft, butts staggered every ~5 m. Round the hits
+// the planking is blown out to the steel deck, charred where it burned, split and thrown up beyond.
+float deckTop=smoothstep(.8,.93,bn.y)*step(bp.y,uWoodBelow)*smoothstep(.015,.05,diffuseColor.r-diffuseColor.b);
+if(deckTop>.01){
+  vec4 dk=texture(tBattleDeck,(bp.xz-uDeckRect.xy)/uDeckRect.zw);
+  float sx=bp.x/.14,strake=floor(sx),fx=fract(sx);
+  float seg=floor((bp.z+bHash(vec3(strake,7.0,1.0))*5.0)/5.0);
+  float h1=bHash(vec3(strake,seg,3.0)),h2=bHash(vec3(strake,seg,5.0)),h3=bHash(vec3(strake,seg,9.0));
+  // a plank torn out ends in splinters, not a square cut: its broken end wanders along the strake
+  float rag=bNoise(vec3(bp.x*9.0,bp.z*1.7,4.0))-.5,lod=smoothstep(.04,.12,px);
+  float gone=deckTop*mix(step(h1+rag*.35,dk.r*1.1-.06),clamp(dk.r*1.1-.06,0.0,1.0),lod);
+  float charred=deckTop*mix(smoothstep(h2-.08,h2+.08,dk.g*1.05-.05+rag*.2),clamp(dk.g,0.0,1.0),lod);
+  float raw=deckTop*mix(step(bNoise(vec3(bp.x*7.0,bp.z*.9,11.0))+h3*.3,dk.b*1.15),dk.b*.45,lod);
+  float gouge=deckTop*dk.a*smoothstep(.62,.8,bNoise(vec3(bp.x*30.0,bp.z*.6,13.0)))*step(.5,h3)*(1.0-lod);
+  // freshly split teak or hinoki is pale; deep splinter furrows are dark
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.36,.21)*(.7+.5*h3),raw*.8);
+  diffuseColor.rgb*=1.0-gouge*.6;
+  // char is black, with grey ash lying in its cracks
+  float ash=smoothstep(.55,.75,bNoise(vec3(bp.x*14.0,bp.z*2.5,17.0)));
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.022,.019,.016),vec3(.09,.087,.083),ash*.6),charred);
+  // bare deck plate under blown-out planks: bitumen and rust, a line of shadow along the planks still standing
+  vec3 steelDeck=mix(vec3(.05,.042,.036),vec3(.09,.05,.03),bNoise(bp*2.3))*(.75+.5*bNoise(bp*7.0));
+  diffuseColor.rgb=mix(diffuseColor.rgb,steelDeck*mix(1.0-.55*(1.0-smoothstep(0.0,.12,min(fx,1.0-fx))),1.0,lod),gone);
+  roughnessFactor=mix(roughnessFactor,.97,max(charred,gone*.7));
+  metalnessFactor=mix(metalnessFactor,.35,gone);
+}`:''}
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.66,.5,.36),blister*.85);
 float sootMix=smoothstep(.1,.85,soot);
 diffuseColor.rgb*=mix(vec3(1.0),vec3(.05,.046,.042),sootMix);
@@ -208,5 +270,5 @@ export function patchBattleSurface(material,ship,patch,kind='plating'){
   };
   // Interiors behind a hole see only part of the sky; how much is in their vertex shade (damage-geometry.js).
   if(kind==='interior'||kind==='edge')material.envMapIntensity=kind==='interior'?.3:.35;
-  material.customProgramCacheKey=()=>key()+'|battle-surface-v4-'+kind;material.needsUpdate=true;
+  material.customProgramCacheKey=()=>key()+'|battle-surface-v5-'+kind;material.needsUpdate=true;
 }

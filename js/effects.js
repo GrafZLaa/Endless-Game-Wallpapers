@@ -92,7 +92,8 @@ void main() {
   if (a < 0.004) discard;
   vec3 V = normalize(cameraPosition - vWorld);
   vec3 n = normalize(vRight * (t.r * 2.0 - 1.0) + vUp * (t.g * 2.0 - 1.0) + V * (t.b * 2.0 - 1.0));
-  float ndl = max(dot(n, uKeyDir) * 0.6 + 0.4, 0.0);
+  // thick oil smoke: billows with a lit and a shaded side, not an evenly lit veil
+  float ndl = max(dot(n, uKeyDir) * mix(0.6, 0.92, uSelfShadow) + mix(0.4, 0.08, uSelfShadow), 0.0);
   float fwd = hgPhase(dot(-V, uKeyDir), 0.45) * 4.0 * PI;
   vec2 cuv = (vWorld.xz - uCloudShadowRect.xy) / uCloudShadowRect.zw;
   float csh = (cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0) ? texture(tCloudShadow, cuv).r : 1.0;
@@ -402,6 +403,24 @@ export class Effects {
             this.spray.add(particle({ pos, vel, life: 1.2 + Math.random() * 1.4, size0: 0.4 + Math.random() * 0.8, size1: 2 + Math.random() * 4,
               alpha: 0.22 + Math.random() * 0.14, fadeIn: 0.05, fadePow: 1.4, color: [0.8, 0.84, 0.86], drag: 1.2, gravity: 9.81, spin: 0.8, floor: -0.3 }));
           }
+        }
+      }
+    }
+    // Spindrift: from about force 8 (17 m/s) the wind tears spray off the breaking crests and drives it low over
+    // the sea in streaks (Beaufort's "edges of crests break into spindrift"). Bursts round the camera.
+    if (ws > 15 && cam.position.y > app.rig.waterHeight) {
+      this.driftAcc = (this.driftAcc ?? 0) + dt * 2.2 * (ws - 15);
+      const down = this.wind.clone().normalize(), across = new THREE.Vector3(-down.z, 0, down.x);
+      while (this.driftAcc > 1) {
+        this.driftAcc -= 1;
+        const a = Math.random() * Math.PI * 2, d = 25 + Math.random() ** .7 * 220;
+        const at = new THREE.Vector3(cam.position.x + Math.cos(a) * d, .6 + Math.random() * 1.6, cam.position.z + Math.sin(a) * d);
+        const count = 6 + Math.floor(Math.random() * 8), len = 4 + Math.random() * 8;
+        for (let i = 0; i < count; i++) {
+          const pos = at.clone().addScaledVector(across, (Math.random() - .5) * len).add(new THREE.Vector3(0, Math.random() * .6, 0));
+          this.spray.add(particle({ pos, vel: down.clone().multiplyScalar(ws * (.35 + Math.random() * .25)).add(new THREE.Vector3(0, .8 + Math.random() * 1.6, 0)),
+            life: 1.2 + Math.random() * 1.6, size0: .5 + Math.random() * .7, size1: 3 + Math.random() * 4, alpha: .07 + Math.random() * .08,
+            fadeIn: .15, fadePow: 1.3, color: [0.8, 0.84, 0.86], drag: 1.4, gravity: 2.5, spin: .4, floor: -.5 }));
         }
       }
     }

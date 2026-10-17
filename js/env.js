@@ -22,9 +22,10 @@ export const WEATHER = {
   denmark: { name:'Датский пролив', coverage:.95,type:.25,density:1.25,base:760,thick:2300,cirrus:0,wind:5.4,haze:2.3,fog:.00006,rain:0,lightning:0,swell:2.2,foam:1.05,swellPeriod:12 },
   tengo: { name:'Восточно-Китайское море',coverage:.78,type:.28,density:1.1,base:1100,thick:2300,cirrus:0,wind:4.5,haze:2.5,fog:.00008,rain:0,lightning:0,swell:.7,foam:1.0,swellPeriod:9 },
   // 7 April after 12:30: low overcast with breaks, worsening, light rain falling in curtains (HistoryNet,
-  // "Killing the Yamato"); carrier fighters took off under a solid overcast at about 1,500 ft. Wind not recorded:
-  // the light breeze of the morning preset is kept.
-  tengoFinal: { name:'Восточно-Китайское море · облачность и дождь',coverage:.93,type:.3,density:1.2,base:560,thick:2600,cirrus:0,wind:5,haze:3.2,fog:.0001,rain:.22,lightning:0,swell:.75,foam:1.0,swellPeriod:9 },
+  // "Killing the Yamato"); carrier fighters took off under a solid overcast at about 1,500 ft. A survivor's
+  // memoir (Naval History, Oct. 2007) has the wind freshening and the sea getting rough once the force was out
+  // of home waters: no figure survives, force 5 (8 m/s, many whitecaps) is taken.
+  tengoFinal: { name:'Восточно-Китайское море · облачность и дождь',coverage:.93,type:.3,density:1.2,base:560,thick:2600,cirrus:0,wind:8,haze:3.2,fog:.0001,rain:.22,lightning:0,swell:1.2,foam:1.1,swellPeriod:10 },
   // Wellings recorded driving rain at 10:23. Exact coverage/rain strength at
   // 10:36 is an estimate; retain the same severe NW sea as the Tovey variant.
   atlanticFinal: {name:'Атлантика · последние минуты',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:19,haze:4.2,fog:.00014,rain:.5,lightning:0,swell:2.6,foam:1.35,swellPeriod:13},

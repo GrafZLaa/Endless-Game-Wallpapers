@@ -28,7 +28,9 @@ function lean(site,wind){
   return us<=1?0:Math.tan(Math.min(Math.acos(1/Math.sqrt(us)),68*Math.PI/180));
 }
 
-const SMOKE={black:{color:[.026,.024,.022],end:[.11,.105,.1]},grey:{color:[.085,.083,.08],end:[.23,.23,.225]}};
+// Soot from fuel oil, paint and stores is brown-black where it leaves the fire (unburnt oil droplets tint it)
+// and thins to a warm grey; each puff differs a little in tone.
+const SMOKE={black:{color:[.03,.025,.02],end:[.12,.103,.088]},grey:{color:[.09,.084,.076],end:[.23,.22,.205]}};
 
 // Separate from boiler exhaust. Particles live in world space after emission;
 // changing camera or moving the ship never drags an already emitted plume.
@@ -40,7 +42,7 @@ export class BattleFire {
     smokeMaterial.uniforms.uSelfShadow.value=.85;
     this.smoke.mesh.renderOrder=12;this.sparks.mesh.renderOrder=14;
     this.group.add(this.smoke.mesh,this.sparks.mesh);
-    this.enabled=false;this.phase=0;this.acc=new Map();this.slots=Array.from({length:8},()=>({site:null,w:0}));
+    this.enabled=false;this.smokeOn=true;this.phase=0;this.acc=new Map();this.slots=Array.from({length:8},()=>({site:null,w:0}));
   }
   setEnabled(value){
     if(value&&!this.enabled)this.warmup=true;
@@ -51,6 +53,11 @@ export class BattleFire {
       this.acc.clear();for(const s of this.slots){s.site=null;s.w=0;}
       if(u)for(const l of u.uFireLights.value)l.w=0;
     }
+  }
+  // flames without their smoke, for a clear look at the damage
+  setSmoke(on){
+    this.smokeOn=!!on;
+    if(!this.smokeOn){this.smoke.list=this.smoke.list.filter(p=>p.flame);this.acc.forEach((v,k)=>{if(k.endsWith('smoke'))this.acc.set(k,0);});}
   }
   shift(dx,dz){this.smoke.shift(dx,dz);this.sparks.shift(dx,dz);}
   // Eight analytic fire lights (no shadows) follow the fires that matter most for the current view;
@@ -89,13 +96,14 @@ export class BattleFire {
       const advance=(q,lag)=>{q.pos.addScaledVector(q.vel,lag);q.age=lag;return q;};
       const small=site.width<2;
       // A small fire gives a thin, continuous wisp: many faint, soft puffs, never single dark blobs.
-      emit('smoke',site.smokeRate*strength*(small?2.5:2.25),lag=>{
-        const pl=site.plume,tone=SMOKE[site.smoke??'black'];
+      if(this.smokeOn)emit('smoke',site.smokeRate*strength*(small?2.5:1.3),lag=>{
+        const pl=site.plume,tone=SMOKE[site.smoke??'black'],v=.6+.8*Math.random(),warm=1+(Math.random()-.5)*.12;
+        const tint=c=>[c[0]*v*warm,c[1]*v,c[2]*v/warm];
         const pos=p.clone().add(new T.Vector3((Math.random()-.5)*site.width,site.height*.45,(Math.random()-.5)*site.width));
         this.smoke.add(advance(this.particle({pos,vel:new T.Vector3(wind.x*.3,2+Math.random()*2.5,wind.z*.3),
           life:(small?16:42)+Math.random()*(small?8:16),size0:small?Math.max(3,site.width*1.8):site.width*1.25,size1:Math.min(70,site.width*1.5+pl.rise*(small?.6:.9)),
-          riseK:pl.k*(.8+.4*Math.random()),riseTf:pl.tf,alpha:small?.45+Math.random()*.6:4+Math.random()*3,fadeIn:small?1.2:.4,fadePow:small?1.5:3,color:tone.color,colorEnd:tone.end,
-          drag:1.8,turbulence:1.5,spin:.08,glow:.05*K*strength,glowT:.6}),lag));
+          riseK:pl.k*(.8+.4*Math.random()),riseTf:pl.tf,alpha:small?.45+Math.random()*.6:4.5+Math.random()*4,fadeIn:small?1.2:.4,fadePow:small?1.5:3,color:tint(tone.color),colorEnd:tint(tone.end),
+          drag:1.8,turbulence:1.5,spin:.08,glow:.018*K*strength,glowT:.35}),lag));
       });
       emit('flame',(8+7*site.width)*strength,lag=>{
         const a=axis.clone().add(new T.Vector3((Math.random()-.5)*.35,0,(Math.random()-.5)*.35)).normalize(),w=site.width;

@@ -224,7 +224,7 @@ export class Ship {
       if (d.skin) { m.userData.skinMap = d.map; this.skinMaterials.push(m); }
       // War Thunder normal maps are OpenGL-style (verified: rivets/hatches read as raised with +Y)
       if (d.normal) { m.normalMap = tex(d.normal, false); m.normalScale = new THREE.Vector2(1, 1); m.userData.normalFile = d.normal; }
-      m.userData.baseMap = m.map; m.userData.baseNormal = m.normalMap;
+      m.userData.baseMap = m.map; m.userData.baseNormal = m.normalMap; m.userData.mapFile = d.map ?? '';
       if (d.ao) { m.aoMap = tex(d.ao, false); m.aoMapIntensity = 1; }
       if (d.spec&&!isFlag) m.roughnessMap = tex(d.spec, false);
       if (d.alpha) {
