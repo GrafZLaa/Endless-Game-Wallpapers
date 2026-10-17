@@ -174,6 +174,8 @@ class App {
       // escorts: pose (x, z, sin h, cos h) and hull (zMin, zMax, speed, hull-atlas row)
       uEscPose: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) }, uEscHull: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
       uEscCount: { value: 0 }, uHullV0: { value: 0.5 },
+      uCavityInv: { value: new THREE.Matrix4() }, uCavityCount: { value: 0 },
+      uCavity: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, uCavityN: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, uCavityT: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) },
       tWake: { value: blackTex }, tWakeWaves: { value: blackTex }, uWakeRect: { value: new THREE.Vector4(0, 0, 1, 1) },
       uReflMatrix: { value: new THREE.Matrix4() }, tReflection: { value: blackTex }, uReflOn: { value: 0 },
       uShadowMatrix: { value: new THREE.Matrix4() }, tShadowMap: { value: whiteTex }, uShadowMapSize: { value: new THREE.Vector2(2048, 2048) }, uShadowOn: { value: 0 },
@@ -739,6 +741,8 @@ class App {
     oU.uShipInv.value.copy(sm).invert();
     oU.uShipSpeed.value = this.ship.speed;
     oU.uShipMask.value=this.ship.battleDamage?0:1;
+    const cavities=this.ship.battleCavities??[];oU.uCavityCount.value=cavities.length;
+    if(cavities.length){oU.uCavityInv.value.copy(this.ship.damageWorldInverse.value);cavities.forEach(([c,n,t],i)=>{oU.uCavity.value[i].copy(c);oU.uCavityN.value[i].copy(n);oU.uCavityT.value[i].copy(t);});}
     oU.uShipFwd.value.set(Math.sin(this.ship.heading), Math.cos(this.ship.heading));
     const escorts=this.fleet.slice(1,10);
     oU.uEscCount.value=escorts.length;
@@ -754,7 +758,9 @@ class App {
     // wake & particles
     // Bismarck after the Denmark Strait: fuel oil from the holed forward compartments XX-XXI
     const leak = this.scenario?.oilSlick && this.ship.id === 'bismarck' ? 1 : 0;
-    if (leak !== this.wake.oilLeak) this.wake.setOil(leak);
+    // Bismarck and Yamato in their last minutes: survivors of both swam in thick fuel oil
+    const seep = !!this.ship.battleDamage, slick = seep ? 1 : leak;
+    if (slick !== this.wake.oilLeak || seep !== !!this.wake.oilSeep) this.wake.setOil(slick, undefined, seep);
     this.wake.update(dt, this.ship, this.env, this.oceanOffset,this.fleet.slice(1));
     oU.tWake.value = this.wake.texture;
 
@@ -824,12 +830,15 @@ class App {
 
   // Bismarck user skins (assets/skins). 'auto' follows the scene: the paint Bismarck actually wore that day.
   applySkin(choice, scenario) {
-    const id = choice === 'auto' ? ({ may24: 'may24', may24after: 'may24', may27: 'may26',bismarckLast:'may26' }[scenario] ?? 'may24') : choice;
+    // 27 May: air recognition swastikas fore and aft and yellow tops of the main turrets (Draminski 2018, Primary Views).
+    const id = choice === 'auto' ? ({ may24: 'may24', may24after: 'may24', may27: 'may27last',bismarckLast:'may27last' }[scenario] ?? 'may24') : choice;
     const entry = this.skinList?.find((x) => x.id === id) ?? null;
     this.skinId = entry?.id ?? null;
     // the model ships with the Dogfights atlases already: no need to load them a second time
     const use = entry?.id === 'dogfights' ? { id: 'dogfights' } : entry;
     for (const s of this.fleet) if (s.id === 'bismarck') s.setSkin(use);
+    // Draminski (2018): the bower anchors had been jettisoned before the last battle
+    for (const s of this.fleet) if (s.bowAnchors) s.bowAnchors.visible = !['may27', 'bismarckLast'].includes(scenario);
   }
 
   // Switch between the free mode and a historical scenario (fixed course, place and time).

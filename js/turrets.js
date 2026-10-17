@@ -65,12 +65,15 @@ export class Turrets {
     const cut = new HullCutter(hullMeshes);
     for (const [name, node] of byName) {
       const m = /^(MT|AT)(\d+)$/.exec(name); if (!m) continue;
-      const d = data[m[1]], guns = [];
+      const d = data[m[1]], guns = [], covers = [];
       for (let g = 1; byName.has(name + '_G' + g); g++) {
         const gun = byName.get(name + '_G' + g), barrels = [];
         for (let k = 1; byName.has(name + '_G' + g + '_B' + k); k++) barrels.push(byName.get(name + '_G' + g + '_B' + k));
         // the canvas cover of this gun port leaves the hull and rides with the gun
-        for (const c of parts?.covers?.[gun.name] ?? []) for (const mesh of cut.take(c.tris, 'cover:' + gun.name)) gun.attach(mesh);
+        for (const c of parts?.covers?.[gun.name] ?? []) for (const mesh of cut.take(c.tris, 'cover:' + gun.name)) {
+          // a 38 cm cover stays laced to the face plate and stretches as its gun elevates; the 15 cm twin's rides on its cradle
+          if (m[1] === 'MT') { node.attach(mesh); covers.push([mesh, g - 1]); } else gun.attach(mesh);
+        }
         // a cradle carrying two barrels (the 15 cm twin): the barrels are the individually elevated guns
         if (barrels.length > 1 && d.independent) for (const k of barrels) guns.push({ node: k, cradle: gun });
         else guns.push({ node: gun });
@@ -84,6 +87,7 @@ export class Turrets {
         node.parent.add(pivotNode); pivotNode.updateMatrixWorld(true); pivotNode.attach(node);
       }
       const mount = this.addMount({ id: name, kind: m[1], data: d, node: pivotNode, guns });
+      for (const [mesh, i] of covers) this.addBlastBag(mount, mesh, i);
       const bb = new THREE.Box3().setFromObject(node).applyMatrix4(new THREE.Matrix4().copy(model.matrixWorld).invert());
       mount.roof = { min: [bb.min.x, bb.min.z], max: [bb.max.x, bb.max.z], y: bb.max.y - 1.2 };
     }
@@ -140,13 +144,14 @@ export class Turrets {
       // the blast bags (gun masks) ride with their gun
       const guns = sm.guns.map((sg, i) => {
         const g = group(node, new THREE.Vector3(...sg.trunnion).sub(pivot), `gun:${sm.id}:${i}`);
-        for (const n of [sg.cradle, ...sg.barrels, ...(sm.kind==='secondary'?[]:sg.masks)]) for (const o of find(n)) g.attach(o);
+        for (const n of [sg.cradle, ...sg.barrels, ...(sm.kind==='dp'?sg.masks:[])]) for (const o of find(n)) g.attach(o);
         return { node: g };
       });
       const mount = this.addMount({ id: sm.id, kind: sm.kind, data: d, node, guns, rest: sm.rest });
       if(sm.kind==='secondary')for(const n of new Set(sm.guns.flatMap(g=>g.masks)))for(const o of find(n)){
         node.attach(o);this.addBlastBag(mount,o);
       }
+      if(sm.kind==='main')sm.guns.forEach((sg,i)=>{for(const n of sg.masks)for(const o of find(n)){node.attach(o);this.addBlastBag(mount,o,i);}});
       if (sm.roof) mount.roof = sm.roof;
       mount.open = sm.kind === 'dp' && !sm.guns.some((g) => g.masks.length);
     }
@@ -170,30 +175,49 @@ export class Turrets {
     }
   }
 
-  // The 15.5 cm export combines three cloth covers into one mesh. Its rear
-  // edges stay on the gunhouse; each neck follows its own elevated sleeve.
-  addBlastBag(m,mesh){
-    const g=mesh.geometry=mesh.geometry.clone(),a=g.attributes.position;
-    mesh.userData.flexibleBlastBag=true;mesh.updateMatrix();
-    const rest=new Float32Array(a.count*3),gunIndex=new Uint8Array(a.count),weight=new Float32Array(a.count),p=new THREE.Vector3();
-    const along=new THREE.Vector3(-Math.sin(m.rest*D2R),0,Math.cos(m.rest*D2R));let back=Infinity,front=-Infinity;
-    for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(mesh.matrix);p.toArray(rest,i*3);const z=p.dot(along);back=Math.min(back,z);front=Math.max(front,z);}
-    for(let i=0;i<a.count;i++){
-      p.fromArray(rest,i*3);let nearest=0,d=Infinity;
-      m.guns.forEach((g,j)=>{const v=Math.abs(p.x-g.node.position.x);if(v<d){d=v;nearest=j;}});gunIndex[i]=nearest;
-      const t=THREE.MathUtils.clamp((p.dot(along)-back)/(front-back),0,1);weight[i]=THREE.MathUtils.smoothstep(t,.18,.88);
-    }
+  // Canvas gun-port covers. The 15.5 cm export combines three covers in one mesh; the 46 cm and 38 cm covers
+  // are one per gun (only). Each cover is laced round its sleeve in front of the face plate and fixed to the
+  // plate (and roof) behind: ahead of the plate it turns with its gun, on the plate it stretches, behind it stays.
+  // The plate is found in the gunhouse geometry along each gun's axis.
+  addBlastBag(m,mesh,only=null){
+    const g=mesh.geometry=mesh.geometry.clone(),a=g.attributes.position,frame=mesh.parent;
+    mesh.userData.flexibleBlastBag=true;mesh.updateMatrix();frame.updateMatrixWorld(true);
+    const rest=new Float32Array(a.count*3),gunIndex=new Uint8Array(a.count),weight=new Float32Array(a.count),p=new THREE.Vector3(),q=new THREE.Vector3();
+    for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(mesh.matrix);p.toArray(rest,i*3);}
     for(const gun of m.guns)gun.node.updateMatrix();
-    (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null});
+    const pos=m.guns.map(gun=>gun.node.position);
+    for(let i=0;i<a.count;i++){
+      if(only!==null){gunIndex[i]=only;continue;}
+      p.fromArray(rest,i*3);let nearest=0,d=Infinity;
+      pos.forEach((gp,j)=>{const v=Math.abs(p.x-gp.x);if(v<d){d=v;nearest=j;}});gunIndex[i]=nearest;
+    }
+    // each gun's horizontal axis (towards its part of the cover) and the face plate's distance ahead of the trunnion
+    const along=m.guns.map((gun,j)=>{const c=new THREE.Vector3();let n=0;for(let i=0;i<a.count;i++)if(gunIndex[i]===j){c.add(p.fromArray(rest,i*3));n++;}
+      return n?c.multiplyScalar(1/n).sub(pos[j]).setY(0).normalize():new THREE.Vector3(-Math.sin(m.rest*D2R),0,Math.cos(m.rest*D2R));});
+    const inGun=o=>{for(let x=o;x&&x!==frame;x=x.parent)if(m.guns.some(gun=>gun.node===x||gun.cradle===x))return true;return false;};
+    const face=m.guns.map(()=>-Infinity),inv=frame.matrixWorld.clone().invert();
+    frame.traverse(o=>{
+      if(!o.isMesh||o.userData.flexibleBlastBag||inGun(o))return;
+      const W=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),v=o.geometry.attributes.position;
+      for(let i=0;i<v.count;i++){p.fromBufferAttribute(v,i).applyMatrix4(W);
+        m.guns.forEach((gun,j)=>{q.copy(p).sub(pos[j]);const s=q.dot(along[j]);if(Math.abs(q.y)<.4&&q.addScaledVector(along[j],-s).setY(0).length()<.8&&s<6)face[j]=Math.max(face[j],s);});}
+    });
+    for(let i=0;i<a.count;i++){
+      const j=gunIndex[i],f=Number.isFinite(face[j])?face[j]:.45,ahead=q.fromArray(rest,i*3).sub(pos[j]).dot(along[j]);
+      weight[i]=THREE.MathUtils.smoothstep(ahead,f-.25,f+.35);
+    }
+    (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null,face});
   }
 
   updateBlastBags(m){
     if(!m.blastBags)return;
-    const p=new THREE.Vector3(),q=new THREE.Vector3();
+    const p=new THREE.Vector3();
     for(const bag of m.blastBags){
       const angles=m.guns.map(g=>g.elev).join('/');if(bag.angles===angles)continue;bag.angles=angles;
-      const transforms=m.guns.map((g,i)=>{g.node.updateMatrix();return g.node.matrix.clone().multiply(bag.bind[i]);}),a=bag.mesh.geometry.attributes.position;
-      for(let i=0;i<a.count;i++){p.fromArray(bag.rest,i*3);q.copy(p).applyMatrix4(transforms[bag.gunIndex[i]]);p.lerp(q,bag.weight[i]).applyMatrix4(bag.toMesh);a.setXYZ(i,p.x,p.y,p.z);}
+      // Each gun turns its part of the cover about its own trunnion. A vertex turns by the fraction of the
+      // elevation given by its weight (an arc, not a straight blend that would let the cover sag onto the sleeve).
+      const turns=m.guns.map((g,i)=>{g.node.updateMatrix();const t=g.node.matrix.clone().multiply(bag.bind[i]),rot=new THREE.Quaternion();t.decompose(new THREE.Vector3(),rot,new THREE.Vector3());return {rot,centre:g.node.position.clone()};}),a=bag.mesh.geometry.attributes.position,part=new THREE.Quaternion();
+      for(let i=0;i<a.count;i++){const turn=turns[bag.gunIndex[i]];p.fromArray(bag.rest,i*3).sub(turn.centre).applyQuaternion(part.identity().slerp(turn.rot,bag.weight[i])).add(turn.centre).applyMatrix4(bag.toMesh);a.setXYZ(i,p.x,p.y,p.z);}
       a.needsUpdate=true;bag.mesh.geometry.computeVertexNormals();bag.mesh.geometry.computeBoundingSphere();bag.mesh.geometry.computeBoundingBox();
     }
   }

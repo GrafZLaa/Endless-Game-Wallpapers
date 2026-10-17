@@ -11,6 +11,7 @@ import { ShipLights } from './lights.js';
 import { Turrets } from './turrets.js';
 import { ShipField } from './shipfield.js';
 import { applyBattleDamage } from './battle-damage.js';
+import { detachBowAnchors } from './detach-parts.js';
 
 const KNOT = 0.514444;
 
@@ -292,12 +293,15 @@ export class Ship {
     if(!this.lightweight)await this.turrets.load();
     mark(this.id + ':turrets');
     if(this.battleDamage)applyBattleDamage(this,this.battleDamage,patchMaterial);
+    // after the turret parts are cut out by triangle range, before the hull is merged
+    if(this.id==='bismarck')this.bowAnchors=detachBowAnchors(this);
     this.crew=new Crew(this,this.shared,patchMaterial);
     if(!this.lightweight)await this.crew.load();
     mark(this.id + ':crew');
     // the camera's clearance field: only the ship the camera works around
     if (this.rayCells && !this.definition.escort) { const t0 = performance.now(); this.field = new ShipField(this.rayCells); this.fieldMs = performance.now() - t0; }
     if (!this.definition.escort) this.mergeStatic();
+    if(this.bowAnchors)this.bowAnchors.visible=true;   // a scene may hide them again (App.applySkin)
     mark(this.id + ':merge');
     const deck=this.crew.stations.filter(s=>s.rank==='sailor').sort((a,b)=>b.z-a.z)[0];
     this.deckView=this.definition.forecastle??(deck?[deck.x,deck.y+1.70,deck.z]:null);

@@ -10,12 +10,14 @@ const P_VERT = /* glsl */`
 in vec3 iPos;
 in vec4 iData;   // x size, y rotation, z alpha, w atlas cell
 in vec3 iColor;  // albedo (lit) or emission (additive)
+in float iGlow;  // emission of fire-lit smoke just above the flames
 out vec2 vUv;
 out vec3 vWorld;
 out vec4 vData;
 out vec3 vColor;
 out vec3 vRight;
 out vec3 vUp;
+out float vGlow;
 void main() {
   vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
   vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
@@ -28,6 +30,7 @@ void main() {
   vWorld = wp;
   vData = iData;
   vColor = iColor;
+  vGlow = iGlow;
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }
 `;
@@ -48,6 +51,7 @@ in vec4 vData;
 in vec3 vColor;
 in vec3 vRight;
 in vec3 vUp;
+in float vGlow;
 out vec4 fragColor;
 void main() {
   float cell = vData.w;
@@ -56,7 +60,9 @@ void main() {
   if (uAdditive > 0.5) {
     float r = length(vUv - 0.5) * 2.0;
     float glow = exp(-r * r * 3.5) * (0.6 + 0.4 * t.a);
-    fragColor = vec4(vColor * glow * vData.z, 0.0);
+    // Emission is dimmed by the same air as the hull, without adding the inscatter twice.
+    vec3 e = vColor * glow * vData.z;
+    fragColor = vec4(max(vec3(0.0), aerialPerspective(e, vWorld, cameraPosition) - aerialPerspective(vec3(0.0), vWorld, cameraPosition)), 0.0);
     return;
   }
   float a = t.a * vData.z;
@@ -68,7 +74,7 @@ void main() {
   vec2 cuv = (vWorld.xz - uCloudShadowRect.xy) / uCloudShadowRect.zw;
   float csh = (cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0) ? texture(tCloudShadow, cuv).r : 1.0;
   vec3 lit = uKeyColor * csh * ndl * mix(1.0, fwd, 0.35 * (1.0 - a)) / PI + uAmbient * 1.5 / PI;
-  vec3 col = vColor * lit;
+  vec3 col = vColor * lit + vec3(1.0, 0.42, 0.12) * vGlow;
   col = aerialPerspective(col, vWorld, cameraPosition);
   fragColor = vec4(col * a, a);
 }
@@ -84,10 +90,12 @@ class ParticleSystem {
     this.aPos = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
     this.aData = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
     this.aCol = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
-    for (const a of [this.aPos, this.aData, this.aCol]) a.setUsage(THREE.DynamicDrawUsage);
+    this.aGlow = new THREE.InstancedBufferAttribute(new Float32Array(max), 1);
+    for (const a of [this.aPos, this.aData, this.aCol, this.aGlow]) a.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('iPos', this.aPos);
     g.setAttribute('iData', this.aData);
     g.setAttribute('iColor', this.aCol);
+    g.setAttribute('iGlow', this.aGlow);
     g.instanceCount = 0;
     this.mesh = new THREE.Mesh(g, material);
     this.mesh.frustumCulled = false;
@@ -102,7 +110,9 @@ class ParticleSystem {
       const k = 1 - Math.exp(-dt / p.drag);
       p.vel.x += (wind.x - p.vel.x) * k;
       p.vel.z += (wind.z - p.vel.z) * k;
-      p.vel.y += (p.rise * Math.exp(-p.age / p.riseT) - p.vel.y) * k - p.gravity * dt;
+      // Bent-over buoyant plume (Briggs): rise rate ~ t^(-1/3) until the final rise is reached.
+      const lift = p.riseK ? (p.age < p.riseTf ? p.riseK * Math.pow(Math.max(p.age, 0.25), -1 / 3) : 0) : p.rise * Math.exp(-p.age / p.riseT);
+      p.vel.y += (lift - p.vel.y) * k - p.gravity * dt;
       if (p.turbulence) {
         const phase = p.age * 0.8 + p.phase;
         p.vel.x += Math.sin(phase + p.pos.y * 0.08) * p.turbulence * dt;
@@ -118,7 +128,7 @@ class ParticleSystem {
       for (const p of alive) p.d2 = p.pos.distanceToSquared(cam);
       alive.sort((a, b) => b.d2 - a.d2);
     }
-    const P = this.aPos.array, D = this.aData.array, C = this.aCol.array;
+    const P = this.aPos.array, D = this.aData.array, C = this.aCol.array, G = this.aGlow.array;
     let i = 0;
     for (const p of alive) {
       const t = p.age / p.life;
@@ -137,10 +147,11 @@ class ParticleSystem {
       C[i * 3] = p.color[0] + ((p.colorEnd?.[0] ?? 0) - p.color[0]) * g;
       C[i * 3 + 1] = p.color[1] + ((p.colorEnd?.[1] ?? 0) - p.color[1]) * g;
       C[i * 3 + 2] = p.color[2] + ((p.colorEnd?.[2] ?? 0) - p.color[2]) * g;
+      G[i] = p.glow ? p.glow * Math.exp(-p.age / p.glowT) : 0;
       i++;
     }
     this.mesh.geometry.instanceCount = i;
-    this.aPos.needsUpdate = this.aData.needsUpdate = this.aCol.needsUpdate = true;
+    this.aPos.needsUpdate = this.aData.needsUpdate = this.aCol.needsUpdate = this.aGlow.needsUpdate = true;
   }
 }
 
@@ -150,7 +161,7 @@ function particle(o) {
     size0: o.size0 ?? 5, size1: o.size1 ?? 20, rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * (o.spin ?? 0.2),
     alpha: o.alpha ?? 1, fadeIn: o.fadeIn ?? 0.5, fadePow: o.fadePow ?? 2, cell: Math.floor(Math.random() * 4),
     color: o.color ?? [0.3, 0.3, 0.3], colorEnd: o.colorEnd, drag: o.drag ?? 2, rise: o.rise ?? 0, riseT: o.riseT ?? 10,
-    gravity: o.gravity ?? 0, floor: o.floor,
+    gravity: o.gravity ?? 0, floor: o.floor, riseK: o.riseK ?? 0, riseTf: o.riseTf ?? 0, glow: o.glow ?? 0, glowT: o.glowT ?? 1,
     turbulence: o.turbulence ?? 0, phase: Math.random() * Math.PI * 2,
   };
 }
@@ -231,7 +242,7 @@ export class Effects {
     this.smoke.mesh.renderOrder = 10;
     this.spray.mesh.renderOrder = 11;
     this.group.add(this.smoke.mesh, this.spray.mesh);
-    this.battle=new BattleFire(app,ParticleSystem,particle,mk(false),mk(true));
+    this.battle=new BattleFire(app,ParticleSystem,particle,mk(false),mk(true),mk(true));
     this.group.add(this.battle.group);
 
     // rain
@@ -336,6 +347,30 @@ export class Effects {
               size0: 0.25 + Math.random() * 0.5, size1: 1.4 + Math.random() * 2.8, alpha: 0.24 + Math.random() * 0.16, fadeIn: 0.04, fadePow: 1.6,
               color: [0.82, 0.86, 0.88], drag: 1.6, gravity: 9.81, spin: 1.0, floor: ship.bowWaveHeight - 0.2,
             }));
+          }
+        }
+      }
+    }
+    // A ship lying stopped beam-on in a gale (Bismarck, force 8): seas bursting against her weather side throw
+    // up sheets of spray that the wind carries across her. Only in the final-state scenes, only above force 6.
+    if (ship.battleDamage && ws > 12 && ship.ready) {
+      this.washAcc = (this.washAcc ?? 0) + dt * 0.9 * (ws - 12) / 7;
+      const down = this.wind.clone().normalize();
+      while (this.washAcc > 1) {
+        this.washAcc -= 1;
+        const z = ship.zMin + 15 + Math.random() * (ship.zMax - ship.zMin - 30);
+        for (const side of [-1, 1]) {
+          const n = new THREE.Vector3(side, 0, 0).transformDirection(ship.root.matrixWorld).setY(0).normalize();
+          if (n.dot(down) > -0.25) continue;   // the lee side gets none
+          const hb = Math.max(4, ship.halfBeam * Math.sin(Math.PI * Math.min(1, Math.max(0, (z - ship.zMin) / (ship.zMax - ship.zMin)))));
+          const at = new THREE.Vector3(side * hb, 0, z).applyMatrix4(ship.root.matrixWorld);
+          at.y = 0.3;
+          const count = 18 + Math.floor(Math.random() * 18), reach = 0.6 + Math.random() * 0.8;
+          for (let i = 0; i < count; i++) {
+            const pos = at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 6, Math.random() * 1.5, (Math.random() - 0.5) * 6));
+            const vel = n.clone().multiplyScalar(1 + Math.random() * 3).add(new THREE.Vector3(0, (5 + Math.random() * 9) * reach, 0)).addScaledVector(down, Math.random() * 4);
+            this.spray.add(particle({ pos, vel, life: 1.2 + Math.random() * 1.4, size0: 0.4 + Math.random() * 0.8, size1: 2 + Math.random() * 4,
+              alpha: 0.22 + Math.random() * 0.14, fadeIn: 0.05, fadePow: 1.4, color: [0.8, 0.84, 0.86], drag: 1.2, gravity: 9.81, spin: 0.8, floor: -0.3 }));
           }
         }
       }

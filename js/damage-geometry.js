@@ -14,10 +14,11 @@ export function prepareCut(h,index){
   h.edges=[];h.edgeKeys=new Set();h.rimTriangles=0;h.interiorTriangles=0;
   h.thickness=h.site.thickness??(h.site.kind==='torpedo'?.022:h.site.kind==='armor'?.145:.028);
   h.petals=h.site.kind==='armor'?.06:h.site.kind==='torpedo'?.48:h.site.kind==='structure'?.5:.24;
-  h.outline=Array.from({length:16},(_,i)=>.62+.55*hash(h.seed+i*2.9));
+  // torn plating: a jagged outline (28 lobes) with a few deep tears, never a clean geometric opening
+  h.outline=Array.from({length:28},(_,i)=>{const v=.6+.5*hash(h.seed+i*2.9);return hash(h.seed+i*7.7)>.86?v*.6:v;});
 }
 function coordinates(p,h){const q=p.clone().sub(h.centre);return[q.dot(h.across)/h.site.r[0],q.dot(h.tangent)/h.site.r[1],q.dot(h.normal)/h.depth];}
-function radius(a,h){const t=((a/(2*Math.PI)+1)%1)*h.outline.length,i=Math.floor(t),u=t-i;const r=h.outline[i]*(1-u)+h.outline[(i+1)%h.outline.length]*u;return h.site.kind==='structure'?r/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))):r;}
+function radius(a,h){const t=((a/(2*Math.PI)+1)%1)*h.outline.length,i=Math.floor(t),u=t-i;const r=h.outline[i]*(1-u)+h.outline[(i+1)%h.outline.length]*u;return h.site.kind==='structure'?r/Math.pow(Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))),.35):r;}
 function field(p,h){const [u,v,n]=coordinates(p,h),r=radius(Math.atan2(v,u),h);return Math.hypot(Math.hypot(u,v)/r,n)-1;}
 function curled(p,h){
   const [u,v,n]=coordinates(p,h),a=Math.atan2(v,u),d=field(p,h);
@@ -25,23 +26,13 @@ function curled(p,h){
   // Warped tabs remain connected to the surviving shell; thick armour barely bends.
   return p.clone().addScaledVector(h.normal,w*h.petals*(.35+.65*Math.sin(a*7+h.seed)));
 }
-function shade(p,char){
-  let s=1;
-  for(const z of char){const r=Math.hypot((p.x-z.c[0])/z.r[0],(p.y-z.c[1])/z.r[1],(p.z-z.c[2])/z.r[2]);
-    const mottled=.78+.12*Math.sin(p.y*2.7+p.z*1.3)+.1*Math.sin(p.x*6.2-p.z*3.7);
-    s=Math.min(s,1-z.s*Math.exp(-r*r*1.45)*mottled);
-  }
-  return Math.max(.08,s);
+// Weapons keep their vertices and topology; soot comes from the battle-surface field. The neutral vertex
+// colour only lets them share the cut plating's (vertex-coloured) material.
+export function neutralColours(mesh){
+  const g=mesh.geometry.clone();g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));mesh.geometry=g;
 }
 
-// Keep weapon vertices and topology untouched; even a flexible bag may carry soot.
-export function sootGeometry(mesh,char){
-  const g=mesh.geometry.clone(),a=g.attributes.position,p=new T.Vector3(),c=[];
-  for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(mesh.matrixWorld);const s=shade(p,char);c.push(s,s*.985,s*.96);}
-  g.setAttribute('color',new T.Float32BufferAttribute(c,3));mesh.geometry=g;
-}
-
-export function cutPlating(mesh,holes,char){
+export function cutPlating(mesh,holes){
   const source=mesh.geometry,attr=source.attributes,index=source.index,matrix=mesh.matrixWorld,inv=matrix.clone().invert();
   const keys=Object.keys(attr).filter(k=>['position','normal','uv','uv1'].includes(k));
   const arrays=Object.fromEntries(keys.map(k=>[k,[]])),colours=[],bounds=new T.Box3().setFromBufferAttribute(attr.position).applyMatrix4(matrix);
@@ -49,7 +40,7 @@ export function cutPlating(mesh,holes,char){
   const read=i=>{const data={};for(const k of keys){const a=attr[k];data[k]=Array.from({length:a.itemSize},(_,n)=>a.array[i*a.itemSize+n]);}return{data,p:new T.Vector3(...data.position).applyMatrix4(matrix)};};
   const mix=(a,b,t)=>({p:a.p.clone().lerp(b.p,t),data:Object.fromEntries(keys.map(k=>[k,a.data[k].map((v,i)=>v+(b.data[k][i]-v)*t)]))});
   const write=v=>{
-    let p=v.p.clone(),s=shade(p,char);
+    let p=v.p.clone(),s=1;
     for(const h of nearby){const d=field(p,h);if(Math.abs(d)<.34)p=curled(p,h);s=Math.min(s,1-.76*Math.exp(-Math.max(0,d)*5));}
     const local=p.clone().applyMatrix4(inv);
     for(const k of keys)arrays[k].push(...(k==='position'?local.toArray():v.data[k]));
@@ -97,10 +88,10 @@ export function cutPlating(mesh,holes,char){
   g.computeBoundingBox();g.computeBoundingSphere();mesh.geometry=g;return{removed,added,triangles:g.attributes.position.count/3};
 }
 
-export function addInternalStructure(ship,holes,patch){
+export function addInternalStructure(ship,holes,surface){
   const group=new T.Group();group.name='battle-internal-structure';ship.model.add(group);
-  const steel=new T.MeshStandardMaterial({color:0x59514a,roughness:.92,metalness:.45,side:T.DoubleSide,vertexColors:true});patch(steel,ship.shared);
-  const interior=new T.MeshStandardMaterial({color:0x272c2d,roughness:1,metalness:.15,side:T.DoubleSide,vertexColors:true});patch(interior,ship.shared);
+  const steel=new T.MeshStandardMaterial({color:0x59514a,roughness:.92,metalness:.45,side:T.DoubleSide,vertexColors:true});surface(steel,'edge');
+  const interior=new T.MeshStandardMaterial({color:0x272c2d,roughness:1,metalness:.15,side:T.DoubleSide,vertexColors:true});surface(interior,'interior');
   const rim=[],inside=[],rimCol=[],insideCol=[];
   const triangle=(array,col,a,b,c,s)=>{for(const p of [a,b,c]){array.push(...p.toArray());col.push(s,s*.97,s*.92);}};
   for(const h of holes){
@@ -113,6 +104,14 @@ export function addInternalStructure(ship,holes,patch){
       const ap=a.clone().addScaledVector(h.normal,-inset),bp=b.clone().addScaledVector(h.normal,-inset);
       triangle(rim,rimCol,a,b,bi,.82);triangle(rim,rimCol,a,bi,ai,.82);h.rimTriangles+=2;
       triangle(inside,insideCol,ai,bi,bp,.35);triangle(inside,insideCol,ai,bp,ap,.35);h.interiorTriangles+=2;
+    }
+    // The inner bulkhead closes the compartment: without it the empty model shows through the hole, sea and all.
+    // It is a flat wall at the bottom of the parallel recess, not a cone. It follows the cut's own outline,
+    // slightly enlarged, so no gap remains where a grazing cut left no edge segment.
+    if(h.edges.length){
+      const cc=h.centre.clone().addScaledVector(h.normal,-inset),n=32,ring=[];
+      for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,k=radius(a,h)*1.1;ring.push(cc.clone().addScaledVector(h.across,Math.cos(a)*k*h.site.r[0]).addScaledVector(h.tangent,Math.sin(a)*k*h.site.r[1]));}
+      for(let i=0;i<n;i++){triangle(inside,insideCol,cc,ring[i],ring[i+1],.22);h.interiorTriangles++;}
     }
     // Broken internal frames are inference, kept behind the cut and clipped to its shape.
     for(let i=-1;i<=1;i++){
@@ -129,21 +128,4 @@ export function addInternalStructure(ship,holes,patch){
     const m=new T.Mesh(g,material);m.name=name;m.castShadow=m.receiveShadow=true;group.add(m);
   }
   return {edgeSegments:holes.reduce((n,h)=>n+h.edges.length,0),rimTriangles:rim.length/9,interiorTriangles:inside.length/9};
-}
-
-// Per-fragment scorch survives coarse source polygons and remains attached to
-// moving gunhouses. Pure vertex colour could leave whole large deck plates clean.
-export function patchScorch(material,ship,zones,patch){
-  patch(material,ship.shared);const base=material.onBeforeCompile;
-  const literals=zones.map(z=>`scorch=max(scorch,${z.s.toFixed(3)}*exp(-dot((p-vec3(${z.c.map(x=>x.toFixed(3)).join(',')}))/vec3(${z.r.map(x=>x.toFixed(3)).join(',')}),(p-vec3(${z.c.map(x=>x.toFixed(3)).join(',')}))/vec3(${z.r.map(x=>x.toFixed(3)).join(',')}))*.85));`).join('\n');
-  material.onBeforeCompile=sh=>{base(sh);sh.uniforms.uDamageWorldInverse=ship.damageWorldInverse;
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform mat4 uDamageWorldInverse;')
-      .replace('#include <color_fragment>',`#include <color_fragment>
-vec3 p=(uDamageWorldInverse*vec4(vShipWorld,1.0)).xyz;
-float scorch=0.0;${literals}
-float grain=.83+.12*sin(p.x*4.7+p.z*1.7)*sin(p.y*5.1-p.z*3.2)+.05*sin(p.x*19.0+p.y*13.0);
-scorch=clamp(scorch*grain,0.0,.98);
-diffuseColor.rgb*=mix(vec3(1.0),vec3(.055,.049,.042),smoothstep(.12,.85,scorch));`)
-      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.97,scorch);metalnessFactor*=1.0-scorch;');};
-  material.customProgramCacheKey=()=>`battle-scorch-v2-${ship.id}`;material.needsUpdate=true;
 }

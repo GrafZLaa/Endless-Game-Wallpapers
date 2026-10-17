@@ -162,6 +162,12 @@ uniform vec4 uEscPose[MAX_ESC];   // escorts: world x, z, sin(heading), cos(head
 uniform vec4 uEscHull[MAX_ESC];   // zMin, zMax, speed, hull-atlas row (v)
 uniform int uEscCount;
 uniform float uHullV0;            // hull-atlas row of the focus ship
+// damaged ship: compartments opened by shell and torpedo holes near the waterline (ship coordinates)
+uniform mat4 uCavityInv;
+uniform vec4 uCavity[16];         // centre xyz, depth into the hull
+uniform vec4 uCavityN[16];        // outward normal xyz, half-size across
+uniform vec4 uCavityT[16];        // tangent xyz, half-size along
+uniform int uCavityCount;
 vec3 escLocal(int i, vec2 w) { vec4 p = uEscPose[i]; vec2 d = w - p.xy; return vec3(p.w * d.x - p.z * d.y, 0.0, p.z * d.x + p.w * d.y); }
 uniform float uRain;
 uniform float uTime;
@@ -221,6 +227,19 @@ vec2 rainRipples(vec2 p, float t) {
 }
 
 void main() {
+  // The flooded compartment behind a hole is dark water inside the ship, not open sea under the sky:
+  // the surface is left out there and the dark recess and bulkhead of the hole show instead.
+  if (uCavityCount > 0) {
+    vec3 cp = (uCavityInv * vec4(vWorld, 1.0)).xyz;
+    for (int i = 0; i < 16; i++) {
+      if (i >= uCavityCount) break;
+      vec3 d = cp - uCavity[i].xyz;
+      float a = dot(d, uCavityN[i].xyz);
+      if (a > -0.15 || a < -uCavity[i].w) continue;
+      float u = dot(d, cross(uCavityN[i].xyz, uCavityT[i].xyz)) / uCavityN[i].w, v = dot(d, uCavityT[i].xyz) / uCavityT[i].w;
+      if (u * u + v * v < 1.0) discard;
+    }
+  }
   vec3 camToP = vWorld - cameraPosition;
   float dist = length(camToP);
   vec3 V = -camToP / dist;

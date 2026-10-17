@@ -122,11 +122,13 @@ uniform float uLeak;
 uniform vec2 uHole;          // leaking stretch of the hull, fraction of the length from the stern
 uniform vec4 uRect;
 uniform float uResolution;
+uniform float uSeep;         // a holed ship lying stopped: oil wells out along her waterline
+uniform vec2 uDrift;         // wind drift of the film, buffer units per second (~3% of the wind)
 in vec2 vUv;
 out vec4 fragColor;
 void main() {
   vec2 px = 1.0 / vec2(uResolution);
-  vec2 puv = vUv + uShift;
+  vec2 puv = vUv + uShift - uDrift * uDt;
   float o = 0.0;
   if (puv.x > px.x && puv.x < 1.0 - px.x && puv.y > px.y && puv.y < 1.0 - px.y) {
     float m = texture(tPrev, puv).r;
@@ -151,6 +153,9 @@ void main() {
   float beam = 2.0 * max(texture(tHull, vec2(.45, uHullV0)).r, texture(tHull, vec2(.6, uHullV0)).r);
   float race = exp(-pow(sl.x / (beam * 0.45), 2.0)) * smoothstep(-4.0, 4.0, behind) * (1.0 - smoothstep(20.0, 60.0, behind));
   o = max(o, uLeak * max(src, race * 0.85));
+  // stopped and holed: heaviest amidships, where the bunkers lie behind the torpedo and shell holes
+  float seep = exp(-pow((abs(sl.x) - hb - 1.5) / 4.0, 2.0)) * step(0.0, t) * step(t, 1.0) * (0.55 + 0.45 * sin(3.14159 * clamp(t, 0.0, 1.0)));
+  o = max(o, uSeep * seep * 0.85);
   fragColor = vec4(min(o, 1.0), 0.0, 0.0, 1.0);
 }
 `;
@@ -246,8 +251,11 @@ export class Wake {
   }
 
   // start (or stop) a fuel-oil leak from the focus ship; hole = [from, to] as fractions of the length from the stern
-  setOil(leak, hole = [0.82, 0.92]) {
+  // seep: the ship lies stopped and holed (final-state scenes); the slick then grows round her and drifts downwind
+  setOil(leak, hole = [0.82, 0.92], seep = false) {
     this.oilLeak = leak;
+    if (seep && !this.oilSeep) this.oilWarm = true;
+    this.oilSeep = seep;
     if (!leak || this.oilA) { if (this.oilPass) this.oilPass.uniforms.uHole.value.set(...hole); return; }
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, format: THREE.RedFormat };
     this.oilRes = this.res;
@@ -258,6 +266,7 @@ export class Wake {
       tPrev: { value: null }, tHull: { value: this.pass.uniforms.tHull.value }, uShift: { value: new THREE.Vector2() }, uDt: { value: 0 },
       uShipInv: { value: new THREE.Matrix4() }, uShipZ: { value: this.pass.uniforms.uShipZ.value }, uHullV0: { value: .5 },
       uLeak: { value: 0 }, uHole: { value: new THREE.Vector2(...hole) }, uRect: { value: this.rect }, uResolution: { value: this.oilRes },
+      uSeep: { value: 0 }, uDrift: { value: new THREE.Vector2() },
     }));
   }
   get oilTexture() { return this.oilA?.texture ?? null; }
@@ -363,9 +372,18 @@ export class Wake {
       const ou = this.oilPass.uniforms;
       ou.uShift.value.copy(shift); ou.uDt.value = dt; ou.uShipInv.value.copy(u.uShipInv.value); ou.uHullV0.value = u.uHullV0.value;
       ou.tHull.value = u.tHull.value; ou.uLeak.value = this.oilLeak * Math.min(1, ship.speed / 3);
-      [this.oilA, this.oilB] = [this.oilB, this.oilA];
-      ou.tPrev.value = this.oilB.texture;
-      this.oilPass.render(this.renderer, this.oilA);
+      ou.uSeep.value = this.oilSeep ? 1 : 0;
+      const drift = 0.03 * (env?.wind ?? 0) / SIZE;
+      ou.uDrift.value.set(Math.cos(env?.windDir ?? 0) * drift, Math.sin(env?.windDir ?? 0) * drift);
+      // the oil had been coming out for a long time before this moment: build up some ten minutes of it at once
+      const steps = this.oilWarm ? 300 : 1;
+      for (let i = 0; i < steps; i++) {
+        if (this.oilWarm) { ou.uDt.value = 2; if (i) ou.uShift.value.set(0, 0); }
+        [this.oilA, this.oilB] = [this.oilB, this.oilA];
+        ou.tPrev.value = this.oilB.texture;
+        this.oilPass.render(this.renderer, this.oilA);
+      }
+      this.oilWarm = false;
     }
     shift.set(0, 0);
 

@@ -55,6 +55,17 @@
   }
  },
  {
+  "id": "may27last",
+  "name": "27 мая 1941 · последний бой",
+  "note": "опознавательные знаки на баке и юте, жёлтые крыши башен ГК (Draminski, 2018)",
+  "fictional": false,
+  "maps": {
+   "hull_c.jpg": "skins/may27last/hull_c.jpg",
+   "turret_380_c.jpg": "skins/may26/turret_380_c.jpg",
+   "turret_150_c.jpg": "skins/may26/turret_150_c.jpg"
+  }
+ },
+ {
   "id": "may27",
   "name": "27 мая 1941 · 09:15 (повреждения)",
   "note": "через полчаса после начала последнего боя",

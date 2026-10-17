@@ -1,8 +1,10 @@
 // Reconstructed zones, not an exact hit count. Sources and uncertainty are in
 // research/BATTLE_RECONSTRUCTION_RU.md. Positions within a documented zone are inferred.
+// fireZones / craterZones / splinters / debrisZones are filled by a seeded scatter onto the real model
+// surfaces (battle-damage.js): the zone is the claim, the individual mark inside it is illustrative.
 export const FINAL_DAMAGE = {
   bismarckLast: {
-    vessel:'bismarck',
+    vessel:'bismarck',seed:1941,
     // Sensitivity model about the imposed flooded equilibrium, not recovered
     // compartment loading or a measured roll-decay trial.
     motion:{massRatio:1.18,rollStiffnessRatio:.65,heaveDamping:.6,pitchDamping:.58,rollDamping:.25,quadraticRoll:2.5},
@@ -20,6 +22,49 @@ export const FINAL_DAMAGE = {
       {id:'dora-forward-port',position:[4,8,-61],width:3.5,height:4,intensity:.65,smokeRate:3},
       {id:'after-deck',position:[-3,6,-82],width:2.8,height:3.7,intensity:.5,smokeRate:2},
     ],
+    // British and German accounts: a burning wreck by about 10:15, fires through the superstructure from
+    // Bruno to the after control position, flames from holes in the superstructure. Webb's plan at sinking
+    // shows the damage concentrated over that whole length, with lighter marks on the forecastle and quarterdeck.
+    fireZones:[
+      {c:[0,18,32],r:[9,9,10],n:6,width:[1,2.6],intensity:[.5,.95]},
+      {c:[0,13,4],r:[12,5,14],n:7,width:[1,2.6],intensity:[.5,.95]},
+      {c:[0,13,-27],r:[10,5,12],n:5,width:[1,2.4],intensity:[.5,.9]},
+      {c:[0,9,52],r:[8,3,5],n:2,width:[.8,1.6],intensity:[.45,.8]},
+      {c:[0,7,96],r:[8,2,26],n:2,width:[.6,1.2],intensity:[.35,.6]},
+      {c:[0,7,-90],r:[8,2,18],n:2,width:[.6,1.2],intensity:[.35,.6]},
+    ],
+    // 300-400 hits are estimated from the British expenditure (USNI Proceedings, 1991); only marks on
+    // surfaces still above water are drawn. Top hits = plunging fire and secondary shells, sides = close range.
+    craterZones:[
+      {c:[0,16,5],r:[13,9,42],n:24,dir:'top',size:[.6,2],core:[.15,.3],burning:.35,minY:8},
+      {c:[0,15,5],r:[14,7,42],n:18,dir:'any',size:[.5,1.4],core:[.18,.3],burning:.2,minY:8},
+      {c:[0,7,96],r:[9,2,30],n:7,dir:'top',size:[.6,1.6],core:[.15,.28],burning:.15},
+      {c:[0,7,-92],r:[9,2,22],n:6,dir:'top',size:[.6,1.5],core:[.15,.28],burning:.15},
+      {c:[0,4.5,0],r:[20,2.5,100],n:12,dir:'any',size:[.5,1.2],core:[.2,.35],burning:0,minY:2.5},
+      // Ballard's 1989 survey counted the conning tower's side armour penetrated about 25 times (sides and face).
+      {c:[0,11,35],r:[7,1.6,3.5],n:18,dir:'any',size:[.45,.9],core:[.35,.5],burning:0,minY:8},
+      {c:[0,11,38],r:[4,1.6,1.5],n:7,dir:'fore',size:[.45,.9],core:[.35,.5],burning:0,minY:8},
+    ],
+    woodDeckBelow:9.6,
+    // Light mounts near the bridge and hangar hits, barrels bent and left at odd angles (assignment illustrative;
+    // the accounts agree that Bismarck's secondary and AA guns were silenced and wrecked).
+    wreckedMounts:[{id:'HT6',elev:[-8,31],bend:7},{id:'HT7',elev:[52,-3],bend:9,cant:{axis:[0,0,1],deg:4,sink:.06}}],
+    // Pieces torn loose and hanging by what is left: the port motor launch knocked off its chocks (a 24 May
+    // 14-in shell had already passed through one of the boats), a funnel searchlight tipped over its platform
+    // edge, the main-mast yard cock-billed. Illustrative within the documented wreckage of boat deck and funnel.
+    hanging:[
+      {box:[[5,12.2,-16.5],[8.5,15.4,-4.6]],hinge:[5.1,13,-10.5],axis:[0.1,0,1],angle:34,drop:[.1,-.2,0],label:'port motor launch'},
+      {box:[[3.6,19.8,8.3],[6.6,22.9,13.3]],hinge:[6.5,19.9,10.8],axis:[0,0,1],angle:-38,label:'port funnel searchlight'},
+      {box:[[-4.2,38.8,-12.4],[4.2,39.4,-11.5]],hinge:[0,39.1,-11.95],axis:[0,0,1],angle:21,label:'main-mast yard'},
+    ],
+    // A British witness saw the back of B turret blow out (Spink lot 22001000285); the burning rear is kept,
+    // the gunhouse itself stays seated on its barbette.
+    craters:[{mount:'MT2',along:-13,up:2.6,R:1.4,core:.4,burning:1,label:'Bruno rear wall'},
+      // USNI Proceedings 1991: a shell struck near the top of Bruno's barbette and tore away armour.
+      {from:[0,8.6,48],dir:[0,0,1],far:16,R:1.5,core:.3,burning:0,label:'Bruno barbette top (USNI 1991)'}],
+    // Splinters of 16-in, 14-in and 8-in shells riddled thin superstructure plating and the funnel.
+    splinters:[{c:[0,18,5],r:[15,12,44],s:1},{c:[0,22,8],r:[6,7,6],s:1},{c:[0,7,0],r:[19,3,95],s:.35}],
+    debrisZones:[{c:[0,14,5],r:[12,6,40],n:40},{c:[0,8,90],r:[8,2,25],n:8},{c:[0,8,-88],r:[8,2,18],n:8}],
     char:[
       {c:[0,22,28],r:[11,16,18],s:.9},{c:[0,22,7],r:[8,12,13],s:.85},
       {c:[7,11,2],r:[9,6,14],s:.95},{c:[-7,11,2],r:[8,6,12],s:.85},
@@ -37,13 +82,13 @@ export const FINAL_DAMAGE = {
       {c:[-7,10.3,12],r:[5,2,6],shift:[-.2,-.6,0]},
     ],
     holes:[
-      {side:1,y:23,z:27,r:[3.1,4.6],kind:'structure',depth:3.5,label:'port bridge plating'},
+      {side:1,y:23,z:27,r:[3.1,4.6],kind:'structure',depth:3.5,label:'port bridge plating',burning:.8},
       {side:-1,y:23,z:26,r:[1.7,2.8],kind:'structure',depth:3,label:'starboard bridge splinters'},
       {side:1,y:16,z:28,r:[1.1,1.5],label:'below port bridge wing'},
       {side:1,y:25,z:8,r:[1.2,1.6],label:'funnel shell damage'},
-      {side:-1,y:20,z:8,r:[1.6,2.1],label:'funnel base damage'},
-      {side:1,y:9.8,z:12,r:[2.8,5.5],kind:'structure',depth:5,label:'forward port hangar'},
-      {side:-1,y:9.8,z:12,r:[2.8,5.5],kind:'structure',depth:4.5,label:'forward starboard hangar'},
+      {side:-1,y:20,z:8,r:[1.6,2.1],label:'funnel base damage',burning:.7},
+      {side:1,y:9.8,z:12,r:[2.8,5.5],kind:'structure',depth:5,label:'forward port hangar',burning:1},
+      {side:-1,y:9.8,z:12,r:[2.8,5.5],kind:'structure',depth:4.5,label:'forward starboard hangar',burning:.8},
       {side:1,y:6,z:38,r:[.45,.8],kind:'armor',label:'upper belt hit'},
       {side:-1,y:7,z:-40,r:[.45,.7],kind:'armor',label:'upper hull shell hit'},
       {top:true,x:9,z:5,r:[2.5,3.7],label:'port catapult deck rupture'},
@@ -55,6 +100,18 @@ export const FINAL_DAMAGE = {
       {side:1,y:5,z:-90,r:[.7,1.6],label:'after upper hull damage'},
       {top:true,x:-4,z:104,r:[.5,1.5],label:'fore windlass deck penetration'},
       {top:true,x:4,z:55,r:[1.5,2.5],kind:'structure',depth:2.5,label:'bruno aft barbette deck rupture'},
+      // 24 May, Prince of Wales: a 14-in shell through the bow from port to starboard, compartments XX-XXI,
+      // just above the waterline, and one below the belt in compartment XIV (both well documented).
+      {side:1,y:2.6,z:106,r:[.45,.55],label:'14-in hit 24 May, bow entry (port)'},
+      {side:-1,y:2.8,z:105,r:[.9,1.3],label:'14-in hit 24 May, bow exit (starboard)'},
+      {side:1,y:-4.5,z:36,r:[.5,.7],label:'14-in hit 24 May below the belt, compartment XIV'},
+      // Torpedoes: Ark Royal's Swordfish 26 May (amidships port below the belt; port quarter by the rudders),
+      // Dorsetshire 10:20 two to starboard, 10:36 one to port. Positions along the hull are inferred.
+      {side:1,y:-5,z:15,r:[2.2,4.2],kind:'torpedo',depth:2.5,label:'Ark Royal torpedo 26 May, amidships port'},
+      {side:1,y:-3,z:-98,r:[2,3.8],kind:'torpedo',depth:2.5,label:'Ark Royal torpedo 26 May, port quarter'},
+      {side:-1,y:-4,z:-5,r:[2.4,4.6],kind:'torpedo',depth:2.5,label:'Dorsetshire torpedo 10:20, starboard'},
+      {side:-1,y:-4.5,z:-35,r:[2.2,4.4],kind:'torpedo',depth:2.5,label:'Dorsetshire torpedo 10:20, starboard'},
+      {side:1,y:-4,z:-25,r:[2.4,4.6],kind:'torpedo',depth:2.5,label:'Dorsetshire torpedo 10:36, port'},
     ],
     // Webb / Garzke-Dulin, overhead view at sinking (NavWeaps, section IX).
     // BOW IS AT THE LEFT of that drawing; lower edge is PORT, not starboard.
@@ -68,7 +125,7 @@ export const FINAL_DAMAGE = {
     debris:[[8,5],[-7,3],[8,24],[-8,28],[10,-25],[-7,-30],[6,55]],
   },
   yamatoLast: {
-    vessel:'yamato',
+    vessel:'yamato',seed:1945,
     motion:{massRatio:1.22,rollStiffnessRatio:.55,heaveDamping:.6,pitchDamping:.58,rollDamping:.28,quadraticRoll:2.5},
     evidence:'research/BATTLE_RECONSTRUCTION_RU.md#yamato',
     fires:[
@@ -80,6 +137,48 @@ export const FINAL_DAMAGE = {
       {id:'amidships-upper',position:[6,16,-9],width:3,height:5,intensity:.8,smokeRate:3},
       {id:'fore-superstructure',position:[7,13,20],width:3,height:4,intensity:.65,smokeRate:3},
     ],
+    // Appendix 102: 12:41 two bombs near the after mast (after fire control, No. 2 auxiliary gun, No. 13 radar);
+    // fires aft persisted to the end; bombs and strafing wrecked the open AA positions amidships.
+    fireZones:[
+      {c:[0,14,-42],r:[10,6,10],n:6,width:[1,2.6],intensity:[.55,.95]},
+      {c:[3,12,-16],r:[11,4,14],n:6,width:[.8,2],intensity:[.45,.85],smoke:'grey'},
+      {c:[7,12,22],r:[5,3,6],n:1,width:[.8,1.4],intensity:[.4,.6]},
+      // the wrecked starboard after 12.7 cm mount and the bomb through the forecastle
+      {c:[-7,13,-32],r:[4,3,4],n:2,width:[.8,1.6],intensity:[.5,.8]},
+      {c:[-5,10,80],r:[3,2,3],n:1,width:[.8,1.2],intensity:[.4,.6]},
+    ],
+    craterZones:[
+      {c:[0,14,-40],r:[13,6,14],n:7,dir:'top',size:[1,2.4],core:[.25,.4],burning:.5,minY:8},
+      {c:[0,12,-14],r:[14,4,18],n:6,dir:'top',size:[.6,1.8],core:[.15,.3],burning:.35,minY:8},
+      {c:[0,15,-22],r:[14,6,24],n:8,dir:'any',size:[.4,1],core:[.12,.25],burning:.15,minY:8},
+      {c:[0,12,40],r:[12,4,25],n:3,dir:'top',size:[.6,1.6],core:[.2,.3],burning:.2,minY:7},
+      // The fighters opened each attack on the AA positions with rockets and machine guns (Warfare History
+      // Network, "Death of the Super Battleship Yamato and Musashi"): 5-in rocket bursts on platforms and sides.
+      {c:[0,13,-20],r:[14,5,26],n:10,dir:'any',size:[.45,.85],core:[.35,.5],burning:.25,minY:9},
+      {c:[0,12,-18],r:[14,3,26],n:5,dir:'top',size:[.45,.85],core:[.35,.5],burning:.3,minY:9},
+    ],
+    // ...and with the six 12.7 mm Brownings of each Hellcat and Corsair: bands of hits along their runs
+    // (ship coordinates x0,z0 -> x1,z1; the runs themselves are illustrative).
+    strafe:[[16,-50,4,10],[-16,-50,-4,10],[12,-45,-12,-5],[-12,-40,12,0],[15,20,5,-30],[-15,20,-5,-30],
+      [8,-62,8,-20],[-8,-62,-8,-20],[3,40,10,-10],[-3,40,-10,-10]],
+    // The after 15.5 cm turret was put out of action by the 12:41 hits; its burning rear is drawn, the
+    // gunhouse shell is kept (no recovered evidence of its final shape).
+    craters:[{mount:'secondary2',along:-9,up:1.8,R:1.4,core:0,burning:1,label:'after 15.5 cm turret'}],
+    woodDeckBelow:10,
+    // The third bomb of the first wave wrecked the radar room and the starboard after 12.7 cm mount; bombs and
+    // strafing also wrecked the port after mount. Barrels bent, the starboard mount canted on its base.
+    wreckedMounts:[{id:'dp13',elev:[-6,22],bend:11,cant:{axis:[1,0,0],deg:5,sink:.1}},{id:'dp8',elev:[38,2],bend:7}],
+    // 12:41: two bombs by the after mast destroyed two triple 25 mm mounts and opened the deck; one mount is
+    // tipped into the hole, the other knocked askew. A funnel searchlight is knocked off its seat (illustrative).
+    hanging:[
+      {box:[[9.2,10.6,-38.1],[13.4,13,-33.8]],hinge:[13.2,10.9,-36],axis:[0,0,1],angle:32,drop:[0,-.2,0],label:'port triple 25 mm by the after mast'},
+      {box:[[5.6,11.5,-40.1],[9.8,13.8,-35.8]],hinge:[5.8,12.1,-38],axis:[1,0,.3],angle:16,drop:[0,-.15,0],label:'second triple 25 mm by the after mast'},
+      {box:[[3.9,19.7,-27.8],[5.4,21.6,-25.7]],hinge:[4.6,19.8,-25.8],axis:[1,0,0],angle:28,label:'port after funnel searchlight'},
+      {box:[[13.2,9.3,-4.4],[17.3,12.1,-0.2]],hinge:[17.1,9.5,-2.3],axis:[0,0,1],angle:-22,label:'port triple 25 mm amidships, tipped over the edge'},
+    ],
+    // Bomb splinters and strafing over the AA positions, after superstructure, funnel and lower tower.
+    splinters:[{c:[0,13,-18],r:[15,6,22],s:1},{c:[0,18,-40],r:[9,10,10],s:1},{c:[0,22,-3],r:[8,14,8],s:.55},{c:[0,24,-24],r:[7,8,7],s:.7}],
+    debrisZones:[{c:[0,12,-35],r:[12,5,16],n:22},{c:[0,11,-12],r:[13,3,14],n:14}],
     char:[
       {c:[0,17,-49],r:[15,13,20],s:.98},{c:[9,12,-25],r:[12,9,25],s:.85},
       {c:[-11,11,-15],r:[10,7,24],s:.65},{c:[6,14,3],r:[10,13,13],s:.62},
@@ -96,10 +195,10 @@ export const FINAL_DAMAGE = {
       {side:1,y:-2,z:-46,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'port aft torpedo damage'},
       {side:-1,y:-2.5,z:-28,r:[2.8,5.8],kind:'torpedo',depth:2.5,label:'starboard underwater damage'},
       {side:-1,y:-3,z:2,r:[2.3,4.8],kind:'torpedo',depth:2.5,label:'starboard machinery damage'},
-      {side:1,y:13,z:-48,r:[2.4,4],kind:'structure',depth:3.5,label:'aft secondary battery destruction'},
+      {side:1,y:13,z:-48,r:[2.4,4],kind:'structure',depth:3.5,label:'aft secondary battery destruction',burning:1},
       {side:-1,y:13,z:-48,r:[1.8,3],kind:'structure',depth:3,label:'aft superstructure damage'},
-      {top:true,x:5,z:-48,r:[2.8,4.2],kind:'bomb',label:'aft AA deck bomb damage'},
-      {top:true,x:12,z:-10,r:[1.5,2.7],kind:'bomb',label:'port amidships bomb damage'},
+      {top:true,x:5,z:-48,r:[2.8,4.2],kind:'bomb',label:'aft AA deck bomb damage',burning:.8},
+      {top:true,x:12,z:-10,r:[1.5,2.7],kind:'bomb',label:'port amidships bomb damage',burning:.6},
       {top:true,x:-7,z:-53,r:[1.8,2.4],kind:'bomb',depth:2.5,label:'aft command deck bomb rupture'},
       {top:true,x:10,z:-37,r:[1.6,2.3],kind:'bomb',depth:2.4,label:'aft mast port deck rupture'},
       {top:true,x:8,z:24,r:[1.4,2],kind:'bomb',depth:2.2,label:'forward port superstructure bomb damage'},
@@ -107,6 +206,18 @@ export const FINAL_DAMAGE = {
       {top:true,x:13,z:4,r:[1.3,1.8],kind:'bomb',depth:2.3,label:'port AA platform bomb rupture'},
       {top:true,x:12,z:-24,r:[1.4,2.1],kind:'bomb',depth:2.5,label:'port amidships aft bomb rupture'},
       {side:1,y:14,z:16,r:[1.4,2.2],kind:'structure',depth:2.8,label:'forward port deckhouse blast damage'},
+      // Ten torpedoes in most accounts; USSBS interrogation: 6-8 to port, 2-3 to starboard. Appendix 102:
+      // 12:45 port forward, 13:37 three port amidships, 13:44 two port amidships. Seven port, three starboard.
+      {side:1,y:-3,z:60,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'12:45 torpedo, port forward'},
+      {side:1,y:-2.5,z:24,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'torpedo, port amidships'},
+      {side:1,y:-3.5,z:-2,r:[2.5,5],kind:'torpedo',depth:2.5,label:'torpedo, port amidships'},
+      {side:1,y:-3,z:-30,r:[2.5,5],kind:'torpedo',depth:2.5,label:'torpedo, port amidships aft'},
+      {side:-1,y:-3,z:-58,r:[2.3,4.6],kind:'torpedo',depth:2.5,label:'torpedo, starboard aft'},
+      // USSBS IJO-32: three bomb hits immediately forward of No. 3 main turret; Pacific Wrecks: a bomb through
+      // the forecastle forward of, and to starboard of, the breakwater.
+      {top:true,x:3,z:-57,r:[1.3,1.8],kind:'bomb',depth:2.3,label:'bomb forward of No. 3 turret'},
+      {top:true,x:-3.5,z:-58.5,r:[1.1,1.5],kind:'bomb',depth:2.2,label:'bomb forward of No. 3 turret'},
+      {top:true,x:-5,z:80,r:[1.2,1.8],kind:'bomb',depth:2.2,label:'bomb through the forecastle, starboard'},
     ],
     // Independent sleeves and separate turret training; illustrative stopped
     // settings, NOT claimed readings of nine guns from a final photograph.
