@@ -262,6 +262,7 @@ export class Turrets {
     }
     // The cover is a coarse mesh: neighbouring points with very different weights would tear it into points.
     // The weights are smoothed over the cloth (points at one position count as one), as cloth would spread it.
+    let cloth=null;
     {
       const key=i=>`${Math.round(rest[i*3]*200)},${Math.round(rest[i*3+1]*200)},${Math.round(rest[i*3+2]*200)}`,id=new Map(),node=new Int32Array(a.count);
       for(let i=0;i<a.count;i++){const k=key(i);if(!id.has(k))id.set(k,id.size);node[i]=id.get(k);}
@@ -272,10 +273,11 @@ export class Turrets {
       for(let k=0;k<n;k++)w[k]/=c[k]||1;
       for(let it=0;it<6;it++){const next=new Float32Array(n);for(let k=0;k<n;k++){let sum=0;for(const m2 of nb[k])sum+=w[m2];next[k]=nb[k].size?.5*w[k]+.5*sum/nb[k].size:w[k];}w=next;}
       for(let i=0;i<a.count;i++)weight[i]=w[node[i]];
+      cloth={node,nb:nb.map(x=>[...x]),w};
     }
     // canvas seen from inside where it folds over
     mesh.material.side=THREE.DoubleSide;
-    (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null,face,along,outline,plane,front});
+    (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null,face,along,outline,plane,front,cloth});
   }
 
   updateBlastBags(m){
@@ -300,6 +302,24 @@ export class Turrets {
         // and canvas that hung in front of the plate stays in front of it, never drawn into the gunhouse
         const pl=bag.plane[j];if(bag.front[i]>=0){const dp=d.copy(p).sub(pl.p0).dot(pl.n);if(dp<.025)p.addScaledVector(pl.n,.025-dp);}
         p.applyMatrix4(bag.toMesh);a.setXYZ(i,p.x,p.y,p.z);
+      }
+      // where the canvas is stretched (neither held by the plate nor by the sleeve) it lies as a taut sheet:
+      // a few relaxation steps take out the folds and points a coarse mesh would otherwise show
+      const c=bag.cloth;
+      if(c&&m.guns.some(g=>Math.abs(g.elev)>.5)){
+        const n=c.w.length,P=new Float32Array(n*3),cnt=new Float32Array(n);
+        for(let i=0;i<a.count;i++){const k=c.node[i];P[k*3]+=a.getX(i);P[k*3+1]+=a.getY(i);P[k*3+2]+=a.getZ(i);cnt[k]++;}
+        for(let k=0;k<n;k++)if(cnt[k]){P[k*3]/=cnt[k];P[k*3+1]/=cnt[k];P[k*3+2]/=cnt[k];}
+        for(let it=0;it<4;it++){
+          const Q=P.slice();
+          for(let k=0;k<n;k++){
+            const free=Math.min(c.w[k],1-c.w[k])*4;if(free<=0||!c.nb[k].length)continue;
+            let x=0,y=0,z=0;for(const j of c.nb[k]){x+=Q[j*3];y+=Q[j*3+1];z+=Q[j*3+2];}
+            const f=Math.min(1,free)*.5,L=c.nb[k].length;
+            P[k*3]+=(x/L-Q[k*3])*f;P[k*3+1]+=(y/L-Q[k*3+1])*f;P[k*3+2]+=(z/L-Q[k*3+2])*f;
+          }
+        }
+        for(let i=0;i<a.count;i++){const k=c.node[i];a.setXYZ(i,P[k*3],P[k*3+1],P[k*3+2]);}
       }
       a.needsUpdate=true;bag.mesh.geometry.computeVertexNormals();bag.mesh.geometry.computeBoundingSphere();bag.mesh.geometry.computeBoundingBox();
     }
