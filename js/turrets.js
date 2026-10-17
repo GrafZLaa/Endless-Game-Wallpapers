@@ -202,11 +202,20 @@ export class Turrets {
       for(let i=0;i<v.count;i++){p.fromBufferAttribute(v,i).applyMatrix4(W);
         m.guns.forEach((gun,j)=>{q.copy(p).sub(pos[j]);const s=q.dot(along[j]);if(Math.abs(q.y)<.4&&q.addScaledVector(along[j],-s).setY(0).length()<.8&&s<6)face[j]=Math.max(face[j],s);});}
     });
+    // height of each gun's part of the cover about its axis, to tell its upper from its lower edge
+    const span=m.guns.map(()=>1e-3);
+    for(let i=0;i<a.count;i++)span[gunIndex[i]]=Math.max(span[gunIndex[i]],Math.abs(rest[i*3+1]-pos[gunIndex[i]].y));
+    const S=THREE.MathUtils.smoothstep;
     for(let i=0;i<a.count;i++){
-      // the farther the trunnions lie behind the plate, the more the sleeve rises at the port: the cover must
-      // then follow it already at the plate (46 cm: ~2.3 m behind; 15.5 cm: 0.45 m)
       const j=gunIndex[i],f=Number.isFinite(face[j])?face[j]:.45,ahead=q.fromArray(rest,i*3).sub(pos[j]).dot(along[j]);
-      weight[i]=THREE.MathUtils.smoothstep(ahead,f-.25-.55*Math.max(0,f-.45),f+.35);
+      const near=S(ahead,f-.25,f+.35);
+      // The farther the trunnions lie behind the plate, the farther the sleeve climbs the port slot (46 cm:
+      // ~2.3 m behind, ~1.5 m up the slot at 40 deg; 15.5 cm: 0.45 m). The cover is laced round the slot: its
+      // edge on the plate keeps to the bottom of the slot while its upper side rides up with the sleeve, so it
+      // stretches over the whole slot instead of lifting off it.
+      const deep=THREE.MathUtils.clamp((f-.45)/1.5,0,1),v=(rest[i*3+1]-pos[j].y)/span[j];
+      const slot=Math.max(S(ahead,f+.05,f+.45),S(v,-.6,.8)*S(ahead,f-.45,f-.1));
+      weight[i]=THREE.MathUtils.lerp(near,slot,deep);
     }
     (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null,face});
   }
