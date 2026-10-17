@@ -216,7 +216,11 @@ export class Turrets {
       // never wider than the cover itself is there at rest: a wide cradle inside it must not balloon it
       const own2=new Float32Array(r.length);
       for(let i=0;i<a.count;i++)if(gunIndex[i]===j){q.fromArray(rest,i*3).sub(pos[j]);const s=q.dot(along[j]),b=Math.floor((s-from)/BIN);if(b>=0&&b<r.length)own2[b]=Math.max(own2[b],q.addScaledVector(along[j],-s).length());}
-      for(let b=0;b<r.length;b++)r[b]=Math.min(r[b],own2[b]*.92);
+      // A barrel or sleeve is a cylinder with vertices only at its ends and rings, and the cover is a coarse
+      // mesh: fill the empty sections between measured ones, and carry the last one on along the barrel.
+      const fill=(x,ahead)=>{let last=-1;for(let b=0;b<x.length;b++){if(x[b]<=0)continue;if(last>=0)for(let k=last+1;k<b;k++)x[k]=x[last]+(x[b]-x[last])*(k-last)/(b-last);last=b;}if(ahead&&last>=0)for(let k=last+1;k<x.length;k++)x[k]=x[last];};
+      fill(r,true);fill(own2,false);
+      for(let b=0;b<r.length;b++)if(own2[b]>0)r[b]=Math.min(r[b],own2[b]*.92);
       return {from,r};
     });
     // The face plate round each port, as a plane fitted to the gunhouse triangles facing forward there.
