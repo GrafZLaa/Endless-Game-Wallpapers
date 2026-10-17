@@ -60,6 +60,7 @@ export class Aircraft {
     this.shared = shared; this.plan = plan; this.full = full;
     this.group = new THREE.Group(); this.group.name = 'aircraft';
     this.planes = [];
+    this.velocity = new THREE.Vector3();
     this.time = 0;
   }
 
@@ -92,6 +93,23 @@ export class Aircraft {
     const basis = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0);
     for (const a of this.planes) {
       const p = a.plan, R = p.radius, v = p.speed;
+      if (p.straight) {
+        // straight and level through the weather: the aircraft stays put and the sea and the clouds stream
+        // past (main.js); the bumps grow with the wind
+        const t = this.time, k = p.turb ?? .5, c = p.course ?? 0;
+        const roll = k * (.03 * Math.sin(t * .63 + 1) + .012 * Math.sin(t * 2.1)), pitch = k * (.012 * Math.sin(t * .47) + .006 * Math.sin(t * 2.6));
+        const yaw = c + k * .01 * Math.sin(t * .31);
+        fwd.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+        left.crossVectors(Y, fwd).normalize(); up.crossVectors(fwd, left);
+        up.multiplyScalar(Math.cos(roll)).addScaledVector(left, Math.sin(roll)); left.crossVectors(up, fwd).normalize();
+        const x = f.x + p.centre[0], z = f.z + p.centre[1], y = p.height + k * (2.5 * Math.sin(t * .37) + Math.sin(t * 1.7));
+        basis.makeBasis(left, up, fwd).setPosition(x, y, z);
+        a.node.matrix.copy(basis); a.node.matrixWorldNeedsUpdate = true;
+        a.frame = { x, y, z, heading: Math.PI - c };
+        this.velocity.set(Math.sin(c) * v, 0, -Math.cos(c) * v);
+        if (a.prop) { a.spin += dt * 2 * Math.PI * 21.7; a.prop.rotation.z = a.spin; }
+        continue;
+      }
       // the section leader sets the bearing; the wingman flies his own copy of it, 45 m astern
       if (a.wing === 0) a.bearing -= p.turn * v / R * dt;
       else a.bearing = this.planes.find((b) => b.plan === p && b.wing === 0).bearing + p.turn * 45 / R;

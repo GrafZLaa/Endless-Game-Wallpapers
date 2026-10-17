@@ -438,7 +438,7 @@ export class CameraRig {
     for(let i=0;i<12&&ship.field&&!ship.field.free(eye);i++)eye.x+=side;
     return{eye:eye.toArray(),look:p.toArray()};
   }
-  setNear(n) {
+  setNear(n) { if (this.followFrame) n = Math.min(n, Math.max(.1, this.orbit.dist * .05));
     this.camera.near = THREE.MathUtils.clamp(n, 0.08, 60);
     this.camera.far = 120000;
   }

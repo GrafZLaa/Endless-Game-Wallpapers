@@ -239,10 +239,18 @@ class App {
     // ---------------------------------------------------------------- ship
     const focus=sceneVessel(this.settings);
     setLoad(0.25, `Загрузка ${VESSELS[focus].name}…`);
-    this.ship = new Ship(U,focus,{battleDamage:SCENARIOS[this.settings.scenario]?.damage??null});
+    this.ship = new Ship(U,focus,{lightweight:!!VESSELS[focus].aircraft,textureSize:VESSELS[focus].aircraft?64:0,battleDamage:SCENARIOS[this.settings.scenario]?.damage??null});
     await this.ship.load((p) => setLoad(0.25 + p * 0.6, `Загрузка ${VESSELS[focus].name}… ${Math.round(p * 100)}%`));
     scene.add(this.ship.root);
     this.ship.root.traverse((o) => o.layers.enable(1));
+    // the Re.2005 scene: the hidden destroyer keeps the ship-centred code working; the aircraft is the subject
+    this.flying=!!VESSELS[focus].aircraft;
+    if(this.flying){
+      this.ship.root.visible=false;
+      setLoad(.8,`Загрузка ${VESSELS[focus].name}…`);
+      this.planeAir=new Aircraft(U,[{type:VESSELS[focus].aircraft,radius:3000,height:600,speed:125,bearing:0,turn:1,wingmen:0,centre:[0,0],straight:true,course:0}],{full:true});
+      await this.planeAir.load();scene.add(this.planeAir.group);
+    }
     oceanU.tHull.value = this.ship.hullProfile;
     oceanU.uShipZ.value.set(this.ship.zMin, this.ship.zMax);
     this.ship.speed = this.ship.targetSpeed = Math.min(this.settings.shipSpeed,this.ship.definition.maxSpeed) * KNOT;
@@ -734,6 +742,12 @@ class App {
     this.updateFleet(dt,this.frame>10?heights:null,this.frame>10?pressure:null);
     this.aircraft?.update(dt,this.ship,this.camera);
     this.planeAir?.update(dt,this.ship,this.camera);
+    if(this.flying){
+      const p=this.planeAir.plan[0];p.turb=THREE.MathUtils.clamp(.25+this.env.wind/14,.25,2.5);
+      // straight flight: the aircraft stays over the origin, the sea and the clouds move past it
+      if(p.straight){const v=this.planeAir.velocity;this.oceanOffset.x+=v.x*dt;this.oceanOffset.y+=v.z*dt;this.env.windOffset.x+=v.x*dt;this.env.windOffset.y+=v.z*dt;}
+      this.effects.smokeAmount=0;
+    }
     this.rig.waterHeight = Number.isFinite(res[sampleCount * 4])?res[sampleCount * 4]:0;
     // Sea state as measured in the simulation at the camera's spot on the sea: Hs = 4 sigma of the surface
     // elevation over ~2 minutes (shown on the HUD next to the Beaufort force)
@@ -756,7 +770,7 @@ class App {
     const sm = new THREE.Matrix4().makeRotationY(this.ship.heading).setPosition(this.ship.root.position.x, 0, this.ship.root.position.z);
     oU.uShipInv.value.copy(sm).invert();
     oU.uShipSpeed.value = this.ship.speed;
-    oU.uShipMask.value=this.ship.battleDamage?0:1;
+    oU.uShipMask.value=this.ship.battleDamage||this.flying?0:1;
     const cavities=this.ship.battleCavities??[];oU.uCavityCount.value=cavities.length;
     if(cavities.length){oU.uCavityInv.value.copy(this.ship.damageWorldInverse.value);cavities.forEach(([c,n,t],i)=>{oU.uCavity.value[i].copy(c);oU.uCavityN.value[i].copy(n);oU.uCavityT.value[i].copy(t);});}
     oU.uShipFwd.value.set(Math.sin(this.ship.heading), Math.cos(this.ship.heading));
@@ -948,6 +962,7 @@ class App {
   // Heading: in a fixed/auto shot, turn the ship so the key light falls on the side the camera sees.
   updateHelm(dt) {
     const s = this.ship, rig = this.rig;
+    if (this.flying) { s.speed = s.targetSpeed = 0; s.rudder = 0; s.steeringYaw = 0; return; }
     // a historical scene is a reconstruction: the ship keeps its recorded course and speed, no helm
     const movement = this.scenario ? 'historical' : this.settings.movement;
     s.steeringYaw = null;

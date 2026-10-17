@@ -121,6 +121,10 @@ export const TENGO_RING = { radius:1500, ships:[
   { name:'Kasumi', model:'kagero45', bearing:280 },
 ] };
 
+// Not a ship: the Re.2005 Sagittario flying over the sea (aircraft.js). A small destroyer, hidden and at rest,
+// anchors the sea, sky and camera code that is built around a ship.
+VESSELS.re2005 = { ...VESSELS.kagero45, escort:false, name:'Re.2005 Sagittario', aircraft:'re2005', deckViews:null };
+
 // The last minutes: who was where at 10:36 on 27 May 1941 and at 14:20 JST on 7 April 1945. True bearing (deg)
 // and range (m) from the sinking ship, true course (deg) and speed (kn). `circle` keeps a ship standing by on a
 // circle round her (+1 turning to port, -1 to starboard; the course is then the tangent); `hold` (s) is how long
@@ -158,8 +162,9 @@ export function sceneVessel(settings) {
   return FOCUS_VESSELS.includes(settings.vessel) ? settings.vessel : 'bismarck';
 }
 // historical scenes available for a focus ship
-export const VESSEL_SCENARIOS = { bismarck:['may24','may24after','may27','bismarckLast'], yamato:['yamato45','yamatoLast'] };
+export const VESSEL_SCENARIOS = { bismarck:['may24','may24after','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], re2005:[] };
 export function sceneLayout(settings) {
+  if(VESSELS[sceneVessel(settings)]?.aircraft)return 'solo';
   if(settings.scenario==='bismarckLast'||settings.scenario==='yamatoLast')return settings.finalFleet===false?'solo':'final';
   if(settings.scenario==='may24'||settings.scenario==='may24after')return 'pair';if(settings.scenario==='yamato45')return 'ring';
   if(settings.freeFormation==='ring'&&settings.vessel==='yamato')return 'ring';
@@ -167,7 +172,7 @@ export function sceneLayout(settings) {
   if(settings.freeFormation==='compare')return 'compare';
   return 'solo';
 }
-export function comparisonIds(settings){return FOCUS_VESSELS.filter(id=>id!==sceneVessel(settings)&&(settings.compareVessels??[]).includes(id));}
+export function comparisonIds(settings){return FOCUS_VESSELS.filter(id=>id!==sceneVessel(settings)&&!VESSELS[id].aircraft&&(settings.compareVessels??[]).includes(id));}
 // Stable battle-column order, independent of small differences in model length.
 export const COMPARISON_ORDER = ['hannover','satsuma','yamato','bismarck'];
 export function comparisonOrder(settings){const selected=new Set([sceneVessel(settings),...comparisonIds(settings)]);return COMPARISON_ORDER.filter(id=>selected.has(id));}

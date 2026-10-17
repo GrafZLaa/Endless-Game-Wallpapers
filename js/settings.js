@@ -47,7 +47,7 @@ const WE_MAP = {
   region:['region'],weathertransition:['weatherTransition'],rainamount:['rainAmount'],cloudcover:['cloudCover'],cloudbase:['cloudBase'],visibilitykm:['visibilityKm'],seawind:['seaWind'],swell:['swell'],windbearing:['windBearing'],watervisibility:['waterVisibility'],watertemperature:['waterTemperature'],crew:['crew'],crewdensity:['crewDensity',.01],nightlights:['nightLights'],
   quality: ['quality'], renderscale: ['renderScale', 0.01], timeofday: ['time'], hours: ['hours'], cycleminutes: ['cycleMinutes'],
   weather: ['weather'], wind: ['wind'], shipspeed: ['shipSpeed'], shotduration: ['shotDuration'], camera: ['camera'],
-  sunlighting: ['sunLighting'], parallax: ['parallax'], letterbox: ['letterbox'], battlefire: ['battleFire'], battlesmoke: ['battleSmoke'], casualties: ['casualties'], finalfleet: ['finalFleet'], plane: ['plane'], planealtitude: ['planeAltitude'], planespeed: ['planeSpeed'], planeradius: ['planeRadius'], smoke: ['smoke', 0.01], audio: ['audio'],
+  sunlighting: ['sunLighting'], parallax: ['parallax'], letterbox: ['letterbox'], battlefire: ['battleFire'], battlesmoke: ['battleSmoke'], casualties: ['casualties'], finalfleet: ['finalFleet'], plane: ['plane'], planeturn: ['planeTurn'], planecourse: ['planeCourse'], planealtitude: ['planeAltitude'], planespeed: ['planeSpeed'], planeradius: ['planeRadius'], smoke: ['smoke', 0.01], audio: ['audio'],
   volume: ['volume', 0.01], exposure: ['exposure'], grain: ['grain', 0.01], vignette: ['vignette', 0.01],
   scenario: ['scenario'], caption: ['caption'], zoom: ['zoom', 0.01], cameramotion: ['cameraMotion', 0.01],
   timerate: ['timeRate'], seavolume: ['seaVolume', 0.01], windvolume: ['windVolume', 0.01], enginevolume: ['engineVolume', 0.01],
@@ -60,7 +60,7 @@ const DEFAULTS = {
   quality: 'high', renderScale: 1, frameCap: 60,
   time: 'realtime', hours: 15.5, cycleMinutes: 1440,
   weather: 'fair', wind: 0, shipSpeed: 20, shotDuration: 40, camera: 'director', sunLighting: false,
-  parallax: true, letterbox: false, smoke: 1, battleFire:true, battleSmoke:true, casualties:true, finalFleet:true, plane:false, planeAltitude:600, planeSpeed:450, planeRadius:3, audio: false, volume: 0.6,
+  parallax: true, letterbox: false, smoke: 1, battleFire:true, battleSmoke:true, casualties:true, finalFleet:true, plane:false, planeTurn:'straight', planeCourse:0, planeAltitude:600, planeSpeed:450, planeRadius:3, audio: false, volume: 0.6,
   exposure: 0, grain: 0.02, vignette: 0.3, bloom: 0.05,
   scenario: 'free', caption: true,
   zoom: 1, cameraMotion: 0.7, timeRate: 1, seaVolume: 1, windVolume: 0.8, engineVolume: 0.55,
@@ -191,6 +191,7 @@ export class Settings {
       this.save();
       location.reload();return;
     }
+    if (app.flying && this.camera !== 'orbit') this.camera = 'orbit';
     const env = app.env;
     this.weatherTransition=Number(this.weatherTransition)||0;
     const sc = SCENARIOS[this.scenario] || null;
@@ -255,12 +256,12 @@ export class Settings {
     rig.formationLayout=app.layout;
     rig.formationShips=app.fleet.slice(1);
     // Re.2005 over the sea: one aircraft on a wide left-hand circle round the ship; the «Орбита» camera follows it
-    if(this.plane&&!app.planeAir){
+    if(this.plane&&!app.planeAir&&!app.flying){
       app.planeAir=new Aircraft(app.ship.shared,[{type:'re2005',radius:3000,height:600,speed:125,bearing:0,turn:1,wingmen:0,centre:[0,0]}],{full:true});
       app.planeAir.load().then(()=>app.scene.add(app.planeAir.group));
     }
-    if(app.planeAir){const p=app.planeAir.plan[0];p.height=+this.planeAltitude;p.speed=this.planeSpeed/3.6;p.radius=this.planeRadius*1000;app.planeAir.group.visible=!!this.plane;}
-    const followPlane=!!this.plane&&this.camera==='orbit';
+    if(app.planeAir){const p=app.planeAir.plan[0];p.height=+this.planeAltitude;p.speed=this.planeSpeed/3.6;p.radius=this.planeRadius*1000;p.straight=!!app.flying&&this.planeTurn!=='circle';p.course=(+this.planeCourse||0)*Math.PI/180;app.planeAir.group.visible=!!this.plane||!!app.flying;}
+    const followPlane=(!!this.plane||!!app.flying)&&this.camera==='orbit';
     if(followPlane&&!rig.followPlane){rig.orbit.tPivot.set(0,.5,0);rig.orbit.tDist=24;rig.orbit.tPitch=.12;}
     rig.followPlane=followPlane?app.planeAir:null;
     if(app.layout==='compare'){
@@ -559,11 +560,13 @@ export class Settings {
 
     // ---- aircraft
     const air = sec('САМОЛЁТ');
-    select(air, 'Re.2005 в небе', [['false','Нет'],['true','Кружит над морем']], () => String(!!this.plane), v=>{this.plane=v==='true';});
-    slider(air, 'Высота', () => this.planeAltitude, (x) => { this.planeAltitude = x; }, 30, 8000, 10, (x) => `${x} м`, { key:'planeAltitude', when: () => this.plane });
-    slider(air, 'Скорость', () => this.planeSpeed, (x) => { this.planeSpeed = x; }, 250, 630, 5, (x) => `${x} км/ч`, { key:'planeSpeed', when: () => this.plane });
-    slider(air, 'Радиус виража', () => this.planeRadius, (x) => { this.planeRadius = x; }, .8, 10, .1, (x) => `${(+x).toFixed(1)} км`, { key:'planeRadius', when: () => this.plane });
-    hint(air, 'Камера «Орбита» следует за самолётом: мышью вращать, колесом приближать. Re.2005 Sagittario: максимум ~628 км/ч на 6950 м.', () => this.plane);
+    select(air, 'Re.2005 в небе', [['false','Нет'],['true','Кружит над морем']], () => String(!!this.plane), v=>{this.plane=v==='true';}, () => !app.flying);
+    select(air, 'Полёт', [['straight','Прямо, сквозь облака'],['circle','Вираж']], () => this.planeTurn, v=>{this.planeTurn=v;}, () => !!app.flying);
+    slider(air, 'Курс', () => this.planeCourse, (x) => { this.planeCourse = x; }, 0, 359, 1, (x) => `${x}°`, { key:'planeCourse', when: () => !!app.flying && this.planeTurn !== 'circle' });
+    slider(air, 'Высота', () => this.planeAltitude, (x) => { this.planeAltitude = x; }, 30, 8000, 10, (x) => `${x} м`, { key:'planeAltitude', when: () => this.plane || !!app.flying });
+    slider(air, 'Скорость', () => this.planeSpeed, (x) => { this.planeSpeed = x; }, 250, 630, 5, (x) => `${x} км/ч`, { key:'planeSpeed', when: () => this.plane || !!app.flying });
+    slider(air, 'Радиус виража', () => this.planeRadius, (x) => { this.planeRadius = x; }, .8, 10, .1, (x) => `${(+x).toFixed(1)} км`, { key:'planeRadius', when: () => this.plane || (!!app.flying && this.planeTurn === 'circle') });
+    hint(air, 'Камера «Орбита» следует за самолётом: мышью вращать, колесом приближать. Re.2005 Sagittario: максимум ~628 км/ч на 6950 м.', () => this.plane || !!app.flying);
 
     // ---- ship
     const s = sec('КОРАБЛЬ');
