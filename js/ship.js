@@ -19,6 +19,16 @@ const KNOT = 0.514444;
 const MODEL_CACHE = new Map();     // url -> Promise<{scene, json}>
 const TEXTURE_CACHE = new Map();   // url:colour -> {texture, ready}
 const MATERIAL_CACHE = new Map();  // base|material -> MeshStandardMaterial
+// a loaded texture redrawn at most `size` pixels on its longer side, before it is first uploaded
+export function shrinkTexture(t, size) {
+  const img = t.image, w = img?.width ?? 0, h = img?.height ?? 0;
+  if (!w || !h || Math.max(w, h) <= size) return;
+  const k = size / Math.max(w, h), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  img.close?.();
+  t.image = c; t.needsUpdate = true;
+}
 // load timeline (window.loadMarks): where the seconds of the loading screen go
 export const mark = (name) => (globalThis.loadMarks ??= []).push([name, Math.round(performance.now())]);
 const isProp = (n) => /propeller|^PROP_/i.test(n), isRudder = (n) => /rudder|^RUDDER_/i.test(n), isFlagNode = (n) => /flag(?:_|$)/i.test(n);
@@ -75,7 +85,7 @@ function loadTemplate(url, merge, onProgress) {
   return MODEL_CACHE.get(url);
 }
 
-function patchMaterial(mat, shared) {
+export function patchMaterial(mat, shared) {
   mat.onBeforeCompile = (sh) => {
     for (const k of Object.keys(shared)) sh.uniforms[k] = shared[k];
     sh.vertexShader = sh.vertexShader
@@ -135,8 +145,10 @@ totalEmissiveRadiance+=vec3(1.0,.57,.23)*uCabinLevel*lit*(.85+.15*roomSeed);`);
 }
 
 export class Ship {
-  constructor(shared, id = 'bismarck', {lightweight=false,battleDamage=null}={}) {
-    this.id = id; this.definition = lightweight?{...VESSELS[id],noCrew:true,escort:true}:battleDamage?{...VESSELS[id],noCrew:true}:VESSELS[id];
+  // textureSize: ships seen only from kilometres away (the final scenes' escorts) get their colour and alpha
+  // maps reduced to this size and no normal, AO or roughness maps: some 60 MB of video memory instead of ~650 MB
+  constructor(shared, id = 'bismarck', {lightweight=false,battleDamage=null,textureSize=0}={}) {
+    this.id = id; this.textureSize = textureSize; this.definition = lightweight?{...VESSELS[id],noCrew:true,escort:true}:battleDamage?{...VESSELS[id],noCrew:true}:VESSELS[id];
     this.battleDamage=battleDamage;
     this.lightweight=lightweight;
     this.shared = shared;
@@ -195,12 +207,13 @@ export class Ship {
     // textures (shared between ships of one model)
     const tl = new THREE.TextureLoader();
     const pending = [];
+    const size = this.textureSize;
     const tex = (file, srgb) => {
-      const url = this.definition.base + 'tex/' + file, key = url + (srgb ? ':s' : ':l');
+      const url = this.definition.base + 'tex/' + file, key = url + (srgb ? ':s' : ':l') + (size ? ':' + size : '');
       if (!TEXTURE_CACHE.has(key)) {
         let done;
         const ready = new Promise((res) => { done = res; });
-        const t = tl.load(url, () => done(), undefined, () => { console.warn('texture failed', file); done(); });
+        const t = tl.load(url, () => { if (size) shrinkTexture(t, size); done(); }, undefined, () => { console.warn('texture failed', file); done(); });
         t.flipY = false;
         t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
         t.anisotropy = 8;
@@ -213,7 +226,7 @@ export class Ship {
     };
     this.skinMaterials = [];
     const getMat = (name) => {
-      const ck = this.definition.base + '|' + name;
+      const ck = this.definition.base + '|' + name + (size ? '|' + size : '');
       if (MATERIAL_CACHE.has(ck)) { const m = MATERIAL_CACHE.get(ck); if (m.userData.skinMap) this.skinMaterials.push(m); return m; }
       const d = mats[name] || {};
       const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
@@ -223,10 +236,10 @@ export class Ship {
       // Bismarck skin atlases can be swapped at run time (Ship.setSkin)
       if (d.skin) { m.userData.skinMap = d.map; this.skinMaterials.push(m); }
       // War Thunder normal maps are OpenGL-style (verified: rivets/hatches read as raised with +Y)
-      if (d.normal) { m.normalMap = tex(d.normal, false); m.normalScale = new THREE.Vector2(1, 1); m.userData.normalFile = d.normal; }
+      if (d.normal && !size) { m.normalMap = tex(d.normal, false); m.normalScale = new THREE.Vector2(1, 1); m.userData.normalFile = d.normal; }
       m.userData.baseMap = m.map; m.userData.baseNormal = m.normalMap; m.userData.mapFile = d.map ?? '';
-      if (d.ao) { m.aoMap = tex(d.ao, false); m.aoMapIntensity = 1; }
-      if (d.spec&&!isFlag) m.roughnessMap = tex(d.spec, false);
+      if (d.ao && !size) { m.aoMap = tex(d.ao, false); m.aoMapIntensity = 1; }
+      if (d.spec&&!isFlag&&!size) m.roughnessMap = tex(d.spec, false);
       if (d.alpha) {
         m.alphaMap = tex(d.alpha, false);
         m.side = THREE.DoubleSide;

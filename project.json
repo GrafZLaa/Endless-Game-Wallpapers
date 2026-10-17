@@ -882,6 +882,13 @@
         "value": true,
         "condition": "scenario.value == 'bismarckLast' || scenario.value == 'yamatoLast'"
       },
+      "finalfleet": {
+        "order": 0.78,
+        "text": "Корабли и самолёты рядом (по хронологии)",
+        "type": "bool",
+        "value": true,
+        "condition": "scenario.value == 'bismarckLast' || scenario.value == 'yamatoLast'"
+      },
       "battlesmoke": {
         "order": 0.76,
         "text": "Дым пожаров (выкл. — только пламя)",

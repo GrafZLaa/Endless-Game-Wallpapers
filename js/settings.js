@@ -46,7 +46,7 @@ const WE_MAP = {
   region:['region'],weathertransition:['weatherTransition'],rainamount:['rainAmount'],cloudcover:['cloudCover'],cloudbase:['cloudBase'],visibilitykm:['visibilityKm'],seawind:['seaWind'],swell:['swell'],windbearing:['windBearing'],watervisibility:['waterVisibility'],watertemperature:['waterTemperature'],crew:['crew'],crewdensity:['crewDensity',.01],nightlights:['nightLights'],
   quality: ['quality'], renderscale: ['renderScale', 0.01], timeofday: ['time'], hours: ['hours'], cycleminutes: ['cycleMinutes'],
   weather: ['weather'], wind: ['wind'], shipspeed: ['shipSpeed'], shotduration: ['shotDuration'], camera: ['camera'],
-  sunlighting: ['sunLighting'], parallax: ['parallax'], letterbox: ['letterbox'], battlefire: ['battleFire'], battlesmoke: ['battleSmoke'], casualties: ['casualties'], smoke: ['smoke', 0.01], audio: ['audio'],
+  sunlighting: ['sunLighting'], parallax: ['parallax'], letterbox: ['letterbox'], battlefire: ['battleFire'], battlesmoke: ['battleSmoke'], casualties: ['casualties'], finalfleet: ['finalFleet'], smoke: ['smoke', 0.01], audio: ['audio'],
   volume: ['volume', 0.01], exposure: ['exposure'], grain: ['grain', 0.01], vignette: ['vignette', 0.01],
   scenario: ['scenario'], caption: ['caption'], zoom: ['zoom', 0.01], cameramotion: ['cameraMotion', 0.01],
   timerate: ['timeRate'], seavolume: ['seaVolume', 0.01], windvolume: ['windVolume', 0.01], enginevolume: ['engineVolume', 0.01],
@@ -59,7 +59,7 @@ const DEFAULTS = {
   quality: 'high', renderScale: 1, frameCap: 60,
   time: 'realtime', hours: 15.5, cycleMinutes: 1440,
   weather: 'fair', wind: 0, shipSpeed: 20, shotDuration: 40, camera: 'director', sunLighting: false,
-  parallax: true, letterbox: false, smoke: 1, battleFire:true, battleSmoke:true, casualties:true, audio: false, volume: 0.6,
+  parallax: true, letterbox: false, smoke: 1, battleFire:true, battleSmoke:true, casualties:true, finalFleet:true, audio: false, volume: 0.6,
   exposure: 0, grain: 0.02, vignette: 0.3, bloom: 0.05,
   scenario: 'free', caption: true,
   zoom: 1, cameraMotion: 0.7, timeRate: 1, seaVolume: 1, windVolume: 0.8, engineVolume: 0.55,
@@ -252,6 +252,7 @@ export class Settings {
     rig.availableShots=SHOTS.map((s,i)=>({s,i})).filter(x=>(x.s.id!=='formation'||app.fleet.length>1)&&(!x.s.deck||app.ship.definition.deckViews?.[x.s.id])&&(!ruined||!x.s.onboard)&&(!x.s.finalOnly||ruined)).map(x=>x.i);
     rig.formationSpacing=sc?.formationSpacing??2500;
     rig.formationLayout=app.layout;
+    rig.formationShips=app.fleet.slice(1);
     if(app.layout==='compare'){
       const members=app.fleet.map(s=>({x:s.comparisonOffset?.x??0,z0:(s.comparisonOffset?.z??0)+s.zMin,z1:(s.comparisonOffset?.z??0)+s.zMax,beam:s.halfBeam}));
       rig.formationBounds={minX:Math.min(...members.map(s=>s.x-s.beam)),maxX:Math.max(...members.map(s=>s.x+s.beam)),minZ:Math.min(...members.map(s=>s.z0)),maxZ:Math.max(...members.map(s=>s.z1))};
@@ -557,6 +558,7 @@ export class Settings {
     select(s, 'Пожары и дым', [['true','Показать'],['false','Скрыть для осмотра']], () => String(this.battleFire), v=>{this.battleFire=v==='true';},()=>!!app.ship.battleDamage);
     select(s, 'Дым пожаров', [['true','Показать'],['false','Только пламя']], () => String(this.battleSmoke), v=>{this.battleSmoke=v==='true';},()=>!!app.ship.battleDamage&&this.battleFire);
     select(s, 'Люди на палубе', [['true','Погибшие, раненые, уцелевшие'],['false','Скрыть']], () => String(this.casualties), v=>{this.casualties=v==='true';},()=>!!app.ship.battleDamage);
+    select(s, 'Корабли и самолёты рядом', [['true','Как в хронологии'],['false','Только гибнущий корабль']], () => String(this.finalFleet!==false), v=>{this.finalFleet=v==='true';},()=>!!app.ship.battleDamage);
     select(s, 'Движение', [['historical', 'Как в сцене'], ['manual', 'Телеграф и руль'], ['straight', 'Прямой курс'], ['port', 'Циркуляция влево'], ['starboard', 'Циркуляция вправо']], () => this.movement, (v) => { this.movement = v; }, free);
     slider(s, 'Ход', () => this.shipSpeed, (x) => { this.shipSpeed = x; }, 0, vessel.maxSpeed, 0.5, (x) => `${x} уз`, { key:'shipSpeed', when: () => free() && this.movement !== 'manual' });
     slider(s, 'Дым', () => this.smoke, (x) => { this.smoke = x; }, 0, 2, 0.05, (x) => `${Math.round(x * 100)}%`, { key:'smoke', when: free });

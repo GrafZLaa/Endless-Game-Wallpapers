@@ -334,6 +334,13 @@ export class CameraRig {
             distance=Math.max(distance,d.dot(direction)+Math.max(Math.abs(d.dot(right))/(th*.88),Math.abs(d.dot(up))/(tv*.88)));
           }
           l=[cx+direction.x*distance,15+direction.y*distance,cz+direction.z*distance];lk=[cx,15,cz];
+        } else if(s.id==='formation' && this.formationLayout==='final' && this.formationShips?.length) {
+          // the sinking ship from beyond her, with the nearest ship standing by in the background
+          const f=this.shotFrame??{x:ship.root.position.x,z:ship.root.position.z,heading:ship.heading};
+          const near=this.formationShips.reduce((a,b)=>b.root.position.distanceToSquared(ship.root.position)<a.root.position.distanceToSquared(ship.root.position)?b:a);
+          const dx=near.root.position.x-f.x,dz=near.root.position.z-f.z,h=f.heading;
+          const tx=dx*Math.cos(h)-dz*Math.sin(h),tz=dx*Math.sin(h)+dz*Math.cos(h),d=Math.hypot(tx,tz)||1;
+          l=[-tx/d*620+tz/d*160,95,-tz/d*620-tx/d*160];lk=[tx*.4,4,tz*.4];
         } else if(s.id==='formation' && this.formationLayout==='ring') {
           // Ten-Go ring from the starboard quarter, high enough to see the whole 3 km circle
           l=[-2500,430,-2500];lk=[0,0,250];

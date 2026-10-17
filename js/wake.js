@@ -199,10 +199,10 @@ void main() {
 `;
 
 export class Wake {
-  // fleet: 'solo' (one ship, 2 m texels), 'pair' (Denmark Strait line ahead, 2.5 km apart) or 'ring'
-  // (Ten-Go: escorts on a 1.5 km circle around the focus ship)
+  // fleet: 'solo' (one ship, 2 m texels), 'pair' (Denmark Strait line ahead, 2.5 km apart), 'ring'
+  // (Ten-Go: escorts on a 1.5 km circle around the focus ship) or 'final' (ships 2-3 km off a sinking one)
   constructor(renderer, ship,{layout='solo'}={}) {
-    this.res=layout==='solo'?1024:2048;this.size=layout==='pair'?6144:layout==='ring'||layout==='compare'?4096:2048;
+    this.res=layout==='solo'?1024:2048;this.size=layout==='pair'||layout==='final'?6144:layout==='ring'||layout==='compare'?4096:2048;
     const RES=this.res,SIZE=this.size;
     this.renderer = renderer;
     this.ship = ship;
@@ -225,7 +225,7 @@ export class Wake {
       uEscCount:{value:0},uHullV0:{value:.5},
     }));
     // kelvin crest particles
-    this.max = layout==='ring'?7000:layout==='pair'?4000:2400;
+    this.max = layout==='ring'?7000:layout==='pair'||layout==='final'?4000:2400;
     this.crests = [];
     this.travel = this.travelStern = this.travelTransverse = 0;
     const g = new THREE.InstancedBufferGeometry();
