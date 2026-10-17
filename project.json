@@ -882,6 +882,10 @@
         "value": true,
         "condition": "scenario.value == 'bismarckLast' || scenario.value == 'yamatoLast'"
       },
+      "plane": { "order": 0.9, "text": "Re.2005 в небе (камера «Орбита» следует)", "type": "bool", "value": false },
+      "planealtitude": { "order": 0.91, "text": "Re.2005 · высота, м", "type": "slider", "min": 30, "max": 8000, "step": 10, "value": 600, "condition": "plane.value" },
+      "planespeed": { "order": 0.92, "text": "Re.2005 · скорость, км/ч", "type": "slider", "min": 250, "max": 630, "step": 5, "value": 450, "condition": "plane.value" },
+      "planeradius": { "order": 0.93, "text": "Re.2005 · радиус виража, км", "type": "slider", "min": 0.8, "max": 10, "step": 0.1, "fraction": true, "precision": 1, "value": 3, "condition": "plane.value" },
       "finalfleet": {
         "order": 0.78,
         "text": "Корабли и самолёты рядом (по хронологии)",

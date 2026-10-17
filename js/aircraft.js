@@ -24,7 +24,7 @@ const D2R = Math.PI / 180, G = 9.80665;
 // retracted in flight; the rockets had been fired at the ships
 const HIDDEN = /^vehicle#(?:gear|wheel|hook)|hvar/i;
 
-function prepare(scene, shared) {
+function prepare(scene, shared, full = false) {
   const textures = new Set();
   scene.traverse((o) => {
     if (HIDDEN.test(o.name)) { o.visible = false; return; }
@@ -33,8 +33,8 @@ function prepare(scene, shared) {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (m.userData.aircraftPatched) continue;
       m.userData.aircraftPatched = true;
-      // seen from a kilometre and more: colour and alpha only, small
-      m.normalMap = m.aoMap = m.roughnessMap = m.metalnessMap = null;
+      // seen from a kilometre and more: colour and alpha only, small (an aircraft the camera follows keeps all)
+      if (!full) m.normalMap = m.aoMap = m.roughnessMap = m.metalnessMap = null;
       if (m.map) textures.add(m.map);
       if (m.alphaMap) textures.add(m.alphaMap);
       m.envMapIntensity = .8;
@@ -42,7 +42,7 @@ function prepare(scene, shared) {
       m.needsUpdate = true;
     }
   });
-  for (const t of textures) shrinkTexture(t, 512);
+  if (!full) for (const t of textures) shrinkTexture(t, 512);
   // the propeller turns about its hub: the centre of its vertices across, its middle along the axis
   let prop = null;
   scene.traverse((o) => { if (!prop && o.isMesh && /prop01/.test(o.name)) prop = o; });
@@ -56,8 +56,8 @@ function prepare(scene, shared) {
 }
 
 export class Aircraft {
-  constructor(shared, plan) {
-    this.shared = shared; this.plan = plan;
+  constructor(shared, plan, { full = false } = {}) {
+    this.shared = shared; this.plan = plan; this.full = full;
     this.group = new THREE.Group(); this.group.name = 'aircraft';
     this.planes = [];
     this.time = 0;
@@ -69,7 +69,7 @@ export class Aircraft {
     await Promise.all(types.map(async (type) => {
       try {
         const gltf = await new GLTFLoader().loadAsync(`assets/aircraft/${type}/aircraft.glb`);
-        prepare(gltf.scene, this.shared);
+        prepare(gltf.scene, this.shared, this.full);
         templates[type] = gltf.scene;
       } catch (e) { console.warn('aircraft failed', type, e); }
     }));
@@ -114,6 +114,8 @@ export class Aircraft {
       basis.makeBasis(left, up, fwd).setPosition(x, y, z);
       a.node.matrix.copy(basis);
       a.node.matrixWorldNeedsUpdate = true;
+      // the frame a following camera works in (heading = 180 deg - course, as the ships)
+      a.frame = { x, y, z, heading: Math.PI - course };
       // ~1,300 rpm at the propeller (2,600 at the engine through the reduction gear)
       if (a.prop) { a.spin += dt * 2 * Math.PI * 21.7; a.prop.rotation.z = a.spin; }
     }

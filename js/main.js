@@ -733,6 +733,7 @@ class App {
     for(let i=0;i<sampleCount;i++){pressure.heave.push(res[i*4+1]);pressure.roll.push(res[i*4+2]);pressure.pitch.push(res[i*4+3]);}
     this.updateFleet(dt,this.frame>10?heights:null,this.frame>10?pressure:null);
     this.aircraft?.update(dt,this.ship,this.camera);
+    this.planeAir?.update(dt,this.ship,this.camera);
     this.rig.waterHeight = Number.isFinite(res[sampleCount * 4])?res[sampleCount * 4]:0;
     // Sea state as measured in the simulation at the camera's spot on the sea: Hs = 4 sigma of the surface
     // elevation over ~2 minutes (shown on the HUD next to the Beaufort force)

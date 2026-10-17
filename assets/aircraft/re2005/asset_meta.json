@@ -1,0 +1,39 @@
+{
+  "id": "re2005",
+  "name": "Re.2005_(VDM)",
+  "kind": "aircraft",
+  "path": "assets/aircraft/re2005",
+  "model": "aircraft.glb",
+  "sourceArchive": "Re.2005_(VDM).zip",
+  "sourceSha256": "256ba7198c18dc0b0c22da75815b66e0631cd342ad98c08343133cd6a95a5b71",
+  "modelSha256": "b5747bbe7f812e2116c2cf90c70856be2ef8d7f3649f63e859e3efbdf274e2ab",
+  "bounds": {
+    "min": [
+      -5.499340057373047,
+      -0.9419630169868469,
+      -5.823854923248291
+    ],
+    "max": [
+      5.499340057373047,
+      1.59375,
+      3.1401329040527344
+    ]
+  },
+  "extent": [
+    10.998680114746094,
+    2.535712957382202,
+    8.963987350463867
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 83,
+  "materialCount": 5,
+  "vertices": 98901,
+  "sourceTriangles": 101884,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

@@ -183,17 +183,19 @@ export class CameraRig {
     this.onFreeChange?.();
   }
   // ---- free camera helpers (frame coordinates, see this.orbit)
-  pivotWorld(ship, local, out, f = this.orbitFrame ?? { x: ship.root.position.x, z: ship.root.position.z, heading: ship.heading, y: ship.root.position.y }) {
+  // the free camera following the Re.2005 (settings: Самолёт) instead of the ship
+  get followFrame() { return this.followPlane?.planes[0]?.frame ?? null; }
+  pivotWorld(ship, local, out, f = this.followFrame ?? this.orbitFrame ?? { x: ship.root.position.x, z: ship.root.position.z, heading: ship.heading, y: ship.root.position.y }) {
     const h = f.heading;
     return out.set(f.x + Math.cos(h) * local.x + Math.sin(h) * local.z, f.y + local.y, f.z - Math.sin(h) * local.x + Math.cos(h) * local.z);
   }
-  pivotLocal(ship, world, out, f = this.orbitFrame ?? { x: ship.root.position.x, z: ship.root.position.z, heading: ship.heading, y: ship.root.position.y }) {
+  pivotLocal(ship, world, out, f = this.followFrame ?? this.orbitFrame ?? { x: ship.root.position.x, z: ship.root.position.z, heading: ship.heading, y: ship.root.position.y }) {
     const h = f.heading, dx = world.x - f.x, dz = world.z - f.z;
     return out.set(Math.cos(h) * dx - Math.sin(h) * dz, world.y - f.y, Math.sin(h) * dx + Math.cos(h) * dz);
   }
   orbitPosition(ship, o, out) {
     this.pivotWorld(ship, o.pivot, out);
-    const a = o.yaw + (this.orbitFrame?.heading ?? ship.heading);
+    const a = o.yaw + (this.followFrame?.heading ?? this.orbitFrame?.heading ?? ship.heading);
     return out.add(tmp.set(Math.sin(a) * Math.cos(o.pitch), Math.sin(o.pitch), Math.cos(a) * Math.cos(o.pitch)).multiplyScalar(o.dist));
   }
   settleOrbit() { const o = this.orbit; o.yaw = o.tYaw; o.pitch = o.tPitch; o.dist = o.tDist; o.pivot.copy(o.tPivot); }
