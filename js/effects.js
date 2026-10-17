@@ -78,7 +78,10 @@ void main() {
     vec3 e = (vColor * body + vec3(1.0, 0.82, 0.5) * vColor.r * core * 1.6) * vData.z * mix(1.3, 0.5, vUv.y);
     float occ = clamp(body * vData.z * 0.3, 0.0, 1.0);
     vec3 col = aerialPerspective(e, vWorld, cameraPosition) - (1.0 - occ) * aerialPerspective(vec3(0.0), vWorld, cameraPosition);
-    fragColor = vec4(max(col, vec3(0.0)), occ);
+    // never a NaN or an overflow into the half-float target (they come out as black or white specks)
+    col = clamp(col, vec3(0.0), vec3(60.0));
+    if (any(isnan(col)) || isnan(occ)) discard;
+    fragColor = vec4(col, occ);
     return;
   }
   if (uAdditive > 0.5) {

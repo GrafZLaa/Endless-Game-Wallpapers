@@ -37,6 +37,14 @@ export function damageFittings(ship){
       barrel.userData.burstBarrel=true;report.burstBarrel={turret:'MT4',gun:gun.node.name,length:length*.96};
     }
   }
+  // Every director and rangefinder stands where it was last trained (on a target, or left when its crew was
+  // killed): main-battery directors over the bow quarters, AA directors anywhere. Bearings are illustrative.
+  const turn=new T.Quaternion(),up=new T.Vector3(0,1,0);
+  ship.turrets.directors.forEach((d,i)=>{
+    const r=Math.abs(Math.sin(i*91.7+d.pivot.z*3.1)*43758.5453)%1,r2=Math.abs(Math.sin(i*17.3+d.pivot.x*7.7)*12543.21)%1;
+    d.rel=d.group==='main'?(r<.5?-1:1)*(25+r2*110):(r-.5)*340;
+    d.node.quaternion.copy(d.base).multiply(turn.setFromAxisAngle(up,-d.rel*Math.PI/180));
+  });
   for(const d of ship.turrets.directors){
     const p=d.pivot;
     const damaged=ship.id==='bismarck'?p.z>15&&p.y>26:p.z<-29;

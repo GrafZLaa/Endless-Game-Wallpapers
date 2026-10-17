@@ -875,6 +875,13 @@
         "value": true,
         "condition": "scenario.value == 'bismarckLast' || scenario.value == 'yamatoLast'"
       },
+      "casualties": {
+        "order": 0.77,
+        "text": "Погибшие, раненые и уцелевшие на палубе",
+        "type": "bool",
+        "value": true,
+        "condition": "scenario.value == 'bismarckLast' || scenario.value == 'yamatoLast'"
+      },
       "battlesmoke": {
         "order": 0.76,
         "text": "Дым пожаров (выкл. — только пламя)",

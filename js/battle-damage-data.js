@@ -156,6 +156,18 @@ export const FINAL_DAMAGE = {
     // 3.7 cm and 2 cm mounts abandoned (their crews sheltered or were killed): trained anywhere, a fifth wrecked
     lightAA:{elevation:[0,22],wrecked:.2},
     debris:[[8,5],[-7,3],[8,24],[-8,28],[10,-25],[-7,-30],[6,55]],
+    // About 2,200 aboard, 114 saved (Dorsetshire 85, Maori 25, U-74 three, Sachsenwald two). The order to
+    // scuttle and abandon ship went out about 10:00; men killed by the shellfire lay all over the upper deck and
+    // the superstructure, many of those gathering on the quarterdeck were cut down there; most of the living had
+    // gone over the side by 10:36. Zones and numbers are drawn from the accounts, each man's place is not.
+    casualties:{
+      dead:[{c:[0,20,30],r:[10,8,12],n:18,officers:.25},{c:[0,14,0],r:[12,4,22],n:22},{c:[0,12.5,-12],r:[12,2.5,12],n:10},
+        {c:[0,9,72],r:[11,2.5,30],n:14},{c:[0,8,-92],r:[10,2.5,22],n:16},{c:[0,15,-28],r:[9,6,9],n:10}],
+      nearHits:.35,
+      wounded:[{c:[0,12,0],r:[12,6,30],n:12},{c:[0,8,-92],r:[10,2.5,20],n:8}],
+      // the last aboard, at the low port side, going over (yaw pi/2: facing +x, port)
+      living:[{c:[3,8,-98],r:[8,2.5,16],n:28,face:Math.PI/2},{c:[3,9,100],r:[7,2.5,12],n:12,face:Math.PI/2},{c:[8,9,10],r:[3,2,25],n:10,face:Math.PI/2}],
+    },
   },
   yamatoLast: {
     vessel:'yamato',seed:1945,
@@ -276,5 +288,16 @@ export const FINAL_DAMAGE = {
     gunElevation:{secondary:[4,22],aa:[18,82]},
     lightAA:{elevation:[12,78],wrecked:.22},
     debris:[[8,-44],[-8,-45],[9,-32],[-9,-35],[6,-52],[-5,-58]],
+    // 3,332 aboard, 269 saved by the destroyers (USSBS; other counts 276-280). The exposed 25 mm and 12.7 cm
+    // crews were cut down by bombs, rockets and strafing; the after AA positions were a slaughter by 13:00.
+    // Captain Aruga ordered the ship abandoned at about 14:20: the living climbed to the high starboard side.
+    casualties:{
+      dead:[{c:[12,13,-12],r:[5,4,25],n:30},{c:[-12,13,-12],r:[5,4,25],n:18},{c:[0,13,-42],r:[12,6,12],n:24},
+        {c:[0,22,2],r:[8,10,15],n:12,officers:.2},{c:[0,9,-72],r:[10,3,14],n:8},{c:[0,10,72],r:[8,3,20],n:6}],
+      nearHits:.4,
+      wounded:[{c:[0,12,-15],r:[13,5,30],n:20},{c:[-6,10,30],r:[6,3,20],n:10}],
+      // yaw -pi/2: facing -x, the starboard side
+      living:[{c:[-10,9,10],r:[5,3,40],n:40,face:-Math.PI/2},{c:[-4,10,75],r:[7,3,20],n:20,face:-Math.PI/2}],
+    },
   },
 };

@@ -249,6 +249,8 @@ export function applyBattleDamage(ship,id,patch){
   ship.battleCavities=holes.filter(h=>!h.site.top&&h.centre.y<9&&h.edges.length).sort((a,b)=>(a.centre.y-.34*a.centre.x)-(b.centre.y-.34*b.centre.x)).slice(0,16)
     .map(h=>[new T.Vector4(...h.centre.toArray(),h.depth*.9),new T.Vector4(...h.normal.toArray(),h.site.r[0]*1.3),new T.Vector4(...h.tangent.toArray(),h.site.r[1]*1.3)]);
   ship.battleFireSites=fires;
+  // the men aboard in the last minutes (crew.js places them once the hull is final)
+  ship.battleHits=craters;ship.battleCasualties=profile.casualties?{seed:profile.seed,...profile.casualties}:null;
   const scrap=new T.MeshStandardMaterial({color:0x4a4c4b,roughness:.9,metalness:.4,vertexColors:true,side:T.DoubleSide});surface(scrap,'debris');
   const spots=[...profile.debris.map(p=>[p[0],p[1]])];
   for(const c of craters)if(c.top)for(let i=0;i<2+Math.floor(rng()*3);i++){const a=rng()*Math.PI*2,d=c.R*(1.2+rng()*2.5);spots.push([c.centre.x+Math.cos(a)*d,c.centre.z+Math.sin(a)*d,c.centre.y+3,8]);}
