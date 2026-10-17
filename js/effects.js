@@ -11,6 +11,7 @@ in vec3 iPos;
 in vec4 iData;   // x size, y rotation, z alpha, w atlas cell
 in vec3 iColor;  // albedo (lit) or emission (additive)
 in float iGlow;  // emission of fire-lit smoke just above the flames
+in vec4 iAxis;   // xyz axis of a flame tongue, w its elongation (0: an ordinary round puff)
 out vec2 vUv;
 out vec3 vWorld;
 out vec4 vData;
@@ -26,6 +27,14 @@ void main() {
   vec3 wp = iPos + (right * q.x + up * q.y) * iData.x;
   vRight = right * c + up * s;
   vUp = -right * s + up * c;
+  if (iAxis.w > 0.0) {
+    // a flame tongue faces the camera but stays stretched along its own axis (foreshortened seen end-on)
+    vec3 V = normalize(cameraPosition - iPos), ax = iAxis.xyz - V * dot(iAxis.xyz, V);
+    float l = length(ax);
+    vec3 u2 = l > 1e-3 ? ax / l : up, r2 = normalize(cross(u2, V));
+    wp = iPos + (r2 * position.x + u2 * (position.y * (1.0 + iAxis.w * l))) * iData.x;
+    vRight = r2; vUp = u2;
+  }
   vUv = position.xy + 0.5;
   vWorld = wp;
   vData = iData;
@@ -54,9 +63,21 @@ in vec3 vUp;
 in float vGlow;
 out vec4 fragColor;
 void main() {
-  float cell = vData.w;
+  float cell = mod(vData.w, 4.0);
   vec2 uv = (vUv + vec2(mod(cell, 2.0), floor(cell / 2.0))) * 0.5;
   vec4 t = texture(tSmoke, uv);
+  if (vData.w > 3.5) {
+    // Flame, sorted with the smoke it burns in: smoke in front hides it, smoke behind does not dim it. An
+    // elongated soft tongue, hottest low in its body, its edge torn by the puff texture; the soot of a large
+    // oil flame makes it partly opaque.
+    float r = length((vUv - 0.5) * 2.0);
+    float body = t.a * pow(max(0.0, 1.0 - r), 1.3);
+    vec3 e = vColor * body * vData.z * mix(1.3, 0.5, vUv.y);
+    float occ = clamp(body * vData.z * 0.3, 0.0, 1.0);
+    vec3 col = aerialPerspective(e, vWorld, cameraPosition) - (1.0 - occ) * aerialPerspective(vec3(0.0), vWorld, cameraPosition);
+    fragColor = vec4(max(col, vec3(0.0)), occ);
+    return;
+  }
   if (uAdditive > 0.5) {
     float r = length(vUv - 0.5) * 2.0;
     float glow = exp(-r * r * 3.5) * (0.6 + 0.4 * t.a);
@@ -65,7 +86,8 @@ void main() {
     fragColor = vec4(max(vec3(0.0), aerialPerspective(e, vWorld, cameraPosition) - aerialPerspective(vec3(0.0), vWorld, cameraPosition)), 0.0);
     return;
   }
-  float a = t.a * vData.z;
+  // a puff thins out as the camera enters it: inside a plume one sees wisps, not a flat grey wall
+  float a = t.a * vData.z * smoothstep(0.15, 0.6, distance(cameraPosition, vWorld) / max(vData.x, 1.0));
   if (a < 0.004) discard;
   vec3 V = normalize(cameraPosition - vWorld);
   vec3 n = normalize(vRight * (t.r * 2.0 - 1.0) + vUp * (t.g * 2.0 - 1.0) + V * (t.b * 2.0 - 1.0));
@@ -91,11 +113,13 @@ class ParticleSystem {
     this.aData = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
     this.aCol = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
     this.aGlow = new THREE.InstancedBufferAttribute(new Float32Array(max), 1);
-    for (const a of [this.aPos, this.aData, this.aCol, this.aGlow]) a.setUsage(THREE.DynamicDrawUsage);
+    this.aAxis = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
+    for (const a of [this.aPos, this.aData, this.aCol, this.aGlow, this.aAxis]) a.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('iPos', this.aPos);
     g.setAttribute('iData', this.aData);
     g.setAttribute('iColor', this.aCol);
     g.setAttribute('iGlow', this.aGlow);
+    g.setAttribute('iAxis', this.aAxis);
     g.instanceCount = 0;
     this.mesh = new THREE.Mesh(g, material);
     this.mesh.frustumCulled = false;
@@ -128,7 +152,7 @@ class ParticleSystem {
       for (const p of alive) p.d2 = p.pos.distanceToSquared(cam);
       alive.sort((a, b) => b.d2 - a.d2);
     }
-    const P = this.aPos.array, D = this.aData.array, C = this.aCol.array, G = this.aGlow.array;
+    const P = this.aPos.array, D = this.aData.array, C = this.aCol.array, G = this.aGlow.array, A = this.aAxis.array;
     let i = 0;
     for (const p of alive) {
       const t = p.age / p.life;
@@ -142,7 +166,8 @@ class ParticleSystem {
       // Dilution conserves projected smoke mass as each puff entrains air and expands.
       const opticalDepth = p.alpha * (p.gravity ? 1 : Math.pow(p.size0 / size, 2));
       D[i * 4 + 2] = (1-Math.exp(-opticalDepth)) * fadeIn * fadeOut;
-      D[i * 4 + 3] = p.cell;
+      D[i * 4 + 3] = p.cell + (p.flame ? 4 : 0);
+      if (p.axis) { A[i * 4] = p.axis.x; A[i * 4 + 1] = p.axis.y; A[i * 4 + 2] = p.axis.z; A[i * 4 + 3] = p.stretch; } else A[i * 4 + 3] = 0;
       const g = p.colorEnd ? t : 0;
       C[i * 3] = p.color[0] + ((p.colorEnd?.[0] ?? 0) - p.color[0]) * g;
       C[i * 3 + 1] = p.color[1] + ((p.colorEnd?.[1] ?? 0) - p.color[1]) * g;
@@ -151,7 +176,7 @@ class ParticleSystem {
       i++;
     }
     this.mesh.geometry.instanceCount = i;
-    this.aPos.needsUpdate = this.aData.needsUpdate = this.aCol.needsUpdate = this.aGlow.needsUpdate = true;
+    this.aPos.needsUpdate = this.aData.needsUpdate = this.aCol.needsUpdate = this.aGlow.needsUpdate = this.aAxis.needsUpdate = true;
   }
 }
 
@@ -163,6 +188,7 @@ function particle(o) {
     color: o.color ?? [0.3, 0.3, 0.3], colorEnd: o.colorEnd, drag: o.drag ?? 2, rise: o.rise ?? 0, riseT: o.riseT ?? 10,
     gravity: o.gravity ?? 0, floor: o.floor, riseK: o.riseK ?? 0, riseTf: o.riseTf ?? 0, glow: o.glow ?? 0, glowT: o.glowT ?? 1,
     turbulence: o.turbulence ?? 0, phase: Math.random() * Math.PI * 2,
+    flame: !!o.flame, axis: o.axis, stretch: o.stretch ?? 0,
   };
 }
 
@@ -242,7 +268,7 @@ export class Effects {
     this.smoke.mesh.renderOrder = 10;
     this.spray.mesh.renderOrder = 11;
     this.group.add(this.smoke.mesh, this.spray.mesh);
-    this.battle=new BattleFire(app,ParticleSystem,particle,mk(false),mk(true),mk(true));
+    this.battle=new BattleFire(app,ParticleSystem,particle,mk(false),mk(true));
     this.group.add(this.battle.group);
 
     // rain

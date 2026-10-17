@@ -91,19 +91,24 @@ export function cutPlating(mesh,holes){
 export function addInternalStructure(ship,holes,surface){
   const group=new T.Group();group.name='battle-internal-structure';ship.model.add(group);
   const steel=new T.MeshStandardMaterial({color:0x59514a,roughness:.92,metalness:.45,side:T.DoubleSide,vertexColors:true});surface(steel,'edge');
-  const interior=new T.MeshStandardMaterial({color:0x272c2d,roughness:1,metalness:.15,side:T.DoubleSide,vertexColors:true});surface(interior,'interior');
+  // sooted steel; the vertex shade below stands for how much daylight reaches each surface through the hole
+  const interior=new T.MeshStandardMaterial({color:0x4a4b48,roughness:1,metalness:.15,side:T.DoubleSide,vertexColors:true});surface(interior,'interior');
   const rim=[],inside=[],rimCol=[],insideCol=[];
   const triangle=(array,col,a,b,c,s)=>{for(const p of [a,b,c]){array.push(...p.toArray());col.push(s,s*.97,s*.92);}};
+  const shaded=(geometry,s)=>{geometry.setAttribute('color',new T.Float32BufferAttribute(new Array(geometry.attributes.position.count*3).fill(s),3));return geometry;};
   for(const h of holes){
     // Recess side walls and a deeper bulkhead, not a flat cap on the outer skin.
     const inset=h.depth*.9;
+    // View factor of the opening seen from the back of the recess, F = r²/(r²+d²): a splinter hole is a dark
+    // pit, the back of a torpedo hole several metres across is in plain daylight.
+    const re=Math.sqrt(h.site.r[0]*h.site.r[1])*.8,F=re*re/(re*re+inset*inset),back=.08+.5*F,side=.14+.4*F;
     for(const [a,b] of h.edges){
       const ai=a.clone().addScaledVector(h.normal,-h.thickness),bi=b.clone().addScaledVector(h.normal,-h.thickness);
       // Parallel torn walls; do not converge every edge onto a cone centre.
       // A fan back-cap produced the conspicuous saucer-shaped old damage.
       const ap=a.clone().addScaledVector(h.normal,-inset),bp=b.clone().addScaledVector(h.normal,-inset);
       triangle(rim,rimCol,a,b,bi,.82);triangle(rim,rimCol,a,bi,ai,.82);h.rimTriangles+=2;
-      triangle(inside,insideCol,ai,bi,bp,.35);triangle(inside,insideCol,ai,bp,ap,.35);h.interiorTriangles+=2;
+      triangle(inside,insideCol,ai,bi,bp,side);triangle(inside,insideCol,ai,bp,ap,side);h.interiorTriangles+=2;
     }
     // The inner bulkhead closes the compartment: without it the empty model shows through the hole, sea and all.
     // It is a flat wall at the bottom of the parallel recess, not a cone. It follows the cut's own outline,
@@ -111,16 +116,30 @@ export function addInternalStructure(ship,holes,surface){
     if(h.edges.length){
       const cc=h.centre.clone().addScaledVector(h.normal,-inset),n=32,ring=[];
       for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,k=radius(a,h)*1.1;ring.push(cc.clone().addScaledVector(h.across,Math.cos(a)*k*h.site.r[0]).addScaledVector(h.tangent,Math.sin(a)*k*h.site.r[1]));}
-      for(let i=0;i<n;i++){triangle(inside,insideCol,cc,ring[i],ring[i+1],.22);h.interiorTriangles++;}
+      for(let i=0;i<n;i++){triangle(inside,insideCol,cc,ring[i],ring[i+1],back);h.interiorTriangles++;}
     }
-    // Broken internal frames are inference, kept behind the cut and clipped to its shape.
-    for(let i=-1;i<=1;i++){
-      if(!h.edges.length||Math.min(...h.site.r)<.7)continue;
-      const t=i*.43,p=h.centre.clone().addScaledVector(h.tangent,t*h.site.r[1]).addScaledVector(h.normal,-inset*.65);
-      const span=h.site.r[0]*Math.sqrt(1-t*t)*1.32;
-      const rib=new T.Mesh(new T.BoxGeometry(.08,.11,span),interior);
-      const count=rib.geometry.attributes.position.count;rib.geometry.setAttribute('color',new T.Float32BufferAttribute(new Array(count*3).fill(.8),3));
-      rib.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),h.across);rib.position.copy(p);rib.rotateY(.08*Math.sin(h.seed+i));rib.name='exposed-frame';rib.castShadow= rib.receiveShadow=true;group.add(rib);
+    if(!h.edges.length||Math.min(...h.site.r)<.7)continue;
+    // Broken internal frames are inference, kept behind the cut and clipped to its shape: transverse frames at
+    // the real spacing of about 1.2 m, bent and some torn through, set back from the shell.
+    const steps=Math.max(1,Math.floor(h.site.r[1]*.8/1.2));
+    for(let i=-steps;i<=steps;i++){
+      const t=i*1.2/h.site.r[1],k=hash(h.seed+i*3.1);if(Math.abs(t)>.85)continue;
+      const p=h.centre.clone().addScaledVector(h.tangent,t*h.site.r[1]).addScaledVector(h.normal,-inset*(.45+.25*k));
+      // a frame near the centre of the blast is torn through: only its stub ends remain
+      const span=h.site.r[0]*Math.sqrt(1-t*t)*1.32*(Math.abs(t)<.3&&k>.5?.45:1);
+      const rib=new T.Mesh(shaded(new T.BoxGeometry(.08,.2,span),side+.15),interior);
+      rib.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),h.across);rib.position.copy(p).addScaledVector(h.across,(k-.5)*h.site.r[0]*(1-span/(h.site.r[0]*1.32)));
+      rib.rotateY(.25*(k-.5));rib.rotateX(.18*(hash(h.seed+i*5.3)-.5));rib.name='exposed-frame';rib.castShadow=rib.receiveShadow=true;group.add(rib);
+    }
+    // a torn platform or deck crossing a large side opening, its free edge at the shell sagging into the hole
+    if(Math.abs(h.normal.y)<.5&&Math.min(...h.site.r)>1.5){
+      const u=-.25+.3*hash(h.seed+9.7),w=h.site.r[1]*1.5*Math.sqrt(1-u*u),flat=shaded(new T.BoxGeometry(.04,inset*.75,w,1,1,6),side+.1),a=flat.attributes.position;
+      const down=h.across.y<0?1:-1;// local +x is h.across: its sign towards the sea floor
+      for(let i=0;i<a.count;i++){const z=a.getZ(i)/w,y=a.getY(i)/(inset*.75)+.5;a.setX(i,a.getX(i)+down*y*y*(.6+.5*Math.sin(h.seed+z*5))*Math.max(0,1-4*z*z));}
+      flat.computeVertexNormals();
+      const m=new T.Mesh(flat,interior);m.matrixAutoUpdate=false;
+      const c=h.centre.clone().addScaledVector(h.across,u*h.site.r[0]).addScaledVector(h.normal,-inset*.42);
+      m.matrix.makeBasis(h.across,h.normal,h.tangent).setPosition(c);m.name='torn-platform';m.castShadow=m.receiveShadow=true;group.add(m);
     }
   }
   for(const [positions,colors,material,name] of [[rim,rimCol,steel,'torn-plate-thickness'],[inside,insideCol,interior,'recessed-compartments']]){

@@ -1,15 +1,16 @@
 import * as T from 'three';
 
-// Flames are built from many small, short-lived glowing puffs (the smoke atlas gives each a ragged, billowing
-// edge): the ensemble forms the tongues, and each puff cools from yellow-white to dull red as it rises.
-const FLAME_BODY=`
-    float r = length(vUv - 0.5) * 2.0;
-    float body = t.a * (1.0 - smoothstep(.35, 1.0, r));
-    body = pow(clamp(body * 1.6, 0.0, 1.0), 1.4);
-    vec3 e = vColor * body * vData.z;`;
+// Flames are many short-lived glowing tongues (the smoke atlas tears their edges), drawn in the same sorted
+// particle list as the smoke so that smoke in front hides them; each cools from yellow to dull red as it rises.
 
 // Heat release of a site, MW: deck and compartment fires of the order of 1.5 MW per m² of burning area.
 const heatMW=s=>1.5*s.width*s.width*s.intensity;
+// Light of a fire seen as a luminous disc of the flame's area, R² = A/π with A ≈ 0.6·width·height. A sooty
+// oil flame is about 1,500 cd/m² (black body near 1,350 K; 1 scene unit = 31,650 cd/m²): the irradiance it gives,
+// π L R²/(d²+R²), is at most π L right against it, comparable to overcast daylight on a wall, and falls off
+// within a few flame radii. Divided by the luminance of the light's colour (0.55) so that L is photometric.
+const flameR2=s=>.6*s.width*s.height/Math.PI;
+const fireLight=s=>Math.PI*(1500/31650)/.55*flameR2(s)*s.intensity;
 
 // Bent-over buoyant plume in a neutral atmosphere (Briggs 1975): rise z = 1.6 F^(1/3) x^(2/3) / u up to the
 // final distance x_f = 3.5 x*. In the gale of 27 May the smoke stays low and streams downwind; in the light
@@ -32,16 +33,11 @@ const SMOKE={black:{color:[.026,.024,.022],end:[.11,.105,.1]},grey:{color:[.085,
 // Separate from boiler exhaust. Particles live in world space after emission;
 // changing camera or moving the ship never drags an already emitted plume.
 export class BattleFire {
-  constructor(app,ParticleSystem,particle,smokeMaterial,flameMaterial,sparkMaterial){
+  constructor(app,ParticleSystem,particle,smokeMaterial,sparkMaterial){
     this.app=app;this.particle=particle;this.group=new T.Group();this.group.name='BattleFire';
-    this.smoke=new ParticleSystem(5500,smokeMaterial);this.flame=new ParticleSystem(3600,flameMaterial);this.sparks=new ParticleSystem(1400,sparkMaterial);
-    flameMaterial.fragmentShader=flameMaterial.fragmentShader
-      .replace(`    float r = length(vUv - 0.5) * 2.0;
-    float glow = exp(-r * r * 3.5) * (0.6 + 0.4 * t.a);
-    // Emission is dimmed by the same air as the hull, without adding the inscatter twice.
-    vec3 e = vColor * glow * vData.z;`,FLAME_BODY);
-    this.smoke.mesh.renderOrder=12;this.flame.mesh.renderOrder=13;this.sparks.mesh.renderOrder=14;
-    this.group.add(this.smoke.mesh,this.flame.mesh,this.sparks.mesh);
+    this.smoke=new ParticleSystem(9000,smokeMaterial);this.sparks=new ParticleSystem(1400,sparkMaterial);
+    this.smoke.mesh.renderOrder=12;this.sparks.mesh.renderOrder=14;
+    this.group.add(this.smoke.mesh,this.sparks.mesh);
     this.enabled=false;this.phase=0;this.acc=new Map();this.slots=Array.from({length:8},()=>({site:null,w:0}));
   }
   setEnabled(value){
@@ -49,12 +45,12 @@ export class BattleFire {
     this.enabled=!!value;this.group.visible=this.enabled;
     const u=this.app.ship?.battleUniforms;if(u)u.uFireOn.value=this.enabled?1:0;
     if(!this.enabled){
-      for(const s of [this.smoke,this.flame,this.sparks]){s.list=[];s.mesh.geometry.instanceCount=0;}
+      for(const s of [this.smoke,this.sparks]){s.list=[];s.mesh.geometry.instanceCount=0;}
       this.acc.clear();for(const s of this.slots){s.site=null;s.w=0;}
       if(u)for(const l of u.uFireLights.value)l.w=0;
     }
   }
-  shift(dx,dz){this.smoke.shift(dx,dz);this.flame.shift(dx,dz);this.sparks.shift(dx,dz);}
+  shift(dx,dz){this.smoke.shift(dx,dz);this.sparks.shift(dx,dz);}
   // Eight analytic fire lights (no shadows) follow the fires that matter most for the current view;
   // a slot fades out before it is handed to another fire, so lighting never pops.
   updateLights(dt,sites,K){
@@ -70,7 +66,7 @@ export class BattleFire {
       if(!s){l.w=0;return;}
       const flick=.82+.1*Math.sin(this.phase*11.3+s.seed*7)+.08*Math.sin(this.phase*23.7+s.seed*3);
       l.set(s.world.x,s.world.y+s.height*.4,s.world.z,s.light*K*flick*s.pulse*slot.w);
-      u.uFireLightShape.value[i].set((1.6*s.width+1)**2,Math.min(45,Math.sqrt(s.light/.004))**2);
+      const R2=flameR2(s);u.uFireLightShape.value[i].set(R2+.25,Math.min(30,4+5*Math.sqrt(R2))**2);
     });
   }
   update(dt,wind){
@@ -80,7 +76,7 @@ export class BattleFire {
     if(ship.battleUniforms)ship.battleUniforms.uFireOn.value=1;
     const ws=wind.length(),wdir=ws>.1?wind.clone().divideScalar(ws):new T.Vector3();
     for(const [i,site] of sites.entries()){
-      site.plume??=plume(site,ws);site.lean??=lean(site,ws);site.light??=.7*heatMW(site);site.seed??=i*1.618;
+      site.plume??=plume(site,ws);site.lean??=lean(site,ws);site.light??=fireLight(site);site.seed??=i*1.618;
       const p=(site.world??=new T.Vector3()).set(...site.position).applyMatrix4(ship.model.matrixWorld);
       // Mean sea plus a conservative wave margin: the flooded side cannot burn underwater.
       if(p.y<.7){site.pulse=0;continue;}
@@ -99,29 +95,31 @@ export class BattleFire {
           riseK:pl.k*(.8+.4*Math.random()),riseTf:pl.tf,alpha:small?.45+Math.random()*.6:4+Math.random()*3,fadeIn:small?1.2:.4,fadePow:small?1.5:3,color:tone.color,colorEnd:tone.end,
           drag:1.8,turbulence:1.5,spin:.08,glow:.05*K*strength,glowT:.6}),lag));
       });
-      emit('flame',(10+9*site.width)*strength,lag=>{
+      emit('flame',(8+7*site.width)*strength,lag=>{
         const a=axis.clone().add(new T.Vector3((Math.random()-.5)*.35,0,(Math.random()-.5)*.35)).normalize(),w=site.width;
         const pos=p.clone().add(new T.Vector3((Math.random()-.5)*w*.75,0,(Math.random()-.5)*w*.75)).addScaledVector(a,Math.random()*site.height*.15);
-        // hotter in the middle of the bed, cooler at its edges
-        const hot=.75+.25*Math.random(),c=[1.0*hot*K,.58*hot*hot*K,.2*hot*hot*hot*K];
+        // hotter in the middle of the bed, cooler at its edges; tongues lengthen as they rise. A tongue peaks
+        // near 1,300 cd/m²: two or three overlapping give the ~3,000 cd/m² of a sooty oil flame, as bright as
+        // an overcast sky, so daylight fire is a saturated orange, not a white glare.
+        const hot=.75+.25*Math.random(),L=.15*K,c=[1.0*hot*L,.5*hot*hot*L,.14*hot*hot*hot*L];
         const f=this.particle({pos,vel:a.clone().multiplyScalar(site.height*(1.2+Math.random()*.9)).addScaledVector(wind,.04),life:.45+Math.random()*.45,
-          size0:w*(.45+Math.random()*.25)+.3,size1:w*.18+.15,alpha:.42+Math.random()*.2,fadeIn:.06,fadePow:1.3,
-          color:c,colorEnd:[.45*K,.06*K,.008*K],drag:2,rise:0,riseT:1,spin:1.2});
-        this.flame.add(advance(f,lag));
+          size0:w*(.38+Math.random()*.2)+.25,size1:w*.16+.12,alpha:.36+Math.random()*.18,fadeIn:.06,fadePow:1.3,
+          color:c,colorEnd:[.42*L,.05*L,.006*L],drag:6,rise:0,riseT:1,spin:0,flame:true,axis:a,stretch:.9+Math.random()*1.1});
+        this.smoke.add(advance(f,lag));
       });
-      emit('spark',(1+2.5*site.width)*strength,lag=>{
+      // firebrands are centimetres across: in daylight only the nearest few are seen, as fine bright points
+      emit('spark',(.5+1.1*site.width)*strength,lag=>{
         const pos=p.clone().add(new T.Vector3((Math.random()-.5)*site.width,site.height*.3*Math.random(),(Math.random()-.5)*site.width));
         const c=1.6+Math.random()*1.4;
         this.sparks.add(advance(this.particle({pos,vel:new T.Vector3((Math.random()-.5)*3,4+Math.random()*6,(Math.random()-.5)*3).addScaledVector(wind,.25),
-          life:1.5+Math.random()*2.5,size0:.12+Math.random()*.16,size1:.05,alpha:.9,fadeIn:.05,fadePow:1.2,color:[c*K,c*.36*K,c*.07*K],
+          life:1.2+Math.random()*1.8,size0:.06+Math.random()*.08,size1:.03,alpha:.9,fadeIn:.05,fadePow:1.2,color:[c*K,c*.36*K,c*.07*K],
           drag:1,rise:3,riseT:1.5,gravity:1,turbulence:2.5,spin:0}),lag));
       });
     }
     // Cull anything that has drifted below the water as the hull rolls.
-    this.flame.list=this.flame.list.filter(p=>p.pos.y>.15);this.sparks.list=this.sparks.list.filter(p=>p.pos.y>.05);
+    this.smoke.list=this.smoke.list.filter(p=>!p.flame||p.pos.y>.15);this.sparks.list=this.sparks.list.filter(p=>p.pos.y>.05);
     this.updateLights(dt,sites,K);
     this.smoke.update(dt,wind,app.camera.position,true);
-    this.flame.update(dt,wind.clone().multiplyScalar(.22),app.camera.position,false);
     this.sparks.update(dt,wind,app.camera.position,false);
   }
 }

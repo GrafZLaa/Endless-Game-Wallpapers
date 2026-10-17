@@ -161,14 +161,17 @@ roughnessFactor=1.0;
 // fire inside the compartment: mostly a dull red glow off burning stores and paint, hotter tongues moving
 float flame=bNoise(bp*1.1+vec3(0.0,uBattleTime*1.3,0.0)),hot=pow(flame,3.0);
 vec3 fireHue=mix(vec3(.55,.08,.015),vec3(1.0,.42,.09),hot);
-totalEmissiveRadiance+=fireHue*heat*(.1+.45*hot)*${kind==='edge'?'.35':'1.0'}*uFireOn*uPreExposure;`:`
+// at most about the luminance of the flames themselves (~1,500 cd/m²), mostly far less
+totalEmissiveRadiance+=fireHue*heat*(.012+.07*hot)*${kind==='edge'?'.35':'1.0'}*uFireOn*uPreExposure;`:`
 // burning debris and deck planking: glowing flakes on surfaces facing up, where the fires are
 float up=smoothstep(.35,.85,bn.y);
 float specks=smoothstep(.55,.72,bNoise(bp*1.9))*smoothstep(.4,.85,bNoise(bp*5.7+vec3(0.0,uBattleTime*.12,0.0)));
 specks=mix(specks,.1,clamp(px*5.7-.5,0.0,1.0));
 float flick=.7+.3*bNoise(vec3(bp.xz*.35,uBattleTime*1.7));
-float ember=(heat*heat*up*specks*1.6+glow*(.55+.45*bNoise(bp*3.0+uBattleTime*.9)))*flick*uFireOn;
-totalEmissiveRadiance+=vec3(1.0,.3,.055)*ember*.35*uPreExposure;`}
+// glowing char is a black body near 1,000-1,200 K: tens to a hundred or two cd/m², a dull red that daylight
+// almost drowns; the burning heart of a hit glows somewhat brighter
+float ember=(heat*heat*up*specks*.012+glow*.035*(.55+.45*bNoise(bp*3.0+uBattleTime*.9)))*flick*uFireOn;
+totalEmissiveRadiance+=vec3(1.0,.3,.055)*ember*uPreExposure;`}
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.66,.5,.36),blister*.85);
 float sootMix=smoothstep(.1,.85,soot);
 diffuseColor.rgb*=mix(vec3(1.0),vec3(.05,.046,.042),sootMix);
@@ -203,7 +206,7 @@ export function patchBattleSurface(material,ship,patch,kind='plating'){
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+surface(kind))
       .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+FIRE_LIGHT);
   };
-  // Interiors behind a hole see only a small part of the sky: little skylight, little reflected sky.
-  if(kind==='interior'||kind==='edge')material.envMapIntensity=kind==='interior'?.08:.35;
-  material.customProgramCacheKey=()=>key()+'|battle-surface-v3-'+kind;material.needsUpdate=true;
+  // Interiors behind a hole see only part of the sky; how much is in their vertex shade (damage-geometry.js).
+  if(kind==='interior'||kind==='edge')material.envMapIntensity=kind==='interior'?.3:.35;
+  material.customProgramCacheKey=()=>key()+'|battle-surface-v4-'+kind;material.needsUpdate=true;
 }
