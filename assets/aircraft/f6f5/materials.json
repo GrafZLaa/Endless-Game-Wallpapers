@@ -1,0 +1,80 @@
+{
+  "ad63bf00-871e-441b-b71f-a50309bc6d8c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "f6f_5_late_blue_1944_a.jpg",
+    "spec": "f6f_5_late_blue_1944_n_s.jpg",
+    "normal": "f6f_5_late_blue_1944_n_n.jpg",
+    "ao": "f6f_5_late_blue_1944_n_ao.jpg"
+  },
+  "5b4d4dab-2a15-459f-97f4-2c9283f3c781": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.17
+  },
+  "b293ad39-17e0-4620-a560-3f0da7ee19f8": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "engine_pw_r_2800_c_.jpg",
+    "spec": "engine_pw_r_2800_n_s.jpg",
+    "normal": "engine_pw_r_2800_n_n.jpg",
+    "ao": "engine_pw_r_2800_n_ao.jpg"
+  },
+  "eed8f9d7-eacb-45cf-ba21-ba606a55049a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "aircraft_inside_.jpg",
+    "spec": "aircraft_inside_n_s.jpg",
+    "normal": "aircraft_inside_n_n.jpg",
+    "ao": "aircraft_inside_n_ao.jpg"
+  },
+  "92e9852b-c7d5-4e81-85d7-a18c0eb3fa0e": {
+    "color": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1
+  },
+  "0028381d-6591-4485-94cc-b961f3ec5b2f": {
+    "color": [
+      0.0,
+      0.561,
+      0.051
+    ],
+    "opacity": 0.1
+  },
+  "e1a119e4-53ec-4a3b-8361-1e085f47dfb2": {
+    "color": [
+      0.918,
+      0.529,
+      0.114
+    ],
+    "opacity": 0.1
+  },
+  "9741b5a6-0948-4fb1-a996-d3d66b8dbd20": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "barrage_balloon_rope.jpg",
+    "alpha": "barrage_balloon_rope_a.png"
+  }
+}

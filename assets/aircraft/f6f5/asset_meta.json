@@ -1,0 +1,39 @@
+{
+  "id": "f6f5",
+  "name": "F6F-5",
+  "kind": "aircraft",
+  "path": "assets/aircraft/f6f5",
+  "model": "aircraft.glb",
+  "sourceArchive": "F6F-5.zip",
+  "sourceSha256": "8449802ac7fa6d5c08f3bb6975e6805a6820e5311ebf6501f49daaabf662fd58",
+  "modelSha256": "4b9ee79424a248349aec2218af2dc7c60357379c81cbf5b9f4e8e3b4d08fe93d",
+  "bounds": {
+    "min": [
+      -6.650060176849365,
+      -2.082973003387451,
+      -7.1925368309021
+    ],
+    "max": [
+      6.649825096130371,
+      2.2272510528564453,
+      3.0964879989624023
+    ]
+  },
+  "extent": [
+    13.299884796142578,
+    4.3102240562438965,
+    10.289024353027344
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 66,
+  "materialCount": 8,
+  "vertices": 69949,
+  "sourceTriangles": 70297,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "prince_of_wales",
+  "name": "HMS_Prince_of_Wales",
+  "kind": "ship",
+  "path": "assets/british/prince_of_wales",
+  "model": "ship.glb",
+  "sourceArchive": "HMS_Prince_of_Wales.zip",
+  "sourceSha256": "4014c251d528e10700701f535f282a5faf868c9ad9a681b6b005e1f4923cea7d",
+  "modelSha256": "ce61ba8fd2486c6fd969a08bc395a385ae6d2f4732686aea4baf893eacdc16d2",
+  "bounds": {
+    "min": [
+      -16.78373908996582,
+      -8.40548038482666,
+      -113.51513671875
+    ],
+    "max": [
+      16.783918380737305,
+      50.2907600402832,
+      113.80980682373047
+    ]
+  },
+  "extent": [
+    33.567657470703125,
+    58.69623947143555,
+    227.324951171875
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 686,
+  "materialCount": 77,
+  "vertices": 624465,
+  "sourceTriangles": 496617,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

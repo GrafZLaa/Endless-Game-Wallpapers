@@ -1,0 +1,117 @@
+{
+  "01449645-78ff-418b-b440-7b3a5085b06b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "wright_r_2600_13_c.jpg",
+    "spec": "wright_r_2600_13_n_s.jpg",
+    "normal": "wright_r_2600_13_n_n.jpg",
+    "ao": "wright_r_2600_13_n_ao.jpg"
+  },
+  "265cb0f9-6794-4031-a454-b94336d6bdde": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "tbf_1c_interior_c.jpg",
+    "spec": "tbf_1c_interior_n_s.jpg",
+    "normal": "tbf_1c_interior_n_n.jpg",
+    "ao": "tbf_1c_interior_n_ao.jpg"
+  },
+  "727f201c-4326-410a-b7d8-d727647c823a": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.17
+  },
+  "11c161f6-c7b8-455b-bb4f-dfdbc476cad4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "tbf_1c_c.jpg",
+    "spec": "tbf_1c_n_s.jpg",
+    "normal": "tbf_1c_n_n.jpg",
+    "ao": "tbf_1c_n_ao.jpg"
+  },
+  "0ead314c-852e-4b09-a839-c532a0acea67": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "tbf_1c_inside_c.jpg",
+    "spec": "tbf_1c_inside_n_s.jpg",
+    "normal": "tbf_1c_inside_n_n.jpg",
+    "ao": "tbf_1c_inside_n_ao.jpg",
+    "alpha": "tbf_1c_inside_c_a.png"
+  },
+  "20b3b31a-ab29-498f-84ec-650473b272c6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "browning_m2_air_tex_d.jpg",
+    "spec": "browning_m2_air_tex_n_s.jpg",
+    "normal": "browning_m2_air_tex_n_n.jpg",
+    "ao": "browning_m2_air_tex_n_ao.jpg"
+  },
+  "414ae92f-9052-4b7e-ae05-6f2ed78b1708": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "browning_an_m2_main_tex_d.jpg",
+    "spec": "browning_an_m2_main_tex_n_s.jpg",
+    "normal": "browning_an_m2_main_tex_n_n.jpg",
+    "ao": "browning_an_m2_main_tex_n_ao.jpg"
+  },
+  "5bc61c09-1cc0-45b4-a464-6af5b2cdfa2f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "5_inch_hvar_a_.jpg",
+    "spec": "5_inch_hvar_n_s.jpg",
+    "normal": "5_inch_hvar_n_n.jpg",
+    "ao": "5_inch_hvar_n_ao.jpg"
+  },
+  "88cd9989-100c-449a-8a87-384de7cafecb": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "barrage_balloon_rope.jpg",
+    "alpha": "barrage_balloon_rope_a.png"
+  },
+  "df6c1a93-57b0-4b79-abef-0e767148f0c4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "f4u_4_bomb_pylon_2_a_.jpg",
+    "spec": "f4u_4_bomb_pylon_2_n_s.jpg",
+    "normal": "f4u_4_bomb_pylon_2_n_n.jpg",
+    "ao": "f4u_4_bomb_pylon_2_n_ao.jpg"
+  }
+}

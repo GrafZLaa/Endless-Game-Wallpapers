@@ -1,0 +1,39 @@
+{
+  "id": "norfolk",
+  "name": "HMS_Norfolk",
+  "kind": "ship",
+  "path": "assets/british/norfolk",
+  "model": "ship.glb",
+  "sourceArchive": "HMS_Norfolk.zip",
+  "sourceSha256": "40dd9108f549fed2412433b34a80dbda215f923aa0f50eef27217e70c1ba51f3",
+  "modelSha256": "69826e7700dc2fd7909b21619a226ce91ce8a39529dd17bc39f826dd186047d4",
+  "bounds": {
+    "min": [
+      -10.443699836730957,
+      -7.035304069519043,
+      -96.7644271850586
+    ],
+    "max": [
+      10.436102867126465,
+      35.26963424682617,
+      96.76448059082031
+    ]
+  },
+  "extent": [
+    20.879802703857422,
+    42.30493927001953,
+    193.52890014648438
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 414,
+  "materialCount": 73,
+  "vertices": 475323,
+  "sourceTriangles": 372647,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

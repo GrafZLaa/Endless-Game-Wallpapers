@@ -1,0 +1,39 @@
+{
+  "id": "sb2c4",
+  "name": "SB2C-4",
+  "kind": "aircraft",
+  "path": "assets/aircraft/sb2c4",
+  "model": "aircraft.glb",
+  "sourceArchive": "SB2C-4.zip",
+  "sourceSha256": "eda3f1f686a438188c0e8f7b8c89176d20b2bb3a2db0104035d2b1da37beb5e6",
+  "modelSha256": "fee71d575ed628bd3e7ec530fa9664b9d52becac205c83773aa238e79b38034a",
+  "bounds": {
+    "min": [
+      -7.582300186157227,
+      -1.8141380548477173,
+      -7.444578170776367
+    ],
+    "max": [
+      7.582300186157227,
+      3.0522799491882324,
+      3.7957561016082764
+    ]
+  },
+  "extent": [
+    15.164600372314453,
+    4.86641788482666,
+    11.240334510803223
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 142,
+  "materialCount": 8,
+  "vertices": 158437,
+  "sourceTriangles": 165639,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

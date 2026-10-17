@@ -1,0 +1,39 @@
+{
+  "id": "tbf1c",
+  "name": "TBF-1C",
+  "kind": "aircraft",
+  "path": "assets/aircraft/tbf1c",
+  "model": "aircraft.glb",
+  "sourceArchive": "TBF-1C.zip",
+  "sourceSha256": "05a47cb194a910bd7bf63613901d1360da5889c6c26109b5647875232a23af57",
+  "modelSha256": "162dd28c42b94d38818579a78a6edca0d63d7dbb8b440c5b424c9878f7ecb1b0",
+  "bounds": {
+    "min": [
+      -8.299148559570312,
+      -1.119894027709961,
+      -8.372903823852539
+    ],
+    "max": [
+      8.504237174987793,
+      3.183919906616211,
+      4.059843063354492
+    ]
+  },
+  "extent": [
+    16.803386688232422,
+    4.303813934326172,
+    12.432746887207031
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 116,
+  "materialCount": 10,
+  "vertices": 267772,
+  "sourceTriangles": 278144,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

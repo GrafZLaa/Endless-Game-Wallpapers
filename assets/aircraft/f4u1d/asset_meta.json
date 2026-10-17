@@ -1,0 +1,39 @@
+{
+  "id": "f4u1d",
+  "name": "F4U-1D",
+  "kind": "aircraft",
+  "path": "assets/aircraft/f4u1d",
+  "model": "aircraft.glb",
+  "sourceArchive": "F4U-1D.zip",
+  "sourceSha256": "94707db736f17c0fd7dd3a1e6efd6c1b5c4b5d4943ec26f82d9de2b2ad11b347",
+  "modelSha256": "78df76e5bad088cec0ab43576ffd2ada5c540a9d627523cb8fa7ed456daad218",
+  "bounds": {
+    "min": [
+      -6.239306926727295,
+      -1.0518800020217896,
+      -7.34119987487793
+    ],
+    "max": [
+      6.239315986633301,
+      2.3981070518493652,
+      2.9294679164886475
+    ]
+  },
+  "extent": [
+    12.478622436523438,
+    3.4499869346618652,
+    10.270668029785156
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 233,
+  "materialCount": 11,
+  "vertices": 244923,
+  "sourceTriangles": 218015,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}
