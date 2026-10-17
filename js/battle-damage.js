@@ -9,7 +9,7 @@ import { prepareCut, cutPlating, neutralColours, addInternalStructure } from './
 import { bakeBattleField, patchBattleSurface } from './battle-surface.js';
 import { scatterDebris } from './battle-debris.js';
 import { damageFittings } from './battle-fittings.js';
-import { detachParts } from './detach-parts.js';
+import { detachParts, detachCapsule } from './detach-parts.js';
 import { trainLightGuns } from './battle-arms.js';
 const D2R=Math.PI/180;
 const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
@@ -70,8 +70,11 @@ function wreckMounts(ship,list=[]){
 // that still holds it. Which particular boat, searchlight or mount is shown so is illustrative.
 function hangParts(ship,list=[]){
   if(!list.length)return [];
-  const boxes=list.map(h=>new T.Box3(new T.Vector3(...h.box[0]),new T.Vector3(...h.box[1])));
-  const groups=detachParts(ship,boxes,o=>armament(o)||!visible(o)||/flag|PROP_|propeller|rudder/i.test(o.name),list.map(h=>h.minSize??0));
+  const skip=o=>armament(o)||!visible(o)||/flag|PROP_|propeller|rudder/i.test(o.name);
+  const boxes=list.map(h=>h.box?new T.Box3(new T.Vector3(...h.box[0]),new T.Vector3(...h.box[1])):new T.Box3());
+  const groups=detachParts(ship,boxes,skip,list.map(h=>h.minSize??0));
+  // beams taken by a capsule round their axis
+  list.forEach((h,i)=>{if(h.capsule)groups[i]=detachCapsule(ship,new T.Vector3(...h.capsule[0]),new T.Vector3(...h.capsule[1]),h.capsule[2],skip);});
   // separate gun objects (Yamato's light AA, and mounts already trained) go with the structure they stand on
   ship.model.updateMatrixWorld(true);
   const toModel=ship.model.matrixWorld.clone().invert(),arms=[];

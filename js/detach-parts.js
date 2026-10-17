@@ -51,6 +51,36 @@ export function detachParts(ship, boxes, skip = () => false, minSize = []) {
   return groups;
 }
 
+// A beam (a crane jib, a yard) joined to its fittings: every triangle within r of the segment a-b is taken,
+// whatever it is connected to. Returns meshes in model coordinates.
+export function detachCapsule(ship, a, b, r, skip = () => false) {
+  const model = ship.model;
+  model.updateMatrixWorld(true);
+  const toModel = model.matrixWorld.clone().invert(), out = [], ab = b.clone().sub(a), L2 = ab.lengthSq();
+  const near = (c) => { const t = Math.min(1, Math.max(0, c.clone().sub(a).dot(ab) / L2)); return c.distanceTo(a.clone().addScaledVector(ab, t)) < r; };
+  const box = new T.Box3().setFromPoints([a, b]).expandByScalar(r), meshes = [];
+  model.traverse((o) => { if (o.isMesh && !skip(o)) meshes.push(o); });
+  const p = new T.Vector3(), c = new T.Vector3();
+  for (const o of meshes) {
+    const g = o.geometry, pos = g.attributes.position, index = g.index, n = index ? index.count : pos.count, vertex = (t) => (index ? index.getX(t) : t);
+    const W = new T.Matrix4().multiplyMatrices(toModel, o.matrixWorld);
+    if (!new T.Box3().setFromBufferAttribute(pos).applyMatrix4(W).intersectsBox(box)) continue;
+    const kept = [], taken = [];
+    for (let t = 0; t < n; t += 3) {
+      c.set(0, 0, 0);
+      for (let j = 0; j < 3; j++) c.add(p.fromBufferAttribute(pos, vertex(t + j)).applyMatrix4(W));
+      c.multiplyScalar(1 / 3);
+      (box.containsPoint(c) && near(c) ? taken : kept).push(vertex(t), vertex(t + 1), vertex(t + 2));
+    }
+    if (!taken.length) continue;
+    const own = g.clone(); own.setIndex(kept); o.geometry = own;
+    const part = new T.Mesh(g.clone(), o.material); part.geometry.setIndex(taken);
+    part.name = 'detached:' + o.name; part.castShadow = o.castShadow; part.receiveShadow = o.receiveShadow;
+    part.matrixAutoUpdate = false; part.matrix.copy(W); out.push(part);
+  }
+  return out;
+}
+
 // Bismarck's two bower anchors, housed in the deck-edge pockets of the forecastle. Draminski (The Battleship
 // Bismarck, 2018, Primary Views) shows them absent, jettisoned, on 27 May 1941; cables, stoppers and hawses stay.
 const HOUSINGS = [new T.Box3(new T.Vector3(1.5, 6.1, 119.5), new T.Vector3(4.6, 7.7, 123.8)),

@@ -191,8 +191,10 @@ for(int k=0;k<12;k++){
   ${holes?'core=max(core,pit);':'soot=max(soot,pit*.9);'}
 }`:''}
 ${cavity?`
-// inside a compartment the sky is not seen: no wet sheen, no glossy reflection
+// inside a compartment the sky is not seen: no wet sheen, no glossy reflection; a shell burst or a fire
+// inside leaves every surface black with soot
 roughnessFactor=1.0;
+soot=max(soot,.55+.45*max(heat,bf.r));
 // fire inside the compartment: mostly a dull red glow off burning stores and paint, hotter tongues moving
 float flame=bNoise(bp*1.1+vec3(0.0,uBattleTime*1.3,0.0)),hot=pow(flame,3.0);
 vec3 fireHue=mix(vec3(.55,.08,.015),vec3(1.0,.42,.09),hot);
@@ -235,7 +237,7 @@ if(deckTop>.01){
   metalnessFactor=mix(metalnessFactor,.35,gone);
 }`:''}
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.66,.5,.36),blister*.85);
-float sootMix=smoothstep(.1,.85,soot);
+float sootMix=smoothstep(.08,.7,soot);
 diffuseColor.rgb*=mix(vec3(1.0),vec3(.05,.046,.042),sootMix);
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.068,.06),rim*.75);
 diffuseColor.rgb*=1.0-core*.97;
@@ -270,5 +272,5 @@ export function patchBattleSurface(material,ship,patch,kind='plating'){
   };
   // Interiors behind a hole see only part of the sky; how much is in their vertex shade (damage-geometry.js).
   if(kind==='interior'||kind==='edge')material.envMapIntensity=kind==='interior'?.3:.35;
-  material.customProgramCacheKey=()=>key()+'|battle-surface-v5-'+kind;material.needsUpdate=true;
+  material.customProgramCacheKey=()=>key()+'|battle-surface-v6-'+kind;material.needsUpdate=true;
 }

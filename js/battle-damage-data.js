@@ -45,7 +45,8 @@ export const FINAL_DAMAGE = {
       {c:[0,11,35],r:[7,1.6,3.5],n:18,dir:'any',size:[.45,.9],core:[.35,.5],burning:0,minY:8},
       {c:[0,11,38],r:[4,1.6,1.5],n:7,dir:'fore',size:[.45,.9],core:[.35,.5],burning:0,minY:8},
     ],
-    woodDeckBelow:9.6,
+    // the weather deck rises to ~11 m at the forecastle with its sheer; steel decks are told apart by colour
+    woodDeckBelow:12.5,
     // Where the teak was wrecked (plan: deck x across, z fore and aft; s planks blown out, char burnt): the
     // forecastle round Anton and Bruno, the decks either side amidships under the secondary battery and the
     // quarterdeck, as in Webb's plan and the survivors' accounts of a deck "torn up and burning".
@@ -67,7 +68,7 @@ export const FINAL_DAMAGE = {
       {box:[[5.55,12.4,11.9],[8.25,14.55,20.35]],hinge:[8.15,12.55,16.1],axis:[.05,0,1],angle:-21,drop:[.1,-.25,0],label:'port 8 m pinnace, outboard'},
       {box:[[.05,14.45,-15.9],[5.1,17,-4.3]],hinge:[5,14.6,-10],axis:[0,0,1],angle:-13,drop:[.35,-.3,.2],label:'port centre launch, shoved off its chocks'},
       // the port boat crane's jib, its stowed head shot from its crutch by the funnel, dropped about its heel
-      {box:[[3.5,10.9,5.5],[13.45,22.85,18.1]],minSize:10,hinge:[13.3,11,5.7],axis:[-.785,0,-.62],angle:-17,label:'port crane jib'},
+      {capsule:[[12.6,11.9,6.6],[3.6,22.7,18],.75],hinge:[13.3,11,5.7],axis:[-.785,0,-.62],angle:-17,label:'port crane jib'},
       {box:[[3.6,19.8,8.3],[6.6,22.9,13.3]],hinge:[6.5,19.9,10.8],axis:[0,0,1],angle:-38,label:'port funnel searchlight'},
       {box:[[-4.2,38.8,-12.4],[4.2,39.4,-11.5]],hinge:[0,39.1,-11.95],axis:[0,0,1],angle:21,label:'main-mast yard'},
     ],
@@ -99,8 +100,8 @@ export const FINAL_DAMAGE = {
       {c:[0,7,25],r:[17,9,35],s:.95},{c:[0,8,-30],r:[16,10,24],s:.95},
       {c:[0,12,58],r:[10,7,12],s:.95},{c:[0,7,-66],r:[10,6,14],s:.86},
       // a blackened wreck from the bridge to the after control position, boats burnt on their chocks
-      {c:[0,24,10],r:[14,18,40],s:.75},{c:[0,30,26],r:[8,10,10],s:.8},{c:[7,14,16],r:[6,3,8],s:.9},{c:[-7,14,16],r:[6,3,8],s:.8},
-      {c:[0,15,-10],r:[10,4,9],s:.85},
+      {c:[0,24,10],r:[16,20,46],s:.92},{c:[0,30,26],r:[9,12,12],s:.95},{c:[7,14,16],r:[6,3,8],s:.95},{c:[-7,14,16],r:[6,3,8],s:.9},
+      {c:[0,15,-10],r:[10,4,9],s:.95},{c:[0,18,-30],r:[12,10,14],s:.9},
     ],
     folds:[
       {c:[8,24,29],r:[5,5,9],shift:[1.1,-1.2,.5]},
@@ -198,7 +199,7 @@ export const FINAL_DAMAGE = {
     // The after 15.5 cm turret was put out of action by the 12:41 hits; its burning rear is drawn, the
     // gunhouse shell is kept (no recovered evidence of its final shape).
     craters:[{mount:'secondary2',along:-9,up:1.8,R:1.4,core:0,burning:1,label:'after 15.5 cm turret'}],
-    woodDeckBelow:10,
+    woodDeckBelow:13,
     // Bombs forward of No. 3 turret and round the after mast, rockets and bombs over the open AA decks
     // amidships, the bomb through the forecastle; fires aft burned for over an hour.
     deckWreck:[
