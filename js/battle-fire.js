@@ -114,7 +114,7 @@ export class BattleFire {
         const hot=.75+.25*Math.random(),L=.3*K,c=[1.0*hot*L,.5*hot*hot*L,.14*hot*hot*hot*L];
         const f=this.particle({pos,vel:a.clone().multiplyScalar(site.height*(1.2+Math.random()*.9)).addScaledVector(wind,.04),life:.45+Math.random()*.45,
           size0:w*(.38+Math.random()*.2)+.25,size1:w*.16+.12,alpha:.36+Math.random()*.18,fadeIn:.06,fadePow:1.3,
-          color:c,colorEnd:[.42*L,.05*L,.006*L],drag:6,rise:0,riseT:1,spin:0,flame:true,axis:a,stretch:.9+Math.random()*1.1});
+          color:c,colorEnd:[.42*L,.05*L,.006*L],drag:6,rise:0,riseT:1,spin:0,flame:true,axis:a,stretch:1.4+Math.random()*1.6});
         this.smoke.add(advance(f,lag));
       });
       // firebrands are centimetres across: in daylight only the nearest few are seen, as fine bright points

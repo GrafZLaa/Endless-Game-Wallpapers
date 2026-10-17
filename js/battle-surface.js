@@ -212,7 +212,9 @@ totalEmissiveRadiance+=vec3(1.0,.3,.055)*ember*uPreExposure;`}
 ${holes?`
 // The wooden weather deck: strakes ~14 cm wide run fore and aft, butts staggered every ~5 m. Round the hits
 // the planking is blown out to the steel deck, charred where it burned, split and thrown up beyond.
-float deckTop=smoothstep(.8,.93,bn.y)*step(bp.y,uWoodBelow)*smoothstep(.015,.05,diffuseColor.r-diffuseColor.b);
+// (weathered hinoki is nearly grey: the deck is told by height and by the wreck map, not by colour; gun
+// houses have their own material and never come here)
+float deckTop=smoothstep(.8,.93,bn.y)*step(bp.y,uWoodBelow);
 if(deckTop>.01){
   vec4 dk=texture(tBattleDeck,(bp.xz-uDeckRect.xy)/uDeckRect.zw);
   float sx=bp.x/.14,strake=floor(sx),fx=fract(sx);
@@ -272,5 +274,5 @@ export function patchBattleSurface(material,ship,patch,kind='plating'){
   };
   // Interiors behind a hole see only part of the sky; how much is in their vertex shade (damage-geometry.js).
   if(kind==='interior'||kind==='edge')material.envMapIntensity=kind==='interior'?.3:.35;
-  material.customProgramCacheKey=()=>key()+'|battle-surface-v6-'+kind;material.needsUpdate=true;
+  material.customProgramCacheKey=()=>key()+'|battle-surface-v7-'+kind;material.needsUpdate=true;
 }

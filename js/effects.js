@@ -73,7 +73,9 @@ void main() {
     // oil flame makes it partly opaque.
     float r = length((vUv - 0.5) * 2.0);
     float body = t.a * pow(max(0.0, 1.0 - r), 1.3);
-    vec3 e = vColor * body * vData.z * mix(1.3, 0.5, vUv.y);
+    // the hot inner part of a tongue is yellow-white; its edges are orange to dull red
+    float core = pow(body, 3.0);
+    vec3 e = (vColor * body + vec3(1.0, 0.82, 0.5) * vColor.r * core * 1.6) * vData.z * mix(1.3, 0.5, vUv.y);
     float occ = clamp(body * vData.z * 0.3, 0.0, 1.0);
     vec3 col = aerialPerspective(e, vWorld, cameraPosition) - (1.0 - occ) * aerialPerspective(vec3(0.0), vWorld, cameraPosition);
     fragColor = vec4(max(col, vec3(0.0)), occ);

@@ -260,6 +260,19 @@ export class Turrets {
       const deep=THREE.MathUtils.clamp((f-.45)/1.5,0,1);
       weight[i]=THREE.MathUtils.lerp(near,membrane,deep);
     }
+    // The cover is a coarse mesh: neighbouring points with very different weights would tear it into points.
+    // The weights are smoothed over the cloth (points at one position count as one), as cloth would spread it.
+    {
+      const key=i=>`${Math.round(rest[i*3]*200)},${Math.round(rest[i*3+1]*200)},${Math.round(rest[i*3+2]*200)}`,id=new Map(),node=new Int32Array(a.count);
+      for(let i=0;i<a.count;i++){const k=key(i);if(!id.has(k))id.set(k,id.size);node[i]=id.get(k);}
+      const n=id.size,nb=Array.from({length:n},()=>new Set()),ix=g.index,tri=ix?ix.count:a.count,vx=t=>ix?ix.getX(t):t;
+      for(let t=0;t<tri;t+=3){const A=node[vx(t)],B=node[vx(t+1)],C=node[vx(t+2)];nb[A].add(B).add(C);nb[B].add(A).add(C);nb[C].add(A).add(B);}
+      let w=new Float32Array(n),c=new Float32Array(n);
+      for(let i=0;i<a.count;i++){w[node[i]]+=weight[i];c[node[i]]++;}
+      for(let k=0;k<n;k++)w[k]/=c[k]||1;
+      for(let it=0;it<6;it++){const next=new Float32Array(n);for(let k=0;k<n;k++){let sum=0;for(const m2 of nb[k])sum+=w[m2];next[k]=nb[k].size?.5*w[k]+.5*sum/nb[k].size:w[k];}w=next;}
+      for(let i=0;i<a.count;i++)weight[i]=w[node[i]];
+    }
     // canvas seen from inside where it folds over
     mesh.material.side=THREE.DoubleSide;
     (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null,face,along,outline,plane,front});

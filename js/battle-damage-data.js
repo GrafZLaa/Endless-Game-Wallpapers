@@ -199,7 +199,7 @@ export const FINAL_DAMAGE = {
     // The after 15.5 cm turret was put out of action by the 12:41 hits; its burning rear is drawn, the
     // gunhouse shell is kept (no recovered evidence of its final shape).
     craters:[{mount:'secondary2',along:-9,up:1.8,R:1.4,core:0,burning:1,label:'after 15.5 cm turret'}],
-    woodDeckBelow:13,
+    woodDeckBelow:12.2,
     // Bombs forward of No. 3 turret and round the after mast, rockets and bombs over the open AA decks
     // amidships, the bomb through the forecastle; fires aft burned for over an hour.
     deckWreck:[
