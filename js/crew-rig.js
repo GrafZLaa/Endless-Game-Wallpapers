@@ -20,6 +20,12 @@ attribute vec4 aRig;
 attribute vec4 iCrew;
 uniform vec3 uRigJoints[12];
 uniform float uCrewTime;
+varying float vRigBlood;
+varying float vRigSoot;
+float rigHash(vec3 q){q=fract(q*.1031);q+=dot(q,q.zyx+31.32);return fract((q.x+q.y)*q.z);}
+float rigNoise(vec3 q){vec3 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(rigHash(i),rigHash(i+vec3(1,0,0)),f.x),mix(rigHash(i+vec3(0,1,0)),rigHash(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(rigHash(i+vec3(0,0,1)),rigHash(i+vec3(1,0,1)),f.x),mix(rigHash(i+vec3(0,1,1)),rigHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 boneRotate(vec3 p,vec3 a,vec3 b){
   a=normalize(a);b=normalize(b);vec3 v=cross(a,b);float c=dot(a,b);
   return p+cross(v,p)+cross(v,cross(v,p))/max(.05,1.0+c);
@@ -39,9 +45,71 @@ vec2 gait(float angle){
   if(c<.6)return vec2(1.0-2.0*c/.6,0.0);
   float u=(c-.6)/.4;return vec2(-1.0+2.0*smoothstep(0.0,1.0,u),sin(u*3.14159265));
 }
+// The fallen of the final-state scenes. Role 5: a man lying on the deck, laid down by his instance matrix
+// (tenths 0-4 on his back, 5-9 on his face); role 6: sitting slumped against a bulkhead or on his seat.
+// iCrew.y: soot and burns (0..1); iCrew.w: limbs lost in its integer part (1 the arm at -x, 2 the arm at +x,
+// 4 the leg at +x, 8 the leg at -x; the stump left about a hand's length long), a seat's drop in its fraction.
+void fallenPose(vec3 p,vec3 normalIn,out vec3 result,out vec3 normalOut){
+  float role=floor(iCrew.z+.01),variant=floor(fract(iCrew.z+.01)*10.0+.05),phase=iCrew.x;
+  float h1=fract(phase*.618+.13),h2=fract(phase*.414+.71),h3=fract(phase*.271+.37);
+  bool sitting=role>5.5;
+  float face=variant>4.5?-1.0:1.0,zr=-.09*face;   // the deck plane under a man on his back (+1) or face (-1)
+  // sitting on the deck (tenths 0) or slumped on his seat at the gun (tenths 1: the seat's drop in the
+  // fraction of iCrew.w)
+  vec3 body=sitting?vec3(0.0,-(variant>.5?fract(iCrew.w):.86),0.0):vec3(0.0);
+  result=p+body;normalOut=normalIn;vRigSoot=iCrew.y;
+  // blood soaked into the clothes, more on the badly hurt
+  vRigBlood=smoothstep(.6,.82,rigNoise(p*4.5+phase*7.1))*(.3+.7*step(.5,floor(iCrew.w)))*.85;
+  float part=aRig.x;
+  if(part>.5&&part<4.5){
+    bool leg=part>2.5;float side=mod(part,2.0)<.5?1.0:-1.0;
+    int k=leg?(side<0.0?9:6):(side<0.0?0:3);
+    vec3 s=uRigJoints[k],e=uRigJoints[k+1],w=uRigJoints[k+2],ns=s+body,ne,nw,target,pole;
+    float bit=leg?(side<0.0?8.0:4.0):(side<0.0?1.0:2.0),gone=mod(floor(iCrew.w/bit+.01),2.0);
+    if(sitting){
+      if(leg){
+        bool bent=fract(h1+side*.37)>.6;
+        target=bent?vec3(side*.16,.06,.36):vec3(side*(.14+.1*h2),.05,.62+.2*h3);pole=bent?vec3(side*.2,1.0,.3):vec3(side*.2,1.0,.4);
+      }else{
+        float a=fract(h2+side*.29);
+        target=a<.4?vec3(side*.14,.3,.3):a<.75?vec3(side*.33,.08,.06):vec3(-side*.03,.55,.2);pole=vec3(side,-.3,-.4);
+      }
+    }else if(leg){
+      float l=h2;
+      target=l<.4?vec3(side*.12,.03,zr):l<.7?vec3(side*(.3+.12*h3),.05,zr):(side>0.0?vec3(.06,.45,zr):vec3(-.13,.03,zr));
+      pole=l>=.7&&side>0.0?vec3(1.0,0.0,0.0):vec3(0.0,0.0,face);
+    }else{
+      float a=h1;
+      if(a<.3)target=vec3(side*.3,.8,zr);
+      else if(a<.55)target=vec3(side*.78,1.32+.1*h2,zr);
+      else if(a<.75)target=vec3(side*.3,2.0,zr);
+      else target=side>0.0?vec3(-.05,1.2,.06*face):vec3(-.3,.8,zr);
+      pole=vec3(side,0.0,0.0);
+    }
+    twoBone(s,e,w,ns,target,pole,ne,nw);
+    vec3 pu=boneRotate(p-s,e-s,ne-ns)+ns,pl=boneRotate(p-e,w-e,nw-ne)+ne;
+    vec3 nu=boneRotate(normalIn,e-s,ne-ns),nl=boneRotate(normalIn,w-e,nw-ne);
+    result=mix(p+body,mix(pu,pl,aRig.y),aRig.z);normalOut=normalize(mix(normalIn,mix(nu,nl,aRig.y),aRig.z));
+    if(gone>.5){
+      // the limb torn off: what was beyond the stump collapses onto it, raw and bloody
+      float keep=leg?.2:.14;vec3 d=result-ns;float L=length(d);
+      if(L>keep)result=ns+d*(keep/L);
+      vRigBlood=max(vRigBlood,smoothstep(keep*.3,keep,L));
+    }
+  }else if(part>4.5){
+    // the head turned aside, or dropped on the chest of a man sitting
+    vec3 origin=vec3(0.0,1.53,0.0);
+    float turn=sitting?(h2-.5)*.6:(face>0.0?(h2-.5)*1.4:(h3<.5?-.9:.9)),nod=sitting?.55:0.0;
+    mat3 ry=mat3(cos(turn),0.0,-sin(turn),0.0,1.0,0.0,sin(turn),0.0,cos(turn));
+    mat3 rx=mat3(1.0,0.0,0.0,0.0,cos(nod),sin(nod),0.0,-sin(nod),cos(nod));
+    result=mix(p+body,rx*ry*(p-origin)+origin+body,aRig.z);normalOut=normalize(mix(normalIn,rx*ry*normalIn,aRig.z));
+  }
+}
 // iCrew: x = phase (+ the distance walked, in stride cycles), y = walking (0..1), z = pose (the integer part:
 // 0 standing, 1 at a gun, 2 binoculars, 3 at work; tenths: the variant), w = seated (the pelvis drop, m)
 void crewPose(vec3 p,vec3 normalIn,out vec3 result,out vec3 normalOut){
+  vRigBlood=0.0;vRigSoot=0.0;
+  if(iCrew.z>4.5){fallenPose(p,normalIn,result,normalOut);return;}
   float phase=iCrew.x,walk=iCrew.y,sitDrop=iCrew.w;
   float role=floor(iCrew.z+.01),variant=floor(fract(iCrew.z+.01)*10.0+.05);
   float sit=clamp(sitDrop/.42,0.0,1.4),seated=step(.05,sitDrop),t=uCrewTime+phase*3.7;
@@ -118,6 +186,9 @@ export function animateMaterial(material,joints,timeUniform){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+RIG)
       .replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(normal);vec3 rigDummyNormal;crewPose(position,normal,rigDummyNormal,objectNormal);\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
       .replace('#include <begin_vertex>','vec3 transformed=vec3(position);vec3 rigDummyPosition;crewPose(position,vec3(0,1,0),transformed,rigDummyPosition);');
+    // blood and soot on the fallen (crewPose leaves both at zero for everyone else)
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRigBlood;\nvarying float vRigSoot;')
+      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb*mix(1.0,.13,vRigSoot),vec3(.075,.009,.006),clamp(vRigBlood,0.0,1.0));');
   };
-  material.customProgramCacheKey=()=> 'naval-crew-rig-v7'+material.type;
+  material.customProgramCacheKey=()=> 'naval-crew-rig-v8'+material.type;
 }

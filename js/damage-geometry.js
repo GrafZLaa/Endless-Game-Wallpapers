@@ -14,10 +14,11 @@ export function prepareCut(h,index){
   h.edges=[];h.edgeKeys=new Set();h.rimTriangles=0;h.interiorTriangles=0;
   h.thickness=h.site.thickness??(h.site.kind==='torpedo'?.022:h.site.kind==='armor'?.145:.028);
   h.petals=h.site.kind==='armor'?.06:h.site.kind==='torpedo'?.48:h.site.kind==='structure'?.5:.24;
-  h.outline=Array.from({length:16},(_,i)=>.62+.55*hash(h.seed+i*2.9));
+  // torn plating: a jagged outline (28 lobes) with a few deep tears, never a clean geometric opening
+  h.outline=Array.from({length:28},(_,i)=>{const v=.6+.5*hash(h.seed+i*2.9);return hash(h.seed+i*7.7)>.86?v*.6:v;});
 }
 function coordinates(p,h){const q=p.clone().sub(h.centre);return[q.dot(h.across)/h.site.r[0],q.dot(h.tangent)/h.site.r[1],q.dot(h.normal)/h.depth];}
-function radius(a,h){const t=((a/(2*Math.PI)+1)%1)*h.outline.length,i=Math.floor(t),u=t-i;const r=h.outline[i]*(1-u)+h.outline[(i+1)%h.outline.length]*u;return h.site.kind==='structure'?r/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))):r;}
+function radius(a,h){const t=((a/(2*Math.PI)+1)%1)*h.outline.length,i=Math.floor(t),u=t-i;const r=h.outline[i]*(1-u)+h.outline[(i+1)%h.outline.length]*u;return h.site.kind==='structure'?r/Math.pow(Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))),.35):r;}
 function field(p,h){const [u,v,n]=coordinates(p,h),r=radius(Math.atan2(v,u),h);return Math.hypot(Math.hypot(u,v)/r,n)-1;}
 function curled(p,h){
   const [u,v,n]=coordinates(p,h),a=Math.atan2(v,u),d=field(p,h);
@@ -25,23 +26,13 @@ function curled(p,h){
   // Warped tabs remain connected to the surviving shell; thick armour barely bends.
   return p.clone().addScaledVector(h.normal,w*h.petals*(.35+.65*Math.sin(a*7+h.seed)));
 }
-function shade(p,char){
-  let s=1;
-  for(const z of char){const r=Math.hypot((p.x-z.c[0])/z.r[0],(p.y-z.c[1])/z.r[1],(p.z-z.c[2])/z.r[2]);
-    const mottled=.78+.12*Math.sin(p.y*2.7+p.z*1.3)+.1*Math.sin(p.x*6.2-p.z*3.7);
-    s=Math.min(s,1-z.s*Math.exp(-r*r*1.45)*mottled);
-  }
-  return Math.max(.08,s);
+// Weapons keep their vertices and topology; soot comes from the battle-surface field. The neutral vertex
+// colour only lets them share the cut plating's (vertex-coloured) material.
+export function neutralColours(mesh){
+  const g=mesh.geometry.clone();g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));mesh.geometry=g;
 }
 
-// Keep weapon vertices and topology untouched; even a flexible bag may carry soot.
-export function sootGeometry(mesh,char){
-  const g=mesh.geometry.clone(),a=g.attributes.position,p=new T.Vector3(),c=[];
-  for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(mesh.matrixWorld);const s=shade(p,char);c.push(s,s*.985,s*.96);}
-  g.setAttribute('color',new T.Float32BufferAttribute(c,3));mesh.geometry=g;
-}
-
-export function cutPlating(mesh,holes,char){
+export function cutPlating(mesh,holes){
   const source=mesh.geometry,attr=source.attributes,index=source.index,matrix=mesh.matrixWorld,inv=matrix.clone().invert();
   const keys=Object.keys(attr).filter(k=>['position','normal','uv','uv1'].includes(k));
   const arrays=Object.fromEntries(keys.map(k=>[k,[]])),colours=[],bounds=new T.Box3().setFromBufferAttribute(attr.position).applyMatrix4(matrix);
@@ -49,7 +40,7 @@ export function cutPlating(mesh,holes,char){
   const read=i=>{const data={};for(const k of keys){const a=attr[k];data[k]=Array.from({length:a.itemSize},(_,n)=>a.array[i*a.itemSize+n]);}return{data,p:new T.Vector3(...data.position).applyMatrix4(matrix)};};
   const mix=(a,b,t)=>({p:a.p.clone().lerp(b.p,t),data:Object.fromEntries(keys.map(k=>[k,a.data[k].map((v,i)=>v+(b.data[k][i]-v)*t)]))});
   const write=v=>{
-    let p=v.p.clone(),s=shade(p,char);
+    let p=v.p.clone(),s=1;
     for(const h of nearby){const d=field(p,h);if(Math.abs(d)<.34)p=curled(p,h);s=Math.min(s,1-.76*Math.exp(-Math.max(0,d)*5));}
     const local=p.clone().applyMatrix4(inv);
     for(const k of keys)arrays[k].push(...(k==='position'?local.toArray():v.data[k]));
@@ -97,31 +88,58 @@ export function cutPlating(mesh,holes,char){
   g.computeBoundingBox();g.computeBoundingSphere();mesh.geometry=g;return{removed,added,triangles:g.attributes.position.count/3};
 }
 
-export function addInternalStructure(ship,holes,patch){
+export function addInternalStructure(ship,holes,surface){
   const group=new T.Group();group.name='battle-internal-structure';ship.model.add(group);
-  const steel=new T.MeshStandardMaterial({color:0x59514a,roughness:.92,metalness:.45,side:T.DoubleSide,vertexColors:true});patch(steel,ship.shared);
-  const interior=new T.MeshStandardMaterial({color:0x272c2d,roughness:1,metalness:.15,side:T.DoubleSide,vertexColors:true});patch(interior,ship.shared);
+  const steel=new T.MeshStandardMaterial({color:0x59514a,roughness:.92,metalness:.45,side:T.DoubleSide,vertexColors:true});surface(steel,'edge');
+  // sooted steel; the vertex shade below stands for how much daylight reaches each surface through the hole
+  const interior=new T.MeshStandardMaterial({color:0x3d3e3b,roughness:1,metalness:.15,side:T.DoubleSide,vertexColors:true});surface(interior,'interior');
   const rim=[],inside=[],rimCol=[],insideCol=[];
   const triangle=(array,col,a,b,c,s)=>{for(const p of [a,b,c]){array.push(...p.toArray());col.push(s,s*.97,s*.92);}};
+  const shaded=(geometry,s)=>{geometry.setAttribute('color',new T.Float32BufferAttribute(new Array(geometry.attributes.position.count*3).fill(s),3));return geometry;};
   for(const h of holes){
     // Recess side walls and a deeper bulkhead, not a flat cap on the outer skin.
     const inset=h.depth*.9;
+    // View factor of the opening seen from the back of the recess, F = r²/(r²+d²): a splinter hole is a dark
+    // pit, the back of a torpedo hole several metres across is in plain daylight.
+    const re=Math.sqrt(h.site.r[0]*h.site.r[1])*.8,F=re*re/(re*re+inset*inset),back=.06+.38*F,side=.1+.3*F;
     for(const [a,b] of h.edges){
       const ai=a.clone().addScaledVector(h.normal,-h.thickness),bi=b.clone().addScaledVector(h.normal,-h.thickness);
       // Parallel torn walls; do not converge every edge onto a cone centre.
       // A fan back-cap produced the conspicuous saucer-shaped old damage.
       const ap=a.clone().addScaledVector(h.normal,-inset),bp=b.clone().addScaledVector(h.normal,-inset);
       triangle(rim,rimCol,a,b,bi,.82);triangle(rim,rimCol,a,bi,ai,.82);h.rimTriangles+=2;
-      triangle(inside,insideCol,ai,bi,bp,.35);triangle(inside,insideCol,ai,bp,ap,.35);h.interiorTriangles+=2;
+      triangle(inside,insideCol,ai,bi,bp,side);triangle(inside,insideCol,ai,bp,ap,side);h.interiorTriangles+=2;
     }
-    // Broken internal frames are inference, kept behind the cut and clipped to its shape.
-    for(let i=-1;i<=1;i++){
-      if(!h.edges.length||Math.min(...h.site.r)<.7)continue;
-      const t=i*.43,p=h.centre.clone().addScaledVector(h.tangent,t*h.site.r[1]).addScaledVector(h.normal,-inset*.65);
-      const span=h.site.r[0]*Math.sqrt(1-t*t)*1.32;
-      const rib=new T.Mesh(new T.BoxGeometry(.08,.11,span),interior);
-      const count=rib.geometry.attributes.position.count;rib.geometry.setAttribute('color',new T.Float32BufferAttribute(new Array(count*3).fill(.8),3));
-      rib.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),h.across);rib.position.copy(p);rib.rotateY(.08*Math.sin(h.seed+i));rib.name='exposed-frame';rib.castShadow= rib.receiveShadow=true;group.add(rib);
+    // The inner bulkhead closes the compartment: without it the empty model shows through the hole, sea and all.
+    // It is a flat wall at the bottom of the parallel recess, not a cone. It follows the cut's own outline,
+    // slightly enlarged, so no gap remains where a grazing cut left no edge segment.
+    if(h.edges.length){
+      const cc=h.centre.clone().addScaledVector(h.normal,-inset),n=32,ring=[];
+      for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,k=radius(a,h)*1.1;ring.push(cc.clone().addScaledVector(h.across,Math.cos(a)*k*h.site.r[0]).addScaledVector(h.tangent,Math.sin(a)*k*h.site.r[1]));}
+      for(let i=0;i<n;i++){triangle(inside,insideCol,cc,ring[i],ring[i+1],back);h.interiorTriangles++;}
+    }
+    if(!h.edges.length||Math.min(...h.site.r)<.7)continue;
+    // Broken internal frames are inference, kept behind the cut and clipped to its shape: transverse frames at
+    // the real spacing of about 1.2 m, bent and some torn through, set back from the shell.
+    const steps=Math.max(1,Math.floor(h.site.r[1]*.8/1.2));
+    for(let i=-steps;i<=steps;i++){
+      const t=i*1.2/h.site.r[1],k=hash(h.seed+i*3.1);if(Math.abs(t)>.85)continue;
+      const p=h.centre.clone().addScaledVector(h.tangent,t*h.site.r[1]).addScaledVector(h.normal,-inset*(.45+.25*k));
+      // a frame near the centre of the blast is torn through: only its stub ends remain
+      const span=h.site.r[0]*Math.sqrt(1-t*t)*1.32*(Math.abs(t)<.3&&k>.5?.45:1);
+      const rib=new T.Mesh(shaded(new T.BoxGeometry(.08,.2,span),side+.15),interior);
+      rib.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),h.across);rib.position.copy(p).addScaledVector(h.across,(k-.5)*h.site.r[0]*(1-span/(h.site.r[0]*1.32)));
+      rib.rotateY(.25*(k-.5));rib.rotateX(.18*(hash(h.seed+i*5.3)-.5));rib.name='exposed-frame';rib.castShadow=rib.receiveShadow=true;group.add(rib);
+    }
+    // a torn platform or deck crossing a large side opening, its free edge at the shell sagging into the hole
+    if(Math.abs(h.normal.y)<.5&&Math.min(...h.site.r)>1.5){
+      const u=-.25+.3*hash(h.seed+9.7),w=h.site.r[1]*1.5*Math.sqrt(1-u*u),flat=shaded(new T.BoxGeometry(.04,inset*.75,w,1,1,6),side+.1),a=flat.attributes.position;
+      const down=h.across.y<0?1:-1;// local +x is h.across: its sign towards the sea floor
+      for(let i=0;i<a.count;i++){const z=a.getZ(i)/w,y=a.getY(i)/(inset*.75)+.5;a.setX(i,a.getX(i)+down*y*y*(.6+.5*Math.sin(h.seed+z*5))*Math.max(0,1-4*z*z));}
+      flat.computeVertexNormals();
+      const m=new T.Mesh(flat,interior);m.matrixAutoUpdate=false;
+      const c=h.centre.clone().addScaledVector(h.across,u*h.site.r[0]).addScaledVector(h.normal,-inset*.42);
+      m.matrix.makeBasis(h.across,h.normal,h.tangent).setPosition(c);m.name='torn-platform';m.castShadow=m.receiveShadow=true;group.add(m);
     }
   }
   for(const [positions,colors,material,name] of [[rim,rimCol,steel,'torn-plate-thickness'],[inside,insideCol,interior,'recessed-compartments']]){
@@ -129,21 +147,4 @@ export function addInternalStructure(ship,holes,patch){
     const m=new T.Mesh(g,material);m.name=name;m.castShadow=m.receiveShadow=true;group.add(m);
   }
   return {edgeSegments:holes.reduce((n,h)=>n+h.edges.length,0),rimTriangles:rim.length/9,interiorTriangles:inside.length/9};
-}
-
-// Per-fragment scorch survives coarse source polygons and remains attached to
-// moving gunhouses. Pure vertex colour could leave whole large deck plates clean.
-export function patchScorch(material,ship,zones,patch){
-  patch(material,ship.shared);const base=material.onBeforeCompile;
-  const literals=zones.map(z=>`scorch=max(scorch,${z.s.toFixed(3)}*exp(-dot((p-vec3(${z.c.map(x=>x.toFixed(3)).join(',')}))/vec3(${z.r.map(x=>x.toFixed(3)).join(',')}),(p-vec3(${z.c.map(x=>x.toFixed(3)).join(',')}))/vec3(${z.r.map(x=>x.toFixed(3)).join(',')}))*.85));`).join('\n');
-  material.onBeforeCompile=sh=>{base(sh);sh.uniforms.uDamageWorldInverse=ship.damageWorldInverse;
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform mat4 uDamageWorldInverse;')
-      .replace('#include <color_fragment>',`#include <color_fragment>
-vec3 p=(uDamageWorldInverse*vec4(vShipWorld,1.0)).xyz;
-float scorch=0.0;${literals}
-float grain=.83+.12*sin(p.x*4.7+p.z*1.7)*sin(p.y*5.1-p.z*3.2)+.05*sin(p.x*19.0+p.y*13.0);
-scorch=clamp(scorch*grain,0.0,.98);
-diffuseColor.rgb*=mix(vec3(1.0),vec3(.055,.049,.042),smoothstep(.12,.85,scorch));`)
-      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.97,scorch);metalnessFactor*=1.0-scorch;');};
-  material.customProgramCacheKey=()=>`battle-scorch-v2-${ship.id}`;material.needsUpdate=true;
 }

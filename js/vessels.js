@@ -88,6 +88,22 @@ export const VESSELS = {
   hatsuharu: { name:'Hatsuharu-class', shp:42000, escort:true, base:'assets/tengo/hatsuharu/', model:'ship.glb', maxSpeed:36,
     displacementTonnes:2000,gm:.9,
     funnels:[[0,11.4,11.8],[0,10.4,-3.4]], periods:[5.2,5.0,8.6], exhaustWidth:2.5, ensign:'naval_ensign_1889.svg', ensignAspect:1.5, crew:'japan', propRpm:390, rudderMax:35 },
+  // Ships of the final scenes (game models from assets/british and assets/tengo, IMPORTED_ASSETS_RU.md); the
+  // funnel tops measured on the geometry. King George V is shown by her sister Prince of Wales (the model's
+  // 1941 fit), Dorsetshire by her sister Norfolk, Kasumi (Asashio class) by Kiyoshimo, a Yugumo-class destroyer
+  // in the same late-war fit (the after twin 12.7 cm mount landed for 25 mm guns). No British crews.
+  kgv: { name:'King George V', shp:110000, escort:true, base:'assets/british/prince_of_wales/', model:'ship.glb', maxSpeed:28,
+    displacementTonnes:42200, gm:2.0,
+    funnels:[[0,25.9,0.5],[0,25.9,-24]], periods:[8.6,8.0,16], exhaustWidth:4.6, ensign:'white_ensign.svg', ensignAspect:2, propRpm:230, rudderMax:35 },
+  rodney: { name:'Rodney', shp:45000, escort:true, base:'assets/british/rodney/', model:'ship.glb', maxSpeed:23,
+    displacementTonnes:41250, gm:2.6,
+    funnels:[[0,23.6,-47.2]], periods:[8.7,8.1,15], exhaustWidth:5.5, ensign:'white_ensign.svg', ensignAspect:2, propRpm:200, rudderMax:35 },
+  norfolk: { name:'Norfolk-class', shp:80000, escort:true, base:'assets/british/norfolk/', model:'ship.glb', maxSpeed:32,
+    displacementTonnes:13400, gm:1.2,
+    funnels:[[0,23.3,18.6],[0,23.3,8.1],[0,23.3,-1.9]], periods:[6.8,6.6,12.5], exhaustWidth:3.2, ensign:'white_ensign.svg', ensignAspect:2, propRpm:300, rudderMax:35 },
+  kiyoshimo: { name:'Yūgumo-class 1944', shp:52000, escort:true, base:'assets/tengo/kiyoshimo/', model:'ship.glb', maxSpeed:35,
+    displacementTonnes:2500, gm:.9,
+    funnels:[[0,12,16.3],[0,10.5,-.2]], periods:[5.4,5.2,9.1], exhaustWidth:2.6, ensign:'naval_ensign_1889.svg', ensignAspect:1.5, crew:'japan', propRpm:380, rudderMax:35 },
 };
 
 // Ten-Go ring at 12:20 JST, 7 April 1945: Yamato in the centre, Yahagi leading, destroyers on a 1,500 m circle.
@@ -105,6 +121,38 @@ export const TENGO_RING = { radius:1500, ships:[
   { name:'Kasumi', model:'kagero45', bearing:280 },
 ] };
 
+// Not a ship: the Re.2005 Sagittario flying over the sea (aircraft.js). A small destroyer, hidden and at rest,
+// anchors the sea, sky and camera code that is built around a ship.
+VESSELS.re2005 = { ...VESSELS.kagero45, escort:false, name:'Re.2005 Sagittario', aircraft:'re2005', deckViews:null };
+
+// The last minutes: who was where at 10:36 on 27 May 1941 and at 14:20 JST on 7 April 1945. True bearing (deg)
+// and range (m) from the sinking ship, true course (deg) and speed (kn). `circle` keeps a ship standing by on a
+// circle round her (+1 turning to port, -1 to starboard; the course is then the tangent); `hold` (s) is how long
+// a ship steaming away may run before she is put back on her place at the next cut of the camera, so that the
+// moment can last. list (deg, + to port) and immersion (m) for the crippled. See FINAL_MOMENTS.md for sources;
+// bearings and ranges not given there are illustrative.
+export const FINAL_FLEETS = {
+  bismarckLast: [
+    // Dorsetshire fired her last torpedo into the port side from ~2,200 m (KBismarck) at 10:36 and stayed
+    // to pick up survivors with the destroyer Maori (no model)
+    { name:'Dorsetshire', model:'norfolk', bearing:285, range:2200, speed:8, circle:1 },
+    // Norfolk was leaving as Dorsetshire's torpedoes went in; King George V and Rodney had broken off at
+    // ~10:15-10:20, short of fuel, and were steaming home to the north-east
+    { name:'Norfolk', model:'norfolk', bearing:40, range:7000, course:30, speed:20, hold:300 },
+    { name:'Rodney', model:'rodney', bearing:20, range:12500, course:25, speed:19, hold:300 },
+    { name:'King George V', model:'kgv', bearing:25, range:14000, course:25, speed:19, hold:300 },
+  ],
+  yamatoLast: [
+    // the three destroyers that rescued Yamato's 269 survivors, still under air attack and standing by;
+    // Kasumi, crippled by bombs and later scuttled. Isokaze and Yahagi lay far astern, Suzutsuki was
+    // making for Sasebo stern first, Asashimo and Hamakaze had been sunk.
+    { name:'Yukikaze', model:'kagero45', bearing:110, range:2000, speed:12, circle:1 },
+    { name:'Fuyutsuki', model:'akizuki', bearing:245, range:2700, speed:14, circle:-1 },
+    { name:'Hatsushimo', model:'hatsuharu', bearing:350, range:3500, speed:10, circle:1 },
+    { name:'Kasumi', model:'kiyoshimo', bearing:60, range:6500, course:140, speed:0, list:-7, immersion:.5 },
+  ],
+};
+
 // ships that can be chosen as the focus (the camera and the controls follow them)
 export const FOCUS_VESSELS = Object.keys(VESSELS).filter((k) => !VESSELS[k].escort && !VESSELS[k].companion);
 export function sceneVessel(settings) {
@@ -114,16 +162,17 @@ export function sceneVessel(settings) {
   return FOCUS_VESSELS.includes(settings.vessel) ? settings.vessel : 'bismarck';
 }
 // historical scenes available for a focus ship
-export const VESSEL_SCENARIOS = { bismarck:['may24','may24after','may27','bismarckLast'], yamato:['yamato45','yamatoLast'] };
+export const VESSEL_SCENARIOS = { bismarck:['may24','may24after','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], re2005:[] };
 export function sceneLayout(settings) {
-  if(settings.scenario==='bismarckLast'||settings.scenario==='yamatoLast')return 'solo';
+  if(VESSELS[sceneVessel(settings)]?.aircraft)return 'solo';
+  if(settings.scenario==='bismarckLast'||settings.scenario==='yamatoLast')return settings.finalFleet===false?'solo':'final';
   if(settings.scenario==='may24'||settings.scenario==='may24after')return 'pair';if(settings.scenario==='yamato45')return 'ring';
   if(settings.freeFormation==='ring'&&settings.vessel==='yamato')return 'ring';
   if(settings.freeFormation==='pair'&&settings.vessel==='bismarck')return 'pair';
   if(settings.freeFormation==='compare')return 'compare';
   return 'solo';
 }
-export function comparisonIds(settings){return FOCUS_VESSELS.filter(id=>id!==sceneVessel(settings)&&(settings.compareVessels??[]).includes(id));}
+export function comparisonIds(settings){return FOCUS_VESSELS.filter(id=>id!==sceneVessel(settings)&&!VESSELS[id].aircraft&&(settings.compareVessels??[]).includes(id));}
 // Stable battle-column order, independent of small differences in model length.
 export const COMPARISON_ORDER = ['hannover','satsuma','yamato','bismarck'];
 export function comparisonOrder(settings){const selected=new Set([sceneVessel(settings),...comparisonIds(settings)]);return COMPARISON_ORDER.filter(id=>selected.has(id));}

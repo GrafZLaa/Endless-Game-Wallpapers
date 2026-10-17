@@ -21,6 +21,11 @@ export const WEATHER = {
   // of force 3 (5.4 m/s), where Beaufort's "scattered white horses" match NH 69723.
   denmark: { name:'Датский пролив', coverage:.95,type:.25,density:1.25,base:760,thick:2300,cirrus:0,wind:5.4,haze:2.3,fog:.00006,rain:0,lightning:0,swell:2.2,foam:1.05,swellPeriod:12 },
   tengo: { name:'Восточно-Китайское море',coverage:.78,type:.28,density:1.1,base:1100,thick:2300,cirrus:0,wind:4.5,haze:2.5,fog:.00008,rain:0,lightning:0,swell:.7,foam:1.0,swellPeriod:9 },
+  // 7 April after 12:30: low overcast with breaks, worsening, light rain falling in curtains (HistoryNet,
+  // "Killing the Yamato"); carrier fighters took off under a solid overcast at about 1,500 ft. A survivor's
+  // memoir (Naval History, Oct. 2007) has the wind freshening and the sea getting rough once the force was out
+  // of home waters: no figure survives, force 5 (8 m/s, many whitecaps) is taken.
+  tengoFinal: { name:'Восточно-Китайское море · облачность и дождь',coverage:.93,type:.3,density:1.2,base:560,thick:2600,cirrus:0,wind:8,haze:3.2,fog:.0001,rain:.22,lightning:0,swell:1.2,foam:1.1,swellPeriod:10 },
   // Wellings recorded driving rain at 10:23. Exact coverage/rain strength at
   // 10:36 is an estimate; retain the same severe NW sea as the Tovey variant.
   atlanticFinal: {name:'Атлантика · последние минуты',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:19,haze:4.2,fog:.00014,rain:.5,lightning:0,swell:2.6,foam:1.35,swellPeriod:13},
@@ -32,11 +37,11 @@ export const WEATHER_ORDER = ['clear', 'fair', 'cloudy', 'overcast', 'rain', 'ga
 // Only the May 27 clear-sector value has a historical distance anchor (Tovey: 12–13 miles).
 // These are rendering inputs, not reconstructed instrument readings; see HISTORICAL_NOTES.
 const VISIBILITY = {clear:[60,60],fair:[45,45],cloudy:[32,32],overcast:[25,25],
-  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],denmark:[30,30],tengo:[20,12]};
+  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7]};
 for (const [key, [visibilityKm, rainVisibilityKm]] of Object.entries(VISIBILITY))
   Object.assign(WEATHER[key], {visibilityKm, rainVisibilityKm});
 // Effective fetch estimates keep the spectrum within a plausible sea-state range; not measured tracks.
-const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,denmark:120,tengo:120};
+const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,denmark:120,tengo:120,tengoFinal:120};
 for(const [key,fetchKm] of Object.entries(FETCH_KM))WEATHER[key].fetchKm=fetchKm;
 
 function weatherNoise(t, seed) {
@@ -81,14 +86,14 @@ export const SCENARIOS = {
     windDir:0,swellDir:0,heading:Math.PI-205*Math.PI/180,speedKnots:22,
     listDegrees:0,trimMetres:0,motion:'zigzag'},
   bismarckLast:{name:'27 мая · Бисмарк перед гибелью',vessel:'bismarck',region:'atlantic',damage:'bismarckLast',
-      caption:['27 мая 1941 · около 10:36','Последние минуты на плаву · реконструкция по свидетельствам · без экипажа'],
+      caption:['27 мая 1941 · около 10:36','Последние минуты на плаву · рядом Dorsetshire · реконструкция по свидетельствам'],
     year:1941,latitude:48.15,longitude:-16.12,timezone:2,dayOfYear:147,hours:10+36/60,
     weather:'atlanticFinal',windDir:50*Math.PI/180,swellDir:Math.PI/4,heading:Math.PI-8*Math.PI/180,
     speedKnots:0,listDegrees:20,trimMetres:-2,immersionMetres:2.1,motion:'disabled'},
   yamatoLast:{name:'7 апреля · Ямато перед гибелью',vessel:'yamato',region:'eastChina',damage:'yamatoLast',
-      caption:['7 апреля 1945 · около 14:20 JST','Крен 20° по японской хронологии USSBS · реконструкция · без экипажа'],
+      caption:['7 апреля 1945 · около 14:20 JST','Крен 20° по японской хронологии USSBS · над кораблём самолёты TF 58 · реконструкция'],
     year:1945,latitude:30+22/60,longitude:128+4/60,timezone:9,dayOfYear:97,hours:14+20/60,
-    weather:'tengo',windDir:0,swellDir:0,heading:Math.PI-205*Math.PI/180,
+    weather:'tengoFinal',windDir:0,swellDir:0,heading:Math.PI-205*Math.PI/180,
       speedKnots:0,listDegrees:20,trimMetres:0,immersionMetres:1.6,motion:'disabled'},
 };
 

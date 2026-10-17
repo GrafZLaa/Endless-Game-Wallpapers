@@ -17,9 +17,10 @@ import { Effects } from './effects.js';
 import { Settings, QUALITY } from './settings.js';
 import { Game } from './game.js';
 import { AudioEngine } from './audio.js';
-import { VESSELS, TENGO_RING, sceneVessel, sceneLoadKey, sceneLayout, comparisonIds, comparisonOrder, comparisonGap } from './vessels.js';
+import { VESSELS, TENGO_RING, FINAL_FLEETS, sceneVessel, sceneLoadKey, sceneLayout, comparisonIds, comparisonOrder, comparisonGap } from './vessels.js';
 import { SavedViews } from './views.js';
 import { Underwater } from './underwater.js';
+import { Aircraft, AIR_PLANS } from './aircraft.js';
 import { Stars } from './stars.js';
 import { REGIONS, regionFor } from './regions.js';
 
@@ -174,6 +175,8 @@ class App {
       // escorts: pose (x, z, sin h, cos h) and hull (zMin, zMax, speed, hull-atlas row)
       uEscPose: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) }, uEscHull: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
       uEscCount: { value: 0 }, uHullV0: { value: 0.5 },
+      uCavityInv: { value: new THREE.Matrix4() }, uCavityCount: { value: 0 },
+      uCavity: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, uCavityN: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, uCavityT: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) },
       tWake: { value: blackTex }, tWakeWaves: { value: blackTex }, uWakeRect: { value: new THREE.Vector4(0, 0, 1, 1) },
       uReflMatrix: { value: new THREE.Matrix4() }, tReflection: { value: blackTex }, uReflOn: { value: 0 },
       uShadowMatrix: { value: new THREE.Matrix4() }, tShadowMap: { value: whiteTex }, uShadowMapSize: { value: new THREE.Vector2(2048, 2048) }, uShadowOn: { value: 0 },
@@ -236,10 +239,18 @@ class App {
     // ---------------------------------------------------------------- ship
     const focus=sceneVessel(this.settings);
     setLoad(0.25, `Загрузка ${VESSELS[focus].name}…`);
-    this.ship = new Ship(U,focus,{battleDamage:SCENARIOS[this.settings.scenario]?.damage??null});
+    this.ship = new Ship(U,focus,{lightweight:!!VESSELS[focus].aircraft,textureSize:VESSELS[focus].aircraft?64:0,battleDamage:SCENARIOS[this.settings.scenario]?.damage??null});
     await this.ship.load((p) => setLoad(0.25 + p * 0.6, `Загрузка ${VESSELS[focus].name}… ${Math.round(p * 100)}%`));
     scene.add(this.ship.root);
     this.ship.root.traverse((o) => o.layers.enable(1));
+    // the Re.2005 scene: the hidden destroyer keeps the ship-centred code working; the aircraft is the subject
+    this.flying=!!VESSELS[focus].aircraft;
+    if(this.flying){
+      this.ship.root.visible=false;
+      setLoad(.8,`Загрузка ${VESSELS[focus].name}…`);
+      this.planeAir=new Aircraft(U,[{type:VESSELS[focus].aircraft,radius:3000,height:600,speed:125,bearing:0,turn:1,wingmen:0,centre:[0,0],straight:true,course:0}],{full:true});
+      await this.planeAir.load();scene.add(this.planeAir.group);
+    }
     oceanU.tHull.value = this.ship.hullProfile;
     oceanU.uShipZ.value.set(this.ship.zMin, this.ship.zMax);
     this.ship.speed = this.ship.targetSpeed = Math.min(this.settings.shipSpeed,this.ship.definition.maxSpeed) * KNOT;
@@ -263,6 +274,19 @@ class App {
         escort.callsign=st.name;escort.station={bearing:THREE.MathUtils.degToRad(st.bearing),radius:TENGO_RING.radius};
         setLoad(.85+.03*i/TENGO_RING.ships.length,`Эскорт: ${st.name}…`);await escort.load();
         scene.add(escort.root);escort.root.traverse(o=>o.layers.enable(1));this.fleet.push(escort);
+      }
+    } else if(this.layout==='final') {
+      // the last minutes: the ships about the sinking one (FINAL_FLEETS), kilometres off, with small textures
+      const list=FINAL_FLEETS[this.settings.scenario]??[];
+      for(const [i,st] of list.entries()) {
+        const other=new Ship(U,st.model,{lightweight:true,textureSize:512});
+        other.callsign=st.name;other.finalStation=st;other.stationTime=0;
+        setLoad(.82+.05*i/list.length,`Рядом: ${st.name}…`);await other.load();
+        scene.add(other.root);other.root.traverse(o=>o.layers.enable(1));this.fleet.push(other);
+      }
+      if(AIR_PLANS[this.settings.scenario]){
+        setLoad(.87,'Самолёты…');
+        this.aircraft=new Aircraft(U,AIR_PLANS[this.settings.scenario]);await this.aircraft.load();scene.add(this.aircraft.group);
       }
     }
     // All waterplanes in one atlas (one row per hull) keep the ocean's fragment sampler count unchanged.
@@ -716,6 +740,14 @@ class App {
     const pressure={heave:[],roll:[],pitch:[]};
     for(let i=0;i<sampleCount;i++){pressure.heave.push(res[i*4+1]);pressure.roll.push(res[i*4+2]);pressure.pitch.push(res[i*4+3]);}
     this.updateFleet(dt,this.frame>10?heights:null,this.frame>10?pressure:null);
+    this.aircraft?.update(dt,this.ship,this.camera);
+    this.planeAir?.update(dt,this.ship,this.camera);
+    if(this.flying){
+      const p=this.planeAir.plan[0];p.turb=THREE.MathUtils.clamp(.25+this.env.wind/14,.25,2.5);
+      // straight flight: the aircraft stays over the origin, the sea and the clouds move past it
+      if(p.straight){const v=this.planeAir.velocity;this.oceanOffset.x+=v.x*dt;this.oceanOffset.y+=v.z*dt;this.env.windOffset.x+=v.x*dt;this.env.windOffset.y+=v.z*dt;}
+      this.effects.smokeAmount=0;
+    }
     this.rig.waterHeight = Number.isFinite(res[sampleCount * 4])?res[sampleCount * 4]:0;
     // Sea state as measured in the simulation at the camera's spot on the sea: Hs = 4 sigma of the surface
     // elevation over ~2 minutes (shown on the HUD next to the Beaufort force)
@@ -738,7 +770,9 @@ class App {
     const sm = new THREE.Matrix4().makeRotationY(this.ship.heading).setPosition(this.ship.root.position.x, 0, this.ship.root.position.z);
     oU.uShipInv.value.copy(sm).invert();
     oU.uShipSpeed.value = this.ship.speed;
-    oU.uShipMask.value=this.ship.battleDamage?0:1;
+    oU.uShipMask.value=this.ship.battleDamage||this.flying?0:1;
+    const cavities=this.ship.battleCavities??[];oU.uCavityCount.value=cavities.length;
+    if(cavities.length){oU.uCavityInv.value.copy(this.ship.damageWorldInverse.value);cavities.forEach(([c,n,t],i)=>{oU.uCavity.value[i].copy(c);oU.uCavityN.value[i].copy(n);oU.uCavityT.value[i].copy(t);});}
     oU.uShipFwd.value.set(Math.sin(this.ship.heading), Math.cos(this.ship.heading));
     const escorts=this.fleet.slice(1,10);
     oU.uEscCount.value=escorts.length;
@@ -754,7 +788,9 @@ class App {
     // wake & particles
     // Bismarck after the Denmark Strait: fuel oil from the holed forward compartments XX-XXI
     const leak = this.scenario?.oilSlick && this.ship.id === 'bismarck' ? 1 : 0;
-    if (leak !== this.wake.oilLeak) this.wake.setOil(leak);
+    // Bismarck and Yamato in their last minutes: survivors of both swam in thick fuel oil
+    const seep = !!this.ship.battleDamage, slick = seep ? 1 : leak;
+    if (slick !== this.wake.oilLeak || seep !== !!this.wake.oilSeep) this.wake.setOil(slick, undefined, seep);
     this.wake.update(dt, this.ship, this.env, this.oceanOffset,this.fleet.slice(1));
     oU.tWake.value = this.wake.texture;
 
@@ -812,6 +848,14 @@ class App {
     move(this.ship);
     const translation=this.ship.root.position.clone().sub(previous);
     this.fleet.slice(1).forEach((s,i)=>{
+      if(s.finalStation){
+        // a ship of the final scenes keeps her own course and speed; one steaming away is put back on her
+        // place while the screen is dark between two shots (or, with no cuts, after four times as long)
+        move(s);s.stationTime+=dt;
+        const hold=s.finalStation.hold;
+        if(hold&&s.stationTime>hold&&(this.rig.fade>.97||s.stationTime>4*hold))this.placeOnStation(s);
+        return;
+      }
       const position=s.root.position.clone();
       // Parallel turns preserve world offsets rather than rotating a 3 km screen.
       // the escort turns with the flagship: same yaw rate, so it heels and shows its rudder in the turn
@@ -822,14 +866,30 @@ class App {
     });
   }
 
+  // A ship of the final scenes on her place: true bearing and range from the sinking ship (north is -Z, east +X;
+  // heading = 180 deg - course). One standing by turns round her at the rate that keeps the range.
+  placeOnStation(other){
+    const st=other.finalStation,f=this.ship.root.position,b=THREE.MathUtils.degToRad(st.bearing);
+    const course=st.circle?st.bearing-90*st.circle:st.course;
+    other.root.position.set(f.x+Math.sin(b)*st.range,0,f.z-Math.cos(b)*st.range);
+    other.heading=Math.PI-THREE.MathUtils.degToRad(course);
+    other.speed=other.targetSpeed=st.speed*KNOT;
+    other.steeringYaw=other.yawRate=st.circle?st.circle*st.speed*KNOT/st.range:0;other.rudder=0;
+    other.damageList=THREE.MathUtils.degToRad(st.list??0);other.damageImmersion=st.immersion??0;
+    other.stationTime=0;other.root.updateMatrixWorld(true);
+  }
+
   // Bismarck user skins (assets/skins). 'auto' follows the scene: the paint Bismarck actually wore that day.
   applySkin(choice, scenario) {
-    const id = choice === 'auto' ? ({ may24: 'may24', may24after: 'may24', may27: 'may26',bismarckLast:'may26' }[scenario] ?? 'may24') : choice;
+    // 27 May: air recognition swastikas fore and aft and yellow tops of the main turrets (Draminski 2018, Primary Views).
+    const id = choice === 'auto' ? ({ may24: 'may24', may24after: 'may24', may27: 'may27last',bismarckLast:'may27last' }[scenario] ?? 'may24') : choice;
     const entry = this.skinList?.find((x) => x.id === id) ?? null;
     this.skinId = entry?.id ?? null;
     // the model ships with the Dogfights atlases already: no need to load them a second time
     const use = entry?.id === 'dogfights' ? { id: 'dogfights' } : entry;
     for (const s of this.fleet) if (s.id === 'bismarck') s.setSkin(use);
+    // Draminski (2018): the bower anchors had been jettisoned before the last battle
+    for (const s of this.fleet) if (s.bowAnchors) s.bowAnchors.visible = !['may27', 'bismarckLast'].includes(scenario);
   }
 
   // Switch between the free mode and a historical scenario (fixed course, place and time).
@@ -870,6 +930,7 @@ class App {
     this.comparisonArrangement=null;
     this.arrangeComparison();
     for(const other of this.fleet.slice(1)) {
+      if(other.finalStation){this.placeOnStation(other);continue;}
       other.heading=s.heading;other.speed=other.targetSpeed=s.speed;
       if(this.layout==='compare'){
         const z=other.comparisonOffset.z;
@@ -901,6 +962,7 @@ class App {
   // Heading: in a fixed/auto shot, turn the ship so the key light falls on the side the camera sees.
   updateHelm(dt) {
     const s = this.ship, rig = this.rig;
+    if (this.flying) { s.speed = s.targetSpeed = 0; s.rudder = 0; s.steeringYaw = 0; return; }
     // a historical scene is a reconstruction: the ship keeps its recorded course and speed, no helm
     const movement = this.scenario ? 'historical' : this.settings.movement;
     s.steeringYaw = null;

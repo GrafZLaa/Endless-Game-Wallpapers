@@ -183,17 +183,19 @@ export class CameraRig {
     this.onFreeChange?.();
   }
   // ---- free camera helpers (frame coordinates, see this.orbit)
-  pivotWorld(ship, local, out, f = this.orbitFrame ?? { x: ship.root.position.x, z: ship.root.position.z, heading: ship.heading, y: ship.root.position.y }) {
+  // the free camera following the Re.2005 (settings: Самолёт) instead of the ship
+  get followFrame() { return this.followPlane?.planes[0]?.frame ?? null; }
+  pivotWorld(ship, local, out, f = this.followFrame ?? this.orbitFrame ?? { x: ship.root.position.x, z: ship.root.position.z, heading: ship.heading, y: ship.root.position.y }) {
     const h = f.heading;
     return out.set(f.x + Math.cos(h) * local.x + Math.sin(h) * local.z, f.y + local.y, f.z - Math.sin(h) * local.x + Math.cos(h) * local.z);
   }
-  pivotLocal(ship, world, out, f = this.orbitFrame ?? { x: ship.root.position.x, z: ship.root.position.z, heading: ship.heading, y: ship.root.position.y }) {
+  pivotLocal(ship, world, out, f = this.followFrame ?? this.orbitFrame ?? { x: ship.root.position.x, z: ship.root.position.z, heading: ship.heading, y: ship.root.position.y }) {
     const h = f.heading, dx = world.x - f.x, dz = world.z - f.z;
     return out.set(Math.cos(h) * dx - Math.sin(h) * dz, world.y - f.y, Math.sin(h) * dx + Math.cos(h) * dz);
   }
   orbitPosition(ship, o, out) {
     this.pivotWorld(ship, o.pivot, out);
-    const a = o.yaw + (this.orbitFrame?.heading ?? ship.heading);
+    const a = o.yaw + (this.followFrame?.heading ?? this.orbitFrame?.heading ?? ship.heading);
     return out.add(tmp.set(Math.sin(a) * Math.cos(o.pitch), Math.sin(o.pitch), Math.cos(a) * Math.cos(o.pitch)).multiplyScalar(o.dist));
   }
   settleOrbit() { const o = this.orbit; o.yaw = o.tYaw; o.pitch = o.tPitch; o.dist = o.tDist; o.pivot.copy(o.tPivot); }
@@ -334,6 +336,13 @@ export class CameraRig {
             distance=Math.max(distance,d.dot(direction)+Math.max(Math.abs(d.dot(right))/(th*.88),Math.abs(d.dot(up))/(tv*.88)));
           }
           l=[cx+direction.x*distance,15+direction.y*distance,cz+direction.z*distance];lk=[cx,15,cz];
+        } else if(s.id==='formation' && this.formationLayout==='final' && this.formationShips?.length) {
+          // the sinking ship from beyond her, with the nearest ship standing by in the background
+          const f=this.shotFrame??{x:ship.root.position.x,z:ship.root.position.z,heading:ship.heading};
+          const near=this.formationShips.reduce((a,b)=>b.root.position.distanceToSquared(ship.root.position)<a.root.position.distanceToSquared(ship.root.position)?b:a);
+          const dx=near.root.position.x-f.x,dz=near.root.position.z-f.z,h=f.heading;
+          const tx=dx*Math.cos(h)-dz*Math.sin(h),tz=dx*Math.sin(h)+dz*Math.cos(h),d=Math.hypot(tx,tz)||1;
+          l=[-tx/d*620+tz/d*160,95,-tz/d*620-tx/d*160];lk=[tx*.4,4,tz*.4];
         } else if(s.id==='formation' && this.formationLayout==='ring') {
           // Ten-Go ring from the starboard quarter, high enough to see the whole 3 km circle
           l=[-2500,430,-2500];lk=[0,0,250];
@@ -429,7 +438,7 @@ export class CameraRig {
     for(let i=0;i<12&&ship.field&&!ship.field.free(eye);i++)eye.x+=side;
     return{eye:eye.toArray(),look:p.toArray()};
   }
-  setNear(n) {
+  setNear(n) { if (this.followFrame) n = Math.min(n, Math.max(.1, this.orbit.dist * .05));
     this.camera.near = THREE.MathUtils.clamp(n, 0.08, 60);
     this.camera.far = 120000;
   }

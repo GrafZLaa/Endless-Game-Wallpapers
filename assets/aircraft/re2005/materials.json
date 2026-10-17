@@ -1,0 +1,56 @@
+{
+  "a6fd5818-3b7e-47f5-a318-3ffabc645de2": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "re_2005_vdm_c_.jpg",
+    "spec": "re_2005_vdm_n_s.jpg",
+    "normal": "re_2005_vdm_n_n.jpg",
+    "ao": "re_2005_vdm_n_ao.jpg"
+  },
+  "678ceba7-eec3-4fb2-8145-bf5e96adb472": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "re_2005_serie0_internal_a_.jpg",
+    "spec": "re_2005_serie0_internal_n_s.jpg",
+    "normal": "re_2005_serie0_internal_n_n.jpg",
+    "ao": "re_2005_serie0_internal_n_ao.jpg"
+  },
+  "47812552-11b9-40b5-a987-5747c5826a0a": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1
+  },
+  "efe5ec01-6252-442a-842a-ba20e6faaa3f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_151_20__c_.jpg",
+    "spec": "mg_151_20__n_s.jpg",
+    "normal": "mg_151_20__n_n.jpg",
+    "ao": "mg_151_20__n_ao.jpg"
+  },
+  "37c48015-aff5-4b61-9248-cbf4e53a6869": {
+    "color": [
+      0.498,
+      0.498,
+      0.498
+    ],
+    "opacity": 1.0,
+    "map": "barrage_balloon_rope.jpg",
+    "alpha": "barrage_balloon_rope_a.png"
+  }
+}
