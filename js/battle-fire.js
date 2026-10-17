@@ -37,7 +37,7 @@ const SMOKE={black:{color:[.03,.025,.02],end:[.12,.103,.088]},grey:{color:[.055,
 export class BattleFire {
   constructor(app,ParticleSystem,particle,smokeMaterial,sparkMaterial){
     this.app=app;this.particle=particle;this.group=new T.Group();this.group.name='BattleFire';
-    this.smoke=new ParticleSystem(9000,smokeMaterial);this.sparks=new ParticleSystem(1400,sparkMaterial);
+    this.smoke=new ParticleSystem(12000,smokeMaterial);this.sparks=new ParticleSystem(1400,sparkMaterial);
     // oil-fire plumes are optically thick (soot yield ~10%: optical depth ~2 across a plume 70 m wide)
     smokeMaterial.uniforms.uSelfShadow.value=.85;
     this.smoke.mesh.renderOrder=12;this.sparks.mesh.renderOrder=14;
@@ -95,14 +95,20 @@ export class BattleFire {
       // Particles due earlier in a long frame start part-way through their life: no clumped puffs.
       const advance=(q,lag)=>{q.pos.addScaledVector(q.vel,lag);q.age=lag;return q;};
       const small=site.width<2;
+      // A plume is continuous: puffs follow each other closer than half their size however hard the wind blows
+      // them away (a gale would otherwise string a medium fire's smoke out into separate beads). More puffs
+      // in a stronger wind carry the same smoke, each correspondingly thinner.
+      // (beyond 2.5x the puffs grow instead, so that a gale does not multiply the particle count without end)
+      const rate=site.smokeRate*strength*(small?3:1.3),base0=small?Math.max(3,site.width*1.8):site.width*1.25;
+      const need=Math.max(1,2*Math.max(ws,1.5)/base0/Math.max(rate,.01)),dense=Math.min(2.5,need),size0=base0*Math.sqrt(need/dense);
       // A small fire gives a thin, continuous wisp: many faint, soft puffs, never single dark blobs.
-      if(this.smokeOn)emit('smoke',site.smokeRate*strength*(small?3:1.3),lag=>{
+      if(this.smokeOn)emit('smoke',rate*dense,lag=>{
         const pl=site.plume,tone=SMOKE[site.smoke??'black'],v=.6+.8*Math.random(),warm=1+(Math.random()-.5)*.12;
         const tint=c=>[c[0]*v*warm,c[1]*v,c[2]*v/warm];
         const pos=p.clone().add(new T.Vector3((Math.random()-.5)*site.width,site.height*.45,(Math.random()-.5)*site.width));
         this.smoke.add(advance(this.particle({pos,vel:new T.Vector3(wind.x*.3,2+Math.random()*2.5,wind.z*.3),
-          life:(small?6:42)+Math.random()*(small?4:16),size0:small?Math.max(3,site.width*1.8):site.width*1.25,size1:Math.min(70,site.width*1.5+pl.rise*(small?.6:.9)),
-          riseK:pl.k*(.8+.4*Math.random()),riseTf:pl.tf,alpha:small?.22+Math.random()*.28:4.5+Math.random()*4,fadeIn:small?1.2:.4,fadePow:small?1.5:3,color:tint(tone.color),colorEnd:tint(tone.end),
+          life:(small?6:42)+Math.random()*(small?4:16),size0,size1:Math.min(70,site.width*1.5+pl.rise*(small?.6:.9)),
+          riseK:pl.k*(.8+.4*Math.random()),riseTf:pl.tf,alpha:(small?.22+Math.random()*.28:4.5+Math.random()*4)/need,fadeIn:small?1.2:.4,fadePow:small?1.5:3,color:tint(tone.color),colorEnd:tint(tone.end),
           drag:1.8,turbulence:1.5,spin:.08,glow:.018*K*strength,glowT:.35}),lag));
       });
       emit('flame',(8+7*site.width)*strength,lag=>{
