@@ -92,7 +92,7 @@ export function addInternalStructure(ship,holes,surface){
   const group=new T.Group();group.name='battle-internal-structure';ship.model.add(group);
   const steel=new T.MeshStandardMaterial({color:0x59514a,roughness:.92,metalness:.45,side:T.DoubleSide,vertexColors:true});surface(steel,'edge');
   // sooted steel; the vertex shade below stands for how much daylight reaches each surface through the hole
-  const interior=new T.MeshStandardMaterial({color:0x4a4b48,roughness:1,metalness:.15,side:T.DoubleSide,vertexColors:true});surface(interior,'interior');
+  const interior=new T.MeshStandardMaterial({color:0x3d3e3b,roughness:1,metalness:.15,side:T.DoubleSide,vertexColors:true});surface(interior,'interior');
   const rim=[],inside=[],rimCol=[],insideCol=[];
   const triangle=(array,col,a,b,c,s)=>{for(const p of [a,b,c]){array.push(...p.toArray());col.push(s,s*.97,s*.92);}};
   const shaded=(geometry,s)=>{geometry.setAttribute('color',new T.Float32BufferAttribute(new Array(geometry.attributes.position.count*3).fill(s),3));return geometry;};
@@ -101,7 +101,7 @@ export function addInternalStructure(ship,holes,surface){
     const inset=h.depth*.9;
     // View factor of the opening seen from the back of the recess, F = r²/(r²+d²): a splinter hole is a dark
     // pit, the back of a torpedo hole several metres across is in plain daylight.
-    const re=Math.sqrt(h.site.r[0]*h.site.r[1])*.8,F=re*re/(re*re+inset*inset),back=.08+.5*F,side=.14+.4*F;
+    const re=Math.sqrt(h.site.r[0]*h.site.r[1])*.8,F=re*re/(re*re+inset*inset),back=.06+.38*F,side=.1+.3*F;
     for(const [a,b] of h.edges){
       const ai=a.clone().addScaledVector(h.normal,-h.thickness),bi=b.clone().addScaledVector(h.normal,-h.thickness);
       // Parallel torn walls; do not converge every edge onto a cone centre.

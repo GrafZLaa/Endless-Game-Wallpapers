@@ -54,6 +54,7 @@ uniform vec3 uKeyDir;
 uniform vec3 uKeyColor;
 uniform vec3 uAmbient;
 uniform float uAdditive;
+uniform float uSelfShadow; // how much an optically thick plume shades itself from the sun (0: thin wisps)
 in vec2 vUv;
 in vec3 vWorld;
 in vec4 vData;
@@ -95,7 +96,10 @@ void main() {
   float fwd = hgPhase(dot(-V, uKeyDir), 0.45) * 4.0 * PI;
   vec2 cuv = (vWorld.xz - uCloudShadowRect.xy) / uCloudShadowRect.zw;
   float csh = (cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0) ? texture(tCloudShadow, cuv).r : 1.0;
-  vec3 lit = uKeyColor * csh * ndl * mix(1.0, fwd, 0.35 * (1.0 - a)) / PI + uAmbient * 1.5 / PI;
+  // A thick plume is lit on its sunward side only: seen with the sun behind the camera its face is bright,
+  // seen against the sun it is dark (no volumetric shadowing; this stands in for it). It also hides the sky.
+  float shade = mix(1.0, mix(0.2, 0.85, 0.5 + 0.5 * dot(V, uKeyDir)), uSelfShadow);
+  vec3 lit = uKeyColor * csh * ndl * shade * mix(1.0, fwd, 0.35 * (1.0 - a)) / PI + uAmbient * mix(1.5, 1.1, uSelfShadow) / PI;
   vec3 col = vColor * lit + vec3(1.0, 0.42, 0.12) * vGlow;
   col = aerialPerspective(col, vWorld, cameraPosition);
   fragColor = vec4(col * a, a);
@@ -257,7 +261,7 @@ export class Effects {
     };
     const mk = (additive) => new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: P_VERT, fragmentShader: P_FRAG,
-      uniforms: { ...U, ...lightU, tSmoke: { value: tex.smoke }, uAdditive: { value: additive ? 1 : 0 } },
+      uniforms: { ...U, ...lightU, tSmoke: { value: tex.smoke }, uAdditive: { value: additive ? 1 : 0 }, uSelfShadow: { value: 0 } },
       transparent: true, depthWrite: false,
       blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
       blendSrc: THREE.OneFactor, blendDst: additive ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor,

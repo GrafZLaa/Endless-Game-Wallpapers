@@ -36,6 +36,8 @@ export class BattleFire {
   constructor(app,ParticleSystem,particle,smokeMaterial,sparkMaterial){
     this.app=app;this.particle=particle;this.group=new T.Group();this.group.name='BattleFire';
     this.smoke=new ParticleSystem(9000,smokeMaterial);this.sparks=new ParticleSystem(1400,sparkMaterial);
+    // oil-fire plumes are optically thick (soot yield ~10%: optical depth ~2 across a plume 70 m wide)
+    smokeMaterial.uniforms.uSelfShadow.value=.85;
     this.smoke.mesh.renderOrder=12;this.sparks.mesh.renderOrder=14;
     this.group.add(this.smoke.mesh,this.sparks.mesh);
     this.enabled=false;this.phase=0;this.acc=new Map();this.slots=Array.from({length:8},()=>({site:null,w:0}));
@@ -98,10 +100,10 @@ export class BattleFire {
       emit('flame',(8+7*site.width)*strength,lag=>{
         const a=axis.clone().add(new T.Vector3((Math.random()-.5)*.35,0,(Math.random()-.5)*.35)).normalize(),w=site.width;
         const pos=p.clone().add(new T.Vector3((Math.random()-.5)*w*.75,0,(Math.random()-.5)*w*.75)).addScaledVector(a,Math.random()*site.height*.15);
-        // hotter in the middle of the bed, cooler at its edges; tongues lengthen as they rise. A tongue peaks
-        // near 1,300 cd/m²: two or three overlapping give the ~3,000 cd/m² of a sooty oil flame, as bright as
+        // hotter in the middle of the bed, cooler at its edges; tongues lengthen as they rise. A tongue's soft
+        // body averages ~1,300 cd/m²: two or three overlapping give the ~3,000 cd/m² of a sooty oil flame, as bright as
         // an overcast sky, so daylight fire is a saturated orange, not a white glare.
-        const hot=.75+.25*Math.random(),L=.15*K,c=[1.0*hot*L,.5*hot*hot*L,.14*hot*hot*hot*L];
+        const hot=.75+.25*Math.random(),L=.3*K,c=[1.0*hot*L,.5*hot*hot*L,.14*hot*hot*hot*L];
         const f=this.particle({pos,vel:a.clone().multiplyScalar(site.height*(1.2+Math.random()*.9)).addScaledVector(wind,.04),life:.45+Math.random()*.45,
           size0:w*(.38+Math.random()*.2)+.25,size1:w*.16+.12,alpha:.36+Math.random()*.18,fadeIn:.06,fadePow:1.3,
           color:c,colorEnd:[.42*L,.05*L,.006*L],drag:6,rise:0,riseT:1,spin:0,flame:true,axis:a,stretch:.9+Math.random()*1.1});
