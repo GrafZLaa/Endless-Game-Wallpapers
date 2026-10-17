@@ -322,7 +322,8 @@ void main() {
     // A slick reads as a glassy band without the ripple texture.
     oil = ww.b;
     float film = smoothstep(0.02, 0.35, oil);
-    slope -= (d2.xy * f2 * 0.85 + d1.xy * f1 * 0.3) / vec2(max(jx, 0.2), max(jz, 0.2)) * keep * film;
+    // (Marangoni damping is strong below ~1 m wavelength and weak for the metre-scale wind sea)
+    slope -= (d2.xy * f2 * 0.7 + d1.xy * f1 * 0.15) / vec2(max(jx, 0.2), max(jz, 0.2)) * keep * film;
   } else {
     slope *= mix(1.0, 0.72, clamp(bubbles, 0.0, 1.0));
   }
@@ -361,7 +362,8 @@ void main() {
   R = normalize(R);
   float rough = clamp(uRoughBase + (1.0 - f2) * 0.035 + (1.0 - f1) * 0.06 + dist * 0.00002 * uFoamParams.w + (1.0 - keep) * 0.1, 0.02, 0.45);
   float film = smoothstep(0.02, 0.35, oil);
-  rough = mix(rough, 0.02, film);
+  // smoother than open water, but the wind sea still breaks up the image: never a mirror
+  rough = mix(rough, max(0.05, rough * 0.45), film);
   vec3 env = textureLod(tEnv, dirToEquirectUV(R).xy, rough * uEnvMaxLod * 1.2).rgb;
   if (uReflOn > 0.5) {
     vec2 ruv = vReflCoord.xy / vReflCoord.w + N.xz * 0.16 / (1.0 + dist * 0.003);
