@@ -46,18 +46,20 @@ vec2 gait(float angle){
   float u=(c-.6)/.4;return vec2(-1.0+2.0*smoothstep(0.0,1.0,u),sin(u*3.14159265));
 }
 // The fallen of the final-state scenes. Role 5: a man lying on the deck, laid down by his instance matrix
-// (tenths 0-4 on his back, 5-9 on his face); role 6: sitting slumped against a bulkhead. iCrew.y: soot and
-// burns (0..1); iCrew.w: limbs lost (1 the arm at -x, 2 the arm at +x, 4 the leg at +x, 8 the leg at -x),
-// the stump left about a hand's length long.
+// (tenths 0-4 on his back, 5-9 on his face); role 6: sitting slumped against a bulkhead or on his seat.
+// iCrew.y: soot and burns (0..1); iCrew.w: limbs lost in its integer part (1 the arm at -x, 2 the arm at +x,
+// 4 the leg at +x, 8 the leg at -x; the stump left about a hand's length long), a seat's drop in its fraction.
 void fallenPose(vec3 p,vec3 normalIn,out vec3 result,out vec3 normalOut){
   float role=floor(iCrew.z+.01),variant=floor(fract(iCrew.z+.01)*10.0+.05),phase=iCrew.x;
   float h1=fract(phase*.618+.13),h2=fract(phase*.414+.71),h3=fract(phase*.271+.37);
   bool sitting=role>5.5;
   float face=variant>4.5?-1.0:1.0,zr=-.09*face;   // the deck plane under a man on his back (+1) or face (-1)
-  vec3 body=sitting?vec3(0.0,-.86,0.0):vec3(0.0);
+  // sitting on the deck (tenths 0) or slumped on his seat at the gun (tenths 1: the seat's drop in the
+  // fraction of iCrew.w)
+  vec3 body=sitting?vec3(0.0,-(variant>.5?fract(iCrew.w):.86),0.0):vec3(0.0);
   result=p+body;normalOut=normalIn;vRigSoot=iCrew.y;
   // blood soaked into the clothes, more on the badly hurt
-  vRigBlood=smoothstep(.6,.82,rigNoise(p*4.5+phase*7.1))*(.3+.7*step(.5,iCrew.w))*.85;
+  vRigBlood=smoothstep(.6,.82,rigNoise(p*4.5+phase*7.1))*(.3+.7*step(.5,floor(iCrew.w)))*.85;
   float part=aRig.x;
   if(part>.5&&part<4.5){
     bool leg=part>2.5;float side=mod(part,2.0)<.5?1.0:-1.0;

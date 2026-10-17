@@ -161,8 +161,13 @@ export const FINAL_DAMAGE = {
     // the superstructure, many of those gathering on the quarterdeck were cut down there; most of the living had
     // gone over the side by 10:36. Zones and numbers are drawn from the accounts, each man's place is not.
     casualties:{
-      dead:[{c:[0,20,30],r:[10,8,12],n:18,officers:.25},{c:[0,14,0],r:[12,4,22],n:22},{c:[0,12.5,-12],r:[12,2.5,12],n:10},
-        {c:[0,9,72],r:[11,2.5,30],n:14},{c:[0,8,-92],r:[10,2.5,22],n:16},{c:[0,15,-28],r:[9,6,9],n:10}],
+      // at the action stations of the crew (fractions killed, wounded, still at the post; the rest gone): the
+      // light AA crews had been ordered under cover and the abandon-ship order was half an hour old; the bridge
+      // and its lookouts were wrecked by the hits from 09:02 onward
+      posts:{gun:[.55,.08,.04],lookout:[.6,.1,.05],bridge:[.75,.1,.1],walk:[.6,.1,0]},
+      // and men killed in the open between them
+      dead:[{c:[0,20,30],r:[10,8,12],n:6,officers:.25},{c:[0,14,0],r:[12,4,22],n:6},{c:[0,12.5,-12],r:[12,2.5,12],n:4},
+        {c:[0,9,72],r:[11,2.5,30],n:8},{c:[0,8,-92],r:[10,2.5,22],n:10},{c:[0,15,-28],r:[9,6,9],n:4}],
       nearHits:.35,
       wounded:[{c:[0,12,0],r:[12,6,30],n:12},{c:[0,8,-92],r:[10,2.5,20],n:8}],
       // the last aboard, at the low port side, going over (yaw pi/2: facing +x, port)
@@ -292,8 +297,11 @@ export const FINAL_DAMAGE = {
     // crews were cut down by bombs, rockets and strafing; the after AA positions were a slaughter by 13:00.
     // Captain Aruga ordered the ship abandoned at about 14:20: the living climbed to the high starboard side.
     casualties:{
-      dead:[{c:[12,13,-12],r:[5,4,25],n:30},{c:[-12,13,-12],r:[5,4,25],n:18},{c:[0,13,-42],r:[12,6,12],n:24},
-        {c:[0,22,2],r:[8,10,15],n:12,officers:.2},{c:[0,9,-72],r:[10,3,14],n:8},{c:[0,10,72],r:[8,3,20],n:6}],
+      // the AA crews fought to the end and were decimated at their mounts; Admiral Itō, Captain Aruga and the
+      // officers on the bridge stayed there
+      posts:{gun:[.5,.15,.2],lookout:[.35,.1,.45],bridge:[.25,.1,.6],walk:[.5,.15,0]},
+      dead:[{c:[12,13,-12],r:[5,4,25],n:8},{c:[-12,13,-12],r:[5,4,25],n:6},{c:[0,13,-42],r:[12,6,12],n:10},
+        {c:[0,22,2],r:[8,10,15],n:6,officers:.2},{c:[0,9,-72],r:[10,3,14],n:4},{c:[0,10,72],r:[8,3,20],n:3}],
       nearHits:.4,
       wounded:[{c:[0,12,-15],r:[13,5,30],n:20},{c:[-6,10,30],r:[6,3,20],n:10}],
       // yaw -pi/2: facing -x, the starboard side
