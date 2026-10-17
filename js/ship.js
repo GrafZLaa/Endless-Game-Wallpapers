@@ -381,7 +381,8 @@ export class Ship {
       const q=new THREE.Vector2(p.x + fwd.x * z + right.x * x, p.z + fwd.y * z + right.y * x);
       // Effective section depths: bottom pressure for heave/pitch, mid-draft
       // for roll's distributed side pressure. Reduced-order approximation.
-      q.heaveDepth=this.hydro.draft;q.rollDepth=this.hydro.draft*.5;
+      const immersion=this.damageResponse?(this.damageImmersion??0):0;
+      q.heaveDepth=this.hydro.draft+immersion;q.rollDepth=this.hydro.draft*.5+immersion;
       q.heaveAddedLength=this.hydro.heaveAddedLength;q.pitchAddedLength=this.hydro.pitchAddedLength;pts.push(q);
     }
     return pts;
@@ -440,16 +441,21 @@ export class Ship {
     tRoll += -Math.atan(this.yawRate*this.speed*cgLever/(9.80665*this.hydro.gm));
     const spring=dampedResponse;
     const density=env.region?.density??1025, densityScale=Math.sqrt(1025/density);
-    const periods=[this.hydro.heavePeriod*densityScale,this.hydro.pitchPeriod*densityScale,this.hydro.rollPeriod];
+    const response=this.damageResponse,massRatio=response?.massRatio??1,stiffnessRatio=response?.rollStiffnessRatio??1;
+    const periods=[this.hydro.heavePeriod*densityScale*Math.sqrt(massRatio),this.hydro.pitchPeriod*densityScale*Math.sqrt(massRatio),this.hydro.rollPeriod*Math.sqrt(massRatio/stiffnessRatio)];
+    // Reduced restoring stiffness lengthens the period AND increases static
+    // compliance. Flooded damping is uncertain; no arbitrary angular clamp.
+    tRoll/=stiffnessRatio;
+    this.motionPeriods=periods;
     // Equivalent linear damping ratios. Heave and pitch are dominated by wave radiation (~0.3-0.5 of
     // critical near resonance for warship hulls). Roll is lightly damped: hull friction, eddies and bilge
     // keels give ~0.07-0.10 at rest, lift on keels and hull adds damping with speed (Himeno 1981; Ikeda).
     // Depth attenuation is already wavelength-dependent in the pressure field.
     // Quadratic roll damping represents eddy/bilge-keel drag; its coefficient
     // is an estimate, not a fitted Bismarck roll-decay trial.
-    [this.heave, this.heaveV] = spring(this.heave, this.heaveV, tHeave, periods[0], 0.45,dt);
-    [this.pitch, this.pitchV] = spring(this.pitch, this.pitchV, tPitch, periods[1], 0.40,dt);
-    [this.roll, this.rollV] = spring(this.roll, this.rollV, tRoll, periods[2], 0.08 + Math.abs(this.speed) * 0.005,dt,1.2);
+    [this.heave, this.heaveV] = spring(this.heave, this.heaveV, tHeave, periods[0], response?.heaveDamping??.45,dt);
+    [this.pitch, this.pitchV] = spring(this.pitch, this.pitchV, tPitch, periods[1], response?.pitchDamping??.40,dt);
+    [this.roll, this.rollV] = spring(this.roll, this.rollV, tRoll, periods[2], (response?.rollDamping??.08) + Math.abs(this.speed) * .005,dt,response?.quadraticRoll??1.2);
     // squat: stern settles slightly with speed
     const squat = -0.25 * (this.speed / 15) ** 2;
     const flotation=(this.hydro.mass/1025-this.hydro.mass/density)/this.hydro.area;
@@ -462,6 +468,7 @@ export class Ship {
     this.root.rotation.z = this.roll + this.damageList;
     this.turrets?.update(dt);
     this.root.updateMatrixWorld(true);
+    if(this.damageWorldInverse)this.damageWorldInverse.value.copy(this.model.matrixWorld).invert();
     this.crew?.update(dt,env);
   }
 

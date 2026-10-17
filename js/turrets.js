@@ -107,6 +107,7 @@ export class Turrets {
       for (const mesh of cut.take(dr.tris, 'director:' + dr.object)) node.attach(mesh);
       this.addDirector(node, dr.group);
     }
+    if(this.ship.battleDamage&&parts?.aircraft){for(const mesh of cut.take(parts.aircraft,'final-aircraft-removed'))mesh.removeFromParent();}
     cut.commit();
   }
 

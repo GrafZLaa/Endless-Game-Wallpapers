@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLSL_COMMON } from './gpu.js';
 import { SKY_LOOKUP_GLSL } from './atmosphere.js';
+import { BattleFire } from './battle-fire.js';
 
 const FUNNEL = new THREE.Vector3(0, 26.6, 8.4);   // model space, under the funnel cap
 
@@ -230,6 +231,8 @@ export class Effects {
     this.smoke.mesh.renderOrder = 10;
     this.spray.mesh.renderOrder = 11;
     this.group.add(this.smoke.mesh, this.spray.mesh);
+    this.battle=new BattleFire(app,ParticleSystem,particle,mk(false),mk(true));
+    this.group.add(this.battle.group);
 
     // rain
     const RN = 9000;
@@ -274,6 +277,7 @@ export class Effects {
   resize() {}
   samplePoints() { return []; }
   shift(dx, dz) {
+    this.battle.shift(dx,dz);
     for (const s of [this.smoke, this.spray]) s.shift(dx, dz);
     if(this.previousCamera){this.previousCamera.x-=dx;this.previousCamera.z-=dz;}
     this.rainU.uRainDrift.value.x-=dx;this.rainU.uRainDrift.value.z-=dz;
@@ -288,6 +292,7 @@ export class Effects {
     // wind vector (world) for drifting smoke
     const ws = env.wind;
     this.wind.set(Math.cos(env.windDir) * ws, 0, Math.sin(env.windDir) * ws);
+    this.battle.update(dt,this.wind);
 
     // funnel smoke
     this.smokePhase = (this.smokePhase ?? 0) + dt;

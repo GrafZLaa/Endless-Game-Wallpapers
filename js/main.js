@@ -649,9 +649,12 @@ class App {
     r.setClearColor(0x000000, 0);
     r.clear(true, true, false);
     this.sky.visible = false; this.oceanMesh.visible = false;
-    const fx = this.effects.group.visible; this.effects.group.visible = false;
+    // Reflect battle smoke and flame with the hull. Rain/spray remain a camera
+    // overlay; render them only in the main view.
+    const hiddenFx=[this.effects.smoke.mesh,this.effects.spray.mesh,this.effects.rain,this.effects.bolt];
+    const fx=hiddenFx.map(o=>o.visible);hiddenFx.forEach(o=>{o.visible=false;});
     r.render(this.scene, rc);
-    this.sky.visible = true; this.oceanMesh.visible = true; this.effects.group.visible = fx;
+    this.sky.visible = true; this.oceanMesh.visible = true;hiddenFx.forEach((o,i)=>{o.visible=fx[i];});
   }
 
   loop(now) {
