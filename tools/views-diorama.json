@@ -1,0 +1,12 @@
+[
+ {"name":"01-overview","eval":"window._geom=new Map();app.ship.model.traverse(o=>{if(o.isMesh)_geom.set(o,o.geometry)});app.abyss.enter('now');app.abyss.view('overview');","frames":40},
+ {"name":"02-whole-site","eval":"const floor=app.abyss.group.getObjectByName('seabed');floor.geometry.computeBoundingBox();const b=floor.geometry.boundingBox;if(Math.abs(b.max.x-b.min.x-2000)>1||Math.abs(b.max.z-b.min.z-2000)>1)throw Error('Incorrect site footprint');app.abyss.view('site');","frames":40},
+ {"name":"03-above-clear","eval":"app.abyss.view('top');","frames":40},
+ {"name":"04-above-water","eval":"if(app.camera.position.y<0)throw Error('Camera cannot ascend');app.waterOff=false;app.lightingCut=true;","frames":40},
+ {"name":"05-surface","eval":"app.abyss.view('surface');","frames":40},
+ {"name":"06-underwater","eval":"app.abyss.view(app.ship.id==='yamato'?'no1':'anton');","frames":40},
+ {"name":"07-clear-detail","eval":"app.waterOff=true;app.lightingCut=true;app.abyss.view(app.ship.id==='yamato'?'bow':'stern');","frames":40},
+ {"name":"08-fresh","eval":"app.abyss.enter('fresh');app.abyss.view('overview');","frames":40},
+ {"name":"09-return","eval":"app.abyss.exit();for(const [o,g] of _geom)if(o.geometry!==g)throw Error('Geometry not restored '+o.name);if(app.oceanU.uSiteBounds.value.z!==0)throw Error('Ocean remains cropped');app.settings.camera='finalOverview';app.settings.applyAll();","frames":40},
+ {"name":"10-reentry-menu","eval":"app.abyss.enter('now');app.abyss.view('overview');app.settings.refreshPanel?.();document.getElementById('panel').classList.remove('hidden');","frames":20}
+]

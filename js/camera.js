@@ -1,5 +1,6 @@
 // Camera rig: cinematic "director" for the wallpaper, orbit/follow camera for the game.
 import * as THREE from 'three';
+import { settleView } from './deck-views.js';
 
 // Model frame: +X = port, -X = starboard, +Y = up, +Z = bow (right-handed coordinates).
 // light: azimuth of the key light relative to the camera direction (rad), used to orient the ship so the
@@ -35,6 +36,7 @@ const SHOTS = [
 ];
 
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmp2Mat = new THREE.Matrix4();
+const tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
 const COURSE_TAU = 45;
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 100;
 
@@ -83,7 +85,7 @@ export class CameraRig {
         else if (e.button === 2 || (e.button === 0 && this.dragWithLeft && this.flyMode)) drag = 'look';
         else if (e.button === 0 && this.dragWithLeft) drag = 'orbit';
         else return;
-      } else if (this.shot?.onboard && (e.button === 2 || e.button === 1 || (e.button === 0 && this.dragWithLeft))) drag = 'deck';
+      } else if ((this.shot?.onboard || this.mode === 'from') && (e.button === 2 || e.button === 1 || (e.button === 0 && this.dragWithLeft))) drag = 'deck';
       else return;
       lx = e.clientX; ly = e.clientY; this.dom.setPointerCapture(e.pointerId);
     });
@@ -138,7 +140,8 @@ export class CameraRig {
       c.heading += Math.atan2(Math.sin(h - c.heading), Math.cos(h - c.heading)) * k;
       c.x = p.x; c.z = p.z;
     }
-    this.rigidFrame = { x: p.x, z: p.z, heading: h, y: p.y };
+    // (a sinking ship's way down is not followed: the camera stays at the sea surface where she went under)
+    this.rigidFrame = { x: p.x, z: p.z, heading: h, y: p.y + (ship.sinkDrop ?? 0) };
     if (this.follow === 'world') this.worldFrame ??= { ...(this.courseFrame) };
     else this.worldFrame = null;
     // Free flight belongs to the sea, not to the ship: on entering it the frame the camera was in is frozen
@@ -184,7 +187,9 @@ export class CameraRig {
   }
   // ---- free camera helpers (frame coordinates, see this.orbit)
   // the free camera following the Re.2005 (settings: Самолёт) instead of the ship
-  get followFrame() { return this.followPlane?.planes[0]?.frame ?? null; }
+  // the free camera may circle another ship or an aircraft of the scene instead of the focus ship (the chart:
+  // a click on a ship); followTarget.frame() gives its position and heading
+  get followFrame() { return this.followTarget?.frame() ?? this.followPlane?.planes[0]?.frame ?? null; }
   pivotWorld(ship, local, out, f = this.followFrame ?? this.orbitFrame ?? { x: ship.root.position.x, z: ship.root.position.z, heading: ship.heading, y: ship.root.position.y }) {
     const h = f.heading;
     return out.set(f.x + Math.cos(h) * local.x + Math.sin(h) * local.z, f.y + local.y, f.z - Math.sin(h) * local.x + Math.cos(h) * local.z);
@@ -255,6 +260,10 @@ export class CameraRig {
   nextShot() {
     if (this.fixedShot) {
       this.shotIndex = SHOTS.findIndex(s => s.id === this.fixedShot);
+      if(this.shotIndex<0 || (this.availableShots && !this.availableShots.includes(this.shotIndex))){
+        this.shotIndex=this.availableShots?.[0]??0;
+        this.fixedShot=SHOTS[this.shotIndex].id;
+      }
     } else {
       if (!this.order.length) {
         this.order = [...(this.availableShots??SHOTS.map((_,i)=>i))].sort(() => Math.random() - 0.5);
@@ -284,12 +293,29 @@ export class CameraRig {
     this.updateFrames(ship, dt);
     this.zoom += (this.targetZoom - this.zoom) * (1 - Math.exp(-dt * 7));
     this.cut = false;
+    if (this.mode === 'from' && this.fromTarget) {
+      // seen from another ship's bridge or from beside an aircraft (fromTarget.eye(): world eye, the ship's
+      // own motion included), looking at the focus ship; the zoom works as binoculars
+      this.fade = Math.max(0, this.fade - dt * 1.5);
+      const eye = this.fromTarget.eye(tmp), look = tmp2.copy(ship.root.position).setY(ship.root.position.y + 12);
+      cam.position.copy(eye);
+      cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(this.fitFov(this.bridgeFov ?? 53)) / 2) / this.zoom));
+      cam.up.set(0, 1, 0);
+      cam.lookAt(look);
+      const d = this.deckLook, k = 1 - Math.exp(-dt * 10);
+      d.yaw += (d.targetYaw - d.yaw) * k; d.pitch += (d.targetPitch - d.pitch) * k;
+      cam.rotateY(d.yaw); cam.rotateX(d.pitch);
+      this.setNear(0.3);
+      this.displayShotName = this.fromTarget.name;
+      cam.updateProjectionMatrix();
+      return;
+    }
     if (this.mode === 'director') {
       if (this.shotIndex < 0) this.nextShot();
       this.shotTime += dt;
       const dur = this.shotDuration;
       if (!this.fixedShot && this.shotTime > dur) this.nextShot();
-      if (this.fixedShot && this.shot.id !== this.fixedShot) this.nextShot();
+      if (this.fixedShot && this.shot?.id !== this.fixedShot) this.nextShot();
       // fades at shot boundaries
       const fin = Math.min(1, this.shotTime / 1.2);
       const fout = this.fixedShot ? 1 : Math.min(1, Math.max(0, (dur - this.shotTime) / 1.2));
@@ -350,9 +376,22 @@ export class CameraRig {
           const spacing=this.formationSpacing??2500;
           const mid=(ship.id==='eugen'?-1:1)*spacing/2;
           l=[spacing*.85+200,spacing*.10+45,mid-80];lk=[0,8,mid];
+        } else if (ship.definition.externalViews?.[s.id]) {
+          const v=ship.definition.externalViews[s.id];l=[...v.eye];lk=[...v.look];
         } else if (ship.id !== 'bismarck' && s.id !== 'formation') {
           const scale = ship.length/253;
           l = l.map(v=>v*scale);lk=lk.map(v=>v*scale);
+        }
+        // the wrecked ships of the final scenes: stand where the deck still holds a man (deck-views.js);
+        // a travelling onboard shot is held at its end point there, so the place is settled once
+        if (s.onboard && ship.battleDamage) {
+          if (s.from && s.to && !s.deck && s.id !== 'bridge' && s.id !== 'captainBridge' && !(s.id === 'forecastle' && ship.deckView))
+            l = ship.id !== 'bismarck' ? s.to.map(v => v * ship.length / 253) : [...s.to];
+          const settled = settleView(ship, s.id, l, lk);
+          if(ship.definition.strictDeckViews&&settled.supported===false){
+            this.rejectedView=s.id;this.fixedShot='finalOverview';this.nextShot();return this.update(0,ship,time);
+          }
+          l = settled.eye; lk = settled.look;
         }
         this.shipFrame(ship, l, pos, s.onboard, s.attached);
       }
@@ -371,7 +410,10 @@ export class CameraRig {
       cam.up.set(0, 1, 0);
       if (s.onboard) {
         // A deck-mounted viewpoint shares pitch and roll; stabilise part of the roll like a human observer.
-        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(ship.root.quaternion);
+        // A man standing on a deck with a lasting list (the final scenes: 20° to port) braces himself upright
+        // against it: only the rolling and pitching in the sea, not the steady list and trim, tilt his view.
+        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(ship.damageList || ship.damageTrim
+          ? tmpQ.setFromEuler(tmpE.set(ship.pitch, ship.heading, ship.roll, 'YXZ')) : ship.root.quaternion);
         cam.up.lerp(up, this.motion).normalize();
       }
       cam.lookAt(look);
@@ -405,7 +447,7 @@ export class CameraRig {
       this.setNear(Math.min(o.dist * 0.2, Math.max(Math.abs(cam.position.y - this.waterHeight), 0.5) * 0.45, 25, this.shipClearance(ship) * 0.5));
     }
     cam.updateProjectionMatrix();
-    this.displayShotName = this.shot?.id==='bridge' ? ship.definition.bridgeName??this.shot.name : this.shot?.id==='captainBridge' ? ship.definition.captainName??this.shot.name : this.shot?.deck ? ship.definition.deckViews?.[this.shot.id]?.name??this.shot.name : this.shot?.name;
+    this.displayShotName = this.shot?.id==='bridge' ? ship.definition.bridgeName??this.shot.name : this.shot?.id==='captainBridge' ? ship.definition.captainName??this.shot.name : this.shot?.id==='forecastle'?ship.definition.forecastleName??this.shot.name:this.shot?.deck ? ship.definition.deckViews?.[this.shot.id]?.name??this.shot.name : ship.definition.externalViews?.[this.shot?.id]?.name??this.shot?.name;
     cam.updateMatrixWorld();
   }
 

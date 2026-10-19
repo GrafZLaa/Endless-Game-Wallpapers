@@ -12,6 +12,10 @@ export const VESSELS = {
       aaPost:{name:'У 10,5-см установки',eye:[8.5,10.5,-3.5],look:[40,6,-30]},
       aircraftDeck:{name:'У катапульты и Arado',eye:[-10,10.432,12],look:[-6,10.8,-1.5]},
     },
+    // final scene (20° list to port, NW wind and sea on the port bow): the port forecastle goes under the crests
+    // (camera under water within 20 s) and is taken on the starboard side (deck-views.js). The port quarterdeck
+    // kept >3 m clear and stays.
+    wreckMirror:['turretFwd'],
     displacementTonnes:50300, draft:10.2, gm:4.0, rollRadius:.38, heelLever:6,
     periods:[8.8,8.2,16.5], exhaustWidth:6, crew:'german', propRpm:265, rudderMax:35,
     // open decks where lookouts stood with binoculars (Dramiński C2): Brückendeck wings, Admiralbrücke,
@@ -71,6 +75,25 @@ export const VESSELS = {
     },
     displacementTonnes:79124.45,draft:11.2,gm:2.6,rollRadius:.38,heelLever:7,
     periods:[9.36,9.36,19.40],exhaustWidth:7,propRpm:225,rudderMax:35 },
+  // Taihō, armoured fleet carrier, flagship of the Mobile Fleet at the Philippine Sea (convert-taiho.py: the user's
+  // World of Warships rip, 260.6 m; the rip's Bofors replaced by 25 mm triples). Displacement from the rip's
+  // submerged hull (~34,700 t) between standard (~30,250 t) and full load: loaded for the battle.
+  taiho: { name:'Taihō', shp:160000, base:'assets/taiho/', model:'ship.glb', maxSpeed:33.3, noCrew:true,
+    // the funnel is canted out to starboard from the island (+X is port); eyes 1.70 m above the island decks
+    // Ray-measured surviving platforms: lower gallery 21.075 m, upper 25.731 m.
+    // The former x=-11 bridge position was outside the gallery, ten metres above the flight deck.
+    funnels:[[-19.6,29.8,12.5]], bridge:[-17.5,22.775,17.5], captainBridge:[-17.5,27.431,19], bridgeName:'Площадка острова · к корме', captainName:'Верхняя площадка острова',
+    bridgeLook:[-3,13,-150],captainBridgeLook:[-8,19,130],
+    strictDeckViews:true,forecastle:[8,14.173,115],forecastleName:'Полётная палуба · нос',
+    deckViews:{
+      sternWake:{name:'Полётная палуба · корма',eye:[6,14.173,-105],look:[6,12,-230]},
+      aircraftDeck:{name:'Полётная палуба · к носу',eye:[-5,14.173,-45],look:[0,15,95]},
+    },
+    // Upwind of the large forward fires in the held 16:25 scene. This changes
+    // the observer, not the historically uncertain wind or the smoke opacity.
+    externalViews:{finalOverview:{eye:[-245,82,145],look:[0,10,5],name:'Последние минуты · с наветренного борта'}},
+    displacementTonnes:34700, draft:9.6, gm:2.4, rollRadius:.38, heelLever:6,
+    periods:[8.2,7.9,13.5], exhaustWidth:5, ensign:'naval_ensign_1889.svg', ensignAspect:1.5, crew:'japan', propRpm:300, rudderMax:35 },
   // Ten-Go escorts (War Thunder models; see HISTORICAL_NOTES for the stand-ins). Funnel tops measured on
   // validation/side-view.html. Not selectable as the focus ship: there are no bridge views for them.
   yahagi: { name:'Yahagi', shp:100000, escort:true, base:'assets/tengo/agano/', model:'ship.glb', maxSpeed:35, scale:1.065,
@@ -135,12 +158,25 @@ export const FINAL_FLEETS = {
   bismarckLast: [
     // Dorsetshire fired her last torpedo into the port side from ~2,200 m (KBismarck) at 10:36 and stayed
     // to pick up survivors with the destroyer Maori (no model)
-    { name:'Dorsetshire', model:'norfolk', bearing:285, range:2200, speed:8, circle:1 },
+    // 2,600 yd in the action account; the sector/course are a reconstruction of
+    // a reciprocal pass off the port beam, not a logged fix at 10:36.
+    { name:'Dorsetshire', model:'norfolk', bearing:250, range:2380, course:160, speed:8 },
     // Norfolk was leaving as Dorsetshire's torpedoes went in; King George V and Rodney had broken off at
     // ~10:15-10:20, short of fuel, and were steaming home to the north-east
     { name:'Norfolk', model:'norfolk', bearing:40, range:7000, course:30, speed:20, hold:300 },
-    { name:'Rodney', model:'rodney', bearing:20, range:12500, course:25, speed:19, hold:300 },
-    { name:'King George V', model:'kgv', bearing:25, range:14000, course:25, speed:19, hold:300 },
+    // at 10:36 on the digitized chart of the battle (assets/map/bismarck-final-battle.json): KGV ~10 km north of
+    // the sinking, heading away north-north-east (10:45 some 13 km), Rodney with her
+    { name:'Rodney', model:'rodney', bearing:6, range:9000, course:27, speed:19, hold:300 },
+    // KGV log: 10:22 course 027°, 19 knots. Relative positions remain estimates.
+    { name:'King George V', model:'kgv', bearing:356, range:10000, course:27, speed:19, hold:300 },
+  ],
+  // Taihō at 16:25: the destroyers taking off her men (Pacific Wrecks: Isokaze, Wakatsuki and Hatsuzuki, over
+  // 1,000 saved), stopped or creeping close by; Haguro (no model) had tried to take her in tow. Bearings and ranges
+  // are illustrative. Wakatsuki and Hatsuzuki are Akizuki-class; Isokaze, Kagerō-class, by the 1945 Kagerō model.
+  taihoLast: [
+    { name:'Wakatsuki', model:'akizuki', bearing:250, range:650, course:120, speed:0 },
+    { name:'Hatsuzuki', model:'akizuki', bearing:95, range:850, course:15, speed:0 },
+    { name:'Isokaze', model:'kagero45', bearing:330, range:1100, course:200, speed:3 },
   ],
   yamatoLast: [
     // the three destroyers that rescued Yamato's 269 survivors, still under air attack and standing by;
@@ -156,16 +192,16 @@ export const FINAL_FLEETS = {
 // ships that can be chosen as the focus (the camera and the controls follow them)
 export const FOCUS_VESSELS = Object.keys(VESSELS).filter((k) => !VESSELS[k].escort && !VESSELS[k].companion);
 export function sceneVessel(settings) {
-  if(settings.scenario==='bismarckLast')return 'bismarck';if(settings.scenario==='yamatoLast')return 'yamato';
+  if(settings.scenario==='bismarckLast')return 'bismarck';if(settings.scenario==='yamatoLast')return 'yamato';if(settings.scenario==='taihoLast')return 'taiho';
   if(settings.scenario==='yamato45') return 'yamato';
   if(settings.scenario==='may27'||settings.scenario==='may24'||settings.scenario==='may24after') return 'bismarck';
   return FOCUS_VESSELS.includes(settings.vessel) ? settings.vessel : 'bismarck';
 }
 // historical scenes available for a focus ship
-export const VESSEL_SCENARIOS = { bismarck:['may24','may24after','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], re2005:[] };
+export const VESSEL_SCENARIOS = { bismarck:['may24','may24after','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], re2005:[] };
 export function sceneLayout(settings) {
   if(VESSELS[sceneVessel(settings)]?.aircraft)return 'solo';
-  if(settings.scenario==='bismarckLast'||settings.scenario==='yamatoLast')return settings.finalFleet===false?'solo':'final';
+  if(['bismarckLast','yamatoLast','taihoLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
   if(settings.scenario==='may24'||settings.scenario==='may24after')return 'pair';if(settings.scenario==='yamato45')return 'ring';
   if(settings.freeFormation==='ring'&&settings.vessel==='yamato')return 'ring';
   if(settings.freeFormation==='pair'&&settings.vessel==='bismarck')return 'pair';
@@ -177,4 +213,4 @@ export function comparisonIds(settings){return FOCUS_VESSELS.filter(id=>id!==sce
 export const COMPARISON_ORDER = ['hannover','satsuma','yamato','bismarck'];
 export function comparisonOrder(settings){const selected=new Set([sceneVessel(settings),...comparisonIds(settings)]);return COMPARISON_ORDER.filter(id=>selected.has(id));}
 export function comparisonGap(settings,id){const value=Number(settings.comparisonGaps?.[id]);return Number.isFinite(value)?Math.max(50,Math.min(10000,value)):200;}
-export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['bismarckLast','yamatoLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }
+export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24after','bismarckLast','yamatoLast','taihoLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }

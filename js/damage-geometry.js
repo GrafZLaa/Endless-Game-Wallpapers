@@ -17,7 +17,12 @@ export function prepareCut(h,index){
   // torn plating: a jagged outline (28 lobes) with a few deep tears, never a clean geometric opening
   h.outline=Array.from({length:28},(_,i)=>{const v=.6+.5*hash(h.seed+i*2.9);return hash(h.seed+i*7.7)>.86?v*.6:v;});
 }
-function coordinates(p,h){const q=p.clone().sub(h.centre);return[q.dot(h.across)/h.site.r[0],q.dot(h.tangent)/h.site.r[1],q.dot(h.normal)/h.depth];}
+// (one shared result array: every caller reads it at once; this runs ~10^7 times while a hull is cut)
+const _uvn=[0,0,0];
+function coordinates(p,h){
+  const x=p.x-h.centre.x,y=p.y-h.centre.y,z=p.z-h.centre.z,a=h.across,t=h.tangent,n=h.normal;
+  _uvn[0]=(x*a.x+y*a.y+z*a.z)/h.site.r[0];_uvn[1]=(x*t.x+y*t.y+z*t.z)/h.site.r[1];_uvn[2]=(x*n.x+y*n.y+z*n.z)/h.depth;return _uvn;
+}
 function radius(a,h){const t=((a/(2*Math.PI)+1)%1)*h.outline.length,i=Math.floor(t),u=t-i;const r=h.outline[i]*(1-u)+h.outline[(i+1)%h.outline.length]*u;return h.site.kind==='structure'?r/Math.pow(Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))),.35):r;}
 function field(p,h){const [u,v,n]=coordinates(p,h),r=radius(Math.atan2(v,u),h);return Math.hypot(Math.hypot(u,v)/r,n)-1;}
 function curled(p,h){
@@ -29,37 +34,51 @@ function curled(p,h){
 // Weapons keep their vertices and topology; soot comes from the battle-surface field. The neutral vertex
 // colour only lets them share the cut plating's (vertex-coloured) material.
 export function neutralColours(mesh){
+  // (a mesh made for the battle with its own colours, e.g. Dora's burst barrel, keeps them)
+  if(mesh.userData.burstBarrel&&mesh.geometry.attributes.color)return;
   const g=mesh.geometry.clone();g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));mesh.geometry=g;
 }
 
 export function cutPlating(mesh,holes){
   const source=mesh.geometry,attr=source.attributes,index=source.index,matrix=mesh.matrixWorld,inv=matrix.clone().invert();
   const keys=Object.keys(attr).filter(k=>['position','normal','uv','uv1'].includes(k));
-  const arrays=Object.fromEntries(keys.map(k=>[k,[]])),colours=[],bounds=new T.Box3().setFromBufferAttribute(attr.position).applyMatrix4(matrix);
+  const bounds=new T.Box3().setFromBufferAttribute(attr.position).applyMatrix4(matrix);
+  // output in growing typed arrays: a hull is ~10^6 vertices, and plain arrays of numbers cost seconds of GC
+  const n=index?index.count:attr.position.count;
+  const buffer=size=>({size,array:new Float32Array(Math.max(96,Math.ceil(n*1.1)*size)),length:0});
+  const arrays=Object.fromEntries(keys.map(k=>[k,buffer(attr[k].itemSize)])),colours=buffer(3);
+  const reserve=(b,count)=>{if(b.length+count<=b.array.length)return;const a=new Float32Array(Math.max(b.array.length*2,b.length+count));a.set(b.array.subarray(0,b.length));b.array=a;};
+  const append=(b,values)=>{reserve(b,values.length);b.array.set(values,b.length);b.length+=values.length;};
   const nearby=holes.filter(h=>bounds.intersectsBox(new T.Box3(h.centre.clone().sub(h.r.clone().multiplyScalar(1.6)),h.centre.clone().add(h.r.clone().multiplyScalar(1.6)))));
   const read=i=>{const data={};for(const k of keys){const a=attr[k];data[k]=Array.from({length:a.itemSize},(_,n)=>a.array[i*a.itemSize+n]);}return{data,p:new T.Vector3(...data.position).applyMatrix4(matrix)};};
   const mix=(a,b,t)=>({p:a.p.clone().lerp(b.p,t),data:Object.fromEntries(keys.map(k=>[k,a.data[k].map((v,i)=>v+(b.data[k][i]-v)*t)]))});
+  // Per triangle only the holes whose reach overlaps its box are considered (it is far quicker than testing
+  // every hole of the zone for each of a hull's ~10^5 triangles). Beyond 1.36 radii a hole can neither cut nor
+  // split a triangle (its outline reaches at most 1.24 radii); beyond 3.3 radii its rim shading is under 0.0002.
+  const reach=nearby.map(h=>{const m=Math.max(h.site.r[0],h.site.r[1],h.depth);return [1.36*m,3.3*m];});
+  const overlaps=(h,R,b)=>b[0]<=h.centre.x+R&&b[3]>=h.centre.x-R&&b[1]<=h.centre.y+R&&b[4]>=h.centre.y-R&&b[2]<=h.centre.z+R&&b[5]>=h.centre.z-R;
+  let shading=nearby;
   const write=v=>{
     let p=v.p.clone(),s=1;
-    for(const h of nearby){const d=field(p,h);if(Math.abs(d)<.34)p=curled(p,h);s=Math.min(s,1-.76*Math.exp(-Math.max(0,d)*5));}
+    for(const h of shading){const d=field(p,h);if(Math.abs(d)<.34)p=curled(p,h);s=Math.min(s,1-.76*Math.exp(-Math.max(0,d)*5));}
     const local=p.clone().applyMatrix4(inv);
-    for(const k of keys)arrays[k].push(...(k==='position'?local.toArray():v.data[k]));
-    colours.push(s,s*.985,s*.96);
+    for(const k of keys)append(arrays[k],k==='position'?local.toArray():v.data[k]);
+    append(colours,[s,s*.985,s*.96]);
   };
   let removed=0,added=0;
   const tri=new T.Triangle(),closest=new T.Vector3(),zero=new T.Vector3();
-  const process=(a,b,c,depth)=>{
+  const process=(a,b,c,depth,cutting)=>{
     let needsSplit=false;
-    for(const h of nearby){
+    for(const h of cutting){
       const pa=new T.Vector3(...coordinates(a.p,h)),pb=new T.Vector3(...coordinates(b.p,h)),pc=new T.Vector3(...coordinates(c.p,h));
       tri.set(pa,pb,pc).closestPointToPoint(zero,closest);
       if(closest.length()>1.35)continue;
       if(depth<6&&Math.max(pa.distanceTo(pb),pb.distanceTo(pc),pc.distanceTo(pa))>.3){needsSplit=true;break;}
     }
-    if(needsSplit){const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);process(a,ab,ca,depth+1);process(ab,b,bc,depth+1);process(ca,bc,c,depth+1);process(ab,bc,ca,depth+1);return;}
+    if(needsSplit){const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);process(a,ab,ca,depth+1,cutting);process(ab,b,bc,depth+1,cutting);process(ca,bc,c,depth+1,cutting);process(ab,bc,ca,depth+1,cutting);return;}
     let poly=[a,b,c];
     const faceNormal=new T.Vector3().crossVectors(b.p.clone().sub(a.p),c.p.clone().sub(a.p)).normalize();
-    for(const h of nearby){
+    for(const h of cutting){
       const next=[],crossings=[];
       for(let i=0;i<poly.length;i++){
         const a=poly[i],b=poly[(i+1)%poly.length],fa=field(a.p,h),fb=field(b.p,h),outsideA=fa>=0,outsideB=fb>=0;
@@ -81,10 +100,21 @@ export function cutPlating(mesh,holes){
     }
     for(let i=1;i<poly.length-1;i++){write(poly[0]);write(poly[i]);write(poly[i+1]);if(depth)added++;}
   };
-  const n=index?index.count:attr.position.count;
-  for(let i=0;i<n;i+=3)process(read(index?index.getX(i):i),read(index?index.getX(i+1):i+1),read(index?index.getX(i+2):i+2),0);
+  const box=[0,0,0,0,0,0],vi=[0,0,0],wp=[new T.Vector3(),new T.Vector3(),new T.Vector3()],pa=attr.position.array;
+  for(let i=0;i<n;i+=3){
+    for(let j=0;j<3;j++){vi[j]=index?index.getX(i+j):i+j;wp[j].set(pa[vi[j]*3],pa[vi[j]*3+1],pa[vi[j]*3+2]).applyMatrix4(matrix);}
+    const [a,b,c]=wp;
+    box[0]=Math.min(a.x,b.x,c.x);box[1]=Math.min(a.y,b.y,c.y);box[2]=Math.min(a.z,b.z,c.z);
+    box[3]=Math.max(a.x,b.x,c.x);box[4]=Math.max(a.y,b.y,c.y);box[5]=Math.max(a.z,b.z,c.z);
+    const cutting=[];shading=[];
+    for(let k=0;k<nearby.length;k++){const h=nearby[k];if(!overlaps(h,reach[k][1],box))continue;shading.push(h);if(overlaps(h,reach[k][0],box))cutting.push(h);}
+    if(shading.length){process(read(vi[0]),read(vi[1]),read(vi[2]),0,cutting);continue;}
+    // no hole within reach: the triangle is copied as it is, unshaded
+    for(const k of keys){const o=arrays[k],sz=o.size,src=attr[k].array;reserve(o,3*sz);for(let j=0;j<3;j++)for(let q=0;q<sz;q++)o.array[o.length++]=src[vi[j]*sz+q];}
+    reserve(colours,9);for(let j=0;j<3;j++){colours.array[colours.length++]=1;colours.array[colours.length++]=.985;colours.array[colours.length++]=.96;}
+  }
   if(!arrays.position.length){mesh.visible=false;return{removed,added,triangles:0};}
-  const g=new T.BufferGeometry();for(const k of keys)g.setAttribute(k,new T.Float32BufferAttribute(arrays[k],attr[k].itemSize));g.setAttribute('color',new T.Float32BufferAttribute(colours,3));
+  const g=new T.BufferGeometry();for(const k of keys)g.setAttribute(k,new T.BufferAttribute(arrays[k].array.slice(0,arrays[k].length),attr[k].itemSize));g.setAttribute('color',new T.BufferAttribute(colours.array.slice(0,colours.length),3));
   g.computeBoundingBox();g.computeBoundingSphere();mesh.geometry=g;return{removed,added,triangles:g.attributes.position.count/3};
 }
 

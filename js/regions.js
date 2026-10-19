@@ -45,6 +45,8 @@ export const REGIONS = {
   atlantic: region({ name: 'Северная Атлантика', latitude: 48.17, longitude: -16.12, timezone: 0, temperature: 11, chl: 0.3 }),
   denmark: region({ name: 'Датский пролив · море Ирмингера', latitude: 63.5, longitude: -32.5, timezone: -2, temperature: 5, chl: 0.8 }),
   eastChina: region({ name: 'Восточно-Китайское море · Куросио', latitude: 30.37, longitude: 128.07, timezone: 9, temperature: 20, chl: 0.15 }),
+  // Taihō's grave west of the Marianas: the oligotrophic North Pacific gyre, clear blue water -> ~0.06 in June
+  philippineSea: region({ name: 'Филиппинское море', latitude: 12.08, longitude: 138.2, timezone: 9, temperature: 29, chl: 0.06 }),
   pacific: region({ name: 'Тихий океан · Япония', latitude: 30, longitude: 142, timezone: 9, temperature: 22, chl: 0.1 }),
 };
-export function regionFor(settings) { return settings.region === 'auto' ? (['yamato','satsuma'].includes(settings.vessel) ? 'eastChina' : 'atlantic') : settings.region in REGIONS ? settings.region : 'atlantic'; }
+export function regionFor(settings) { return settings.region === 'auto' ? (['yamato','satsuma'].includes(settings.vessel) ? 'eastChina' : settings.vessel === 'taiho' ? 'philippineSea' : 'atlantic') : settings.region in REGIONS ? settings.region : 'atlantic'; }

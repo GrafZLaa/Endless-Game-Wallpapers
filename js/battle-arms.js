@@ -3,6 +3,7 @@
 // separate objects (mount, gun cradle, barrels); Bismarck's 3.7 cm and 2 cm mounts were
 // joined into HULL and are separated here by material and connectivity. Bearings and angles are illustrative.
 import * as T from 'three';
+import { compactIndexed } from './geometry-compact.js';
 
 const D2R=Math.PI/180;
 
@@ -45,7 +46,7 @@ function heading(pts,axis){
 
 // a separated piece becomes a mesh of its own (the template geometry is shared between ships: copies only)
 function own(piece,frame){
-  const m=new T.Mesh(piece.mesh.geometry.clone(),piece.mesh.material);m.geometry.setIndex(piece.list);
+  const m=new T.Mesh(compactIndexed(piece.mesh.geometry,piece.list),piece.mesh.material);
   m.name='vehicle#aa_turret_light_'+piece.mesh.name;m.castShadow=piece.mesh.castShadow;m.receiveShadow=piece.mesh.receiveShadow;
   m.matrixAutoUpdate=false;m.matrix.copy(frame).multiply(piece.W);return m;
 }
@@ -131,7 +132,7 @@ export function trainLightGuns(ship,rng,{elevation=[0,25],wrecked=.15}={}){
   for(const [mesh,set] of taken){
     const g=mesh.geometry,index=g.index,n=index?index.count:g.attributes.position.count,kept=[];
     for(let t=0;t<n;t+=3){const a=index?index.getX(t):t,b=index?index.getX(t+1):t+1,c=index?index.getX(t+2):t+2;if(set.has(a)&&set.has(b)&&set.has(c))continue;kept.push(a,b,c);}
-    const copy=g.clone();copy.setIndex(kept);mesh.geometry=copy;
+    mesh.geometry=compactIndexed(g,kept);
   }
   model.updateMatrixWorld(true);
   return {mounts:mounts.length,trained};

@@ -48,12 +48,46 @@ export class Game {
     tool('helm', 'Телеграф и руль', 'E', () => this.toggleTool('helm'));
     if (app.ship.turrets?.mounts.length) tool('guns', 'Орудия', 'G', () => this.toggleTool('guns'));
     document.body.append(bar);
+    // The final scenes' own controls, where the dials of the helm are in the others (a disabled ship has no
+    // helm): the sinking played on, down to the place on the bottom and back. The control panel keeps the
+    // camera, the views and the rest.
+    const sb = this.scenebar = document.createElement('div'); sb.id = 'scenebar'; sb.className = 'hidden';
+    const act = (id, label, title, fn) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.textContent = label; b.title = title;
+      b.addEventListener('click', () => { fn(); b.blur(); this.updateSceneBar(); }); sb.append(b); return b;
+    };
+    this.sinkRate = 1;
+    act('play', '▶', 'Затопление: пуск и пауза (Пробел)', () => this.toggleSinking());
+    for (const r of [1, 4, 12]) act('rate' + r, `×${r}`, `Затопление: скорость ×${r}`, () => { this.sinkRate = r; app.sinking?.play(r); });
+    act('reset', '⟲', 'Затопление: с начала', () => app.sinking?.reset());
+    act('down', 'На дно ↓', 'Место гибели на дне: участок 2 × 2 км', () => app.abyss?.enter('now'));
+    for (const id of ['fresh', 'found', 'now']) act('state-' + id, '', '', () => app.abyss?.enter(id));
+    act('water', 'Вода', 'Вода над останками: показать или скрыть', () => { app.waterOff = !app.waterOff; app.lightingCut = true; });
+    act('up', '↑ К последнему бою', 'Вернуться на поверхность', () => app.abyss?.exit());
+    document.body.append(sb);
+  }
+
+  toggleSinking() { const k = this.app.sinking; if (k) k.play(k.started && k.rate > 0 ? 0 : this.sinkRate); }
+  updateSceneBar() {
+    const app = this.app, k = app.sinking, deep = !!app.deep, sb = this.scenebar, show = this.hudOn && (deep || !!k);
+    sb.classList.toggle('hidden', !show);
+    if (!show) return;
+    const years = app.ship.id === 'yamato' ? { fresh: '1945', found: '2016', now: '2026' } : { fresh: '1941', found: '1989', now: '2026' };
+    const titles = { fresh: 'Сразу после гибели', found: app.ship.id === 'yamato' ? 'По обследованию 2016 года' : 'Как нашёл Баллард в 1989 году', now: 'Сегодня: реконструкция старения' };
+    for (const b of sb.children) {
+      const id = b.dataset.id, surface = ['play', 'rate1', 'rate4', 'rate12', 'reset', 'down'].includes(id);
+      b.classList.toggle('hidden', deep ? surface : !surface || (id === 'down' && !app.abyss));
+      if (id === 'play') { const on = k?.started && k.rate > 0; b.textContent = on ? '❚❚' : '▶'; b.classList.toggle('on', !!on); }
+      if (id.startsWith('rate')) b.classList.toggle('on', this.sinkRate === +id.slice(4));
+      if (id.startsWith('state-')) { const s = id.slice(6); b.textContent = years[s]; b.title = titles[s]; b.classList.toggle('on', !!app.abyss?.active && app.abyss.state === s); }
+      if (id === 'water') b.classList.toggle('on', !app.waterOff);
+    }
   }
 
   // a historical scene is a reconstruction: no helm, telegraph or gun laying, only the camera and the chart
   get locked() { return !!this.app.scenario; }
   // overlays: telegraph and helm, gun laying, map
-  toggleTool(id, on) { if (this.locked && (id === 'helm' || id === 'guns')) on = false; this.tools[id]?.show(on); }
+  toggleTool(id, on) { if ((this.app.deep && id==='map') || (this.locked && (id === 'helm' || id === 'guns'))) on = false; this.tools[id]?.show(on); }
   toolOpen(id) { return !!this.tools[id]?.open; }
 
   togglePanel(open = !this.panelOpen) {
@@ -79,6 +113,7 @@ export class Game {
       // F in free flight: back to the ship, looking at it
       if (e.code === 'KeyF' && fly) this.app.rig.focusShip(this.app.ship);
       if (e.code === 'KeyM') this.toggleTool('map');
+      if (e.code === 'Space' && this.app.sinking && !this.app.deep) { e.preventDefault(); this.toggleSinking(); this.updateSceneBar(); }
       if (k === 'c' || k === 'с') change(() => { s.camera = s.camera === 'orbit' || s.camera === 'fly' ? 'director' : 'orbit'; });
       // X: free flight on and off (back to the orbit camera)
       if (e.code === 'KeyX') change(() => { s.camera = s.camera === 'fly' ? 'orbit' : 'fly'; });
@@ -99,6 +134,7 @@ export class Game {
         this.hudOn = !this.hudOn;
         document.getElementById('hud').style.opacity = this.hudOn ? 1 : 0;
         this.toolbar.classList.toggle('hidden', !this.hudOn);
+        this.updateSceneBar();
         if (!this.hudOn) this.togglePanel(false);
       }
     }
@@ -147,9 +183,26 @@ export class Game {
     for (const b of this.toolbar.children) {
       b.classList.toggle('on', b.dataset.id === 'panel' ? this.panelOpen : this.toolOpen(b.dataset.id));
       b.classList.toggle('hidden', this.locked && (b.dataset.id === 'helm' || b.dataset.id === 'guns'));
+      if(this.app.deep&&b.dataset.id==='map')b.classList.add('hidden');
     }
     if (this.locked) for (const id of ['helm', 'guns']) if (this.toolOpen(id)) this.tools[id].show(false);
     const app = this.app, ship = app.ship;
+    this.updateSceneBar();
+    const help=document.getElementById('hud-help');
+    this.surfaceHelp??=help.textContent;
+    // (a final scene: the ship is disabled, no speed, course or helm to show; the scene bar takes their place)
+    document.getElementById('hud-left').style.display=app.deep||app.sinking?'none':'';
+    help.textContent=app.deep?'Место останков: ЛКМ — вращать · Shift + ЛКМ — перемещать · колесо — ближе/дальше · Esc — пульт · H — скрыть интерфейс':app.sinking?'Пробел — затопление: пуск и пауза · ЛКМ — вокруг корабля, ПКМ — взгляд, колесо — ближе/дальше · X — свободный полёт · C — авто-ракурсы · Esc — пульт · H — скрыть интерфейс':this.surfaceHelp;
+    if(app.deep){
+      if(this.toolOpen('map'))this.tools.map.show(false);
+      const a=app.deep, depth=-a.origin.y, y=app.camera.position.y;
+      document.getElementById('hud-env').innerHTML=`Участок дна 2 × 2 км<br>Глубина места: ${depth} м<br>`+
+        `${y<0?'Глубина камеры':'Высота над водой'}: ${Math.abs(y).toFixed(0)} м<br>`+
+        `${app.waterOff?'Вода скрыта · условный свет для осмотра':'Вода включена · прожекторы в глубине'}<br>`+
+        `${a.state==='now'?'2026 · предполагаемое старение':a.state==='fresh'?'Сразу после оседания на дно':'Состояние по экспедициям'}<br>`+
+        'Рельеф и мелкие обломки реконструированы';
+      return;
+    }
     const kn = ship.speed / KNOT;
     document.getElementById('hud-speed').innerHTML = `${kn.toFixed(1)} <span>уз</span>`;
     const h = ship.heading;
@@ -164,7 +217,7 @@ export class Game {
     const minutes=(Math.round(env.hours*60)%1440+1440)%1440,hh=Math.floor(minutes/60),mm=minutes%60;
     const hfov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(app.camera.fov) / 2) * app.camera.aspect));
     document.getElementById('hud-env').innerHTML =
-      `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · ${app.scenario ? (app.settings.scenario==='yamato45'||app.scenario.vessel==='yamato'?'7 апреля 1945 · JST':app.settings.scenario.startsWith('may24')?'24 мая 1941 · судовое время UTC+2':'27 мая 1941 · UTC+2') : TIME_LABELS[app.settings.time] ?? ''}<br>` +
+      `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · ${app.scenario ? app.scenario.hudDate ?? (app.settings.scenario==='yamato45'||app.scenario.vessel==='yamato'?'7 апреля 1945 · JST':app.settings.scenario.startsWith('may24')?'24 мая 1941 · судовое время UTC+2':'27 мая 1941 · UTC+2') : TIME_LABELS[app.settings.time] ?? ''}<br>` +
       `${WEATHER[env.weatherKey].name} · ветер ${env.wind.toFixed(0)} м/с · ${beaufort(env.seaWind)} Бф<br>` +
       `${env.region?.name??''} · вода ≈${env.waterTemperature?.toFixed(0)??'—'} °C · ${(env.visibilityMetres/1000).toFixed(1)} км<br>` +
       `Волны ${app.seaHs!=null?`Hs ${app.seaHs.toFixed(1).replace('.',',')} м`:'измеряются…'}<br>` +

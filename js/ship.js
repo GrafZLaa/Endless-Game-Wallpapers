@@ -1,5 +1,6 @@
 // Bismarck: model loading, War Thunder material setup, turrets, flag, buoyancy-driven motion.
 import * as THREE from 'three';
+import { copyMaterial } from './material-copy.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SKY_LOOKUP_GLSL } from './atmosphere.js';
@@ -11,6 +12,7 @@ import { ShipLights } from './lights.js';
 import { Turrets } from './turrets.js';
 import { ShipField } from './shipfield.js';
 import { applyBattleDamage } from './battle-damage.js';
+import { cacheGet, cachePut } from './damage-cache.js';
 import { detachBowAnchors } from './detach-parts.js';
 
 const KNOT = 0.514444;
@@ -147,9 +149,11 @@ totalEmissiveRadiance+=vec3(1.0,.57,.23)*uCabinLevel*lit*(.85+.15*roomSeed);`);
 export class Ship {
   // textureSize: ships seen only from kilometres away (the final scenes' escorts) get their colour and alpha
   // maps reduced to this size and no normal, AO or roughness maps: some 60 MB of video memory instead of ~650 MB
-  constructor(shared, id = 'bismarck', {lightweight=false,battleDamage=null,textureSize=0}={}) {
+  constructor(shared, id = 'bismarck', {lightweight=false,battleDamage=null,surfaceDamage=null,battlePose=null,textureSize=0}={}) {
     this.id = id; this.textureSize = textureSize; this.definition = lightweight?{...VESSELS[id],noCrew:true,escort:true}:battleDamage?{...VESSELS[id],noCrew:true}:VESSELS[id];
     this.battleDamage=battleDamage;
+    this.surfaceDamage=surfaceDamage;
+    this.battlePose=battlePose;   // the final scenes' steady list and trim (env.js SCENARIOS), for the men standing upright
     this.lightweight=lightweight;
     this.shared = shared;
     this.root = new THREE.Group();       // world transform (position, heading, motion)
@@ -216,7 +220,9 @@ export class Ship {
         const t = tl.load(url, () => { if (size) shrinkTexture(t, size); done(); }, undefined, () => { console.warn('texture failed', file); done(); });
         t.flipY = false;
         t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-        t.anisotropy = 8;
+        // the ship in focus is seen along her decks at grazing angles: full anisotropic filtering (three.js
+        // clamps it to what the GPU offers); the small textures of distant ships need little
+        t.anisotropy = size ? 4 : 16;
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
         TEXTURE_CACHE.set(key, { texture: t, ready });
       }
@@ -265,7 +271,7 @@ export class Ship {
         this.cabinMaterials??=new Map();
         const darkGlass=/aircraft/i.test(o.name),key=o.material.uuid+(darkGlass?':cockpit':'');
         if(!this.cabinMaterials.has(key)){
-          const m=o.material.clone();m.userData.baseMap=o.material.userData.baseMap;m.userData.baseNormal=o.material.userData.baseNormal;
+          const m=copyMaterial(o.material);m.userData.baseMap=o.material.userData.baseMap;m.userData.baseNormal=o.material.userData.baseNormal;
           m.userData.cabinGlass=true;m.userData.cabinLevel=darkGlass?{value:0}:this.cabinLevel;m.userData.cabinAll=this.cabinAll;
           m.opacity=.75;patchMaterial(m,this.shared);this.cabinMaterials.set(key,m);
         }o.material=this.cabinMaterials.get(key);
@@ -305,9 +311,16 @@ export class Ship {
     this.turrets=new Turrets(this);
     if(!this.lightweight)await this.turrets.load();
     mark(this.id + ':turrets');
-    if(this.battleDamage)applyBattleDamage(this,this.battleDamage,patchMaterial);
+    // (the plating cut open by the battle: from the store if an earlier visit cut this same hull - damage-cache.js)
+    if(this.battleDamage||this.surfaceDamage){
+      const id=this.battleDamage??this.surfaceDamage,key='final:'+id,cached=await cacheGet(key);
+      applyBattleDamage(this,id,patchMaterial,cached);
+      if(this.damageCacheEntry){cachePut(key,this.damageCacheEntry);this.damageCacheEntry=null;}
+    }
+    mark(this.id+':damage');
     // after the turret parts are cut out by triangle range, before the hull is merged
     if(this.id==='bismarck')this.bowAnchors=detachBowAnchors(this);
+    mark(this.id+':anchors');
     this.crew=new Crew(this,this.shared,patchMaterial);
     if(!this.lightweight)await this.crew.load();
     mark(this.id + ':crew');
@@ -407,6 +420,12 @@ export class Ship {
 
   // Incident-pressure forcing and raw water heights come from the same FFT.
   updateMotion(dt, heights, env, pressure=null) {
+    if(this.fixedPose){
+      this.root.position.copy(this.fixedPose.position);this.root.quaternion.copy(this.fixedPose.quaternion);
+      this.root.updateMatrixWorld(true);
+      if(this.damageWorldInverse)this.damageWorldInverse.value.copy(this.model.matrixWorld).invert();
+      return;
+    }
     dt = Math.min(dt, 0.1);
     // propulsion: the propellers give the thrust that would hold the ordered speed against hull resistance
     // R = k v|v|, k from the installed power (P_eff ~ 0.6 P_shaft = k v_max^3); mass with ~5% surge added
@@ -477,12 +496,16 @@ export class Ship {
     const squat = -0.25 * (this.speed / 15) ** 2;
     const flotation=(this.hydro.mass/1025-this.hydro.mass/density)/this.hydro.area;
     // curveDrop (main.js): how far the curved sea surface lies below the camera's level plane at this distance
-    this.root.position.y = this.heave + squat+flotation - (this.damageImmersion??0) - (this.curveDrop ?? 0);
+    // (sinking.js: a ship going over and under takes less and less of the sea's motion)
+    const wave=this.waveScale??1;
+    this.root.position.y = this.heave*wave + squat+flotation - (this.damageImmersion??0) - (this.curveDrop ?? 0);
     this.root.rotation.set(0, 0, 0);
     this.root.rotation.order = 'YXZ';
     this.root.rotation.y = this.heading;
-    this.root.rotation.x = this.pitch + this.damageTrim - 0.0015 * (this.speed / 15);
-    this.root.rotation.z = this.roll + this.damageList;
+    this.root.rotation.x = this.pitch*wave + this.damageTrim - 0.0015 * (this.speed / 15);
+    this.root.rotation.z = this.roll*wave + this.damageList;
+    // (wreck.js: on the bottom she lies as she came to rest)
+    if(this.fixedPose){this.root.position.copy(this.fixedPose.position);this.root.quaternion.copy(this.fixedPose.quaternion);}
     this.turrets?.update(dt);
     this.root.updateMatrixWorld(true);
     if(this.damageWorldInverse)this.damageWorldInverse.value.copy(this.model.matrixWorld).invert();
@@ -520,7 +543,7 @@ Ship.prototype.setSkin=async function(entry){
     if(!TEXTURE_CACHE.has(key)){
       let done;const ready=new Promise(r=>{done=r;});
       const t=new THREE.TextureLoader().load(url,()=>done(),undefined,()=>{console.warn('skin texture failed',rel);done();});
-      t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;
+      t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=16;t.wrapS=t.wrapT=THREE.RepeatWrapping;
       TEXTURE_CACHE.set(key,{texture:t,ready});
     }
     return TEXTURE_CACHE.get(key);

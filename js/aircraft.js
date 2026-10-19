@@ -33,7 +33,7 @@ function prepare(scene, shared, full = false) {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (m.userData.aircraftPatched) continue;
       m.userData.aircraftPatched = true;
-      // seen from a kilometre and more: colour and alpha only, small (an aircraft the camera follows keeps all)
+      // usually seen from a kilometre and more: colour and alpha only (an aircraft flown as the scene keeps all)
       if (!full) m.normalMap = m.aoMap = m.roughnessMap = m.metalnessMap = null;
       if (m.map) textures.add(m.map);
       if (m.alphaMap) textures.add(m.alphaMap);
@@ -42,7 +42,8 @@ function prepare(scene, shared, full = false) {
       m.needsUpdate = true;
     }
   });
-  if (!full) for (const t of textures) shrinkTexture(t, 512);
+  // (the camera can now be taken to an aircraft of the scene and look past it: 1024 px, not 512)
+  if (!full) for (const t of textures) shrinkTexture(t, 1024);
   // the propeller turns about its hub: the centre of its vertices across, its middle along the axis
   let prop = null;
   scene.traverse((o) => { if (!prop && o.isMesh && /prop01/.test(o.name)) prop = o; });
@@ -69,7 +70,11 @@ export class Aircraft {
     const templates = {};
     await Promise.all(types.map(async (type) => {
       try {
-        const gltf = await new GLTFLoader().loadAsync(`assets/aircraft/${type}/aircraft.glb`);
+        // The TBF-1C atlas wears the 1942 scheme (red-centred insignia, striped rudder, light blue-grey): the
+        // Avengers of April 1945 were overall Glossy Sea Blue (tools/tbf_1945_livery.py)
+        const manager = new THREE.LoadingManager();
+        manager.setURLModifier((url) => url.replace(/tbf_1c_c\.jpg$/, 'tbf_1c_c_1945.jpg'));
+        const gltf = await new GLTFLoader(manager).loadAsync(`assets/aircraft/${type}/aircraft.glb`);
         prepare(gltf.scene, this.shared, this.full);
         templates[type] = gltf.scene;
       } catch (e) { console.warn('aircraft failed', type, e); }

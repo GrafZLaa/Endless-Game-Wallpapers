@@ -1,6 +1,11 @@
 # only what the scene needs to run is published
 source_models/
 research/
+!research/
+research/*
+!research/BATTLE_RECONSTRUCTION_RU.md
+!research/REF_AUDIT_20261018_RU.md
+!research/yamato-wreck-sources-2.md
 validation/
 backups/
 __pycache__/
@@ -9,6 +14,18 @@ __pycache__/
 *.py
 !tools/prepare_download_assets.py
 !tools/verify_prepared_assets.py
+!tools/browser-runtime.cjs
+!tools/headless-shots.cjs
+!tools/profile-taiho.cjs
+# Keep repeatable checks; leave one-off camera/raycast diagnostics local.
+tools/views-*.json
+!tools/views-history-audit.json
+!tools/views-denmark-audit.json
+!tools/views-ref-bismarck.json
+!tools/views-ref-bridge.json
+!tools/views-ref-yamato.json
+!tools/views-diorama.json
+!tools/views-taiho-cameras.json
 ASTRA_FINAL_BATTLE_PROMPT_RU.md
 FINAL_MOMENTS.html
 analyze-props.cjs

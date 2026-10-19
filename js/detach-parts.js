@@ -2,6 +2,7 @@
 // vertex positions) lying wholly inside a box in model coordinates (+X port, +Z bow). Used for Bismarck's
 // bower anchors and for structures torn loose in the final-state scenes.
 import * as T from 'three';
+import { compactIndexed } from './geometry-compact.js';
 
 // minSize (per box, optional): only parts at least that long are taken, e.g. a crane jib out of its
 // bounding box without the small fittings that also lie inside it.
@@ -40,10 +41,10 @@ export function detachParts(ship, boxes, skip = () => false, minSize = []) {
     const kept = [], taken = boxes.map(() => []);
     for (let t = 0; t < n; t += 3) (take.has(t) ? taken[take.get(t)] : kept).push(vertex(t), vertex(t + 1), vertex(t + 2));
     // the model template is shared by every ship loaded from it: change a copy only
-    const own = g.clone(); own.setIndex(kept); o.geometry = own;
+    o.geometry = compactIndexed(g, kept);
     taken.forEach((list, i) => {
       if (!list.length) return;
-      const part = new T.Mesh(g.clone(), o.material); part.geometry.setIndex(list);
+      const part = new T.Mesh(compactIndexed(g, list), o.material);
       part.name = 'detached:' + o.name; part.castShadow = o.castShadow; part.receiveShadow = o.receiveShadow;
       part.matrixAutoUpdate = false; part.matrix.copy(W); groups[i].push(part);
     });
@@ -73,8 +74,8 @@ export function detachCapsule(ship, a, b, r, skip = () => false) {
       (box.containsPoint(c) && near(c) ? taken : kept).push(vertex(t), vertex(t + 1), vertex(t + 2));
     }
     if (!taken.length) continue;
-    const own = g.clone(); own.setIndex(kept); o.geometry = own;
-    const part = new T.Mesh(g.clone(), o.material); part.geometry.setIndex(taken);
+    o.geometry = compactIndexed(g, kept);
+    const part = new T.Mesh(compactIndexed(g, taken), o.material);
     part.name = 'detached:' + o.name; part.castShadow = o.castShadow; part.receiveShadow = o.receiveShadow;
     part.matrixAutoUpdate = false; part.matrix.copy(W); out.push(part);
   }

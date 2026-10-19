@@ -2,16 +2,21 @@
 // angles are illustrative within documented damaged areas, not an exact hit map.
 // Fire sites are passed to the world-space effects module; no people or explosion.
 import * as T from 'three';
+import { copyMaterial } from './material-copy.js';
 
 export { FINAL_DAMAGE } from './battle-damage-data.js';
 import { FINAL_DAMAGE } from './battle-damage-data.js';
 import { prepareCut, cutPlating, neutralColours, addInternalStructure } from './damage-geometry.js';
 import { bakeBattleField, patchBattleSurface } from './battle-surface.js';
 import { scatterDebris } from './battle-debris.js';
+import { CUT_CODE, signature } from './damage-cache.js';
 import { damageFittings } from './battle-fittings.js';
 import { detachParts, detachCapsule } from './detach-parts.js';
 import { trainLightGuns } from './battle-arms.js';
+import { snapRigging } from './battle-rigging.js';
 const D2R=Math.PI/180;
+// stages on the load timeline (window.loadMarks, as ship.js mark(); not imported from there: ship.js imports this)
+const mark=(n)=>(globalThis.loadMarks??=[]).push(['dmg:'+n,Math.round(performance.now())]);
 const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
 // Generic hull damage must never shift a gun relative to its mechanical pivot
 // or silently erase a whole mount. Individual weapon damage needs its own data.
@@ -130,10 +135,45 @@ function anchorHoles(ship,profile,extra=[]){
 
 // Buckled bridge wings, funnel rim and hangar roofs. Do this BEFORE ray-anchoring
 // penetrations so the recesses remain attached to the newly displaced plating.
+// A plate drawn as a few large polygons (the flight deck of a game model) has no vertices inside a fold to move:
+// the triangles that reach into a fold are split at their longest edge until no edge is longer than maxEdge, the
+// other attributes interpolated, so the plating can bend there. Meshes with material groups are left as they are.
+function densify(o,folds,maxEdge=1.5){
+  const g=o.geometry;if(g.groups.length>1)return;
+  const W=o.matrixWorld,boxes=folds.map(f=>new T.Box3(new T.Vector3(...f.c).sub(new T.Vector3(...f.r)),new T.Vector3(...f.c).add(new T.Vector3(...f.r))));
+  const src=g.index?g.toNonIndexed():g,names=Object.keys(src.attributes),pos=src.attributes.position,n=pos.count;
+  const tri=new T.Box3(),P=[new T.Vector3(),new T.Vector3(),new T.Vector3()];
+  const touches=(i)=>{tri.makeEmpty();for(let j=0;j<3;j++)tri.expandByPoint(P[j].fromBufferAttribute(pos,i+j).applyMatrix4(W));return boxes.some(x=>x.intersectsBox(tri));};
+  let reach=false;for(let i=0;i<n&&!reach;i+=3)reach=touches(i);
+  if(!reach)return;
+  const out=Object.fromEntries(names.map(k=>[k,[]]));
+  const copy=(i)=>{for(const nm of names){const at=src.attributes[nm],m=at.itemSize;for(let j=0;j<m;j++)out[nm].push(at.array[i*m+j]);}};
+  const vert=(i)=>Object.fromEntries(names.map(k=>{const at=src.attributes[k],m=at.itemSize;return [k,Array.from(at.array.subarray(i*m,i*m+m))];}));
+  const mid=(u,v)=>Object.fromEntries(names.map(k=>[k,u[k].map((x,j)=>(x+v[k][j])/2)]));
+  const emit=(t,depth)=>{
+    const Q=t.map(v=>new T.Vector3(...v.position).applyMatrix4(W)),L=[Q[0].distanceTo(Q[1]),Q[1].distanceTo(Q[2]),Q[2].distanceTo(Q[0])],k=L.indexOf(Math.max(...L));
+    tri.makeEmpty().expandByPoint(Q[0]).expandByPoint(Q[1]).expandByPoint(Q[2]);
+    if(L[k]<=maxEdge||depth>14||!boxes.some(x=>x.intersectsBox(tri))){for(const v of t)for(const nm of names)out[nm].push(...v[nm]);return;}
+    const i0=t[k],i1=t[(k+1)%3],i2=t[(k+2)%3],m=mid(i0,i1);
+    emit([i0,m,i2],depth+1);emit([m,i1,i2],depth+1);
+  };
+  let split=0;
+  for(let i=0;i<n;i+=3){
+    // only triangles reaching into a fold with an edge longer than maxEdge are split; the rest are copied as they are
+    if(!touches(i)||Math.max(P[0].distanceTo(P[1]),P[1].distanceTo(P[2]),P[2].distanceTo(P[0]))<=maxEdge){copy(i);copy(i+1);copy(i+2);continue;}
+    emit([vert(i),vert(i+1),vert(i+2)],0);split++;
+  }
+  if(!split)return;
+  const ng=new T.BufferGeometry();
+  for(const nm of names)ng.setAttribute(nm,new T.Float32BufferAttribute(out[nm],src.attributes[nm].itemSize));
+  o.geometry=ng;
+}
+
 function foldPlating(ship,folds=[]){
   let moved=0;
   ship.model.traverse(o=>{
     if(!o.isMesh||!visible(o)||armament(o)||/flag|PROP_|propeller|rudder/i.test(o.name)||!folds.length)return;
+    densify(o,folds);
     const a=o.geometry.attributes.position,points=[],p=new T.Vector3(),q=new T.Vector3(),delta=new T.Vector3(),inv=o.matrixWorld.clone().invert();let affected=0;
     for(let i=0;i<a.count;i++){
       p.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);delta.set(0,0,0);
@@ -221,29 +261,59 @@ function placeFires(ship,profile,holes,craters,cast,rng){
   return sites;
 }
 
-export function applyBattleDamage(ship,id,patch){
-  const profile=FINAL_DAMAGE[id];if(!profile||profile.vessel!==ship.id)throw Error('Invalid final-state profile');
-  setPose(ship,profile);const hanging=hangParts(ship,profile.hanging);ship.model.updateMatrixWorld(true);
+// cached: what an earlier visit stored of the cut (damage-cache.js), used only if its signature still matches
+export function applyBattleDamage(ship,id,patch,cached=null,override=null){
+  const profile=override??FINAL_DAMAGE[id];if(!profile||profile.vessel!==ship.id)throw Error('Invalid final-state profile');
+  if(!profile.preservePose)setPose(ship,profile);mark('pose');
+  // fire-control positions shot away: the hood with its rangefinder gone, the ring it turned on left open
+  {const mains=(ship.turrets?.directors??[]).filter(d=>d.group==='main').sort((a,b)=>b.pivot.y-a.pivot.y);
+    const pick={foretop:mains[0],conning:mains.find(d=>d.pivot.z>30&&d!==mains[0]),after:mains.find(d=>d.pivot.z<0)};
+    for(const id of profile.lostDirectors??[])if(pick[id])pick[id].node.visible=false;}const hanging=hangParts(ship,profile.hanging);ship.model.updateMatrixWorld(true);mark('hang');
   const foldedVertices=foldPlating(ship,profile.folds),holes=anchorHoles(ship,profile,zoneHoles(profile,random((profile.seed??1)+13))),materials=new Map(),report={profile:id,holes:[],removed:0,triangles:0,foldedVertices};
   ship.damageWorldInverse={value:ship.model.matrixWorld.clone().invert()};
   ship.damageResponse=profile.motion;
-  holes.forEach(prepareCut);
+  mark('holes');holes.forEach(prepareCut);
   const meshes=[];ship.model.traverse(o=>{if(o.isMesh&&visible(o)&&!armament(o)&&!/flag|PROP_|propeller|rudder/i.test(o.name))meshes.push(o);});
-  for(const mesh of meshes){const stats=cutPlating(mesh,holes);report.removed+=stats.removed;report.triangles+=stats.triangles;}
+  // the cut, or what a previous visit stored of it: the signature covers the profile, the cutting code, where each
+  // hole landed on this model and the meshes as they are now
+  const f3=v=>v.toArray().map(x=>x.toFixed(3)).join(',');
+  const sig=signature(id+'|'+CUT_CODE+'|'+JSON.stringify(profile)+'|'+holes.map(h=>h.site.label+'@'+f3(h.centre)+'/'+f3(h.normal)).join(';')+'|'
+    +meshes.map(m=>m.name+':'+(m.geometry.index?.count??m.geometry.attributes.position.count)).join(';'));
+  if(cached?.sig===sig){
+    holes.forEach((h,i)=>{const e=cached.edges[i];h.removed=cached.removed[i];
+      for(let k=0;k<e.length;k+=6)h.edges.push([new T.Vector3(e[k],e[k+1],e[k+2]),new T.Vector3(e[k+3],e[k+4],e[k+5])]);});
+    meshes.forEach((m,i)=>{const c=cached.meshes[i];if(!c){const stats=cutPlating(m,holes);report.triangles+=stats.triangles;return;}
+      if(c.empty){m.visible=false;return;}
+      const g=new T.BufferGeometry();for(const a of c.attributes)g.setAttribute(a.name,new T.BufferAttribute(a.array,a.itemSize));
+      g.computeBoundingBox();g.computeBoundingSphere();m.geometry=g;report.triangles+=g.attributes.position.count/3;});
+    report.removed=cached.removedTotal;report.cache='hit';
+  }else{
+    const store=[];
+    for(const mesh of meshes){
+      const stats=cutPlating(mesh,holes);report.removed+=stats.removed;report.triangles+=stats.triangles;
+      // (only what the holes changed is worth keeping: a mesh with nothing cut is copied again in an instant)
+      // (copies: the store is written a moment later, and nothing that happens to the hull meanwhile may reach it)
+      store.push(stats.removed||stats.added?(mesh.visible?{attributes:Object.entries(mesh.geometry.attributes).map(([name,a])=>({name,itemSize:a.itemSize,array:a.array.slice()}))}:{empty:true}):null);
+    }
+    ship.damageCacheEntry={sig,meshes:store,removedTotal:report.removed,removed:holes.map(h=>h.removed),
+      edges:holes.map(h=>{const a=new Float32Array(h.edges.length*6);h.edges.forEach(([u,v],k)=>{a.set(u.toArray(),k*6);a.set(v.toArray(),k*6+3);});return a;})};
+    report.cache='miss';
+  }
+  mark('cut');
   // Rays see the cut plating (open holes) and the guns; flags, glass and propellers are ignored.
   const solid=[];ship.model.traverse(o=>{if(o.isMesh&&visible(o)&&!o.material.transparent&&!/flag|PROP_|propeller|rudder/i.test(o.name))solid.push(o);});
   const rng=random(profile.seed??1),cast=caster(ship,solid);
   const craters=placeCraters(ship,profile,holes,cast,rng),fires=placeFires(ship,profile,holes,craters,cast,rng);
-  ship.battleUniforms={uDamageWorldInverse:ship.damageWorldInverse,...bakeBattleField(ship,{zones:profile.char,splinters:profile.splinters,fires,strafe:profile.strafe,
+  mark('craters+fires');ship.battleUniforms={uDamageWorldInverse:ship.damageWorldInverse,...bakeBattleField(ship,{zones:profile.char,splinters:profile.splinters,fires,strafe:profile.strafe,
     deck:{wood:profile.woodDeckBelow??0,zones:profile.deckWreck??[]},
     craters:craters.map(c=>({...c,centre:c.centre.toArray(),normal:c.normal.toArray()}))})};
-  const surface=(m,kind)=>patchBattleSurface(m,ship,patch,kind);
-  const armour=new Map(),skin=(o,kind,map)=>{const base=o.material;if(!map.has(base)){const m=base.clone();m.userData={...base.userData};m.vertexColors=true;surface(m,kind);map.set(base,m);}o.material=map.get(base);};
-  for(const mesh of meshes)if(mesh.visible)skin(mesh,'plating',materials);
+  mark('bake');const surface=(m,kind)=>patchBattleSurface(m,ship,patch,kind);
+  const armour=new Map(),skin=(o,kind,map)=>{const base=o.material;if(!map.has(base)){const m=copyMaterial(base);m.vertexColors=true;surface(m,kind);map.set(base,m);}o.material=map.get(base);};
+  for(const mesh of meshes)if(mesh.visible)skin(mesh,'plating',materials);mark('skin');
   // Weapons keep their meshes and pivots; they are blackened and marked but never perforated.
   ship.model.traverse(o=>{if(!o.isMesh||!visible(o)||!armament(o))return;neutralColours(o);skin(o,'armour',armour);});
   ship.skinMaterials=ship.skinMaterials.map(m=>materials.get(m)??m);
-  report.structure=addInternalStructure(ship,holes,surface);
+  report.structure=addInternalStructure(ship,holes,surface);mark('structure');
   // compartments the sea can reach (side holes from below the waterline to the low, awash side): the ocean
   // shader leaves its surface out inside them. Both ships lie with a heavy list to port (+x): the lowest first.
   ship.battleCavities=holes.filter(h=>!h.site.top&&h.centre.y<9&&h.edges.length).sort((a,b)=>(a.centre.y-.34*a.centre.x)-(b.centre.y-.34*b.centre.x)).slice(0,16)
@@ -258,7 +328,9 @@ export function applyBattleDamage(ship,id,patch){
   for(const c of craters)if(c.top&&c.centre.y<(profile.woodDeckBelow??0))for(let i=0;i<3+Math.floor(rng()*5);i++){const a=rng()*Math.PI*2,d=c.R*(.6+rng()*1.6);spots.push([c.centre.x+Math.cos(a)*d,c.centre.z+Math.sin(a)*d,c.centre.y+3,8,'plank']);}
   for(const z of profile.debrisZones??[])for(let i=0;i<z.n;i++)spots.push([z.c[0]+(rng()*2-1)*z.r[0],z.c[2]+(rng()*2-1)*z.r[2],z.c[1]+z.r[1],2*z.r[1]]);
   const debris=scatterDebris(ship,spots,rng,(o,d,far)=>{const h=cast(o,d,far);return h&&!armament(h.object)?h:null;},scrap);
-  if(debris)ship.model.add(debris.mesh);
+  if(debris)ship.model.add(debris.mesh);mark('debris');
+  // stays and aerial wires cut by splinters and blast, their ends hanging (battle-rigging.js)
+  report.rigging=snapRigging(ship,rng,craters,profile.rigging);
   report.hanging=hanging;report.craters=craters.length;report.fires=fires.length;report.debris=debris?.pieces??0;
   report.holes=holes.map(h=>({name:h.site.label,point:h.centre.toArray(),removed:h.removed,kind:h.site.kind??'shell',edges:h.edges.length,rimTriangles:h.rimTriangles,interiorTriangles:h.interiorTriangles,confidence:'zone supported; contour inferred'}));ship.damageReport=report;
 }

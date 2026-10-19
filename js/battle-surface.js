@@ -157,10 +157,13 @@ ${holes?`
 if(bf.b>.03){
   vec3 g=bp*2.2,cell=floor(g),f=fract(g)-.5;
   vec3 o=vec3(bHash(cell+3.1),bHash(cell+5.7),bHash(cell+9.3))-.5;
-  vec3 w=f-o*.5;w-=bn*dot(w,bn);
-  float shower=smoothstep(.45,.8,bNoise(bp*.35+11.0));
-  float on=step(1.0-bf.b*shower*.45,bHash(cell+17.0));
-  float hs=bHash(cell+13.0),rad=(.02+.06*hs*hs+step(.94,bHash(cell+21.0))*(.07+.08*hs))*2.2;
+  // each hole anywhere in its cell (a half-cell jitter still showed the lattice)
+  vec3 w=f-o*.85;w-=bn*dot(w,bn);
+  // Splinters come in sprays from each burst: dense patches with clear plating between them, not an even
+  // sprinkling (which on a 0.45 m lattice read as a regular raster of dots). At most ~1 hole in 6 cells.
+  float shower=smoothstep(.55,.85,bNoise(bp*.35+11.0))*(.6+.4*bNoise(bp*1.4+23.0));
+  float on=step(1.0-bf.b*shower*.16,bHash(cell+17.0));
+  float hs=bHash(cell+13.0),rad=(.03+.06*hs*hs+step(.94,bHash(cell+21.0))*(.07+.08*hs))*2.2;
   float l=length(w)*(.75+.5*bNoise(w*18.0+cell)),e=px*2.2;
   float hole=on*(1.0-smoothstep(rad-e,rad+e,l))*min(1.0,rad*rad/(e*e));
   core=max(core,hole);
@@ -276,5 +279,5 @@ export function patchBattleSurface(material,ship,patch,kind='plating'){
   };
   // Interiors behind a hole see only part of the sky; how much is in their vertex shade (damage-geometry.js).
   if(kind==='interior'||kind==='edge')material.envMapIntensity=kind==='interior'?.3:.35;
-  material.customProgramCacheKey=()=>key()+'|battle-surface-v8-'+kind;material.needsUpdate=true;
+  material.customProgramCacheKey=()=>key()+'|battle-surface-v9-'+kind;material.needsUpdate=true;
 }

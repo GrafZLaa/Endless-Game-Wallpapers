@@ -248,7 +248,10 @@ void main() {
   vec4 point=texelFetch(tPoints,ivec2(i,0),0);
   vec2 P = point.xy;
   vec2 x = P;
-  for (int it = 0; it < 4; it++) { vec3 d = disp(x); x = P - d.xz; }
+  // Find the undisplaced point x that the waves carry to P (x + D(x) = P). The plain iteration x = P - D(x)
+  // diverges where steep, choppy crests fold the surface (a gale: choppiness ~0.95) and then returns the
+  // height of a neighbouring crest, metres off. Damped steps converge wherever the surface does not overturn.
+  for (int it = 0; it < 8; it++) { vec3 d = disp(x); x += 0.6 * (P - x - d.xz); }
   vec3 d = disp(x);
   vec4 p=pressureAt(P);
   vec2 added=texelFetch(tPoints,ivec2(i,1),0).xy;
@@ -291,8 +294,16 @@ void main() {
   vec2 fuv = xz * uFoamTexScale;
   float lace = textureLod(tFoamTex, fuv + vec2(uTime * 0.004, 0.0), 0.0).r * 0.65
              + textureLod(tFoamTex, fuv * 0.37 + vec2(0.5, uTime * 0.003), 0.0).g * 0.6;
-  float capField = clamp(white, 0.0, 1.5) * 1.2 - (1.0 - lace) * 0.9;
-  float cap = max(smoothstep(0.3, 0.62, capField), smoothstep(0.0, 1.0, capField) * 0.45);   // as the surface
+  // as the surface (ocean/surface.js): solid white only where the crest is breaking now; the foam it leaves
+  // behind tears into lace with dark water between
+  float age = 1.0 - smoothstep(0.9, 1.3, white);
+  vec2 rw = normalize(uWindStreak.xy + vec2(1e-4, 0.0)), rq = vec2(dot(xz, vec2(-rw.y, rw.x)), dot(xz, rw));
+  float rl = textureLod(tFoamTex, rq * vec2(uFoamTexScale * 1.7, uFoamTexScale * 0.5) + vec2(0.21, uTime * 0.004), 0.0).r;
+  float fpatch = smoothstep(0.5, 0.9, white + (lace - 0.6) * 0.25);   // as the surface
+  float raft = 0.3 + 0.55 * smoothstep(0.35, 0.8, rl * 0.75 + lace * 0.35);
+  float rpatch = smoothstep(0.35, 0.7, textureLod(tFoamTex, xz * 0.006 + 0.63, 0.0).g);
+  float remnant = smoothstep(0.55, 1.0, white) * rpatch * smoothstep(0.45, 0.8, rl);   // as the surface
+  float cap = max(fpatch * mix(1.0, raft, age), remnant * 0.38);
   float streak = 0.0;
   if (uWindStreak.z > 0.0) {
     vec2 wd = uWindStreak.xy, wp = vec2(-wd.y, wd.x);

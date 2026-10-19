@@ -105,11 +105,58 @@ void fallenPose(vec3 p,vec3 normalIn,out vec3 result,out vec3 normalOut){
     result=mix(p+body,rx*ry*(p-origin)+origin+body,aRig.z);normalOut=normalize(mix(normalIn,rx*ry*normalIn,aRig.z));
   }
 }
+// The living of the final-state scenes after the order to abandon ship (role 4; iCrew.y: soot and fuel oil).
+// Tenths: 0 hanging on to a rail or a fitting, leaning back against the slope; 1 scrambling up the canted deck
+// on hands and feet; 2 waving and calling out; 3 on his knees beside a wounded man, hands on him; 4 in the
+// water, treading water and sculling with the arms.
+void lastPose(vec3 p,vec3 normalIn,out vec3 result,out vec3 normalOut){
+  float variant=floor(fract(iCrew.z+.01)*10.0+.05),phase=iCrew.x,t=uCrewTime+phase*3.7;
+  float h1=fract(phase*.618+.13),h2=fract(phase*.414+.71);
+  vRigSoot=iCrew.y;
+  vec3 body=variant<.5?vec3(0.0,-.07,-.09):variant<1.5?vec3(0.0,-.3,.16):variant<2.5?vec3(0.0,0.0,0.0):variant<3.5?vec3(0.0,-.44,0.0):vec3(0.0,0.0,0.0);
+  // breathing hard, shaking: a small irregular movement of the whole body
+  body+=vec3(.012*sin(t*2.3),.008*sin(t*3.1),.01*sin(t*1.7))*(variant<3.5?1.0:2.0);
+  vec3 pd=p+body;result=pd;normalOut=normalIn;float part=aRig.x;
+  if(part>.5&&part<4.5){
+    bool leg=part>2.5;float side=mod(part,2.0)<.5?1.0:-1.0;
+    int k=leg?(side<0.0?9:6):(side<0.0?0:3);
+    vec3 s=uRigJoints[k],e=uRigJoints[k+1],w=uRigJoints[k+2],ns=s+body,ne,nw,target,pole;
+    if(leg){
+      if(variant<.5){target=vec3(side*.2,w.y,-.04+side*.1);pole=vec3(side*.12,0.0,1.0);}                                  // braced
+      else if(variant<1.5){target=side>0.0?vec3(.13,w.y+.22,.36):vec3(-.13,w.y,-.3);pole=vec3(side*.15,.2,1.0);}           // one foot up the slope
+      else if(variant<2.5){target=vec3(side*.13,w.y,-.03);pole=vec3(side*.12,0.0,1.0);}
+      else if(variant<3.5){target=side>0.0?vec3(.12,w.y,-.36):vec3(-.15,w.y,.32);pole=side>0.0?vec3(0.0,-.3,1.0):vec3(-.1,1.0,1.0);} // a knee on the deck
+      else{float kick=sin(t*1.6+side*1.9);target=vec3(side*.16,w.y+.06*kick,.08*kick);pole=vec3(side*.1,0.0,1.0);}            // in the water
+    }else{
+      if(variant<.5){target=vec3(side*.22,1.03+.012*sin(t*6.0+side),.4);pole=vec3(side,-1.0,-.3);}
+      else if(variant<1.5){float reach=.5+.5*sin(t*1.3+side*1.6);target=vec3(side*.22,.42+.12*reach,.52+.1*reach);pole=vec3(side,-.6,-.4);}
+      else if(variant<2.5){
+        if(side>0.0^^h1<.5){float wave=sin(t*4.2);target=vec3(side*(.3+.12*wave),1.9,.12);pole=vec3(side,.0,-.5);}
+        else{target=h2<.5?vec3(side*.16,1.45,.2):vec3(side*.25,.84,-.02);pole=vec3(side,-.3,-.5);}                             // the other hand to the mouth, or down
+      }
+      else if(variant<3.5){target=vec3(side*.17,.32+.03*sin(t*1.1),.44);pole=vec3(side,-1.0,-.1);}
+      else{float scull=sin(t*1.8+side*.8);target=vec3(side*.52,.98+.03*scull,.14+.14*scull);pole=vec3(side,-1.0,0.0);}   // sculling under the surface
+      target+=body;
+    }
+    twoBone(s,e,w,ns,target,pole,ne,nw);
+    vec3 pu=boneRotate(p-s,e-s,ne-ns)+ns,pl=boneRotate(p-e,w-e,nw-ne)+ne;
+    vec3 nu=boneRotate(normalIn,e-s,ne-ns),nl=boneRotate(normalIn,w-e,nw-ne);
+    result=mix(pd,mix(pu,pl,aRig.y),aRig.z);normalOut=normalize(mix(normalIn,mix(nu,nl,aRig.y),aRig.z));
+  }else if(part>4.5){
+    // the head: looking up the slope or down at the wounded man, thrown back above the water, turning about
+    float nod=variant<1.5?-.15:variant<2.5?-.25:variant<3.5?.6:-.35,turn=.35*sin(uCrewTime*.5+phase*5.0);
+    vec3 origin=vec3(0.0,1.53,0.0);
+    mat3 ry=mat3(cos(turn),0.0,-sin(turn),0.0,1.0,0.0,sin(turn),0.0,cos(turn));
+    mat3 rx=mat3(1.0,0.0,0.0,0.0,cos(nod),sin(nod),0.0,-sin(nod),cos(nod));
+    result=mix(pd,rx*ry*(p-origin)+origin+body,aRig.z);normalOut=normalize(mix(normalIn,rx*ry*normalIn,aRig.z));
+  }
+}
 // iCrew: x = phase (+ the distance walked, in stride cycles), y = walking (0..1), z = pose (the integer part:
-// 0 standing, 1 at a gun, 2 binoculars, 3 at work; tenths: the variant), w = seated (the pelvis drop, m)
+// 0 standing, 1 at a gun, 2 binoculars, 3 at work, 4 the last minutes; tenths: the variant), w = seated (the pelvis drop, m)
 void crewPose(vec3 p,vec3 normalIn,out vec3 result,out vec3 normalOut){
   vRigBlood=0.0;vRigSoot=0.0;
   if(iCrew.z>4.5){fallenPose(p,normalIn,result,normalOut);return;}
+  if(iCrew.z>3.95){lastPose(p,normalIn,result,normalOut);return;}
   float phase=iCrew.x,walk=iCrew.y,sitDrop=iCrew.w;
   float role=floor(iCrew.z+.01),variant=floor(fract(iCrew.z+.01)*10.0+.05);
   float sit=clamp(sitDrop/.42,0.0,1.4),seated=step(.05,sitDrop),t=uCrewTime+phase*3.7;
@@ -190,5 +237,5 @@ export function animateMaterial(material,joints,timeUniform){
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRigBlood;\nvarying float vRigSoot;')
       .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb*mix(1.0,.13,vRigSoot),vec3(.075,.009,.006),clamp(vRigBlood,0.0,1.0));');
   };
-  material.customProgramCacheKey=()=> 'naval-crew-rig-v8'+material.type;
+  material.customProgramCacheKey=()=> 'naval-crew-rig-v10'+material.type;
 }

@@ -2,6 +2,8 @@
 import { WEATHER, WEATHER_ORDER, SCENARIOS, sunDirection } from './env.js';
 import { moonAt } from './astronomy.js';
 import { SHOTS, ZOOM_MIN, ZOOM_MAX } from './camera.js';
+import { WRECKS as WRECK_PLANS } from './wreck.js';
+import { STEPS as YAMATO_STEPS } from './wreck-yamato.js';
 import { Aircraft } from './aircraft.js';
 import { VESSELS, FOCUS_VESSELS, VESSEL_SCENARIOS, sceneVessel, sceneLoadKey, comparisonOrder, comparisonGap } from './vessels.js';
 import { PHOTO_VIEWS, photoViewsFor } from './photoviews.js';
@@ -100,7 +102,7 @@ export class Settings {
     if (!(this.quality in QUALITY)) this.quality = 'high';
     if(!Array.isArray(this.compareVessels))this.compareVessels=[];
     this.comparisonGaps={...(this.comparisonGaps&&typeof this.comparisonGaps==='object'?this.comparisonGaps:{})};
-    if (!['orbit', 'fly', 'director', 'saved', 'photo', ...SHOTS.map(s => s.id)].includes(this.camera)) this.camera = 'director';
+    if (!['orbit', 'fly', 'director', 'saved', 'photo', 'from', ...SHOTS.map(s => s.id)].includes(this.camera)) this.camera = 'director';
     if (!['course', 'world', 'ship'].includes(this.cameraFollow)) this.cameraFollow = 'course';
     if (!FOCUS_VESSELS.includes(this.vessel)) this.vessel = 'bismarck';
     if (isGame) {
@@ -179,8 +181,7 @@ export class Settings {
     if(app.scenario&&!SCENARIOS[this.scenario]&&!this.formationChosen)this.freeFormation=app.layout;
     this.formationChosen=false;
     const ruined=!!SCENARIOS[this.scenario]?.damage;
-    if(ruined&&SHOTS.find(s=>s.id===this.camera)?.onboard)this.camera='finalOverview';
-    if(!ruined&&this.camera==='finalOverview')this.camera='side';
+    if(!ruined&&(this.camera==='finalOverview'||this.camera==='from'))this.camera='side';
     if(this.camera==='formation'&&app.fleet.length<2)this.camera='side';
     if(this.isGame){
       const url=new URL(location.href);
@@ -210,7 +211,8 @@ export class Settings {
     if (sc) {
       // historical mode: place, date, sea state and course are fixed
       env.applyScenario(sc);
-      const weather=sc===SCENARIOS.may27 && this.atlanticEvidence==='tovey'?'atlanticGale':sc.weather;
+      const weather=sc===SCENARIOS.may27 && this.atlanticEvidence==='tovey'?'atlanticGale'
+        :sc===SCENARIOS.bismarckLast && this.atlanticEvidence==='rodney'?'atlanticFinalModerate':sc.weather;
       if(env.weatherKey!==weather) env.setWeather(weather,true);
       env.windOverride = null;
     } else {
@@ -250,12 +252,15 @@ export class Settings {
       cap.classList.toggle('hidden', !(sc && this.caption));
       if (sc) cap.innerHTML = `<div class="cap-1">${sc.caption[0]}</div><div class="cap-2">${sc.caption[1]}${!ruined&&['port','starboard'].includes(this.movement) ? ' · моделируемая циркуляция' : ''}</div>`;
     }
+    if(app.deep){this.camera='orbit';this.followId=null;}
     const rig = app.rig;
-    rig.availableShots=SHOTS.map((s,i)=>({s,i})).filter(x=>(x.s.id!=='formation'||app.fleet.length>1)&&(!x.s.deck||app.ship.definition.deckViews?.[x.s.id])&&(!ruined||!x.s.onboard)&&(!x.s.finalOnly||ruined)).map(x=>x.i);
+    rig.availableShots=SHOTS.map((s,i)=>({s,i})).filter(x=>(x.s.id!=='formation'||app.fleet.length>1)&&(!x.s.deck||app.ship.definition.deckViews?.[x.s.id])&&(!x.s.finalOnly||ruined)).map(x=>x.i);
     rig.formationSpacing=sc?.formationSpacing??2500;
     rig.formationLayout=app.layout;
     rig.formationShips=app.fleet.slice(1);
     // Re.2005 over the sea: one aircraft on a wide left-hand circle round the ship; the «Орбита» camera follows it
+    // no Re.2005 over the ships any more (it is not on the panel): a saved «в небе» from earlier is dropped
+    if(!app.flying)this.plane=false;
     if(this.plane&&!app.planeAir&&!app.flying){
       app.planeAir=new Aircraft(app.ship.shared,[{type:'re2005',radius:3000,height:600,speed:125,bearing:0,turn:1,wingmen:0,centre:[0,0]}],{full:true});
       app.planeAir.load().then(()=>app.scene.add(app.planeAir.group));
@@ -264,6 +269,9 @@ export class Settings {
     const followPlane=(!!this.plane||!!app.flying)&&this.camera==='orbit';
     if(followPlane&&!rig.followPlane){rig.orbit.tPivot.set(0,.5,0);rig.orbit.tDist=24;rig.orbit.tPitch=.12;}
     rig.followPlane=followPlane?app.planeAir:null;
+    rig.followTarget=this.camera==='orbit'?app.vesselTarget(this.followId):null;
+    if(this.camera!=='orbit')this.followId=null;
+    if(this.camera!=='from')rig.fromTarget=null;
     if(app.layout==='compare'){
       const members=app.fleet.map(s=>({x:s.comparisonOffset?.x??0,z0:(s.comparisonOffset?.z??0)+s.zMin,z1:(s.comparisonOffset?.z??0)+s.zMax,beam:s.halfBeam}));
       rig.formationBounds={minX:Math.min(...members.map(s=>s.x-s.beam)),maxX:Math.max(...members.map(s=>s.x+s.beam)),minZ:Math.min(...members.map(s=>s.z0)),maxZ:Math.max(...members.map(s=>s.z1))};
@@ -288,6 +296,21 @@ export class Settings {
       const v = app.views.get(this.savedView) ?? app.views.latest();
       if (v && rig.appliedView !== v.name + v.saved) { rig.applyView(v, true); rig.appliedView = v.name + v.saved; }
     } else if (this.camera === 'orbit' || this.camera === 'fly') rig.mode = 'orbit';
+    else if (this.camera === 'from') {
+      // the focus ship seen from another ship's bridge or from beside an aircraft of the scene
+      const t = app.vesselTarget(this.fromId), seen = t && app.seenFrom(t);
+      if (seen) {
+        if (rig.fromTarget?.id !== t.id) {
+          rig.deckLook.targetYaw = rig.deckLook.targetPitch = 0; rig.fade = 1;
+          // two kilometres off, the focus ship is small to the eye: the view opens through the bridge's 7x
+          // binoculars, as far as she then fills about a quarter of the field (the wheel goes back to the eye)
+          const d = t.kind === 'ship' ? t.object.root.position.distanceTo(app.ship.root.position) : 0;
+          this.zoom = rig.zoom = rig.targetZoom = Math.round(Math.max(1, Math.min(7, d / 900)) * 10) / 10;
+        }
+        rig.mode = 'from'; rig.fromTarget = t;
+      }
+      else { this.camera = 'finalOverview'; rig.mode = 'director'; rig.fixedShot = 'finalOverview'; rig.nextShot(); }
+    }
     else {
       rig.mode = 'director';
       const fixed = this.camera === 'director' ? null : this.camera;
@@ -297,7 +320,7 @@ export class Settings {
     app.applySkin(sc ? 'auto' : this.skin, this.scenario);
     app.sunLighting = this.sunLighting && !sc;
     app.effects.smokeAmount = ruined?0:sc ? 1 : this.smoke;
-    app.effects.battle.setEnabled(ruined&&this.battleFire);app.effects.battle.setSmoke(this.battleSmoke);
+    app.effects.battle.setEnabled(ruined&&this.battleFire&&!app.deep);app.effects.battle.setSmoke(this.battleSmoke);
     for(const s of app.fleet){s.crew.enabled=ruined?this.casualties:this.crew;s.crew.density=sc?1:this.crewDensity;s.lightsMode=ruined?'blackout':sc?'auto':this.nightLights;}
     const fu = app.post.finalPass.uniforms;
     fu.uExposureBias.value = this.exposure;
@@ -313,7 +336,7 @@ export class Settings {
   // viewpoints of surviving photographs of the historical scenes, with the photograph beside them;
   // only the cards of the selected scene are shown
   buildPhotoViews(sec, refreshers) {
-    const p = sec('АРХИВНЫЕ ФОТО · СВЕРКА');
+    const p = sec('АРХИВНЫЕ ФОТО · СВЕРКА',()=>!this.app.deep);
     const hint = document.createElement('p'); hint.className = 'p-hint';
     hint.textContent = 'Камера встаёт туда, откуда сделан снимок. Сравните море, облака и свет со снимком: фото чёрно-белые, цвет по ним не восстановить.';
     p.append(hint);
@@ -332,7 +355,7 @@ export class Settings {
         b.classList.toggle('on', this.camera === 'photo' && (this.photoView === pv.id || (!current.some((x) => x.id === this.photoView) && pv === current[0])));
       });
     }
-    refreshers.push(() => { p.style.display = photoViewsFor(this.scenario).length ? '' : 'none'; });
+    refreshers.push(() => { p.style.display = !this.app.deep && photoViewsFor(this.scenario).length ? '' : 'none'; });
   }
 
   // free camera controls and saved views (browser panel)
@@ -480,17 +503,22 @@ export class Settings {
     const vessel = app.ship.definition;
 
     // ---- scene: ship, historical moment or free mode
-    const md = sec('СЦЕНА');
-    buttons(md, FOCUS_VESSELS.map((k) => [k, VESSELS[k].name.replace(/ ·.*/, '')]), (id) => sceneVessel(this) === id,
+    const md = sec('СЦЕНА',()=>!app.deep);
+    // ships only: the Re.2005 study (?vessel=re2005) is not part of the Bismarck and Yamato scenes and stays off the panel
+    buttons(md, FOCUS_VESSELS.filter((k) => !VESSELS[k].aircraft || k === vesselId).map((k) => [k, VESSELS[k].name.replace(/ ·.*/, '')]), (id) => sceneVessel(this) === id,
       (id) => { if (id !== sceneVessel(this)) { this.vessel = id; this.scenario = 'free'; } }, 'two');
     if(vesselId==='hannover')hint(md,'H-44 · 345 × 51,5 м · осадка 12,7 м. Проектные габариты; детали игровой модели условны.');
     if(vesselId==='satsuma')hint(md,'A-150 · вариант 8×510 мм · 287,5 × 39,9 м · осадка 11,2 м. По выбранной таблице проекта; детали модели условны.');
     const scenes = VESSEL_SCENARIOS[vesselId] ?? [];
     buttons(md, [['free', 'Свободный'], ...scenes.map((k) => [k, SCENARIOS[k].name])],
       (id) => this.scenario === id, (id) => { this.scenario = id;if(SCENARIOS[id]?.damage){this.camera='finalOverview';this.zoom=1;} }, scenes.length > 1 ? 'one' : 'two');
-    select(md, '27 мая · погода по', [['tovey', 'KGV и Тови · 8 баллов, тяжёлая зыбь'], ['rodney', 'Rodney 08:26 · 6–7 баллов']], () => this.atlanticEvidence, (v) => { this.atlanticEvidence = v; }, () => this.scenario === 'may27');
-    hint(md, 'Место, время, погода, ход и курс заданы по источникам; их можно менять в свободном режиме. <a href="IMMERSION_UPDATE.html" target="_blank" rel="noopener">Фотографии, проверка и допущения</a>', () => !free()&&!SCENARIOS[this.scenario]?.damage, true);
-    hint(md,'Один повреждённый корабль в последние минуты на плаву. Огонь, дым и экипаж скрыты по запросу. Крен и дополнительная осадка — оценки; полного расчёта затопления здесь нет. <a href="FINAL_MOMENTS.html" target="_blank" rel="noopener">Источники, фото и фрагмент фильма</a>',()=>!!SCENARIOS[this.scenario]?.damage,true);
+    // (what the scene rests on, and the one choice between sources, folded away: the scene itself comes first)
+    const about = document.createElement('details'); about.className = 'p-more';
+    const aboutSum = document.createElement('summary'); aboutSum.textContent = 'О сцене: источники и допущения'; about.append(aboutSum); md.append(about);
+    showWhen(about, () => !free());
+    select(about, 'Погода по', [['tovey', 'KGV и Тови · 8 баллов, тяжёлая зыбь'], ['rodney', 'Rodney 08:26 и схема INRO · 6–7 баллов']], () => this.atlanticEvidence, (v) => { this.atlanticEvidence = v; }, () => this.scenario === 'may27' || this.scenario === 'bismarckLast');
+    hint(about, 'Место, время, погода, ход и курс заданы по источникам; их можно менять в свободном режиме. <a href="IMMERSION_UPDATE.html" target="_blank" rel="noopener">Фотографии, проверка и допущения</a>', () => !free()&&!SCENARIOS[this.scenario]?.damage, true);
+    hint(about,'Последние минуты на плаву: пожары, погибшие и уцелевшие на палубе, корабли и самолёты рядом (всё можно скрыть в разделе «Корабль»). Крен и осадка — оценки по свидетельствам и снимкам; расчёта затопления нет. <a href="FINAL_MOMENTS.html" target="_blank" rel="noopener">Источники и допущения</a>',()=>!!SCENARIOS[this.scenario]?.damage,true);
     const formations=[['solo','Один корабль'],...(vesselId==='bismarck'?[['pair','С Prinz Eugen']]:vesselId==='yamato'?[['ring','Экран Ten-Go']]:[]),['compare','Совместный строй · колонна']];
     select(md, 'Эскорт', formations,
       () => app.layout, (v) => { this.freeFormation = v; this.formationChosen = true; this.scenario = 'free'; }, free);
@@ -544,9 +572,23 @@ export class Settings {
     slider(region, 'Вода', () => this.waterTemperature, (x) => { this.waterTemperature = x; }, -3, 32, .5, (x) => x < -2 ? 'по району' : `${x} °C`, { key:'waterTemperature' });
 
     // ---- camera
-    const c = sec('РАКУРС');
-    const shotName = (s) => s.id === 'bridge' ? vessel.bridgeName ?? s.name : s.id === 'captainBridge' ? vessel.captainName ?? s.name : s.deck ? vessel.deckViews?.[s.id]?.name ?? s.name : s.name;
-    buttons(c, [['orbit', 'Свободная'], ['fly', 'Свободный полёт'], ['director', 'Авто-смена'], ...SHOTS.filter((s) => (!s.deck || vessel.deckViews?.[s.id])&&(!app.ship.battleDamage||!s.onboard)&&(!s.finalOnly||app.ship.battleDamage)).map((s) => [s.id, shotName(s), s.id === 'formation' ? () => app.fleet.length > 1 : null])], (id) => this.camera === id, (id) => { this.camera = id; }, 'two');
+    const c = sec('РАКУРС',()=>!app.deep);
+    const shotName = (s) => s.id === 'bridge' ? vessel.bridgeName ?? s.name : s.id === 'captainBridge' ? vessel.captainName ?? s.name : s.id==='forecastle'?vessel.forecastleName??s.name:s.deck ? vessel.deckViews?.[s.id]?.name ?? s.name : vessel.externalViews?.[s.id]?.name??s.name;
+    // two groups: the free cameras and the shots round the ship, then the places on board
+    const shots = SHOTS.filter((s) => (!s.deck || vessel.deckViews?.[s.id]) && (!s.finalOnly || app.ship.battleDamage));
+    // (once she has gone over past 50°, or is gone, there is no deck to stand on: the places on board are not offered)
+    const aboard = () => !(app.sinking?.active && (app.ship.sinkingList ?? 0) > 50);
+    const shotButton = (s) => [s.id, shotName(s), s.id === 'formation' ? () => app.fleet.length > 1 : s.onboard ? aboard : null];
+    buttons(c, [['orbit', 'Свободная'], ['fly', 'Свободный полёт'], ['director', 'Авто-смена'], ...shots.filter((s) => !s.onboard).map(shotButton)], (id) => this.camera === id, (id) => { this.camera = id; }, 'two');
+    hint(c, 'На борту · глаза человека, стоящего на палубе:', aboard);
+    hint(c, 'Корабль лёг на борт — на палубе больше нельзя стоять: виды с борта недоступны. Остаются общие виды, свободная камера и виды с других кораблей.', () => !aboard());
+    buttons(c, shots.filter((s) => s.onboard).map(shotButton), (id) => this.camera === id, (id) => { this.camera = id; }, 'two');
+    // the final scenes: the sinking ship from the others there (their bridges) and from beside the aircraft
+    const others = [...app.fleet.map((x, i) => 'ship:' + i), ...(app.aircraft?.planes ?? []).map((x, i) => 'air:' + i)].map((id) => app.vesselTarget(id)).filter((t) => t && app.seenFrom(t));
+    if (others.length && app.ship.battleDamage) {
+      hint(c, 'Со стороны · с мостиков других кораблей и с самолётов (колесо — бинокль):');
+      buttons(c, others.map((t) => [t.id, t.name]), (id) => this.camera === 'from' && this.fromId === id, (id) => { this.camera = 'from'; this.fromId = id; }, 'two');
+    }
     slider(c, 'Приближение', () => this.zoom, (x) => { this.zoom = x; }, ZOOM_MIN, ZOOM_MAX, 0.01, (x) => `×${x.toFixed(x < 10 ? 2 : 1)}`, { key:'zoom', log: true });
     const onboard = () => this.camera === 'director' || !!SHOTS.find((s) => s.id === this.camera)?.onboard;
     select(c, 'Камера', [['course', 'Рядом, по среднему курсу'], ['world', 'Рядом, сохранять направление'], ['ship', 'Вместе с курсом корабля']], () => this.cameraFollow, (v) => { this.cameraFollow = v; }, () => this.camera !== 'fly' && !SHOTS.find((s) => s.id === this.camera)?.onboard);
@@ -558,18 +600,43 @@ export class Settings {
 
     this.buildPhotoViews(sec, refreshers);
 
-    // ---- aircraft
-    const air = sec('САМОЛЁТ');
-    select(air, 'Re.2005 в небе', [['false','Нет'],['true','Кружит над морем']], () => String(!!this.plane), v=>{this.plane=v==='true';}, () => !app.flying);
-    select(air, 'Полёт', [['straight','Прямо, сквозь облака'],['circle','Вираж']], () => this.planeTurn, v=>{this.planeTurn=v;}, () => !!app.flying);
-    slider(air, 'Курс', () => this.planeCourse, (x) => { this.planeCourse = x; }, 0, 359, 1, (x) => `${x}°`, { key:'planeCourse', when: () => !!app.flying && this.planeTurn !== 'circle' });
-    slider(air, 'Высота', () => this.planeAltitude, (x) => { this.planeAltitude = x; }, 30, 8000, 10, (x) => `${x} м`, { key:'planeAltitude', when: () => this.plane || !!app.flying });
-    slider(air, 'Скорость', () => this.planeSpeed, (x) => { this.planeSpeed = x; }, 250, 630, 5, (x) => `${x} км/ч`, { key:'planeSpeed', when: () => this.plane || !!app.flying });
-    slider(air, 'Радиус виража', () => this.planeRadius, (x) => { this.planeRadius = x; }, .8, 10, .1, (x) => `${(+x).toFixed(1)} км`, { key:'planeRadius', when: () => this.plane || (!!app.flying && this.planeTurn === 'circle') });
-    hint(air, 'Камера «Орбита» следует за самолётом: мышью вращать, колесом приближать. Re.2005 Sagittario: максимум ~628 км/ч на 6950 м.', () => this.plane || !!app.flying);
+    // (the Re.2005 controls are kept for ?vessel=re2005 only)
+    if (app.flying) {
+      const air = sec('САМОЛЁТ');
+      select(air, 'Re.2005 в небе', [['false','Нет'],['true','Кружит над морем']], () => String(!!this.plane), v=>{this.plane=v==='true';}, () => !app.flying);
+      select(air, 'Полёт', [['straight','Прямо, сквозь облака'],['circle','Вираж']], () => this.planeTurn, v=>{this.planeTurn=v;}, () => !!app.flying);
+      slider(air, 'Курс', () => this.planeCourse, (x) => { this.planeCourse = x; }, 0, 359, 1, (x) => `${x}°`, { key:'planeCourse', when: () => !!app.flying && this.planeTurn !== 'circle' });
+      slider(air, 'Высота', () => this.planeAltitude, (x) => { this.planeAltitude = x; }, 30, 8000, 10, (x) => `${x} м`, { key:'planeAltitude', when: () => this.plane || !!app.flying });
+      slider(air, 'Скорость', () => this.planeSpeed, (x) => { this.planeSpeed = x; }, 250, 630, 5, (x) => `${x} км/ч`, { key:'planeSpeed', when: () => this.plane || !!app.flying });
+      slider(air, 'Радиус виража', () => this.planeRadius, (x) => { this.planeRadius = x; }, .8, 10, .1, (x) => `${(+x).toFixed(1)} км`, { key:'planeRadius', when: () => this.plane || (!!app.flying && this.planeTurn === 'circle') });
+      hint(air, 'Камера «Орбита» следует за самолётом: мышью вращать, колесом приближать. Re.2005 Sagittario: максимум ~628 км/ч на 6950 м.', () => this.plane || !!app.flying);
+    }
+
+    // ---- the final scene played on: the capsize and the plunge (sinking.js)
+    // (played from the scene bar at the foot of the screen, game.js: ▶ / ❚❚, ×1 ×4 ×12, ⟲, down to the bottom)
+    const sk = sec('ЗАТОПЛЕНИЕ · ХРОНОЛОГИЯ', () => !!app.sinking && !app.deep);
+    hint(sk, 'Пуск, пауза, скорость и переход к останкам — кнопки внизу экрана; Пробел — пуск и пауза.');
+    // the scene's own account (sinking.js), shown once the sinking for this ship exists
+    const skHint = hint(sk, '');
+    refreshers.push(() => { skHint.textContent = app.sinking?.plan.hint ?? ''; });
+
+    const bottom=sec('МЕСТО ОСТАНКОВ · 2 × 2 КМ',()=>!!app.deep);
+    const isB=()=>app.ship.id==='bismarck',isY=()=>app.ship.id==='yamato';
+    // (the state of the wreck - after the sinking, as found, today - the water and the way back: the scene bar)
+    hint(bottom,'Год состояния останков, вода и возврат к бою — кнопки внизу экрана.',()=>!!app.deep);
+    buttons(bottom,[['overview','Общий вид'],['bow','Нос'],['anton','Барбет «Антон»'],['bruno','Барбет «Бруно»'],['bridge','Надстройка'],['caesar','Барбет «Цезарь»'],['dora','Барбет «Дора»'],['stern','Облом кормы'],['debris','Выпавшая башня']],
+      id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&isB());
+    buttons(bottom,[['overview','Общий вид места'],['main','Кормовая часть'],['props','Винты и рули'],['stern','Корма'],['gash','Пробоина 32 м',()=>YAMATO_STEPS.hole],['broken','Излом кормовой части'],['bow','Носовая часть'],['forebreak','Барбет № 1'],['mast','Обломки грот-мачты'],['tower','Верх мостика'],['no1','Башня № 1'],['no2','Башня № 2'],['no3','Башня № 3'],['debris','Поле обломков']],
+      id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&isY());
+    buttons(bottom,[['site','Весь участок'],['top','Над местом гибели'],['surface','У поверхности']],id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep);
+    slider(bottom,'Дистанция камеры',()=>app.rig.orbit.tDist,x=>{app.rig.orbit.tDist=x;},.5,12000,.1,
+      x=>x<1000?`${Math.round(x)} м`:`${(x/1000).toFixed(2)} км`,{log:true,defaultValue:255,when:()=>!!app.deep});
+    hint(bottom,'Одна свободная камера над водой и под ней. Колесо — ближе/дальше, ЛКМ — вращение, Shift + ЛКМ — перемещение. Скройте воду, чтобы видеть дно сверху. Глубина и масштаб настоящие; освещение без воды условное.',()=>!!app.deep);
+    const bottomHint=hint(bottom,'');
+    refreshers.push(()=>{bottomHint.textContent=WRECK_PLANS[app.ship.id]?.hint??'';});
 
     // ---- ship
-    const s = sec('КОРАБЛЬ');
+    const s = sec('КОРАБЛЬ',()=>!app.deep);
     if (app.fleet.some((x) => x.id === 'bismarck')) {
       select(s, 'Камуфляж', [['auto', 'По сцене (исторический)'], ...(app.skinList ?? []).map((k) => [k.id, k.name])], () => this.skin, (v) => { this.skin = v; }, free);
       const skinHint = hint(s, '', free);
@@ -579,11 +646,11 @@ export class Settings {
     select(s, 'Пожары и дым', [['true','Показать'],['false','Скрыть для осмотра']], () => String(this.battleFire), v=>{this.battleFire=v==='true';},()=>!!app.ship.battleDamage);
     select(s, 'Дым пожаров', [['true','Показать'],['false','Только пламя']], () => String(this.battleSmoke), v=>{this.battleSmoke=v==='true';},()=>!!app.ship.battleDamage&&this.battleFire);
     select(s, 'Люди на палубе', [['true','Погибшие, раненые, уцелевшие'],['false','Скрыть']], () => String(this.casualties), v=>{this.casualties=v==='true';},()=>!!app.ship.battleDamage);
-    select(s, 'Корабли и самолёты рядом', [['true','Как в хронологии'],['false','Только гибнущий корабль']], () => String(this.finalFleet!==false), v=>{this.finalFleet=v==='true';},()=>!!app.ship.battleDamage);
+    select(s, 'Корабли и самолёты рядом', [['true','Реконструкция окружения'],['false','Только гибнущий корабль']], () => String(this.finalFleet!==false), v=>{this.finalFleet=v==='true';},()=>!!app.ship.battleDamage);
     select(s, 'Движение', [['historical', 'Как в сцене'], ['manual', 'Телеграф и руль'], ['straight', 'Прямой курс'], ['port', 'Циркуляция влево'], ['starboard', 'Циркуляция вправо']], () => this.movement, (v) => { this.movement = v; }, free);
     slider(s, 'Ход', () => this.shipSpeed, (x) => { this.shipSpeed = x; }, 0, vessel.maxSpeed, 0.5, (x) => `${x} уз`, { key:'shipSpeed', when: () => free() && this.movement !== 'manual' });
     slider(s, 'Дым', () => this.smoke, (x) => { this.smoke = x; }, 0, 2, 0.05, (x) => `${Math.round(x * 100)}%`, { key:'smoke', when: free });
-    select(s, 'Экипаж', [['true', 'На местах'], ['false', 'Скрыть']], () => String(this.crew), (v) => { this.crew = v === 'true'; });
+    select(s, 'Экипаж', [['true', 'На местах'], ['false', 'Скрыть']], () => String(this.crew), (v) => { this.crew = v === 'true'; }, () => !app.ship.battleDamage);
     slider(s, 'Вахта на палубе', () => this.crewDensity, (x) => { this.crewDensity = x; }, 0, 1, .1, (x) => `${Math.round(x * 100)}%`, { key:'crewDensity', when: () => this.crew && free() });
     select(s, 'Ночные огни', [['auto', 'Затемнение (как в войну)'], ['navigation', 'Ходовые огни · не исторично'], ['service', 'Свет в помещениях · не исторично'], ['harbour', 'Мирное освещение · не исторично']], () => this.nightLights === 'blackout' ? 'auto' : this.nightLights, (v) => { this.nightLights = v; }, free);
 
@@ -592,6 +659,8 @@ export class Settings {
     slider(im, 'Масштаб', () => this.renderScale, (x) => { this.renderScale = x; }, 0.5, 1, 0.05, (x) => `${Math.round(x * 100)}%`, { key:'renderScale' });
     // the frame cap: above 60 the sea looks the same, while the laptop draws (and heats) for every frame
     select(im, 'Частота кадров', [['30', '30 к/с · тише и холоднее'], ['60', '60 к/с'], ['90', '90 к/с'], ['0', 'Без ограничения']], () => String(this.frameCap), (v) => { this.frameCap = +v; });
+    const fpsHint=hint(im,'Измеряю частоту кадров…');
+    refreshers.push(()=>{fpsHint.textContent=app.paused?'На паузе':app.measuredFps?`${app.measuredFps.toFixed(0)} FPS · ${app.measuredFrameMs.toFixed(1)} мс/кадр`:'Измеряю частоту кадров…';});
     {
       let gpu = '';
       try { const gl = app.renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch { /* not exposed */ }

@@ -1,0 +1,11 @@
+[
+ {"name":"01-final-pose","eval":"if(app.oceanU.uTorpCount.value!==0)throw Error('Static torpedo track');window._frozen=app.fleet.slice(1).map(s=>s.root.position.clone());window._probe={trimDegrees:app.ship.damageTrim*180/Math.PI,course:(180-app.ship.heading*180/Math.PI+360)%360,fleet:app.fleet.slice(1).map(s=>({name:s.callsign,station:s.finalStation}))};","frames":40},
+ {"name":"02-dorsetshire-view","from":"ship:1","frames":40},
+ {"name":"03-bridge","eval":"app.settings.camera='orbit';app.settings.applyAll();const T=await import('three');const m=app.ship.model;app.rig.setPivotKeepEye(app.ship,m.localToWorld(new T.Vector3(0,15,32)),m.localToWorld(new T.Vector3(35,32,60)));app.rig.settleOrbit();","frames":30},
+ {"name":"04-torpedo-approach","eval":"app.sinking.play(1);app.sinking.t=70;app.sinking.update(0);app.sinking.rate=0;app.settings.camera='finalOverview';app.settings.applyAll();","frames":30},
+ {"name":"05-after-hit","eval":"app.sinking.t=141;app.sinking.update(0);app.sinking.rate=0;","frames":30},
+ {"name":"06-capsize","eval":"app.sinking.t=180;app.sinking.update(0);app.sinking.rate=0;for(let i=1;i<app.fleet.length;i++)if(app.fleet[i].root.position.distanceTo(_frozen[i-1])>.01)throw Error('Companion moved');","frames":30},
+ {"name":"07-wreck-site","eval":"app.sinking.reset();window._geom=new Map();app.ship.model.traverse(o=>{if(o.isMesh)_geom.set(o,o.geometry)});app.abyss.enter('now');app.abyss.view('overview');","frames":40},
+ {"name":"08-slide-plan","eval":"const T=await import('three');const p=app.abyss.origin.clone();p.z-=160;const eye=p.clone().add(new T.Vector3(0,1300,.1));app.rig.setPivotKeepEye(app.ship,p,eye);app.rig.settleOrbit();","frames":40},
+ {"name":"09-restore","eval":"app.abyss.exit();for(const [o,g] of _geom)if(o.geometry!==g)throw Error('Geometry not restored '+o.name);","frames":20}
+]

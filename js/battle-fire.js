@@ -123,13 +123,14 @@ export class BattleFire {
           color:c,colorEnd:[.42*L,.05*L,.006*L],drag:6,rise:0,riseT:1,spin:0,flame:true,axis:a,stretch:1.4+Math.random()*1.6});
         this.smoke.add(advance(f,lag));
       });
-      // firebrands are centimetres across: in daylight only the nearest few are seen, as fine bright points
+      // firebrands are centimetres across: in daylight only the nearest few are seen, as fine bright points, each
+      // drawn out into a short streak by its motion during an exposure (effects.js: streak)
       emit('spark',(.5+1.1*site.width)*strength,lag=>{
         const pos=p.clone().add(new T.Vector3((Math.random()-.5)*site.width,site.height*.3*Math.random(),(Math.random()-.5)*site.width));
         const c=1.6+Math.random()*1.4;
         this.sparks.add(advance(this.particle({pos,vel:new T.Vector3((Math.random()-.5)*3,4+Math.random()*6,(Math.random()-.5)*3).addScaledVector(wind,.25),
           life:1.2+Math.random()*1.8,size0:.06+Math.random()*.08,size1:.03,alpha:.9,fadeIn:.05,fadePow:1.2,color:[c*K,c*.36*K,c*.07*K],
-          drag:1,rise:3,riseT:1.5,gravity:1,turbulence:2.5,spin:0}),lag));
+          drag:1,rise:3,riseT:1.5,gravity:1,turbulence:2.5,spin:0,streak:1/30}),lag));
       });
     }
     // Cull anything that has drifted below the water as the hull rolls.

@@ -1,0 +1,9 @@
+[
+ {"name":"01-overview","eval":"window._geom=new Map();app.ship.model.traverse(o=>{if(o.isMesh)_geom.set(o,o.geometry)});app.abyss.enter('now');app.abyss.view('overview');if(!app.abyss.keep.added.some(o=>o.name==='wreck-after-forward'))throw Error('Damage not enabled');","frames":40},
+ {"name":"02-bow","eval":"app.abyss.view('bow');","frames":30},
+ {"name":"03-torn-afterbody","eval":"app.abyss.view('broken');","frames":30},
+ {"name":"04-hole","eval":"app.abyss.view('gash');","frames":30},
+ {"name":"05-fresh","eval":"app.abyss.enter('fresh');app.abyss.view('overview');","frames":30},
+ {"name":"06-restore","eval":"app.abyss.exit();for(const [o,g] of _geom)if(o.geometry!==g)throw Error('Geometry not restored '+o.name);app.settings.camera='finalOverview';app.settings.applyAll();","frames":20},
+ {"name":"07-repeat","eval":"app.abyss.enter('now');app.abyss.view('overview');","frames":30}
+]

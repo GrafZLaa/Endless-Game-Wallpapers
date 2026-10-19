@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLSL_COMMON } from './gpu.js';
 import { SKY_LOOKUP_GLSL } from './atmosphere.js';
 import { BattleFire } from './battle-fire.js';
+import { ParticleLayer } from './particle-layer.js';
 
 const FUNNEL = new THREE.Vector3(0, 26.6, 8.4);   // model space, under the funnel cap
 
@@ -12,6 +13,9 @@ in vec4 iData;   // x size, y rotation, z alpha, w atlas cell
 in vec3 iColor;  // albedo (lit) or emission (additive)
 in float iGlow;  // emission of fire-lit smoke just above the flames
 in vec4 iAxis;   // xyz axis of a flame tongue, w its elongation (0: an ordinary round puff)
+uniform float uAdditive;
+uniform float uViewH;   // drawing buffer height, pixels
+out float vFade;
 out vec2 vUv;
 out vec3 vWorld;
 out vec4 vData;
@@ -35,6 +39,15 @@ void main() {
     wp = iPos + (r2 * position.x + u2 * (position.y * (1.0 + iAxis.w * l))) * iData.x;
     vRight = r2; vUp = u2;
   }
+  // A glowing point smaller than a pixel (a firebrand some metres off) is drawn 1.5 px wide with its light
+  // spread over that area, as a camera's lens and sensor do: otherwise sub-pixel sparks alias into flickering
+  // sand-like grain. Only the additive (emissive) particles; smoke keeps its own size.
+  vFade = 1.0;
+  if (uAdditive > 0.5) {
+    float w = max((projectionMatrix * viewMatrix * vec4(iPos, 1.0)).w, 1e-3);
+    float px = iData.x * projectionMatrix[1][1] * 0.5 * uViewH / w;
+    if (px < 1.5) { float k = 1.5 / max(px, 1e-3); wp = iPos + (wp - iPos) * k; vFade = 1.0 / (k * k); }
+  }
   vUv = position.xy + 0.5;
   vWorld = wp;
   vData = iData;
@@ -55,6 +68,9 @@ uniform vec3 uKeyColor;
 uniform vec3 uAmbient;
 uniform float uAdditive;
 uniform float uSelfShadow; // how much an optically thick plume shades itself from the sun (0: thin wisps)
+uniform float uParticleDepthOn;
+uniform sampler2D tParticleDepth;
+uniform vec2 uParticleSize,uParticleNearFar;
 in vec2 vUv;
 in vec3 vWorld;
 in vec4 vData;
@@ -62,8 +78,14 @@ in vec3 vColor;
 in vec3 vRight;
 in vec3 vUp;
 in float vGlow;
+in float vFade;
 out vec4 fragColor;
 void main() {
+  if(uParticleDepthOn>.5){
+    float z=gl_FragCoord.z*2.0-1.0,n=uParticleNearFar.x,f=uParticleNearFar.y;
+    float d=2.0*n*f/(f+n-z*(f-n));
+    if(d>texture(tParticleDepth,gl_FragCoord.xy/uParticleSize).r+.02)discard;
+  }
   float cell = mod(vData.w, 4.0);
   vec2 uv = (vUv + vec2(mod(cell, 2.0), floor(cell / 2.0))) * 0.5;
   vec4 t = texture(tSmoke, uv);
@@ -88,7 +110,7 @@ void main() {
     float r = length(vUv - 0.5) * 2.0;
     float glow = exp(-r * r * 3.5) * (0.6 + 0.4 * t.a);
     // Emission is dimmed by the same air as the hull, without adding the inscatter twice.
-    vec3 e = vColor * glow * vData.z;
+    vec3 e = vColor * glow * vData.z * vFade;
     fragColor = vec4(max(vec3(0.0), aerialPerspective(e, vWorld, cameraPosition) - aerialPerspective(vec3(0.0), vWorld, cameraPosition)), 0.0);
     return;
   }
@@ -137,8 +159,9 @@ class ParticleSystem {
   add(p) { if (this.list.length < this.max) this.list.push(p); }
   shift(dx, dz) { for (const p of this.list) { p.pos.x -= dx; p.pos.z -= dz; } }
   update(dt, wind, cam, sort) {
-    const alive = [];
-    for (const p of this.list) {
+    const alive = this.list;let count=0;
+    for (let index=0,n=alive.length;index<n;index++) {
+      const p=alive[index];
       p.age += dt;
       if (p.age >= p.life) continue;
       const k = 1 - Math.exp(-dt / p.drag);
@@ -155,9 +178,9 @@ class ParticleSystem {
       p.pos.addScaledVector(p.vel, dt);
       if (p.floor !== undefined && p.pos.y < p.floor) { p.pos.y = p.floor; p.vel.y = 0; p.life = Math.min(p.life, p.age + 0.6); }
       p.rot += p.spin * dt;
-      alive.push(p);
+      alive[count++]=p;
     }
-    this.list = alive;
+    alive.length=count;
     if (sort) {
       for (const p of alive) p.d2 = p.pos.distanceToSquared(cam);
       alive.sort((a, b) => b.d2 - a.d2);
@@ -177,6 +200,7 @@ class ParticleSystem {
       const opticalDepth = p.alpha * (p.gravity ? 1 : Math.pow(p.size0 / size, 2));
       D[i * 4 + 2] = (1-Math.exp(-opticalDepth)) * fadeIn * fadeOut;
       D[i * 4 + 3] = p.cell + (p.flame ? 4 : 0);
+      if (p.streak) { const v = p.vel.length(); p.axis = p.axis ?? new THREE.Vector3(); if (v > .01) p.axis.copy(p.vel).divideScalar(v); p.stretch = v * p.streak / Math.max(size, .01); }
       if (p.axis) { A[i * 4] = p.axis.x; A[i * 4 + 1] = p.axis.y; A[i * 4 + 2] = p.axis.z; A[i * 4 + 3] = p.stretch; } else A[i * 4 + 3] = 0;
       const g = p.colorEnd ? t : 0;
       C[i * 3] = p.color[0] + ((p.colorEnd?.[0] ?? 0) - p.color[0]) * g;
@@ -186,7 +210,10 @@ class ParticleSystem {
       i++;
     }
     this.mesh.geometry.instanceCount = i;
-    this.aPos.needsUpdate = this.aData.needsUpdate = this.aCol.needsUpdate = this.aGlow.needsUpdate = this.aAxis.needsUpdate = true;
+    // Upload live instances only, rather than the full 12,000-particle capacity.
+    for(const a of [this.aPos,this.aData,this.aCol,this.aGlow,this.aAxis]){
+      a.clearUpdateRanges();if(i){a.addUpdateRange(0,i*a.itemSize);a.needsUpdate=true;}
+    }
   }
 }
 
@@ -197,7 +224,7 @@ function particle(o) {
     alpha: o.alpha ?? 1, fadeIn: o.fadeIn ?? 0.5, fadePow: o.fadePow ?? 2, cell: Math.floor(Math.random() * 4),
     color: o.color ?? [0.3, 0.3, 0.3], colorEnd: o.colorEnd, drag: o.drag ?? 2, rise: o.rise ?? 0, riseT: o.riseT ?? 10,
     gravity: o.gravity ?? 0, floor: o.floor, riseK: o.riseK ?? 0, riseTf: o.riseTf ?? 0, glow: o.glow ?? 0, glowT: o.glowT ?? 1,
-    turbulence: o.turbulence ?? 0, phase: Math.random() * Math.PI * 2,
+    turbulence: o.turbulence ?? 0, phase: Math.random() * Math.PI * 2, streak: o.streak ?? 0,
     flame: !!o.flame, axis: o.axis, stretch: o.stretch ?? 0,
   };
 }
@@ -261,13 +288,15 @@ export class Effects {
     this.app = app;
     this.group = new THREE.Group();
     this.group.name = 'Effects';
+    this.viewH = { value: 1080 };
     const U = app.U;
     const lightU = {
       uKeyDir: app.oceanU.uKeyDir, uKeyColor: app.oceanU.uKeyColor, uAmbient: app.oceanU.uAmbient,
     };
     const mk = (additive) => new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: P_VERT, fragmentShader: P_FRAG,
-      uniforms: { ...U, ...lightU, tSmoke: { value: tex.smoke }, uAdditive: { value: additive ? 1 : 0 }, uSelfShadow: { value: 0 } },
+      uniforms: { ...U, ...lightU, tSmoke: { value: tex.smoke }, uAdditive: { value: additive ? 1 : 0 }, uSelfShadow: { value: 0 }, uViewH: this.viewH,
+        uParticleDepthOn:{value:0},tParticleDepth:{value:null},uParticleSize:{value:new THREE.Vector2()},uParticleNearFar:{value:new THREE.Vector2()} },
       transparent: true, depthWrite: false,
       blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
       blendSrc: THREE.OneFactor, blendDst: additive ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor,
@@ -280,6 +309,7 @@ export class Effects {
     this.group.add(this.smoke.mesh, this.spray.mesh);
     this.battle=new BattleFire(app,ParticleSystem,particle,mk(false),mk(true));
     this.group.add(this.battle.group);
+    this.particleLayer=new ParticleLayer(app,[this.smoke,this.battle.smoke]);
 
     // rain
     const RN = 9000;
@@ -321,7 +351,7 @@ export class Effects {
     this.previousCamera = null;
   }
 
-  resize() {}
+  resize(w, h) { this.viewH.value = h; }
   samplePoints() { return []; }
   shift(dx, dz) {
     this.battle.shift(dx,dz);
@@ -330,9 +360,173 @@ export class Effects {
     this.rainU.uRainDrift.value.x-=dx;this.rainU.uRainDrift.value.z-=dz;
   }
   onCut() { this.previousCamera=null;this.rainU.uViewVelocity.value.set(0,0,0); }
-  renderOverlay() {}
+  beginOverlay(){this.particleLayer.begin()}
+  restoreOverlay(){this.particleLayer.restore()}
+  renderOverlay(target){this.particleLayer.render(target)}
 
   funnelWorld() { return FUNNEL.clone().applyMatrix4(this.app.ship.root.matrixWorld); }
+
+  // A magazine explosion (Yamato, 14:23, 7 April 1945): a flash, a fireball, the shock flashing out over the water,
+  // wreckage thrown up in arcs that splash down, a column of water falling back, a low ring of spray and steam
+  // rolling out over the sea, and the column of smoke that rose some 6 km into a mushroom seen from Kagoshima,
+  // 200 km off (Japanese accounts; the US aircrews' photographs). Heights are drawn to that; the rest is
+  // illustrative. scale 1 = a battleship's forward magazines. Few, large puffs: the whole blast is a few hundred
+  // sprites in the scene's own particle systems (no new shader or material at the moment it goes up). The flash
+  // light is made once, beforehand: a light added or removed later makes every material recompile (a freeze).
+  prepareBlast() {
+    if (!this.flash) { this.flash = new THREE.PointLight(0xffc27a, 0, 0, 2); this.flash.name = 'blast-flash'; this.group.add(this.flash); }
+    return this.flash;
+  }
+  explode(at, scale = 1) {
+    const K = this.app.preExposure ?? 1, R = Math.random, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    this.blasts ??= [];
+    this.prepareBlast().position.copy(at).add(V(0, 60, 0));
+    // wreckage thrown out in arcs, each trailing smoke, splashing where it comes down
+    const chunks = [];
+    for (let i = 0; i < Math.round(22 * scale); i++) {
+      const a = R() * Math.PI * 2, el = .5 + .9 * R(), v = (45 + 95 * R()) * Math.sqrt(scale);
+      chunks.push({ pos: at.clone().add(V(0, 6, 0)), vel: V(Math.cos(a) * Math.cos(el) * v, Math.sin(el) * v, Math.sin(a) * Math.cos(el) * v), acc: R() });
+    }
+    this.blasts.push({ at: at.clone(), age: 0, scale, capAcc: 0, stemAcc: 0, foamAcc: 0, chunks });
+    // the fireball: flame tongues bursting out and up
+    for (let i = 0; i < 28 * scale; i++) {
+      const dir = V(R() - .5, .4 + R(), R() - .5).normalize(), v = (30 + 60 * R()) * scale, L = .55 * K, hot = .8 + .2 * R();
+      this.smoke.add(particle({ pos: at.clone().addScaledVector(dir, 12 * R()), vel: dir.multiplyScalar(v), life: 2.5 + 3 * R(), size0: 60 * scale, size1: (200 + 160 * R()) * scale,
+        alpha: .9, fadeIn: .05, fadePow: 1.4, color: [1.0 * hot * L, .55 * hot * L, .16 * L], colorEnd: [.25 * L, .06 * L, .01 * L], drag: 3, rise: 30, riseT: 4, flame: true, glow: .05 * K, glowT: 2 }));
+    }
+    // the shock: a thin white shell of condensation and spray flashing out low over the water in a second
+    for (let i = 0; i < 48; i++) {
+      const a = (i + R()) / 48 * Math.PI * 2;
+      this.spray.add(particle({ pos: at.clone().add(V(Math.cos(a) * 20, 4, Math.sin(a) * 20)), vel: V(Math.cos(a) * 320 * scale, 8 + 40 * R(), Math.sin(a) * 320 * scale),
+        life: 1.1 + .5 * R(), size0: 20 * scale, size1: 90 * scale, alpha: .22, fadeIn: .02, fadePow: 1.2, color: [.95, .96, .97], drag: .9 }));
+    }
+    // the water thrown up, falling back
+    for (let i = 0; i < 220 * scale; i++) {
+      const a = R() * Math.PI * 2, r = R() * 60 * scale, up = (40 + 130 * R() ** 1.5) * scale;
+      this.spray.add(particle({ pos: at.clone().add(V(Math.cos(a) * r, 2, Math.sin(a) * r)), vel: V(Math.cos(a) * (8 + 25 * R()), up, Math.sin(a) * (8 + 25 * R())),
+        life: 7 + 8 * R(), size0: 10 + 12 * R(), size1: 40 + 50 * R(), alpha: .4 + .25 * R(), fadeIn: .05, fadePow: 1.3, color: [.86, .88, .9], drag: 6, gravity: 9.81, spin: .6, floor: -1 }));
+    }
+    // the base surge: a low ring of spray and steam rolling out over the sea, slowing, settling
+    for (let i = 0; i < 64 * scale; i++) {
+      const a = R() * Math.PI * 2, v = 45 * (.7 + .6 * R()) * Math.sqrt(scale);
+      this.spray.add(particle({ pos: at.clone().add(V(Math.cos(a) * 30, 3, Math.sin(a) * 30)), vel: V(Math.cos(a) * v, 6 + 6 * R(), Math.sin(a) * v),
+        life: 18 + 10 * R(), size0: 25 * scale, size1: (70 + 50 * R()) * scale, alpha: .5, fadeIn: .3, fadePow: 2, color: [.9, .91, .93], colorEnd: [.74, .76, .79], drag: 6, rise: 2, riseT: 5 }));
+    }
+  }
+  updateBlasts(dt) {
+    if (!this.blasts?.length) return;
+    const K = this.app.preExposure ?? 1, R = Math.random, wake = this.app.wake;
+    let flash = 0;
+    for (const b of this.blasts) {
+      b.age += dt; const s = b.scale;
+      flash = Math.max(flash, 9e5 * K * s * Math.exp(-b.age / .6));
+      // the wreckage in flight
+      for (const c of b.chunks) {
+        if (c.done) continue;
+        c.vel.y -= 9.81 * dt; c.vel.multiplyScalar(Math.exp(-dt * .08)); c.pos.addScaledVector(c.vel, dt);
+        c.acc += dt * 6;
+        while (c.acc > 1) {
+          c.acc -= 1;
+          this.smoke.add(particle({ pos: c.pos, vel: new THREE.Vector3(0, 1, 0), life: 6 + 4 * R(), size0: 3 * Math.sqrt(s), size1: 12 + 10 * R(), alpha: 1.2, fadeIn: .05, fadePow: 2,
+            color: [.12, .11, .1], colorEnd: [.36, .35, .34], drag: 3, rise: 1.5, riseT: 4 }));
+        }
+        if (c.pos.y < 0) { c.done = true; this.burst(c.pos.clone().setY(.3), { n: 40, up: 14, spread: 5, size: 3 }); wake?.addFoam(c.pos.x, c.pos.z, 10, 1.2); }
+      }
+      // the stem: dark, oily smoke and steam rising at up to ~150 m/s, slowing as it climbs to ~6 km (fed for a
+      // minute: the burning wreckage and oil below keep the stem joined to its head). In the photograph taken from
+      // the aircraft (80-G-413914) it is a massive dark trunk, some two destroyer-lengths (~250 m) across at the sea
+      // and widening upward into the head, not a thin column
+      if (b.age < 60) {
+        const feed = b.age < 30 ? 1 : Math.exp(-(b.age - 30) / 22);
+        b.stemAcc += dt * 6.5 * s * feed;
+        while (b.stemAcc > 1) {
+          b.stemAcc -= 1;
+          const a = R() * Math.PI * 2, r = R() ** .7 * (60 + 50 * Math.min(1, b.age / 12)) * s, v = (.6 + .4 * R()) * (b.age < 30 ? 1 : .45 + .55 * feed), tone = .08 + .1 * R();
+          this.smoke.add(particle({ pos: b.at.clone().add(new THREE.Vector3(Math.cos(a) * r, 15, Math.sin(a) * r)), vel: new THREE.Vector3(Math.cos(a) * 11, 60 * v, Math.sin(a) * 11),
+            life: 300 + 150 * R(), size0: 140 * s, size1: (440 + 300 * R()) * s, alpha: 9, fadeIn: .3, fadePow: 3, color: [tone, tone * .95, tone * .9], colorEnd: [.3, .29, .28],
+            drag: 3.5, rise: 160 * v, riseT: 36, turbulence: 2, spin: .03 }));
+        }
+      }
+      // the dark mass at the foot of it: smoke and steam rolled out low over the sea by the blast, lifting slowly
+      if (b.age < 25) {
+        b.baseAcc = (b.baseAcc ?? 0) + dt * 4 * s;
+        while (b.baseAcc > 1) {
+          b.baseAcc -= 1;
+          const a = R() * Math.PI * 2, r = (50 + 150 * R()) * s, tone = .12 + .1 * R();
+          this.smoke.add(particle({ pos: b.at.clone().add(new THREE.Vector3(Math.cos(a) * r, 10 + 50 * R(), Math.sin(a) * r)), vel: new THREE.Vector3(Math.cos(a) * (10 + 15 * R()), 4, Math.sin(a) * (10 + 15 * R())),
+            life: 120 + 60 * R(), size0: 90 * s, size1: (260 + 160 * R()) * s, alpha: 7, fadeIn: .4, fadePow: 2.5, color: [tone, tone * .96, tone * .92], colorEnd: [.4, .4, .4],
+            drag: 8, rise: 12, riseT: 30, turbulence: 1.5, spin: .03 }));
+        }
+      }
+      // the head: rolling out at the top of the column as it reaches its height, lit white and grey
+      if (b.age > 10 && b.age < 75) {
+        b.capAcc += dt * 2.5 * s;
+        const top = Math.min(6000, 160 * 36 * (1 - Math.exp(-b.age / 36)));
+        while (b.capAcc > 1) {
+          b.capAcc -= 1;
+          // (a cauliflower of grey cloud, its tops lit, its flanks and underside in shadow - the photograph)
+          const a = R() * Math.PI * 2, out = 15 + 30 * R(), tone = .34 + .3 * R();
+          this.smoke.add(particle({ pos: b.at.clone().add(new THREE.Vector3(Math.cos(a) * 260 * s * R(), top - 320 * R(), Math.sin(a) * 260 * s * R())),
+            vel: new THREE.Vector3(Math.cos(a) * out, 4 + 6 * R(), Math.sin(a) * out), life: 420 + 200 * R(), size0: 520 * s, size1: (1100 + 700 * R()) * s,
+            alpha: 7, fadeIn: 2, fadePow: 3, color: [tone, tone, tone * 1.02], colorEnd: [.5, .5, .52], drag: 70, rise: 3, riseT: 80, turbulence: 1, spin: .02 }));
+        }
+      }
+      // the sea: a ring of foam spreading from the blast as the surge rolls out
+      if (b.age < 30 && wake) {
+        const r = (40 + 380 * (1 - Math.exp(-b.age / 10))) * s;
+        b.foamAcc += dt * 4;
+        while (b.foamAcc > 1) {
+          b.foamAcc -= 1;
+          for (let k = 0; k < 16; k++) { const a = (k + R()) / 16 * Math.PI * 2; wake.addFoam(b.at.x + Math.cos(a) * r, b.at.z + Math.sin(a) * r, 18 + .06 * r, 1.4 * Math.exp(-b.age / 20)); }
+        }
+      }
+    }
+    if (this.flash) this.flash.intensity = flash > 1e-3 * K ? flash : 0;
+    this.blasts = this.blasts.filter((b) => b.age < 600);
+  }
+  clearBlasts() { this.blasts = []; if (this.flash) this.flash.intensity = 0; }
+
+  // A torpedo against the side: the charge goes off under water, so no flame - the sea thrown up alongside in a
+  // white wall some 20-50 m high and 20-30 m long against the plating (photographs of torpedo hits in the war:
+  // mast-high), leaning out from the hull and falling back as heavy rain, a drift of mist downwind, a ring of white
+  // water. at: the waterline at the side; out: horizontal, away from the side; along: the ship's length.
+  torpedoHit(at, out, along = new THREE.Vector3(out.z, 0, -out.x)) {
+    const R = Math.random, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    // jets of water: thin and fast in the middle of the wall, lower and fanning out at its ends, drawn out along
+    // their flight (streaks), so that the column has a ragged crown and falling curtains, not a soft outline
+    for (let i = 0; i < 760; i++) {
+      const s = (R() + R() + R() - 1.5) * 14, c = 1 - Math.min(1, Math.abs(s) / 16), o = 3 + R() ** 1.5 * 6;
+      const up = (16 + 38 * R() ** 1.3) * (.55 + .45 * c), lean = 3 + 10 * R(), fan = (R() - .5) * 6 + s * .25;
+      const jet = R() < .55;
+      this.spray.add(particle({ pos: at.clone().addScaledVector(along, s).addScaledVector(out, o).setY(1),
+        vel: out.clone().multiplyScalar(lean).addScaledVector(along, fan).setY(up), life: 5 + 4 * R(),
+        size0: jet ? 1.5 + 2 * R() : 3 + 3 * R(), size1: jet ? 6 + 6 * R() : 12 + 12 * R(), streak: jet ? .09 : 0,
+        alpha: jet ? .8 : .5 + .3 * R(), fadeIn: .02, fadePow: 1.4, color: [.9, .92, .94], drag: 3.2, gravity: 9.81, spin: .6, floor: -1 }));
+    }
+    // the white boil at the foot of the wall
+    for (let i = 0; i < 120; i++) {
+      const s = (R() - .5) * 34, o = 2 + R() * 14;
+      this.spray.add(particle({ pos: at.clone().addScaledVector(along, s).addScaledVector(out, o).setY(.5), vel: out.clone().multiplyScalar(2 + 4 * R()).setY(3 + 6 * R()),
+        life: 4 + 4 * R(), size0: 5 + 4 * R(), size1: 16 + 12 * R(), alpha: .6, fadeIn: .05, fadePow: 1.6, color: [.92, .93, .95], drag: 1.5, gravity: 9.81, floor: -.5 }));
+    }
+    for (let i = 0; i < 40; i++) {
+      const a = R() * Math.PI * 2;
+      this.spray.add(particle({ pos: at.clone().add(V(Math.cos(a) * 6 + out.x * 6, 8 + 30 * R(), Math.sin(a) * 6 + out.z * 6)), vel: V(Math.cos(a) * 3 + out.x * 3, 1.5 * R(), Math.sin(a) * 3 + out.z * 3),
+        life: 10 + 6 * R(), size0: 14, size1: 45 + 30 * R(), alpha: .22, fadeIn: .2, fadePow: 2, color: [.9, .91, .93], drag: 1.5 }));
+    }
+    for (let k = 0; k < 14; k++) { const a = (k + R()) / 14 * Math.PI * 2, r = 10 + 14 * R(); this.app.wake?.addFoam(at.x + out.x * 10 + Math.cos(a) * r, at.z + out.z * 10 + Math.sin(a) * r, 7 + 6 * R(), .7); }
+  }
+
+  // white water thrown up at a point of the sea: a gunhouse falling in, the air boiling up where a ship went down
+  burst(at, { n = 60, up = 8, spread = 4, size = 1.5 } = {}) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, r = Math.random() * spread;
+      const pos = at.clone().add(new THREE.Vector3(Math.cos(a) * r, Math.random() * .5, Math.sin(a) * r));
+      const vel = new THREE.Vector3(Math.cos(a) * r * .6, up * (.5 + Math.random() * .7), Math.sin(a) * r * .6);
+      this.spray.add(particle({ pos, vel, life: 1.4 + Math.random() * 1.6, size0: size * (.3 + Math.random() * .4), size1: size * (1.5 + Math.random() * 2),
+        alpha: .28 + Math.random() * .16, fadeIn: .04, fadePow: 1.5, color: [.84, .87, .89], drag: 1.1, gravity: 9.81, spin: .8, floor: -.5 }));
+    }
+  }
 
   update(dt) {
     const app = this.app, ship = app.ship, env = app.env, cam = app.camera;
@@ -340,6 +534,7 @@ export class Effects {
     const ws = env.wind;
     this.wind.set(Math.cos(env.windDir) * ws, 0, Math.sin(env.windDir) * ws);
     this.battle.update(dt,this.wind);
+    this.updateBlasts(dt);
 
     // funnel smoke
     this.smokePhase = (this.smokePhase ?? 0) + dt;

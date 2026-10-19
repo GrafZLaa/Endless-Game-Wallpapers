@@ -51,6 +51,15 @@ body { font-family: "Segoe UI", "Bahnschrift", system-ui, sans-serif; color: #e8
 #toolbar button:focus-visible { outline: 2px solid #b9d3e2; outline-offset: 2px; }
 #toolbar kbd { font: inherit; font-size: 10px; color: #8ea3b0; border: 1px solid rgba(200,220,230,.2); padding: 0 4px; }
 #toolbar button.on kbd { color: #2c3f4b; border-color: rgba(11,20,24,.3); }
+/* the final scenes: the sinking played on, the place on the bottom and back (where the helm's dials are elsewhere) */
+#scenebar { position: fixed; left: 26px; bottom: 26px; display: flex; gap: 6px; z-index: 4; }
+#toolbar:has(~ #scenebar:not(.hidden)) { bottom: 72px; }
+#scenebar button { background: linear-gradient(180deg, rgba(8,14,18,.72), rgba(8,14,18,.5)); color: #d9e4ea; border: 1px solid rgba(200,220,230,.16);
+  padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; backdrop-filter: blur(6px); min-width: 40px; font-variant-numeric: tabular-nums; }
+#scenebar button:hover { border-color: rgba(200,220,230,.4); }
+#scenebar button.on { background: #d6e6ef; color: #0b1418; border-color: #d6e6ef; }
+#scenebar button:focus-visible { outline: 2px solid #b9d3e2; outline-offset: 2px; }
+#scenebar button[data-id="down"], #scenebar button[data-id="state-fresh"], #scenebar button[data-id="up"] { margin-left: 10px; }
 
 /* ---------------- control panel ---------------- */
 #panel { position: fixed; top: 16px; left: 16px; width: 336px; max-height: calc(100vh - 190px); overflow-y: auto; z-index: 6;

@@ -29,6 +29,7 @@ uniform sampler2D tDisp0; uniform sampler2D tDisp1; uniform sampler2D tDisp2;
 uniform vec3 uLengths;
 uniform vec2 uOff0; uniform vec2 uOff1; uniform vec2 uOff2;
 uniform vec2 uGridOrigin;
+uniform vec4 uSiteBounds; // centre xz, half extent (0 = infinite), grid half resolution
 uniform float uS0, uAlpha, uMaxR, uN;
 uniform mat4 uShipInv;
 uniform sampler2D tHull;
@@ -69,6 +70,7 @@ void main() {
   float rw = rl > 0.0 ? min(uS0 * (exp(uAlpha * rl) - 1.0) / uAlpha, uMaxR) : 0.0;
   vec2 x0 = uGridOrigin + (rl > 0.0 ? q / rl * rw : vec2(0.0));
   float spacing = uS0 * exp(uAlpha * rl);
+  if(uSiteBounds.z>0.0){x0=uSiteBounds.xy+q/uSiteBounds.w*uSiteBounds.z;spacing=uSiteBounds.z/uSiteBounds.w;}
 
   // cascade sampling with prefiltering + fade of cascades the grid can't resolve
   vec3 d = vec3(0.0);
@@ -104,11 +106,13 @@ void main() {
   if (wuv.x > 0.0 && wuv.x < 1.0 && wuv.y > 0.0 && wuv.y < 1.0) extra += textureLod(tWakeWaves, wuv, 0.0).r;
   extra *= 1.0 - mask;
 
+  if(uSiteBounds.z>0.0){extra=0.0;mask=0.0;}
   vec3 wp = vec3(x0.x + d.x, d.y + extra, x0.y + d.z);
+  if(uSiteBounds.z>0.0)wp.xz=clamp(wp.xz,uSiteBounds.xy-uSiteBounds.z,uSiteBounds.xy+uSiteBounds.z);
   float dc = length(wp.xz - cameraPosition.xz);
   // the Earth's curvature seen through standard terrestrial refraction (k = 0.13): R / (1 - k) = 7320 km.
   // Ships are lowered by the same amount (main.js), so a distant ship goes hull down behind the horizon.
-  wp.y -= dc * dc / (2.0 * 7320000.0);
+  if(uSiteBounds.z==0.0)wp.y -= dc * dc / (2.0 * 7320000.0);
   vWorld = wp;
   vLagr = x0;
   vMask = mask;
@@ -152,6 +156,8 @@ uniform vec2 uWakeWorldOffset;
 uniform float uRoughBase;
 uniform vec3 uWindStreak;     // xy: direction the wind blows to, z: streak strength (Beaufort 7+)
 uniform float uFoamCover;     // expected whitecap fraction of the area (Monahan & O'Muircheartaigh)
+uniform vec4 uTorp[2];        // torpedo tracks: xy where it was fired, zw where it ran to (world xz)
+uniform float uTorpCount;
 uniform float uN;
 uniform mat4 uShipInvF;
 uniform sampler2D tHull;
@@ -430,8 +436,26 @@ void main() {
   float boils=wakeNoise(tp*vec2(.12,.065)+warp*.4)*.7+wakeNoise(wp*.28)*.3;
   float foamCov = clamp(white, 0.0, 1.5);
   // an active whitecap is opaque white with a fairly sharp edge; older foam stays as thin lace around it
-  float capField = foamCov * 1.2 - (1.0 - lace) * 0.9;
-  float fw = max(smoothstep(0.3, 0.62, capField), smoothstep(0.0, 1.0, capField) * 0.45);
+  // Solid white only where the crest is breaking now (the strongest fold); the foam it leaves behind is not a
+  // white sheet but a net torn into lace and streaks with dark water between (photographs of whitecaps: the
+  // former patches read as floes of ice). The coverage measurement (ocean/fft.js) uses the same expression.
+  float age = 1.0 - smoothstep(0.9, 1.3, foamCov);
+  // Foam a few seconds old is a thinning, translucent raft of bubbles drawn out in streaks along the wind, not
+  // crisp white lines: the even cells of the lace texture at full opacity read as crazed glass near the camera.
+  vec2 rw = normalize(uWindStreak.xy + vec2(1e-4, 0.0)), rq = vec2(dot(vLagr, vec2(-rw.y, rw.x)), dot(vLagr, rw));
+  float rl = texture(tFoamTex, rq * vec2(uFoamParams.z * 1.7, uFoamParams.z * 0.5) + vec2(0.21, uTime * 0.004)).r;
+  // The patch is where the crest broke and its foam has not yet decayed; the lace only tears its edge (taken as
+  // the patch itself, it lit a net of white lines over every part of the sea with moderate foam). Inside, fresh
+  // foam is solid; older foam a translucent raft drawn into streaks along the wind.
+  float fpatch = smoothstep(0.5, 0.9, foamCov + (lace - 0.6) * 0.25);
+  float raft = 0.3 + 0.55 * smoothstep(0.35, 0.8, rl * 0.75 + lace * 0.35);
+  // The foam a cap leaves (Monahan's stage B, a few times the caps' area) lies in patches round the caps that made
+  // it, its bubble rafts torn into lace and drawn out along the wind, with dark water between. It used to be a
+  // faint net wherever the field passed ~0.3 (two thirds of a gale sea): under half opaque, so not counted in W,
+  // but near the camera a sheet of crazed glass over the whole surface. Same expression in ocean/fft.js.
+  float rpatch = smoothstep(0.35, 0.7, texture(tFoamTex, vLagr * 0.006 + 0.63).g);
+  float remnant = smoothstep(0.55, 1.0, foamCov) * rpatch * smoothstep(0.45, 0.8, rl);
+  float fw = max(fpatch * mix(1.0, raft, age), remnant * 0.38);
   // cascade-0 texels (~4 m) wider than a pixel's short side by >2x: individual caps are no longer resolved
   fw = mix(fw, max(fw, uFoamCover * 0.9 * keep), smoothstep(1.0, 3.0, lodF));
   // Beaufort 7-8: foam from breaking crests is blown into streaks along the wind, drifting downwind
@@ -451,6 +475,18 @@ void main() {
   // dense white right at the stern, breaking up into torn streaks as it ages downstream
   float wf = clamp(wakeFoam, 0.0, 1.4) * (1.0 - 0.4 * oil);
   fw *= 1.0 - 0.7 * oil;
+  // A torpedo's track: the bubbles of its exhaust rising along the run, a few metres wide where it has just
+  // passed (at the ship), spread and broken up by the sea towards where it was fired two minutes before.
+  for (int i = 0; i < 2; i++) {
+    if (float(i) >= uTorpCount) break;
+    vec2 ta = uTorp[i].xy, ab = uTorp[i].zw - ta;
+    float L = max(length(ab), 1.0), sAlong = dot(vLagr - ta, ab / L);
+    if (sAlong < 0.0 || sAlong > L) continue;
+    float u = sAlong / L, across = abs(dot(vLagr - ta, vec2(-ab.y, ab.x) / L));
+    float w = 2.5 + 7.0 * (1.0 - u), core = 1.0 - smoothstep(w * 0.35, w, across);
+    float broken = smoothstep(0.25, 0.65, lace * 0.8 + 0.25 * sin(sAlong * 0.9 + lace * 4.0));
+    fw = max(fw, core * mix(0.08, 0.55, u * u) * mix(broken, 1.0, u * 0.45) * keep);
+  }
   // even the dense race keeps darker turbulent streaks between boils
   // White water as coverage, not as a veil: where the water is densest (the race right behind the stern) the
   // surface is all white; as the foam thins, what stays white breaks into streaks along the track and round
@@ -478,6 +514,7 @@ void main() {
 `;
 
 export function makeOceanMaterial(shared) {
+  shared.uSiteBounds ??= { value:new THREE.Vector4() };
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     vertexShader: VERT,

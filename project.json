@@ -43,6 +43,10 @@
           {
             "value": "yamatoLast",
             "label": "7 апреля · Ямато перед гибелью"
+          },
+          {
+            "value": "taihoLast",
+            "label": "19 июня 1944 · Тайхо перед гибелью"
           }
         ]
       },
@@ -500,6 +504,10 @@
           {
             "label": "Re.2005 Sagittario (самолёт)",
             "value": "re2005"
+          },
+          {
+            "value": "taiho",
+            "label": "Taihō · 1944"
           }
         ]
       },

@@ -26,9 +26,16 @@ export const WEATHER = {
   // memoir (Naval History, Oct. 2007) has the wind freshening and the sea getting rough once the force was out
   // of home waters: no figure survives, force 5 (8 m/s, many whitecaps) is taken.
   tengoFinal: { name:'Восточно-Китайское море · облачность и дождь',coverage:.93,type:.3,density:1.2,base:560,thick:2600,cirrus:0,wind:8,haze:3.2,fog:.0001,rain:.22,lightning:0,swell:1.2,foam:1.1,swellPeriod:10 },
+  // Working weather estimate, not a recovered 16:25 report from Taihō. TF 58's
+  // eastward launch courses concern the American force, hundreds of miles away.
+  // They do not independently establish this wind speed, cloud cover or visibility.
+  philippineSea: { name:'Филиппинское море · пассат',coverage:.32,type:.45,density:.9,base:700,thick:1600,cirrus:.25,wind:6,haze:1.8,fog:0,rain:0,lightning:0,swell:1.0,foam:1.0,swellPeriod:9 },
   // Wellings recorded driving rain at 10:23. Exact coverage/rain strength at
   // 10:36 is an estimate; retain the same severe NW sea as the Tovey variant.
   atlanticFinal: {name:'Атлантика · последние минуты',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:19,haze:4.2,fog:.00014,rain:.5,lightning:0,swell:2.6,foam:1.35,swellPeriod:13},
+  // the same morning by Rodney's log (08:26, NW 6-7) and the INRO chart of the battle (wind from 320 deg, force
+  // 6-7, sea 4-5): a step lighter than Tovey's force 8
+  atlanticFinalModerate: {name:'Атлантика · 6–7 баллов',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:14,haze:4.0,fog:.00012,rain:.5,lightning:0,swell:2.0,foam:1.25,swellPeriod:12},
 };
 for (const w of Object.values(WEATHER)) w.swellPeriod ??= 12;
 export const WEATHER_ORDER = ['clear', 'fair', 'cloudy', 'overcast', 'rain', 'gale', 'storm', 'fog'];
@@ -37,11 +44,11 @@ export const WEATHER_ORDER = ['clear', 'fair', 'cloudy', 'overcast', 'rain', 'ga
 // Only the May 27 clear-sector value has a historical distance anchor (Tovey: 12–13 miles).
 // These are rendering inputs, not reconstructed instrument readings; see HISTORICAL_NOTES.
 const VISIBILITY = {clear:[60,60],fair:[45,45],cloudy:[32,32],overcast:[25,25],
-  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7]};
+  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[40,40]};
 for (const [key, [visibilityKm, rainVisibilityKm]] of Object.entries(VISIBILITY))
   Object.assign(WEATHER[key], {visibilityKm, rainVisibilityKm});
 // Effective fetch estimates keep the spectrum within a plausible sea-state range; not measured tracks.
-const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,denmark:120,tengo:120,tengoFinal:120};
+const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:220,denmark:120,tengo:120,tengoFinal:120,philippineSea:400};
 for(const [key,fetchKm] of Object.entries(FETCH_KM))WEATHER[key].fetchKm=fetchKm;
 
 function weatherNoise(t, seed) {
@@ -64,37 +71,69 @@ export const SCENARIOS = {
     listDegrees: 2, trimMetres: 0.6, // illustrative residual damage, NOT measured pre-battle values
     motion: 'damaged', swellDir: Math.PI/4,
   },
-  // Ship's clocks of both sides ran at UTC+2 (German summer time, British double summer time): the reported
-  // sunset of 23 May, 01:51, is what the solar model gives there for UTC+2. The battle (05:52-06:01) was
-  // therefore fought in bright civil twilight, sun ~3.5 deg below the horizon in the NNE, sunrise 06:38.
+  // Display times follow the UTC+2 action chronology, NOT every original ship's
+  // clock: Prinz Eugen's machinery log uses CET after the 23 May clock change.
+  // Do not apply that clock correction again to the normalized battle chronology.
+  // This convention gives civil twilight in the solar calculation. The Hood
+  // Association's +4° estimate conflicts with it; see the audit before treating
+  // either numerical solar altitude as an eyewitness measurement.
   // Overcast, cloud base ~760 m (Sunderland at 2,500 ft), wind E force 3 (Prinz Eugen's KTB), heavy swell
   // from the NE (Briggs), visual sighting at ~17-20 nm.
-  may24: {name:'24 мая · Датский пролив',caption:['24 мая 1941 · 05:35','Перед боем · Prinz Eugen впереди Bismarck · сумерки до восхода'],
+  may24: {name:'24 мая · Датский пролив',caption:['24 мая 1941 · 05:35 (UTC+2)','Перед боем · Prinz Eugen впереди Bismarck · пасмурно'],
     year:1941,latitude:63.33,longitude:-31.83,timezone:2,dayOfYear:144,hours:5+35/60,weather:'denmark',
     windDir:Math.PI, swellDir:3*Math.PI/4, heading:Math.PI-220*Math.PI/180,speedKnots:27,
     listDegrees:0,trimMetres:0,motion:'straight',formationSpacing:2500},
-  // Two hours after the battle, ~100 km on 220 deg. Prince of Wales's 14-inch hit through the forecastle let in
-  // ~2,000 t (some accounts 1,000 t): with MCT1cm ~540 t*m and the water's centre ~110 m forward of the
-  // centre of flotation that is ~4 m of trim by the head (~0.9 deg). The 9 deg port list reported before
-  // counterflooding was largely taken out; a small residual list is shown. Fuel oil trails astern.
+  // Bow-down trim ~1° is reported in Lütjens' 25 May signal (reconstructed KTB).
+  // Its exact value at 08:00 on 24 May is unknown; 4 m (~0.9°) is a representative
+  // damaged pose, not a flooding calculation. Residual port list 2° is unmeasured.
   may24after: {name:'24 мая · после боя',caption:['24 мая 1941 · 08:00','После боя · дифферент на нос, за кормой нефтяной след'],
     year:1941,latitude:62.64,longitude:-33.1,timezone:2,dayOfYear:144,hours:8,weather:'denmark',
     windDir:Math.PI, swellDir:3*Math.PI/4, heading:Math.PI-220*Math.PI/180,speedKnots:27,
-    listDegrees:2,trimMetres:4,motion:'straight',formationSpacing:2500,oilSlick:true},
+    listDegrees:2,trimMetres:4,motion:'straight',formationSpacing:3000,oilSlick:true,surfaceDamage:'may24after'},
   yamato45: {name:'7 апреля · Ямато перед атаками',caption:['7 апреля 1945 · 12:20 JST','Операция Ten-Go · до первого массированного налёта'],
     year:1945,latitude:30.75,longitude:128.45,timezone:9,dayOfYear:97,hours:12+20/60,weather:'tengo',
     windDir:0,swellDir:0,heading:Math.PI-205*Math.PI/180,speedKnots:22,
     listDegrees:0,trimMetres:0,motion:'zigzag'},
   bismarckLast:{name:'27 мая · Бисмарк перед гибелью',vessel:'bismarck',region:'atlantic',damage:'bismarckLast',
       caption:['27 мая 1941 · около 10:36','Последние минуты на плаву · рядом Dorsetshire · реконструкция по свидетельствам'],
-    year:1941,latitude:48.15,longitude:-16.12,timezone:2,dayOfYear:147,hours:10+36/60,
-    weather:'atlanticFinal',windDir:50*Math.PI/180,swellDir:Math.PI/4,heading:Math.PI-8*Math.PI/180,
-    speedKnots:0,listDegrees:20,trimMetres:-2,immersionMetres:2.1,motion:'disabled'},
+    // the place of the sinking as given on the chart of the battle (Garzke, Dulin, Jurens) and usually quoted
+    year:1941,latitude:48+10/60,longitude:-(16+12/60),timezone:2,dayOfYear:147,hours:10+36/60,
+    // Approximate final north-north-westerly attitude, read from the end of the
+    // battle track, rather than the 008° course at the start of the engagement.
+    weather:'atlanticFinal',windDir:50*Math.PI/180,swellDir:Math.PI/4,heading:Math.PI-340*Math.PI/180,
+    // 10:30 about 15° to port (Statz, who jumped then); 10:35 "a large list to port" (Dorsetshire), water at the
+    // upper deck and the port 15 cm turrets almost under (KBismarck); she rolled over at 10:39 and went down by
+    // the stern (Dorsetshire's photograph). The imposed flooded pose is an estimate of 10:36.
+    // ~3.2° bow-up reproduces the raised stem in the Martin photograph. This
+    // is a visual estimate, not an inclination measured by an eyewitness.
+    speedKnots:0,listDegrees:20,trimMetres:-14,immersionMetres:3.0,motion:'disabled'},
   yamatoLast:{name:'7 апреля · Ямато перед гибелью',vessel:'yamato',region:'eastChina',damage:'yamatoLast',
-      caption:['7 апреля 1945 · около 14:20 JST','Крен 20° по японской хронологии USSBS · над кораблём самолёты TF 58 · реконструкция'],
+      caption:['7 апреля 1945 · около 14:20 JST','Крен 20° · ещё на ходу, около 7 уз, вспомогательный руль заклинен влево · над кораблём самолёты TF 58 · реконструкция'],
     year:1945,latitude:30+22/60,longitude:128+4/60,timezone:9,dayOfYear:97,hours:14+20/60,
     weather:'tengoFinal',windDir:0,swellDir:0,heading:Math.PI-205*Math.PI/180,
-      speedKnots:0,listDegrees:20,trimMetres:0,immersionMetres:1.6,motion:'disabled'},
+      speedKnots:0,listDegrees:20,trimMetres:0,immersionMetres:1.6,motion:'disabled',
+    // She had not stopped: combinedfleet (Hackett & Kingsepp): at 13:33 the auxiliary rudder "jammed in position
+    // hard port", ~14:02-14:12 a 15 deg list and 12 kn; Pacific Wrecks: 23 deg and 8 kn, then power lost about
+    // 14:00; HistoryNet (Gandt): after 14:10 "locked in a counterclockwise turn"; USSBS Nav No.32 (Miyamoto): she
+    // ran on 10-15 min after reversing course. The scene's 7 kn at 14:20 sits between the sources and
+    // the radius of the turn (600 m) is a reconstruction; her way dies as she rolls over (main.js).
+    coast:{speedKnots:7,radius:600,listDegrees:20}},
+  // Taihō, 19 June 1944 (Battle of the Philippine Sea; Japanese times, JST). 08:10 one torpedo of USS Albacore,
+  // starboard side forward abreast No.1 elevator: elevator well flooded, 1.5 m down by the bow, 26 kn kept; the
+  // aviation gasoline tanks cracked and the fumes spread with the ventilation. 14:32 the vapour exploded forward,
+  // buckling the armoured flight deck upward and blowing out the sides of the hangar deck; dead in the water.
+  // From 15:00 fire from the island forward, a list to port, settling; leaking oil covered the sea and burned, and
+  // Haguro could not take her in tow. Ozawa had left by Wakatsuki for Haguro. 16:28 a second explosion; she sank
+  // stern first, leaning to port, at 12°05'N 138°12'E (Pacific Wrecks; Wikipedia). Isokaze, Wakatsuki and
+  // Hatsuzuki took off over 1,000 men. The 16:25 pose (8° to port, settled ~2.6 m, slightly down by the stern) is
+  // an estimate between those statements. Wind: that morning TF 58 turned "into the wind on course east-southeast"
+  // (Wikipedia, Battle of the Philippine Sea): from ~110 deg. Her heading, dead in the water, is not recorded:
+  // beam to the wind (course 020), the wind on her starboard side as she lists to port.
+  taihoLast:{name:'19 июня 1944 · Тайхо перед гибелью',vessel:'taiho',region:'philippineSea',damage:'taihoLast',hudDate:'19 июня 1944 · JST',
+      caption:['19 июня 1944 · около 16:25 JST','После взрыва паров бензина в 14:32 · без хода, горит от острова к носу · реконструкция'],
+    year:1944,latitude:12+5/60,longitude:138+12/60,timezone:9,dayOfYear:171,hours:16+25/60,
+    weather:'philippineSea',windDir:200*Math.PI/180,swellDir:200*Math.PI/180,heading:Math.PI-20*Math.PI/180,
+    speedKnots:0,listDegrees:8,trimMetres:-3,immersionMetres:2.6,motion:'disabled',oilSlick:true},
 };
 
 export const TIMES = {

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rigGeometry,animateMaterial } from './crew-rig.js';
+import { Swimmers } from './survivors.js';
+import { CrewSinking } from './crew-sinking.js';
 const cache=new Map();
 async function template(nation,rank,shared,patch){
   const key=nation+'_'+rank;
@@ -365,7 +367,12 @@ export class Crew{
     const seg=new THREE.Box3(),end=new THREE.Vector3();
     const cast=()=>{ray.ray.at(ray.far,end);seg.makeEmpty().expandByPoint(ray.ray.origin).expandByPoint(end);return ray.intersectObjects(cells.filter(m=>m.b.intersectsBox(seg)).map(m=>m.o),false);};
     const horizontal=h=>h.face&&h.face.normal.clone().transformDirection(h.object.matrixWorld).y>.9;
-    const floorAt=(x,z,top,bottom)=>{ray.set(new THREE.Vector3(x,top,z),down);ray.far=Math.max(.1,top-bottom);const h=cast().find(horizontal);return h?h.point.clone():null;};
+    // Deck the sea washes over at the ship's steady list, trim and settling: the crests of a 6-7 m sea, with the
+    // ship's own pitch and heave (up to ±2 m at the ends), sweep deck less than ~4 m above the mean level
+    // (seen: men drawn at 2.5-2.7 m stood in the passing crests). Nobody stays there; the sea has taken them off.
+    const pose=s.battlePose,L=THREE.MathUtils.degToRad(pose?.listDegrees??0);
+    const awash=q=>pose&&q.y*Math.cos(L)-q.x*Math.sin(L)-q.z*(pose.trimMetres??0)/s.length-(pose.immersionMetres??0)<4;
+    const floorAt=(x,z,top,bottom)=>{ray.set(new THREE.Vector3(x,top,z),down);ray.far=Math.max(.1,top-bottom);const h=cast().find(horizontal);return h&&!awash(h.point)?h.point.clone():null;};
     const free=(p,height)=>{ray.set(p.clone().add(new THREE.Vector3(0,.04,0)),up);ray.far=height;return !cast().length;};
     const clearAround=(p,h,r)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4;ray.set(new THREE.Vector3(p.x,p.y+h,p.z),new THREE.Vector3(Math.sin(a),0,Math.cos(a)));ray.far=r;if(cast().length)return false;}return true;};
     let seed=(spec.seed??7)>>>0;const rnd=()=>{seed=seed+0x6D2B79F5>>>0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -394,7 +401,7 @@ export class Crew{
         const x=zone.c[0]+(rnd()*2-1)*zone.r[0],z=zone.c[2]+(rnd()*2-1)*zone.r[2],p=floorAt(x,z,zone.c[1]+zone.r[1],zone.c[1]-zone.r[1]-1);
         // nobody on the roof of a turret, a gunhouse or a shielded mount
         if(!p||near(p,kind==='living'?.75:1.1)||s.turrets?.carrierAt?.(p)||onMount(p))continue;
-        if(kind==='dead'?fallen(p,{rank:rnd()<(zone.officers??.05)?'officer':'sailor'}):kind==='wounded'?hurt(p,{}):alive(p,{yaw:zone.face!==undefined?zone.face+(rnd()-.5)*1.2:rnd()*Math.PI*2,rank:rnd()<(zone.officers??.04)?'officer':'sailor'}))made++;
+        if(kind==='dead'?fallen(p,{rank:rnd()<(zone.officers??.05)?'officer':'sailor'}):kind==='wounded'?hurt(p,{}):act(p,zone.acts,zone.face!==undefined?zone.face+(rnd()-.5)*1.2:rnd()*Math.PI*2,rnd()<(zone.officers??.04)?'officer':'sailor'))made++;
       }
     };
     const lostLimbs=(r=rnd())=>r<.07?[3,9,6,12][Math.floor(rnd()*4)]:r<.27?[1,2,4,8][Math.floor(rnd()*4)]:0;
@@ -410,10 +417,47 @@ export class Crew{
       if(st&&!near(st.p,.6)){men.push({p:st.p,yaw:st.yaw,kind:'dead',pose:6,lost:lostLimbs(),soot:.12+.25*rnd()+burnt(st.p)*.8,rank:o.rank??'sailor',roll:0});return true;}
       return false;
     };
-    const hurt=(p,o)=>{const st=sitting(p);if(!st||near(st.p,.9))return false;
-      men.push({p:st.p,yaw:st.yaw,kind:'wounded',pose:6,lost:rnd()<.12?[1,2,4,8][Math.floor(rnd()*4)]:0,soot:.1+.3*rnd()+burnt(st.p)*.5,rank:o.rank??'sailor',roll:0});return true;};
+    // the wounded: sitting against a bulkhead, or lying where they fell; some with a shipmate kneeling by them
+    // (spec.helpers: the share that has one)
+    const hurt=(p,o)=>{
+      let w=null;
+      if(rnd()<.35&&!near(p,1.1)&&free(p,.5)){const yaw=lying(p);if(yaw!==null)w={p,yaw,kind:'wounded',pose:5+Math.floor(rnd()*5)/10,lost:rnd()<.12?[1,2,4,8][Math.floor(rnd()*4)]:0,soot:.1+.3*rnd()+burnt(p)*.5,rank:o.rank??'sailor',roll:(rnd()-.5)*.3};}
+      if(!w){const st=sitting(p);if(!st||near(st.p,.9))return false;
+        w={p:st.p,yaw:st.yaw,kind:'wounded',pose:6,lost:rnd()<.12?[1,2,4,8][Math.floor(rnd()*4)]:0,soot:.1+.3*rnd()+burnt(st.p)*.5,rank:o.rank??'sailor',roll:0};}
+      men.push(w);
+      if(rnd()<(spec.helpers??0)){
+        // beside him: at his chest if he lies (the figure lies along its yaw from the feet), in front if he sits
+        const lies=w.pose<5.95,d=new THREE.Vector3(Math.sin(w.yaw),0,Math.cos(w.yaw)),side=new THREE.Vector3(d.z,0,-d.x).multiplyScalar(rnd()<.5?1:-1);
+        const at=lies?w.p.clone().addScaledVector(d,1.1).addScaledVector(side,.55):w.p.clone().addScaledVector(d,.8);
+        const q=floorAt(at.x,at.z,w.p.y+.4,w.p.y-.4);
+        if(q&&Math.abs(q.y-w.p.y)<.2&&free(q,1.3)&&!near(q,.5)){const to=w.p.clone().addScaledVector(d,lies?1.1:.3).sub(q);men.push({p:q,yaw:Math.atan2(to.x,to.z),kind:'living',pose:4.3,lost:0,soot:.1+.3*rnd()+burnt(q)*.4,rank:'sailor',roll:0});}
+      }
+      return true;};
     const alive=(p,o)=>{if(!free(p,1.8)||!clearAround(p,1.0,.22))return false;
-      men.push({p,yaw:o.yaw,kind:'living',pose:o.pose??[0,.1,.2,.3,.5][Math.floor(rnd()*5)],sit:o.sit??0,lost:0,soot:.15*rnd(),rank:o.rank??'sailor',roll:0});return true;};
+      men.push({p,yaw:o.yaw,kind:'living',pose:o.pose??[0,.1,.2,.3,.5][Math.floor(rnd()*5)],sit:o.sit??0,lost:0,soot:o.soot??.15*rnd(),rank:o.rank??'sailor',roll:0});return true;};
+    // What the living are doing after the order to abandon ship (crew-rig.js lastPose): hanging on to a rail or
+    // a fitting against the slope, scrambling up the canted deck, waving and calling, or standing. acts: weights.
+    const act=(p,acts,yaw,rank)=>{
+      const w={cling:0,climb:0,wave:0,stand:1,...acts};let r=rnd()*(w.cling+w.climb+w.wave+w.stand),kind='stand';
+      for(const k of ['cling','climb','wave','stand']){if(r<w[k]){kind=k;break;}r-=w[k];}
+      // two hours of fighting fires and AA fire, smoke and fuel oil: nobody's clothes are clean any more
+      const soot=.3+.35*rnd()+burnt(p)*.4;
+      if(kind==='cling'){
+        // something to hold on to within reach, roughly the way he is heading, at waist to chest height (a rail,
+        // a ready-use locker, a mount's shield): he stands ~0.42 m from it, facing it
+        let best=null;
+        for(const turn of [0,.35,-.35,.7,-.7])for(const y of [.8,.95,1.1]){
+          const d=new THREE.Vector3(Math.sin(yaw+turn),0,Math.cos(yaw+turn));ray.set(p.clone().add(new THREE.Vector3(0,y,0)),d);ray.far=1.4;
+          const h=cast()[0];if(h&&h.distance>.3&&(!best||h.distance<best.h.distance))best={h,d,yaw:yaw+turn};
+        }
+        if(best){const q=floorAt(p.x+best.d.x*(best.h.distance-.42),p.z+best.d.z*(best.h.distance-.42),p.y+.3,p.y-.3);
+          if(q&&Math.abs(q.y-p.y)<.15&&!near(q,.7))return alive(q,{yaw:best.yaw,pose:4,rank,soot});}
+        kind='climb';
+      }
+      if(kind==='climb')return alive(p,{yaw,pose:4.1,rank,soot});
+      if(kind==='wave')return alive(p,{yaw:yaw+(rnd()-.5)*1.4,pose:4.2,rank,soot});
+      return alive(p,{yaw,rank,soot});
+    };
     // The men at action stations, where the crew of the other scenes stands (crew-<ship>.json): the gun crews
     // at their mounts, the lookouts at their posts, the officers on the bridges. Each one's fate follows the
     // losses at his kind of post (battle-damage-data.js) and the hits, holes and fires around him.
@@ -435,10 +479,19 @@ export class Crew{
       }else if(r<dead+hurtP)hurt(p,{rank});
       else if(r<dead+hurtP+stay){
         // still at his post: a gun number at his mount, a lookout with his glasses, an officer on the bridge
+        // (a gun number still at his mount fights on; on the bridges and at the lookout posts nobody stands at ease
+        // on a deck heeled 20°: he holds on, calls out, or stands braced where he is)
         const pose=a.duty==='gun'?(seat?1:1.1):a.duty==='lookout'?2:rank==='officer'?[.1,.3,.5][Math.floor(rnd()*3)]:0;
-        if(seat)men.push({p,yaw,kind:'living',pose,sit:seat,lost:0,soot:.2*rnd(),rank,roll:0});else alive(p,{yaw,pose,rank});
+        if(seat)men.push({p,yaw,kind:'living',pose,sit:seat,lost:0,soot:.2*rnd(),rank,roll:0});
+        else if(a.duty!=='gun'&&spec.stayActs)act(p,spec.stayActs,yaw,rank);
+        else alive(p,{yaw,pose,rank});
       }
-      // the rest have left their posts: below, or gone to the side to leave the ship
+      // the rest have left their posts: below, or gone to the side to leave the ship; some are still on their
+      // way across the canted deck near the post (spec.leaving: the share; heading for spec.toward, a yaw)
+      else if(rnd()<(spec.leaving??0)){
+        const a2=rnd()*Math.PI*2,q=floorAt(p.x+Math.cos(a2)*1.5,p.z+Math.sin(a2)*1.5,p.y+.5,p.y-.6);
+        if(q&&!near(q,.75)&&!onMount(q))act(q,spec.leavingActs,(spec.toward??-Math.PI/2)+(rnd()-.5)*1.3,rank);
+      }
     }
     // men caught in the open between stations (ammunition parties, damage control, those going to the side)
     for(const z of spec.dead??[])place(z,'dead');
@@ -447,10 +500,121 @@ export class Crew{
     for(const z of spec.wounded??[])place(z,'wounded');
     for(const z of spec.living??[])place(z,'living');
     this.casualties=men;
+    // the hull's section along her length, for the men leaving her as she goes over (crew-sinking.js): every 3 m
+    // the half-breadth at the waterline, the deck edge's height, the keel, and the high (starboard) side's girth
+    // itself - from the deck edge down the side, round the bilge and along the bottom to the keel - as cast
+    // against the model, so that a man on the plating stands on the plating
+    {
+      const M=24,sec={z0:s.zMin+3,dz:3,M,B:[],T:[],K:[],G:[],S:[]},inward=new THREE.Vector3(),from=new THREE.Vector3();
+      for(let z=sec.z0;z<s.zMax-2;z+=3){
+        ray.set(new THREE.Vector3(-45,1.5,z),new THREE.Vector3(1,0,0));ray.far=45;const h=cast()[0];
+        const B=h?Math.max(1,-h.point.x):s.halfBeam;
+        ray.set(new THREE.Vector3(-(B-.5),30,z),down);ray.far=36;const top=cast().find(horizontal);
+        ray.set(new THREE.Vector3(0,-40,z),up);ray.far=50;const keel=cast()[0];
+        sec.B.push(B);sec.T.push(top?Math.min(top.point.y,13):8);sec.K.push(keel?Math.min(keel.point.y,0):-(s.definition.draft??9.5));
+      }
+      // (a gun mount or a deckhouse at the edge is not the deck: the edge runs smoothly along her)
+      for(let i=1;i<sec.T.length-1;i++)if(sec.T[i]>Math.max(sec.T[i-1],sec.T[i+1])+1.5)sec.T[i]=(sec.T[i-1]+sec.T[i+1])/2;
+      for(let i=0;i<sec.T.length;i++){
+        const z=sec.z0+i*sec.dz,T=sec.T[i],K=sec.K[i],yc=(T+K)/2;
+        ray.set(new THREE.Vector3(-45,T-.35,z),new THREE.Vector3(1,0,0));ray.far=45;const e=cast()[0];
+        const Be=e?Math.max(.5,-e.point.x):sec.B[i],aEdge=Math.atan2(Be,-(T-.35-yc));
+        // rays in towards the section's middle from all round the high side, from just under the deck edge to
+        // straight below: the outermost plating each meets
+        const raw=[[-Be,T]];
+        for(let k=1;k<=40;k++){
+          const a=aEdge*(1-k/40);inward.set(Math.sin(a),Math.cos(a),0);from.set(-Math.sin(a)*50,yc-Math.cos(a)*50,z);
+          ray.set(from,inward);ray.far=50;const hit=cast()[0];if(hit)raw.push([Math.min(0,hit.point.x),hit.point.y]);
+        }
+        raw.push([0,K]);
+        // (a bilge keel or a fitting met edge-on stands out of the plating's run: not part of the girth)
+        const rad=k=>Math.hypot(raw[k][0],raw[k][1]-yc);
+        for(let k=raw.length-2;k>0;k--)if(rad(k)>Math.max(rad(k-1),rad(k+1))+.25)raw.splice(k,1);
+        // the same number of points along each, evenly spaced along the plating
+        const len=[0];for(let k=1;k<raw.length;k++)len.push(len[k-1]+Math.hypot(raw[k][0]-raw[k-1][0],raw[k][1]-raw[k-1][1]));
+        const S=len[len.length-1],G=new Float32Array(M*2);
+        for(let j=0,k=0;j<M;j++){
+          const at=S*j/(M-1);while(k<raw.length-2&&len[k+1]<at)k++;
+          const f=len[k+1]>len[k]?Math.min(1,(at-len[k])/(len[k+1]-len[k])):0;
+          G[j*2]=raw[k][0]+(raw[k+1][0]-raw[k][0])*f;G[j*2+1]=raw[k][1]+(raw[k+1][1]-raw[k][1])*f;
+        }
+        sec.G.push(G);sec.S.push(S);
+      }
+      this.section=sec;
+    }
+    // each man's way across the deck as she heels further (crew-sinking.js): the living up to the high side,
+    // the dead and wounded down to the low; over the deck's own surface, up to the first thing in the way - a
+    // bulkhead, a barbette, a mount, the rail - where the living hold on and the dead come to rest
+    for(const m of men){
+      const sx=m.kind==='living'?-1:1,B=s.halfBeam+2,box=new THREE.Box3(new THREE.Vector3(-B,m.p.y-3,m.p.z-1),new THREE.Vector3(B,m.p.y+3,m.p.z+1));
+      const local=cells.filter(c=>c.b.intersectsBox(box)).map(c=>c.o),hitIn=()=>ray.intersectObjects(local,false);
+      const pts=[m.p.x,m.p.y];let x=m.p.x,y=m.p.y,end='edge';
+      for(let k=0;k<70;k++){
+        let blocked=false;
+        for(const hy of [.35,.95]){ray.set(new THREE.Vector3(x,y+hy,m.p.z),new THREE.Vector3(sx,0,0));ray.far=.55;if(hitIn().length){blocked=true;break;}}
+        if(blocked){end='block';break;}
+        ray.set(new THREE.Vector3(x+sx*.5,y+.9,m.p.z),down);ray.far=1.8;const f=hitIn().find(horizontal);
+        if(!f){end='edge';break;}
+        x+=sx*.5;y=f.point.y;pts.push(x,y);
+      }
+      // (stopped at the rail or the bulwark, he is at the deck's edge all the same)
+      const sec=this.section,ei=Math.max(0,Math.min(sec.G.length-1,Math.round((m.p.z-sec.z0)/sec.dz)));
+      if(end==='block'&&Math.abs(x)>-sec.G[ei][0]-1.3)end='rail';
+      m.lane={pts:new Float32Array(pts),end};
+    }
+    // torn-off limbs: about half of those a man lost lie on the deck within a couple of metres of him
+    this.limbs=[];
+    for(const m of men){
+      const lost=Math.floor(m.lost??0);if(!lost||m.kind==='living')continue;
+      for(const bit of [1,2,4,8]){
+        if(!(lost&bit)||rnd()<.5)continue;
+        for(let t=0;t<6;t++){
+          const a=rnd()*Math.PI*2,d=.6+rnd()*2.2,q=floorAt(m.p.x+Math.cos(a)*d,m.p.z+Math.sin(a)*d,m.p.y+.4,m.p.y-.5);
+          if(!q||Math.abs(q.y-m.p.y)>.3||!free(q,.3)||near(q,.35))continue;
+          this.limbs.push({p:q,bit,yaw:rnd()*Math.PI*2,roll:(rnd()-.5)*.8,rank:m.rank,soot:m.soot});break;
+        }
+      }
+    }
+    // those already in the water round the ship (survivors.js)
+    // (with a pool kept back for the men who go into the water from the ship as she goes over)
+    if(spec.swimmers)this.swimmers=new Swimmers(s,{...spec.swimmers,pool:men.length},rnd,await template(s.definition.crew,'sailor',this.shared,this.patch));
     await this.makeCasualties(men);
+  }
+  // The limbs themselves: the triangles of one arm or leg of the figure (crew-rig.js marks each vertex with
+  // its limb), laid along the deck, the torn end raw and the cloth soaked dark with blood towards it.
+  async makeLimbs(limbs){
+    if(!limbs.length)return;
+    const s=this.ship,object=new THREE.Object3D();
+    for(const rank of ['sailor','officer']){
+      const list=limbs.filter(l=>l.rank===rank);if(!list.length)continue;
+      const rig=await template(s.definition.crew,rank,this.shared,this.patch),J=rig.joints;
+      for(const [bit,part,root] of [[1,1,J[0]],[2,2,J[3]],[4,4,J[6]],[8,3,J[9]]]){
+        const mine=list.filter(l=>l.bit===bit);if(!mine.length)continue;
+        for(const piece of rig.parts){
+          const g=piece.geometry,rigA=g.attributes.aRig,ix=g.index,pos=g.attributes.position,n=ix?ix.count:pos.count,keep=[];
+          for(let t=0;t<n;t+=3){let all=true;for(let k=0;k<3;k++){const v=ix?ix.getX(t+k):t+k;if(Math.abs(rigA.getX(v)-part)>.1||rigA.getZ(v)<.5){all=false;break;}}if(all)for(let k=0;k<3;k++)keep.push(ix?ix.getX(t+k):t+k);}
+          if(keep.length<30)continue;
+          const geo=new THREE.BufferGeometry();
+          for(const name of ['position','normal','uv']){const a=g.attributes[name];if(!a)continue;const arr=new Float32Array(keep.length*a.itemSize);keep.forEach((v,i)=>{for(let c=0;c<a.itemSize;c++)arr[i*a.itemSize+c]=a.array[v*a.itemSize+c];});geo.setAttribute(name,new THREE.BufferAttribute(arr,a.itemSize));}
+          // blood: dark red at the torn end (the shoulder or the hip), fading along the limb
+          const col=new Float32Array(keep.length*3),pp=new THREE.Vector3();
+          for(let i=0;i<keep.length;i++){pp.fromBufferAttribute(geo.attributes.position,i);const k=THREE.MathUtils.smoothstep(pp.distanceTo(root),.06,.3);col.set([.3+.7*k,.03+.97*k,.02+.98*k],i*3);}
+          geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+          // laid down: the limb's length along the deck (+z), the torn end at the origin, resting on its lowest point
+          geo.translate(-root.x,-root.y,-root.z);geo.rotateX(Math.PI/2);geo.computeBoundingBox();geo.translate(0,-geo.boundingBox.min.y,0);
+          const mat=new THREE.MeshStandardMaterial({map:piece.material.map,color:0x8a8580,roughness:.9,metalness:0,vertexColors:true});
+          this.patch(mat,this.shared);
+          const mesh=new THREE.InstancedMesh(geo,mat,mine.length);mesh.name='torn_limb';mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.layers.enable(1);
+          mine.forEach((l,i)=>{object.position.copy(l.p);object.quaternion.setFromEuler(new THREE.Euler(0,l.yaw,l.roll,'YXZ'));object.updateMatrix();mesh.setMatrixAt(i,object.matrix);});
+          this.group.add(mesh);
+        }
+      }
+    }
   }
   async makeCasualties(men){
     const s=this.ship,object=new THREE.Object3D(),q=new THREE.Quaternion(),qLay=new THREE.Quaternion(),qRoll=new THREE.Quaternion();
+    // the ship lies at R = Rx(trim) Rz(list) in her heading frame; its inverse stands a man upright
+    const pose=s.battlePose,upright=pose?new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.atan((pose.trimMetres??0)/s.length),0,0)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),THREE.MathUtils.degToRad(pose.listDegrees??0))):null;
     for(const rank of ['sailor','officer']){
       const list=men.filter(m=>m.rank===rank);if(!list.length)continue;
       const rig=await template(s.definition.crew,rank,this.shared,this.patch);
@@ -458,12 +622,15 @@ export class Crew{
         const geometry=part.geometry.clone(),motion=new THREE.InstancedBufferAttribute(new Float32Array(list.length*4),4);geometry.setAttribute('iCrew',motion);
         const mesh=new THREE.InstancedMesh(geometry,part.material,list.length);mesh.name='fallen_'+rank;mesh.customDepthMaterial=rig.depth;mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.layers.enable(1);
         list.forEach((m,i)=>{
-          const lie=m.kind==='dead'&&m.pose<5.95,back=lie&&m.pose<5.45;
+          const lie=m.kind!=='living'&&m.pose<5.95,back=lie&&m.pose<5.45;
           // laid down: the figure's up axis along the deck, its front up (on his back) or down (on his face)
           qLay.setFromAxisAngle(new THREE.Vector3(1,0,0),lie?(back?-Math.PI/2:Math.PI/2):0);
           qRoll.setFromAxisAngle(new THREE.Vector3(0,1,0),m.roll);
           // (laid on his back the head would point back along the yaw: turned round, it lies along it either way)
           q.setFromAxisAngle(new THREE.Vector3(0,1,0),m.yaw+(back?Math.PI:0)).multiply(qLay).multiply(qRoll);
+          // A man standing on a deck with a lasting list keeps his body upright, leaning into the slope: nobody
+          // stands square to a 20° deck. Turned about his feet against the ship's steady list and trim.
+          if(m.kind==='living'&&!m.sit&&upright)q.premultiply(upright);
           object.quaternion.copy(q);object.position.copy(m.p).add(new THREE.Vector3(0,lie?.11:0,0));object.scale.setScalar(1);object.updateMatrix();
           // the fallen: x phase, y soot, z pose, w lost limbs + a seat's drop; the living: the working crew's rig
           mesh.setMatrixAt(i,object.matrix);
@@ -472,6 +639,7 @@ export class Crew{
         this.group.add(mesh);
       }
     }
+    await this.makeLimbs(this.limbs??[]);
     // blood on the deck under the dead and the wounded, run towards the low (port) side by the list
     const fallen=men.filter(m=>m.kind!=='living');
     if(fallen.length){
@@ -486,7 +654,7 @@ export class Crew{
       mat.customProgramCacheKey=()=> 'naval-blood-pool-v1';
       const mesh=new THREE.InstancedMesh(g,mat,fallen.length);mesh.name='blood';mesh.receiveShadow=true;mesh.frustumCulled=false;
       fallen.forEach((m,i)=>{
-        const lie=m.kind==='dead'&&m.pose<5.95,dir=new THREE.Vector3(Math.sin(m.yaw),0,Math.cos(m.yaw)),at=m.p.clone().addScaledVector(dir,lie?.9:.15);
+        const lie=m.kind!=='living'&&m.pose<5.95,dir=new THREE.Vector3(Math.sin(m.yaw),0,Math.cos(m.yaw)),at=m.p.clone().addScaledVector(dir,lie?.9:.15);
         const size=(lie?.7:.5)+(m.lost?.6:0)+.4*((i*.618)%1);
         object.position.set(at.x+size*.15,at.y+.012,at.z);object.quaternion.setFromAxisAngle(new THREE.Vector3(0,1,0),(i*1.7)%6.28);object.scale.set(size*1.3,1,size);object.updateMatrix();mesh.setMatrixAt(i,object.matrix);
       });
@@ -546,8 +714,48 @@ export class Crew{
       }
     }this.update(0,{wind:8});
   }
+  // The ship going over (sinking.js, list in degrees; null puts everyone back): the living let go and jump or
+  // slide into the sea as the deck tilts (most before she is on her beam ends), the dead and what lies about roll
+  // off a little later; anything the sea has reached is gone. The men then appear among the swimmers (survivors.js).
+  sinkUpdate(list,dt=1/30){
+    // (the men at their stations are drawn afresh every frame: they go as a whole, before she is on her beam ends)
+    const working=new Set(this.instances.map(x=>x.mesh));for(const m of working)m.visible=list===null||list<45;
+    // the last minutes' men: each one's own way off her (crew-sinking.js)
+    if(this.casualties){
+      this.leaving??=new CrewSinking(this);
+      if(list===null)this.leaving.reset();else this.leaving.update(list,dt);
+      return;
+    }
+    const meshes=[];this.group.traverse(o=>{if(o.isInstancedMesh&&!working.has(o))meshes.push(o);});
+    if(!this.sinkState){
+      this.sinkState=new Map();
+      for(const mesh of meshes){
+        const rank=/^fallen_(\w+)/.exec(mesh.name)?.[1],men=rank?(this.casualties??[]).filter(m=>m.rank===rank):null,n=mesh.count,m4=new THREE.Matrix4();
+        const at=[],leave=new Float32Array(n);
+        for(let i=0;i<n;i++){
+          mesh.getMatrixAt(i,m4);at.push(new THREE.Vector3().setFromMatrixPosition(m4));
+          const r=((i*0.6180339887+mesh.id*.137)%1),kind=men?.[i]?.kind;
+          leave[i]=kind==='living'?24+46*r**1.3:/blood/.test(mesh.name)?140:40+60*r;
+        }
+        this.sinkState.set(mesh,{saved:mesh.instanceMatrix.array.slice(),at,leave,last:-1});
+      }
+    }
+    const zero=new THREE.Matrix4().makeScale(0,0,0),w=new THREE.Vector3();
+    for(const mesh of meshes){
+      const st=this.sinkState.get(mesh);if(!st)continue;
+      if(list===null){mesh.instanceMatrix.array.set(st.saved);mesh.instanceMatrix.needsUpdate=true;st.last=-1;continue;}
+      if(Math.abs(list-st.last)<.5&&list<150)continue;st.last=list;
+      mesh.updateMatrixWorld(true);
+      mesh.instanceMatrix.array.set(st.saved);
+      for(let i=0;i<st.at.length;i++){
+        w.copy(st.at[i]).applyMatrix4(mesh.matrixWorld);
+        if(list>=st.leave[i]||w.y<-.6)mesh.setMatrixAt(i,zero);
+      }
+      mesh.instanceMatrix.needsUpdate=true;
+    }
+  }
   update(dt,env){
-    this.time+=dt;this.group.visible=this.enabled;if(!this.enabled)return;
+    this.time+=dt;this.group.visible=this.enabled&&!this.ship.fixedPose;if(!this.group.visible)return;
     for(const a of this.stations){
       a.walk=0;a.position.set(a.x,a.y,a.z);
       if(a.carrier){const c=a.carrier,f=-c.m.rel*Math.PI/180,cs=Math.cos(f),sn=Math.sin(f);a.position.set(c.m.pivot.x+cs*c.dx+sn*c.dz,a.y,c.m.pivot.z-sn*c.dx+cs*c.dz);a.yaw=c.yaw+f;}

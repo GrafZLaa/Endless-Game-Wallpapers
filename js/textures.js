@@ -96,12 +96,20 @@ in vec2 vUv;
 out vec4 fragColor;
 void main() {
   vec3 p = vec3(vUv, 0.5);
-  vec2 w1 = worley2(p * 12.0, 12.0);
-  vec2 w2 = worley2(p * 29.0 + 3.0, 29.0);
-  float net1 = 1.0 - smoothstep(0.0, 0.16, w1.y - w1.x);
-  float net2 = 1.0 - smoothstep(0.0, 0.2, w2.y - w2.x);
   float fb = perlinFbm(p, 6.0, 5) * 0.5 + 0.5;
-  float lace = clamp(net1 * 0.7 + net2 * 0.5 + fb * 0.6 - 0.25, 0.0, 1.0);
+  // Decaying foam is a net of bubble films round holes of every size, torn and drawn out by the surface
+  // flow, not a honeycomb of equal cells: the cell lookups are warped by (tileable) noise, the films thin
+  // and break where the noise is low, and three cell sizes are mixed.
+  vec3 warp = vec3(perlinFbm(p + 0.31, 4.0, 4), perlinFbm(p + 5.17, 4.0, 4), 0.0);
+  vec3 q = p + warp * 0.055;
+  vec2 w1 = worley2(q * 12.0, 12.0);
+  vec2 w3 = worley2((p + warp * 0.03) * 19.0 + 7.0, 19.0);
+  vec2 w2 = worley2((p + warp * 0.02) * 29.0 + 3.0, 29.0);
+  float film = 0.05 + 0.16 * smoothstep(0.25, 0.8, fb);
+  float net1 = (1.0 - smoothstep(0.0, film, w1.y - w1.x)) * smoothstep(0.3, 0.6, fb + 0.25 * warp.x);
+  float net3 = 1.0 - smoothstep(0.0, 0.14, w3.y - w3.x);
+  float net2 = 1.0 - smoothstep(0.0, 0.2, w2.y - w2.x);
+  float lace = clamp(net1 * 0.45 + net3 * 0.35 + net2 * 0.45 + fb * 0.6 - 0.25, 0.0, 1.0);
   float blot = clamp(perlinFbm(p + 1.7, 3.0, 6) * 0.9 + 0.55, 0.0, 1.0);
   fragColor = vec4(lace, blot * (0.6 + 0.4 * net2), fb, 1.0);
 }

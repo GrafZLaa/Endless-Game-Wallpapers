@@ -19,6 +19,15 @@ export const PHOTO_VIEWS = {
       note: 'Снимок с тяжёлого крейсера Dorsetshire: Bismarck на большой дистанции, море сплошь в барашках, кучевые облака с просветами.',
       view: () => ({ pivot: [0, 8, 0], yaw: -1.25, pitch: 0.0016, dist: 9000, fov: 7 }) },
   ],
+  // The print from Dorsetshire captioned 10:36-10:38 (KBismarck photo 044): down by the stern, the bow lifted,
+  // listing heavily. Its bow is at the right, as she is seen from her starboard side - Dorsetshire's first run
+  // (~10:25, 3,600 yd), or a mirrored print: at 10:36 the cruiser was on her port side (uboat.net, navweaps
+  // INRO). Range ~2,700 m and the lens (Bismarck ~27% of the frame's width) are read from the print.
+  bismarckLast: [
+    { id: 'dorsetshireSinking', name: 'С Dorsetshire · Bismarck оседает кормой', photo: 'assets/reference/dorsetshire-sinking.webp',
+      note: 'Снимок с Dorsetshire (KBismarck: 10:36–10:38): Bismarck глубоко сел кормой, нос приподнят, крен на левый борт. Нос на отпечатке справа — так корабль виден с правого борта: это первый торпедный заход Dorsetshire (~10:25) либо зеркальный отпечаток; в 10:36 крейсер был у левого борта. Сравните подъём носа и осадку кормы с моделью.',
+      view: () => ({ pivot: [0, 4, 0], yaw: -1.67, pitch: 0.0012, dist: 2700, fov: 8 }) },
+  ],
   yamato45: [
     { id: 'nh62581', name: 'NH 62581 · с самолёта Yorktown', photo: 'assets/reference/h62581.jpg',
       note: 'Снимок с самолёта авианосца Yorktown: Yamato маневрирует, длинный след держится на спокойной воде. Пожар на снимке — после первых попаданий, в сцене 12:20 его нет.',

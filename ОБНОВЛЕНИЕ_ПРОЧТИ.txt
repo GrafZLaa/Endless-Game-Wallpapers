@@ -1,0 +1,60 @@
+Naval Voyages — обновление сцен «Бисмарк перед гибелью» и «Ямато перед гибелью»
+
+Как установить: распакуйте архив в корневую папку проекта (где лежат index.html и NavalVoyages.exe)
+и согласитесь на замену файлов. Ничего ставить и пересобирать не нужно.
+
+Файлы в архиве (только изменённые и новые, коммит 0e7c464):
+  изменён: FINAL_MOMENTS.md
+  новый:   assets/aircraft/re2005/aircraft.glb
+  новый:   assets/aircraft/re2005/asset_meta.json
+  новый:   assets/aircraft/re2005/materials.json
+  новый:   assets/aircraft/re2005/tex/barrage_balloon_rope.jpg
+  новый:   assets/aircraft/re2005/tex/barrage_balloon_rope_a.png
+  новый:   assets/aircraft/re2005/tex/gltf_barrage_balloon_rope_a.png
+  новый:   assets/aircraft/re2005/tex/gltf_mg_151_20__n_s_mr.png
+  новый:   assets/aircraft/re2005/tex/gltf_re_2005_serie0_internal_n_s_mr.png
+  новый:   assets/aircraft/re2005/tex/gltf_re_2005_vdm_n_s_mr.png
+  новый:   assets/aircraft/re2005/tex/mg_151_20__c_.jpg
+  новый:   assets/aircraft/re2005/tex/mg_151_20__n_ao.jpg
+  новый:   assets/aircraft/re2005/tex/mg_151_20__n_n.jpg
+  новый:   assets/aircraft/re2005/tex/mg_151_20__n_s.jpg
+  новый:   assets/aircraft/re2005/tex/re_2005_serie0_internal_a_.jpg
+  новый:   assets/aircraft/re2005/tex/re_2005_serie0_internal_n_ao.jpg
+  новый:   assets/aircraft/re2005/tex/re_2005_serie0_internal_n_n.jpg
+  новый:   assets/aircraft/re2005/tex/re_2005_serie0_internal_n_s.jpg
+  новый:   assets/aircraft/re2005/tex/re_2005_vdm_c_.jpg
+  новый:   assets/aircraft/re2005/tex/re_2005_vdm_n_ao.jpg
+  новый:   assets/aircraft/re2005/tex/re_2005_vdm_n_n.jpg
+  новый:   assets/aircraft/re2005/tex/re_2005_vdm_n_s.jpg
+  новый:   assets/british/norfolk/tex/white_ensign.svg
+  новый:   assets/british/prince_of_wales/tex/white_ensign.svg
+  новый:   assets/british/rodney/tex/white_ensign.svg
+  новый:   assets/skins/may27last/hull_c.jpg
+  изменён: assets/skins/skins.json
+  новый:   assets/tengo/kiyoshimo/tex/naval_ensign_1889.svg
+  изменён: assets/yamato/turrets.json
+  новый:   js/aircraft.js
+  новый:   js/battle-arms.js
+  изменён: js/battle-damage-data.js
+  изменён: js/battle-damage.js
+  новый:   js/battle-debris.js
+  изменён: js/battle-fire.js
+  изменён: js/battle-fittings.js
+  новый:   js/battle-surface.js
+  изменён: js/camera.js
+  изменён: js/crew-rig.js
+  изменён: js/crew.js
+  изменён: js/damage-geometry.js
+  новый:   js/detach-parts.js
+  изменён: js/effects.js
+  изменён: js/env.js
+  изменён: js/main.js
+  изменён: js/ocean/surface.js
+  изменён: js/settings.js
+  изменён: js/ship.js
+  изменён: js/turrets.js
+  изменён: js/vessels.js
+  изменён: js/wake.js
+  изменён: project.json
+
+FINAL_MOMENTS.html в репозитории не хранится: если он есть у вас локально, обновлённый текст — в FINAL_MOMENTS.md.
