@@ -1,14 +1,14 @@
 # Only what the game needs to run is published: download, unpack, start NavalVoyages.exe.
-# Everything else in this folder (source models, research, audits, handoffs, build and check scripts,
-# backups) stays local. A new file at the top level is ignored until it is listed here.
+# Everything else in this folder (source models, research, audits, handoffs, build and check scripts, the
+# browser launcher, Wallpaper Engine files, saved views, backups) stays local. A new top-level file is ignored
+# until it is listed here.
 /*
 
-# the Windows app (WebView2) and its source
+# the Windows app (WebView2): the DLLs must lie next to the exe, index.html too
 !/NavalVoyages.exe
 !/Microsoft.Web.WebView2.Core.dll
 !/Microsoft.Web.WebView2.WinForms.dll
 !/WebView2Loader.dll
-!/app/
 
 # the game itself
 !/index.html
@@ -16,22 +16,11 @@
 !/js/
 !/lib/
 !/assets/
-!/views.json
-
-# the browser version (needs Node.js)
-!/server.js
-!/Launch.ps1
-!/Play_*.bat
-
-# Wallpaper Engine
-!/project.json
-!/preview.jpg
 
 # pages the game links to: sources and assumptions
 !/HISTORICAL_NOTES.html
 !/FINAL_MOMENTS.html
 !/IMMERSION_UPDATE.html
-!/LIGHTING_WAKE_NOTES.html
 
 !/README.md
 !/.gitignore
