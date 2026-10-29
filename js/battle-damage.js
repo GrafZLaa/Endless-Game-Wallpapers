@@ -176,43 +176,119 @@ function twoFaced(g){
 // the model's coordinates) are split small enough to bend, moved, and those inside a tear dropped; their colours
 // carry the char, blackest at the torn edges. Which crease and which lip is illustrative; the hole is where the
 // bomb burst. c: {blast:[x,z], hole: radius (m), dome: height (m), bend: rise past the crease (m), seed}
-function crumplePlate(g,h,box){
+// The bent and torn shape as a field over the plate (x, z in the model's coordinates): the rise of the plate at a
+// point, how close it is to a torn lip, and whether the point was torn away - shared by the plate and its framing.
+function plateField(h,box){
   const c=h.crumple,seed=c.seed??7,[bx,bz]=c.blast,R=c.hole??3.5,dome=c.dome??1.4,bend=c.bend??1.2;
-  g=splitLong(g,new T.Matrix4(),[box],c.maxEdge??.6);
-  if(!g.index)g.setIndex([...Array(g.attributes.position.count).keys()]);
-  const p=g.attributes.position,n=p.count,z0=h.hinge[2],z1=Math.abs(box.min.z-z0)>Math.abs(box.max.z-z0)?box.min.z:box.max.z;
+  const z0=h.hinge[2],z1=Math.abs(box.min.z-z0)>Math.abs(box.max.z-z0)?box.min.z:box.max.z;
   const xc=(box.min.x+box.max.x)/2,hw=(box.max.x-box.min.x)/2,uc=.5+.12*noise2(seed,1,seed);
   const lipAt=(x,z)=>{const d=Math.hypot(x-bx,z-bz),a=Math.atan2(z-bz,x-bx),r=R*(1+.5*noise2(Math.cos(a)*2+5,Math.sin(a)*2+5,seed));return [d,r];};
-  // (lifted and tilted, the plate is no longer where the battle field chars the deck: the planking burnt
-  // through to the steel, black at the torn lips, is carried by its own colours)
   // a second, oblique fold from one free corner: sheet steel buckles along straight kinks, not in a smooth bowl
   const fa=.6+.5*noise2(seed,5,seed),fx=xc+hw*.35,fz=z0+(z1-z0)*.35,fnx=Math.cos(fa),fnz=Math.sin(fa);
-  const col=new Float32Array(n*3);
+  const holes=[0,1,2].map(k=>[box.min.x+hw*2*(.2+.6*(noise2(k*3.1,seed,seed)+.5)),z0+(z1-z0)*(.3+.4*(noise2(seed,k*2.7,seed)+.5)),.35+.3*(noise2(k,k,seed)+.5)]);
+  const lip=(x,z)=>{const [d,r]=lipAt(x,z);return Math.min(1.4,Math.max(0,1-(d-r)/2.2));};
+  return {seed,z0,z1,xc,hw,box,lip,
+    rise(x,z){
+      const u=Math.min(1,Math.max(0,(z-z0)/(z1-z0))),[d]=lipAt(x,z),l=lip(x,z);
+      return dome*Math.exp(-d*d/(2*16))+bend*Math.max(0,u-uc)                     // domed by the burst, bent past the crease
+        -.45*Math.max(0,(x-fx)*fnx+(z-fz)*fnz)                                     // folded down past the oblique kink
+        -.55*Math.pow(Math.min(1,Math.abs(x-xc)/hw),3)                             // the free sides sagging
+        +.6*noise2(x/1.8,z/1.8,seed)+.22*noise2(x/.7,z/.7,seed+3)                  // buckled and dented
+        +1.6*l*l;                                                                   // the torn lips blown up and out
+    },
+    // round the hole, along the free edges (not the hinge), and a few splinter holes
+    torn(x,z,inset=0){
+      const [d,r]=lipAt(x,z);if(d<r)return true;
+      const edge=Math.min(x-box.min.x,box.max.x-x,Math.abs(z1-z)),rag=.2+.9*(noise2(x/1.3,z/1.3,seed+5)+.5);
+      if(edge<rag+inset)return true;
+      return holes.some(([hx,hz,hr])=>Math.hypot(x-hx,z-hz)<hr*(1+.6*noise2(x*3,z*3,seed)));
+    }};
+}
+function crumplePlate(g,h,box){
+  g=splitLong(g,new T.Matrix4(),[box],h.crumple.maxEdge??.6);
+  if(!g.index)g.setIndex([...Array(g.attributes.position.count).keys()]);
+  const p=g.attributes.position,n=p.count,F=plateField(h,box);
+  // (lifted and tilted, the plate is no longer where the battle field chars the deck: the planking burnt
+  // through to the steel, black at the torn lips, is carried by its own colours)
+  const col=new Float32Array(n*3);let y=0;
   for(let i=0;i<n;i++){
-    const x=p.getX(i),z=p.getZ(i),u=Math.min(1,Math.max(0,(z-z0)/(z1-z0))),[d,r]=lipAt(x,z),lip=Math.min(1.4,Math.max(0,1-(d-r)/2.2));
-    const dy=dome*Math.exp(-d*d/(2*16))+bend*Math.max(0,u-uc)                     // domed by the burst, bent past the crease
-      -.45*Math.max(0,(x-fx)*fnx+(z-fz)*fnz)                                         // folded down past the oblique kink
-      -.55*Math.pow(Math.min(1,Math.abs(x-xc)/hw),3)                                 // the free sides sagging
-      +.6*noise2(x/1.8,z/1.8,seed)+.22*noise2(x/.7,z/.7,seed+3)                      // buckled and dented
-      +1.6*lip*lip;                                                                   // the torn lips blown up and out
-    p.setY(i,p.getY(i)+dy);
-    const ch=Math.min(.75,Math.max(.1,.35+.7*noise2(x/2.6,z/2.6,seed+9)))*(1-.6*lip);
+    const x=p.getX(i),z=p.getZ(i);y+=p.getY(i);
+    p.setY(i,p.getY(i)+F.rise(x,z));
+    const ch=Math.min(.75,Math.max(.1,.35+.7*noise2(x/2.6,z/2.6,F.seed+9)))*(1-.6*F.lip(x,z));
     col[3*i]=ch*1.05;col[3*i+1]=ch;col[3*i+2]=ch*.92;
   }
-  // the tears: round the hole, along the free edges (not the hinge), and a few splinter holes
-  const holes=[0,1,2].map(k=>[box.min.x+hw*2*(.2+.6*(noise2(k*3.1,seed,seed)+.5)),z0+(z1-z0)*(.3+.4*(noise2(seed,k*2.7,seed)+.5)),.35+.3*(noise2(k,k,seed)+.5)]);
-  const ix=g.index.array,keep=[],q=new T.Vector3();
+  F.level=y/n;
+  const ix=g.index.array,keep=[];
   for(let t=0;t<ix.length;t+=3){
-    q.set(0,0,0);for(let k=0;k<3;k++)q.add(new T.Vector3(p.getX(ix[t+k]),0,p.getZ(ix[t+k])));q.multiplyScalar(1/3);
-    const [d,r]=lipAt(q.x,q.z);if(d<r)continue;
-    const edge=Math.min(q.x-box.min.x,box.max.x-q.x,Math.abs(z1-q.z)),rag=.2+.9*(noise2(q.x/1.3,q.z/1.3,seed+5)+.5);
-    if(edge<rag)continue;
-    if(holes.some(([hx,hz,hr])=>Math.hypot(q.x-hx,q.z-hz)<hr*(1+.6*noise2(q.x*3,q.z*3,seed))))continue;
-    keep.push(ix[t],ix[t+1],ix[t+2]);
+    let x=0,z=0;for(let k=0;k<3;k++){x+=p.getX(ix[t+k])/3;z+=p.getZ(ix[t+k])/3;}
+    if(!F.torn(x,z))keep.push(ix[t],ix[t+1],ix[t+2]);
   }
   g.setIndex(keep);g.setAttribute('color',new T.BufferAttribute(col,3));
   g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+  g.userData.field=F;
   return g;
+}
+
+// What is under a lift platform and holds it in its well - INFERRED: no drawing or description of Akagi's lift
+// machinery was found (Draminski's Super Drawings in 3D show the platform from above only: grey-painted steel,
+// rounded corners, three white bands). Drawn as a platform is generally built: its plate on a grillage of
+// longitudinal girders (~3 m apart, 0.5 m deep) and transverse frames (~1.5 m, 0.3 m), each a web with a bottom
+// flange, bent with the plate and torn where it is; hoisting wire ropes from its corners, snapped and hanging;
+// guide rails on the well's side walls, the after pair torn from the wall by the burst. All spacing illustrative.
+const quad=(P,C,a,b,c,d,v)=>{for(const t of [[a,b,c],[a,c,d],[a,c,b],[a,d,c]])for(const q of t){P.push(q.x,q.y,q.z);C.push(v,v*.62,v*.45);}};
+function strip(P,C,line,off,v){   // a two-sided ribbon along a polyline, each point offset by off(i) for its other edge
+  for(let i=0;i+1<line.length;i++)if(line[i]&&line[i+1])quad(P,C,line[i],line[i+1],line[i+1].clone().add(off(i+1)),line[i].clone().add(off(i)),v);
+}
+function steelMesh(P,C,material,name){
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));
+  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+  const m=new T.Mesh(g,material);m.name=name;m.matrixAutoUpdate=false;m.castShadow=m.receiveShadow=true;m.userData.crumpled=true;
+  return m;
+}
+function plateFraming(F,material){
+  const P=[],C=[],{box,z0,z1,xc,hw}=F,below=new T.Vector3(0,-1,0),side=new T.Vector3(1,0,0),fore=new T.Vector3(0,0,1);
+  const at=(x,z)=>F.torn(x,z,-.15)?null:new T.Vector3(x,F.level+F.rise(x,z)-.01,z);
+  const beam=(pts,depth,flangeDir,v)=>{
+    const flange=pts.map(p=>p&&p.clone().addScaledVector(below,depth));
+    strip(P,C,pts,()=>below.clone().multiplyScalar(depth),v);
+    strip(P,C,flange.map(p=>p&&p.clone().addScaledVector(flangeDir,-.1)),()=>flangeDir.clone().multiplyScalar(.2),v*.8);
+  };
+  const shade=(x,z)=>Math.max(.18,Math.min(.6,.38+.35*noise2(x/1.6,z/1.6,F.seed+41)))*(1-.5*F.lip(x,z));
+  for(let x=xc-hw+1.5;x<xc+hw-.5;x+=3){const pts=[];for(let z=Math.min(z0,z1);z<=Math.max(z0,z1);z+=.25)pts.push(at(x,z));beam(pts,.6,side,shade(x,z0));}
+  for(let k=1;;k++){const z=z0+Math.sign(z1-z0)*1.5*k;if(Math.abs(z-z0)>Math.abs(z1-z0))break;
+    const pts=[];for(let x=box.min.x;x<=box.max.x;x+=.25)pts.push(at(x,z));beam(pts,.35,fore,shade(xc,z));}
+  return steelMesh(P,C,material,'lift-framing');
+}
+// a wire rope from a corner of the platform, snapped: it hangs from where it was made fast, down (in the plate's
+// frame before it was thrown up: `down`), its broken end swinging out
+function hoistRopes(F,down,material){
+  const P=[],C=[],{box,z0,z1,seed}=F,ropes=[];
+  for(const [cx,cz] of [[box.min.x,z0],[box.max.x,z0],[box.min.x,z1],[box.max.x,z1]]){
+    // the corner itself may be torn away: the rope stays with what is left nearest it
+    let p=null;for(let s=0;s<1&&!p;s+=.04){const x=cx+(F.xc-cx)*s,z=cz+((z0+z1)/2-cz)*s;if(!F.torn(x,z,.3))p=new T.Vector3(x,F.level+F.rise(x,z)-.05,z);}
+    if(p)ropes.push(p);
+  }
+  ropes.forEach((p0,k)=>{
+    const L=2.5+3*(noise2(k*1.7,seed,seed+50)+.5),swing=new T.Vector3(noise2(k,1,seed+51),0,noise2(1,k,seed+52)).multiplyScalar(1.6);
+    const pts=[];for(let i=0;i<=10;i++){const s=i/10;pts.push(p0.clone().addScaledVector(down,L*s).addScaledVector(swing,s*s));}
+    const g=new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.022,5,false).toNonIndexed(),pos=g.attributes.position.array;
+    for(let i=0;i<pos.length;i++){P.push(pos[i]);if(i%3===0)C.push(.16,.12,.1);}
+  });
+  return P.length?steelMesh(P,C,material,'lift-ropes'):null;
+}
+// guide rails on the well's port and starboard walls, from the deck down a hangar's height; the after pair, by the
+// burst, torn off the wall at the top and bent out into the well (ship coordinates: they stay with the hull)
+function wellRails(F,material){
+  const P=[],C=[],{box,z0,z1,level}=F;
+  for(const u of [.25,.75])for(const s of [-1,1]){
+    const z=z0+(z1-z0)*u,x=s<0?box.min.x-.04:box.max.x+.04,torn=u>.5,pts=[];
+    for(let i=0;i<=14;i++){const d=5.5*i/14,free=torn?Math.max(0,1-d/2.4):0;
+      pts.push(new T.Vector3(x-s*1.8*free*free,level-.15-d+.9*free*free,z+(z1-z0)*.08*free));}
+    const inward=new T.Vector3(-s,0,0),along=new T.Vector3(0,0,1);
+    strip(P,C,pts,()=>inward.clone().multiplyScalar(.18),.12);
+    strip(P,C,pts.map(p=>p.clone().addScaledVector(inward,.18).addScaledVector(along,-.1)),()=>along.clone().multiplyScalar(.2),.1);
+  }
+  return steelMesh(P,C,material,'lift-rails');
 }
 // The underside of a crumpled platform: the same torn sheet facing down, bare steel without the deck's planking -
 // red-lead primer scorched black and rust, the shadow lines of its framing (frames every ~1.5 m athwartships,
@@ -250,10 +326,17 @@ function hangParts(ship,list=[]){
   list.forEach((h,i)=>{if(!h.cut)return;
     const keep={geometry:new Map()};ship.model.traverse(o=>{if(o.isMesh)keep.geometry.set(o,o.geometry);});
     groups[i]=cutOut(ship,boxes[i],skip,keep);
-    const unders=[];
+    const unders=[];let framed=false;
     for(const part of groups[i]){
       if(h.crumple){part.geometry.applyMatrix4(part.matrix);part.matrix.identity();part.geometry=crumplePlate(part.geometry,h,boxes[i]);part.userData.crumpled=true;
-        unders.push(undersidePlate(part));}
+        const F=part.geometry.userData.field;delete part.geometry.userData.field;
+        const under=undersidePlate(part);unders.push(under);
+        // (its framing, ropes and the well's rails once per platform: inferred, see plateFraming)
+        if(h.crumple.framing!==false&&!framed){framed=true;
+          const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(...h.axis).normalize(),h.angle*D2R).invert();
+          unders.push(plateFraming(F,under.material));
+          const ropes=hoistRopes(F,new T.Vector3(0,-1,0).applyQuaternion(tilt),under.material);if(ropes)unders.push(ropes);
+          ship.model.add(wellRails(F,under.material));}}
       else part.geometry=twoFaced(part.geometry);
       if(!h.soot)continue;
       if(!matte.has(part.material)){const m=copyMaterial(part.material);m.onBeforeCompile=part.material.onBeforeCompile;
