@@ -16,6 +16,7 @@ import { detachParts, detachCapsule } from './detach-parts.js';
 import { trainLightGuns, lastEngagement } from './battle-arms.js';
 import { snapRigging } from './battle-rigging.js';
 import { compactIndexed } from './geometry-compact.js';
+import { densify as splitLong, noise2 } from './blast-tear.js';
 import { splitWreckPlane, cutOut } from './wreck-cut.js';
 const D2R=Math.PI/180;
 // stages on the load timeline (window.loadMarks, as ship.js mark(); not imported from there: ship.js imports this)
@@ -169,6 +170,73 @@ function twoFaced(g){
   out.setIndex([...ix,...back]);out.computeBoundingBox();out.computeBoundingSphere();g.dispose();
   return out;
 }
+// A lift platform thrown up by a bomb bursting under its edge is not a flat slab on a hinge: the burst domes it,
+// it buckles across where it was bent up, its far side is ripped away round the hole and the torn lips are
+// blown up and out, its free edges ragged, a few splinter holes. The plate's own triangles (geometry already in
+// the model's coordinates) are split small enough to bend, moved, and those inside a tear dropped; their colours
+// carry the char, blackest at the torn edges. Which crease and which lip is illustrative; the hole is where the
+// bomb burst. c: {blast:[x,z], hole: radius (m), dome: height (m), bend: rise past the crease (m), seed}
+function crumplePlate(g,h,box){
+  const c=h.crumple,seed=c.seed??7,[bx,bz]=c.blast,R=c.hole??3.5,dome=c.dome??1.4,bend=c.bend??1.2;
+  g=splitLong(g,new T.Matrix4(),[box],c.maxEdge??.6);
+  if(!g.index)g.setIndex([...Array(g.attributes.position.count).keys()]);
+  const p=g.attributes.position,n=p.count,z0=h.hinge[2],z1=Math.abs(box.min.z-z0)>Math.abs(box.max.z-z0)?box.min.z:box.max.z;
+  const xc=(box.min.x+box.max.x)/2,hw=(box.max.x-box.min.x)/2,uc=.5+.12*noise2(seed,1,seed);
+  const lipAt=(x,z)=>{const d=Math.hypot(x-bx,z-bz),a=Math.atan2(z-bz,x-bx),r=R*(1+.5*noise2(Math.cos(a)*2+5,Math.sin(a)*2+5,seed));return [d,r];};
+  // (lifted and tilted, the plate is no longer where the battle field chars the deck: the planking burnt
+  // through to the steel, black at the torn lips, is carried by its own colours)
+  // a second, oblique fold from one free corner: sheet steel buckles along straight kinks, not in a smooth bowl
+  const fa=.6+.5*noise2(seed,5,seed),fx=xc+hw*.35,fz=z0+(z1-z0)*.35,fnx=Math.cos(fa),fnz=Math.sin(fa);
+  const col=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const x=p.getX(i),z=p.getZ(i),u=Math.min(1,Math.max(0,(z-z0)/(z1-z0))),[d,r]=lipAt(x,z),lip=Math.min(1.4,Math.max(0,1-(d-r)/2.2));
+    const dy=dome*Math.exp(-d*d/(2*16))+bend*Math.max(0,u-uc)                     // domed by the burst, bent past the crease
+      -.45*Math.max(0,(x-fx)*fnx+(z-fz)*fnz)                                         // folded down past the oblique kink
+      -.55*Math.pow(Math.min(1,Math.abs(x-xc)/hw),3)                                 // the free sides sagging
+      +.6*noise2(x/1.8,z/1.8,seed)+.22*noise2(x/.7,z/.7,seed+3)                      // buckled and dented
+      +1.6*lip*lip;                                                                   // the torn lips blown up and out
+    p.setY(i,p.getY(i)+dy);
+    const ch=Math.min(.75,Math.max(.1,.35+.7*noise2(x/2.6,z/2.6,seed+9)))*(1-.6*lip);
+    col[3*i]=ch*1.05;col[3*i+1]=ch;col[3*i+2]=ch*.92;
+  }
+  // the tears: round the hole, along the free edges (not the hinge), and a few splinter holes
+  const holes=[0,1,2].map(k=>[box.min.x+hw*2*(.2+.6*(noise2(k*3.1,seed,seed)+.5)),z0+(z1-z0)*(.3+.4*(noise2(seed,k*2.7,seed)+.5)),.35+.3*(noise2(k,k,seed)+.5)]);
+  const ix=g.index.array,keep=[],q=new T.Vector3();
+  for(let t=0;t<ix.length;t+=3){
+    q.set(0,0,0);for(let k=0;k<3;k++)q.add(new T.Vector3(p.getX(ix[t+k]),0,p.getZ(ix[t+k])));q.multiplyScalar(1/3);
+    const [d,r]=lipAt(q.x,q.z);if(d<r)continue;
+    const edge=Math.min(q.x-box.min.x,box.max.x-q.x,Math.abs(z1-q.z)),rag=.2+.9*(noise2(q.x/1.3,q.z/1.3,seed+5)+.5);
+    if(edge<rag)continue;
+    if(holes.some(([hx,hz,hr])=>Math.hypot(q.x-hx,q.z-hz)<hr*(1+.6*noise2(q.x*3,q.z*3,seed))))continue;
+    keep.push(ix[t],ix[t+1],ix[t+2]);
+  }
+  g.setIndex(keep);g.setAttribute('color',new T.BufferAttribute(col,3));
+  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+  return g;
+}
+// The underside of a crumpled platform: the same torn sheet facing down, bare steel without the deck's planking -
+// red-lead primer scorched black and rust, the shadow lines of its framing (frames every ~1.5 m athwartships,
+// girders every ~3 m fore and aft; the spacing illustrative). The deck's texture would show planks under it.
+const UNDER=new Map();
+function undersidePlate(part){
+  const g=part.geometry.clone(),p=g.attributes.position,nr=g.attributes.normal,ix=g.index.array,col=new Float32Array(p.count*3);
+  for(let k=0;k<nr.array.length;k++)nr.array[k]=-nr.array[k];
+  for(let t=0;t<ix.length;t+=3){const s=ix[t+1];ix[t+1]=ix[t+2];ix[t+2]=s;}
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i),fx=Math.abs(((z/1.5)%1+1)%1-.5),gx=Math.abs(((x/3)%1+1)%1-.5);
+    const frame=(fx>.42?.45:1)*(gx>.44?.5:1),m=.5+.45*noise2(x/1.4,z/1.4,31)+.25*noise2(x/.4,z/.4,37);
+    const v=Math.max(.12,Math.min(1,m))*frame;
+    col[3*i]=v*1.0;col[3*i+1]=v*.62;col[3*i+2]=v*.45;
+  }
+  g.setAttribute('color',new T.BufferAttribute(col,3));g.index.needsUpdate=true;
+  const base=part.material;
+  if(!UNDER.has(base)){const m=copyMaterial(base);m.onBeforeCompile=base.onBeforeCompile;m.customProgramCacheKey=base.customProgramCacheKey;
+    m.map=null;m.normalMap=null;m.aoMap=null;m.roughnessMap=null;m.color.setRGB(1,1,1);m.roughness=1;m.metalness=0;m.vertexColors=true;
+    m.side=T.FrontSide;UNDER.set(base,m);}
+  const u=new T.Mesh(g,UNDER.get(base));u.name=part.name+':underside';u.matrixAutoUpdate=false;u.matrix.copy(part.matrix);
+  u.castShadow=u.receiveShadow=true;u.userData.crumpled=true;
+  return u;
+}
 function hangParts(ship,list=[]){
   if(!list.length)return [];
   const skip=o=>armament(o)||!visible(o)||/flag|PROP_|propeller|rudder/i.test(o.name);
@@ -182,13 +250,17 @@ function hangParts(ship,list=[]){
   list.forEach((h,i)=>{if(!h.cut)return;
     const keep={geometry:new Map()};ship.model.traverse(o=>{if(o.isMesh)keep.geometry.set(o,o.geometry);});
     groups[i]=cutOut(ship,boxes[i],skip,keep);
+    const unders=[];
     for(const part of groups[i]){
-      part.geometry=twoFaced(part.geometry);
+      if(h.crumple){part.geometry.applyMatrix4(part.matrix);part.matrix.identity();part.geometry=crumplePlate(part.geometry,h,boxes[i]);part.userData.crumpled=true;
+        unders.push(undersidePlate(part));}
+      else part.geometry=twoFaced(part.geometry);
       if(!h.soot)continue;
       if(!matte.has(part.material)){const m=copyMaterial(part.material);m.onBeforeCompile=part.material.onBeforeCompile;
-        m.customProgramCacheKey=part.material.customProgramCacheKey;m.roughnessMap=null;m.roughness=.95;m.metalness=0;matte.set(part.material,m);}
-      part.material=matte.get(part.material);
-    }});
+        m.customProgramCacheKey=part.material.customProgramCacheKey;m.roughnessMap=null;m.roughness=.95;m.metalness=0;m.vertexColors=true;matte.set(part.material,m);}
+      part.material=matte.get(part.material);if(h.crumple)part.material.side=T.FrontSide;
+    }
+    groups[i].push(...unders);});
   // beams taken by a capsule round their axis
   list.forEach((h,i)=>{if(h.capsule)groups[i]=detachCapsule(ship,new T.Vector3(...h.capsule[0]),new T.Vector3(...h.capsule[1]),h.capsule[2],skip);});
   // separate gun objects (Yamato's light AA, and mounts already trained) go with the structure they stand on
@@ -453,7 +525,8 @@ export function applyBattleDamage(ship,id,patch,cached=null,override=null){
   ship.damageWorldInverse={value:ship.model.matrixWorld.clone().invert()};
   ship.damageResponse=profile.motion;
   mark('holes');holes.forEach(prepareCut);
-  const meshes=[];ship.model.traverse(o=>{if(o.isMesh&&visible(o)&&!armament(o)&&!/flag|PROP_|propeller|rudder/i.test(o.name))meshes.push(o);});
+  // (a crumpled plate thrown up keeps its own torn edges and char: crumplePlate)
+  const meshes=[];ship.model.traverse(o=>{if(o.isMesh&&visible(o)&&!armament(o)&&!o.userData.crumpled&&!/flag|PROP_|propeller|rudder/i.test(o.name))meshes.push(o);});
   // the cut, or what a previous visit stored of it: the signature covers the profile, the cutting code, where each
   // hole landed on this model and the meshes as they are now
   const f3=v=>v.toArray().map(x=>x.toFixed(3)).join(',');

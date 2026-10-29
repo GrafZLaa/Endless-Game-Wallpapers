@@ -16,7 +16,7 @@ const skipName = /crew|Экипаж|flag|PROP_|propeller|rudder|light-aa|fallen|
 // of whole triangles came out as triangular ribbons. Inside the torn stretch every triangle is first split
 // (longest edge first) until no edge is longer than maxEdge; a midpoint shared by two triangles is made once,
 // so the hull left behind keeps no cracks. All vertex attributes are interpolated.
-function densify(g, W, boxes, maxEdge) {
+export function densify(g, W, boxes, maxEdge) {
   const pos = g.attributes.position, index = g.index, n = index ? index.count : pos.count;
   const names = Object.keys(g.attributes), attrs = names.map((k) => g.attributes[k]);
   const vertex = (t) => (index ? index.getX(t) : t);
@@ -61,7 +61,7 @@ function densify(g, W, boxes, maxEdge) {
 }
 
 // smooth value noise in [-.5,.5]: the line of a tear wanders instead of running straight
-function noise2(x, y, seed) {
+export function noise2(x, y, seed) {
   const h = (i, j) => { let k = Math.imul(i * 374761393 + j * 668265263 + seed * 2246822519, 1274126177); k ^= k >>> 13; return ((k >>> 0) % 1000) / 1000 - .5; };
   const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
   return (h(i, j) * (1 - sx) + h(i + 1, j) * sx) * (1 - sy) + (h(i, j + 1) * (1 - sx) + h(i + 1, j + 1) * sx) * sy;

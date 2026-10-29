@@ -465,8 +465,12 @@ export const FINAL_DAMAGE = {
     // photographed from Hōshō's aircraft at sunrise on 5 June: "part of the forward elevator is standing upright
     // just in front of the island, where it had been thrown by an explosion in the hangar" (NH 73064). And at
     // 11:20 "Fire is pouring out of the amidships elevator" (TROM): the well was open. The angle is illustrative.
+    // A platform blown up by a 1,000 lb bomb bursting under its after edge does not stay a flat slab: domed by the
+    // burst, buckled where it bent up, its after part ripped away round the burst, the torn lips curled up and its
+    // free edges ragged (crumplePlate; the shape illustrative, the hole where Best's bomb burst).
     hanging:[{cut:true,box:[[-6.25,19.2,-16.05],[5.45,20.3,-3.45]],hinge:[-.4,19.65,-3.45],axis:[1,0,0],angle:42,drop:[0,-.8,0],soot:.8,
-      label:'amidships lift platform, thrown up'}],
+      crumple:{blast:[.8,-17.2],hole:4.6,dome:1.5,bend:1.3,seed:26},
+      label:'amidships lift platform, thrown up and torn'}],
     // the wooden flight deck burnt through and broken over the burning hangars, from the lift forward
     deckWreck:[{c:[0,-12],r:[12,16],s:.85,char:.95},{c:[0,30],r:[12,34],s:.7,char:.9},{c:[0,-32],r:[11,10],s:.75,char:.95}],
     // the near miss to port forward of the island: splinter holes in the side; and where the fire vented out of the
