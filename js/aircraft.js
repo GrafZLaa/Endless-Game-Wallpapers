@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { patchMaterial, shrinkTexture } from './ship.js';
+import { repairNormals } from './geometry-compact.js';
 
 // type, orbit radius (m), height (m), true airspeed (m/s), true bearing from the ship at the start (deg),
 // turn (+1 left-handed, -1 right), wingmen in the section; the centre of the orbit is offset from the ship
@@ -110,6 +111,7 @@ export class Aircraft {
         const manager = new THREE.LoadingManager();
         manager.setURLModifier((url) => url.replace(/tbf_1c_c\.jpg$/, 'tbf_1c_c_1945.jpg'));
         const gltf = await new GLTFLoader(manager).loadAsync(`assets/aircraft/${type}/aircraft.glb`);
+        repairNormals(gltf.scene);
         if (type === 'swordfish1') gltf.scene.add(torpedo());
         prepare(gltf.scene, this.shared, this.full, HIDDEN_BY_TYPE[type] ?? HIDDEN);
         templates[type] = gltf.scene;

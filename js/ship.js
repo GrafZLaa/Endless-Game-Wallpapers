@@ -8,6 +8,7 @@ import { SKY_LOOKUP_GLSL } from './atmosphere.js';
 import { VESSELS } from './vessels.js';
 import { waterplaneProperties, waterplaneSamples, waveEquilibrium, dampedResponse } from './hydrostatics.js';
 import { shaftFrame } from './propellers.js';
+import { repairNormals } from './geometry-compact.js';
 import { Crew } from './crew.js';
 import { ShipLights } from './lights.js';
 import { Turrets } from './turrets.js';
@@ -40,6 +41,7 @@ const isProp = (n) => /propeller|^PROP_/i.test(n), isRudder = (n) => /rudder|^RU
 // Put the origin of every propeller (shaft centre) and rudder (stock, ~30% chord aft of the leading edge)
 // on its own rotation axis, and for escorts merge the static parts per material to keep draw calls low.
 function prepareTemplate(scene, merge) {
+  repairNormals(scene);
   scene.updateMatrixWorld(true);
   const moving = [];
   scene.traverse((o) => { if (o.isMesh && (isProp(o.name) || isRudder(o.name))) moving.push(o); });
@@ -334,6 +336,8 @@ export class Ship {
       applyBattleDamage(this,id,patchMaterial,cached);
       // the burnt aircraft in her hangars, by their real model (hangar-aircraft.js)
       if(this.interiorSpec?.aircraftModel||this.interiorSpec?.wrecks?.some(w=>w.model))await placeHangarAircraft(this);
+      // (the torn and cut plating brings its own zero normals: mend them before the cut is stored)
+      repairNormals(this.root);
       if(this.damageCacheEntry){cachePut(key,this.damageCacheEntry);this.damageCacheEntry=null;}
     }
     mark(this.id+':damage');
@@ -345,6 +349,7 @@ export class Ship {
     mark(this.id + ':crew');
     // the camera's clearance field: only the ship the camera works around
     if (this.rayCells && !this.definition.escort) { const t0 = performance.now(); this.field = new ShipField(this.rayCells); this.fieldMs = performance.now() - t0; }
+    repairNormals(this.root);
     if (!this.definition.escort) this.mergeStatic();
     if(this.bowAnchors)this.bowAnchors.visible=true;   // a scene may hide them again (App.applySkin)
     mark(this.id + ':merge');

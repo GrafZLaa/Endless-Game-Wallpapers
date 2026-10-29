@@ -6,7 +6,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { compactIndexed } from './geometry-compact.js';
+import { compactIndexed, repairNormals } from './geometry-compact.js';
 
 export async function placeHangarAircraft(ship) {
   // each wreck of its own type (a.model: Midway's Zeros, Vals and Kates), else the scene's one type (Taihō's A6M5)
@@ -29,6 +29,7 @@ export async function placeHangarAircraft(ship) {
   for (const type of types) {
     let gltf = null;
     try { gltf = await new GLTFLoader().loadAsync(`assets/aircraft/${type}/aircraft.glb`); } catch (e) { console.warn('hangar aircraft', type, e?.message ?? e); continue; }
+    repairNormals(gltf.scene);
     const box = new T.Box3().setFromObject(gltf.scene);
     gltf.scene.updateMatrixWorld(true);
     const groups = new Map();

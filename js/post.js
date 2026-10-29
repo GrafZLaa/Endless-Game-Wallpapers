@@ -8,6 +8,7 @@ in vec2 vUv;
 out vec4 fragColor;
 void main() {
   vec3 c = texture(tScene, vUv).rgb;
+  if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0);
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   // centre weighted metering, ignore the very top of the frame (sun) a bit
   vec2 d = vUv - vec2(0.5, 0.45);
@@ -42,6 +43,8 @@ in vec2 vUv;
 out vec4 fragColor;
 vec3 s(vec2 o) {
   vec3 c=texture(tSrc, vUv + o * uTexel).rgb;
+  // a NaN or infinite pixel of the scene adds nothing: min() below would make it a 60000 spot, a white flash
+  if(any(isnan(c)) || any(isinf(c)) || !(c.r + c.g + c.b < 1e30)) c = vec3(0.0);
   if(uKaris>.5){float limit=8.0/max(texture(tExposure,vec2(.5)).r,1e-6);c*=min(1.0,limit/max(max(c.r,c.g),max(c.b,1e-8)));}
   return c;
 }
@@ -145,6 +148,7 @@ vec3 agx(vec3 color) {
 vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 void main() {
   vec3 hdr = texture(tScene, vUv).rgb;
+  if (any(isnan(hdr)) || any(isinf(hdr))) hdr = vec3(0.0);
   vec3 bloom = texture(tBloom, vUv).rgb;
   hdr = mix(hdr, bloom, uBloom);
   vec2 adapt = texture(tExposure, vec2(0.5)).rg;
