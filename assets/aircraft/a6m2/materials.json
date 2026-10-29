@@ -1,0 +1,81 @@
+{
+  "39e11116-14f1-4638-9143-f2b3a19ad800": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "a6m2_a.jpg",
+    "spec": "a6m2_n_s.jpg",
+    "normal": "a6m2_n_n.jpg",
+    "ao": "a6m2_n_ao.jpg"
+  },
+  "c3e6ebca-9d86-436e-94ab-bf1d5a38f39f": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.17
+  },
+  "bd1803c9-4c0d-405a-9bf0-967068e54851": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "aircraft_inside4_a.jpg",
+    "spec": "aircraft_inside4_n_s.jpg",
+    "normal": "aircraft_inside4_n_n.jpg",
+    "ao": "aircraft_inside4_n_ao.jpg",
+    "alpha": "aircraft_inside4_a_a.png"
+  },
+  "dd762e62-4715-474d-bf45-fd0999e44a19": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "reisen_bomb_pylon_suport_a_.jpg",
+    "spec": "reisen_bomb_pylon_suport_n_s.jpg",
+    "normal": "reisen_bomb_pylon_suport_n_n.jpg",
+    "ao": "reisen_bomb_pylon_suport_n_ao.jpg"
+  },
+  "46eb76b2-5ba2-4b7c-9632-adedd1b8ea26": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "jp_holder05_c_.jpg",
+    "spec": "jp_holder05_n_s.jpg",
+    "normal": "jp_holder05_n_n.jpg",
+    "ao": "jp_holder05_n_ao.jpg"
+  },
+  "b1c3ec15-5a27-4cc1-8757-8382c79ef86a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "jp_navy_7_7_mm_type97_c.jpg",
+    "spec": "jp_navy_7_7_mm_type97_n_s.jpg",
+    "normal": "jp_navy_7_7_mm_type97_n_n.jpg",
+    "ao": "jp_navy_7_7_mm_type97_n_ao.jpg"
+  },
+  "3ca776b2-f3ee-4c58-a9cc-7cc872bbebe5": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "barrage_balloon_rope.jpg",
+    "alpha": "barrage_balloon_rope_a.png"
+  }
+}

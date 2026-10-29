@@ -1,0 +1,39 @@
+{
+  "id": "d3a1",
+  "name": "D3A1",
+  "kind": "aircraft",
+  "path": "assets/aircraft/d3a1",
+  "model": "aircraft.glb",
+  "sourceArchive": "D3A1.zip",
+  "sourceSha256": "98dafe769ac2c9bcc1abd42526a7e18b891ae0cbb42e656a1ff91e3e1d98669d",
+  "modelSha256": "e89f3d372c6052cf9adf5304bdbabbc08de73557874968213b1d5309c42bfc5a",
+  "bounds": {
+    "min": [
+      -7.169159889221191,
+      -2.038335084915161,
+      -7.652060031890869
+    ],
+    "max": [
+      7.169159889221191,
+      2.0546460151672363,
+      2.6027278900146484
+    ]
+  },
+  "extent": [
+    14.338319778442383,
+    4.092981338500977,
+    10.25478744506836
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 92,
+  "materialCount": 14,
+  "vertices": 320366,
+  "sourceTriangles": 324186,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

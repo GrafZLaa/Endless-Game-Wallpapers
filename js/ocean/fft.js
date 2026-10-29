@@ -210,8 +210,10 @@ out vec4 fragColor;
 void main(){fragColor=texelFetch(tF2,ivec2(gl_FragCoord.xy),0);}
 `;
 
-// Samples the wave height under arbitrary world points (inverse of the horizontal displacement).
-const SAMPLE_CAPACITY = 2048;
+// Samples the wave height under arbitrary world points (inverse of the horizontal displacement). 165 points a
+// hull (hydrostatics.js), the men in the water and the camera: Bismarck's last scene with six ships and some
+// 800 swimmers needs ~1,800, more than 2,048 once a seventh ship is added. A 4,096-wide row reads back 64 KB.
+const SAMPLE_CAPACITY = 4096;
 const SAMPLE_FRAG = /* glsl */`
 ${HEAD}
 uniform sampler2D tD0;

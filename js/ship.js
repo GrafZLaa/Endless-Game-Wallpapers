@@ -1,5 +1,6 @@
 // Bismarck: model loading, War Thunder material setup, turrets, flag, buoyancy-driven motion.
 import * as THREE from 'three';
+import { SMOKE_SHADOW_GLSL } from './smoke-shadow.js';
 import { copyMaterial } from './material-copy.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -14,6 +15,7 @@ import { ShipField } from './shipfield.js';
 import { applyBattleDamage } from './battle-damage.js';
 import { cacheGet, cachePut } from './damage-cache.js';
 import { detachBowAnchors } from './detach-parts.js';
+import { placeHangarAircraft } from './hangar-aircraft.js';
 
 const KNOT = 0.514444;
 
@@ -106,9 +108,11 @@ uniform sampler2D tCloudShadow;
 uniform vec4 uCloudShadowRect;
 uniform float uLightning;
 uniform float uWetness;
+${SMOKE_SHADOW_GLSL}
 float cloudShadowAt(vec3 p) {
   vec2 cuv = (p.xz - uCloudShadowRect.xy) / uCloudShadowRect.zw;
-  return (cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0) ? texture2D(tCloudShadow, cuv).r : 1.0;
+  // (and the shade of the smoke plumes over her, smoke-shadow.js)
+  return ((cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0) ? texture2D(tCloudShadow, cuv).r : 1.0) * smokeShadowAt(p);
 }`)
       .replace('#include <roughnessmap_fragment>', `
 float roughnessFactor = roughness;
@@ -120,13 +124,18 @@ float wetZone = (1.0 - smoothstep(0.3, 2.5, vShipWorld.y)) * step(-2.0, vShipWor
 float wet = clamp(wetZone * 0.6 + uWetness, 0.0, 1.0);
 roughnessFactor = mix(roughnessFactor, 0.25, wet * 0.7);
 diffuseColor.rgb *= mix(1.0, 0.8, wet);`)
-      .replace('getDirectionalLightInfo( directionalLight, directLight );',
-        'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= cloudShadowAt(vShipWorld);')
+      // (the chunk is expanded here: at onBeforeCompile the shader still holds its #include line, and a replace of
+      // the light loop's own text found nothing - the hulls never took the cloud shadow, nor the smoke's)
+      // The diffuse light of the clouds comes from the environment map (the cloud panorama, main.js buildEnv): once
+      // it was read the right way up, a hull under a closed deck is lit by the overcast as in the photographs.
+      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );',
+        'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= cloudShadowAt(vShipWorld);'))
       .replace('#include <fog_fragment>', `
 gl_FragColor.rgb += diffuseColor.rgb * uLightning * vec3(0.5, 0.55, 0.7) * 0.6;
+${mat.userData.darkBack ? 'if (!gl_FrontFacing) gl_FragColor.rgb = gl_FragColor.rgb * .06 + vec3(.004, .0035, .003);' : ''}
 gl_FragColor.rgb = aerialPerspective(gl_FragColor.rgb, vShipWorld, cameraPosition);`);
   };
-  mat.customProgramCacheKey = () => 'bismarck-ship';
+  mat.customProgramCacheKey = () => 'bismarck-ship-cs6' + (mat.userData.darkBack ? '-db' : '');
   if(mat.userData.cabinGlass){
     const base=mat.onBeforeCompile;
     mat.onBeforeCompile=sh=>{
@@ -232,14 +241,15 @@ export class Ship {
     };
     this.skinMaterials = [];
     const getMat = (name) => {
-      const ck = this.definition.base + '|' + name + (size ? '|' + size : '');
+      // (a ship of a final scene, torn open: her plating also shows its inside, dark - see patchMaterial)
+      const torn = !!this.battleDamage, ck = this.definition.base + '|' + name + (size ? '|' + size : '') + (torn ? '|torn' : '');
       if (MATERIAL_CACHE.has(ck)) { const m = MATERIAL_CACHE.get(ck); if (m.userData.skinMap) this.skinMaterials.push(m); return m; }
       const d = mats[name] || {};
       const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
       const isFlag=/^flag_/.test(d.map||'');
       const diffuse=isFlag ? (this.definition.ensign ?? 'flag_historical.jpg') : d.map;
       if (diffuse) m.map = tex(diffuse, true);
-      // Bismarck skin atlases can be swapped at run time (Ship.setSkin)
+      // Optional per-ship colour atlases can be swapped without changing geometry.
       if (d.skin) { m.userData.skinMap = d.map; this.skinMaterials.push(m); }
       // War Thunder normal maps are OpenGL-style (verified: rivets/hatches read as raised with +Y)
       if (d.normal && !size) { m.normalMap = tex(d.normal, false); m.normalScale = new THREE.Vector2(1, 1); m.userData.normalFile = d.normal; }
@@ -252,9 +262,16 @@ export class Ship {
         if (/glass/i.test(d.map || '')) {
           // window glass: see-through, the alpha map is only a faint film of salt and grime
           m.transparent = true; m.opacity = 0.28; m.depthWrite = false; m.roughness = 0.08;
+          // (one pass: three.js draws a transparent double-sided material back faces first, then front, flagging
+          // it changed twice per draw - every frame its shader parameters were worked out anew, ~2 ms of CPU)
+          m.forceSinglePass = true;
         } else m.alphaTest = 0.5;
       }
       if(/porthole.*glass|window.*glass|bridge.*glass/i.test(d.map??''))m.userData.cabinGlass=true;
+      // The game models are a skin of outer plating, nothing behind it: where a blast or a shell tore it away (the
+      // holes, Taihō's 16:28 explosion) one looked straight through the ship at the sea beyond. Torn ships draw
+      // the inside of every opaque plate too, as the dark, sooted steel of a flooded and burnt interior.
+      if(torn&&!d.alpha&&!isFlag){m.side=THREE.DoubleSide;m.userData.darkBack=true;}
       m.envMapIntensity = 1.0;
       if(isFlag){m.roughness=.95;m.envMapIntensity=.45;m.side=THREE.DoubleSide;}
       m.name = name;
@@ -315,6 +332,8 @@ export class Ship {
     if(this.battleDamage||this.surfaceDamage){
       const id=this.battleDamage??this.surfaceDamage,key='final:'+id,cached=await cacheGet(key);
       applyBattleDamage(this,id,patchMaterial,cached);
+      // the burnt aircraft in her hangars, by their real model (hangar-aircraft.js)
+      if(this.interiorSpec?.aircraftModel||this.interiorSpec?.wrecks?.some(w=>w.model))await placeHangarAircraft(this);
       if(this.damageCacheEntry){cachePut(key,this.damageCacheEntry);this.damageCacheEntry=null;}
     }
     mark(this.id+':damage');
@@ -350,7 +369,8 @@ export class Ship {
     model.traverse((o) => {
       if (!o.isMesh || !o.visible || isProp(o.name) || isRudder(o.name) || isFlagNode(o.name) || o.userData.flexibleBlastBag || o.morphTargetInfluences || anchors.has(o)) return;
       let anchor = null;
-      for (let a = o.parent; a; a = a.parent) { if (!a.visible) return; if (anchors.has(a)) { anchor = a; break; } }
+      // (userData.noMerge: parts placed whole and kept apart - the burnt aircraft in a hangar, hangar-aircraft.js)
+      for (let a = o.parent; a; a = a.parent) { if (!a.visible || a.userData.noMerge) return; if (anchors.has(a)) { anchor = a; break; } }
       if (!anchor) return;
       const g = o.geometry, key = anchor.uuid + '|' + o.material.uuid + '|' + Object.keys(g.attributes).sort().join(',') + '|' + !!g.index;
       if (!groups.has(key)) groups.set(key, { anchor, list: [] });
@@ -375,6 +395,7 @@ export class Ship {
       merged.computeBoundingSphere(); merged.computeBoundingBox();
       const mesh = new THREE.Mesh(merged, list[0].material);
       mesh.name = 'static:' + list[0].material.name;
+      mesh.userData.sourceNames=list.flatMap(o=>o.userData.sourceNames??[o.name]);
       mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
       for (const o of list) o.removeFromParent();
       anchor.add(mesh);
@@ -521,7 +542,8 @@ Ship.prototype.updateMachinery=function(dt){
   if(!this.props)return;
   for(const q of [...this.props,...this.rudders])if(!q.node.userData.rest?.isQuaternion)q.node.userData.rest=q.node.quaternion.clone();
   const d=this.definition,v=this.speed/KNOT;
-  const rps=(d.propRpm??250)/60*THREE.MathUtils.clamp(v/d.maxSpeed,-1,1.1);
+  // (a scene may hold the shafts at a slow turn though the ship has lost her way: heldShaftRpm, set by main.js)
+  const rps=this.heldShaftRpm!=null?this.heldShaftRpm/60:(d.propRpm??250)/60*THREE.MathUtils.clamp(v/d.maxSpeed,-1,1.1);
   for(const p of this.props){p.angle=(p.angle+p.dir*rps*2*Math.PI*dt)%(2*Math.PI);p.node.quaternion.copy(p.node.userData.rest).multiply(new THREE.Quaternion().setFromAxisAngle(p.axis,p.angle));}
   let helm=this.rudder;
   if(Math.abs(helm)<.01&&this.steeringYaw!=null&&Math.abs(this.speed)>.5)helm=THREE.MathUtils.clamp(this.steeringYaw*520/Math.min(Math.abs(this.speed),15),-1,1);
@@ -536,7 +558,7 @@ Ship.prototype.updateMachinery=function(dt){
 // assets/skins/skins.json; null restores the textures the model was loaded with.
 Ship.prototype.setSkin=async function(entry){
   const id=entry?.id??null;
-  if(this.skinId===id)return;
+  if(this.skinId===id)return this.skinReady;
   this.skinId=id;
   const load=(rel,srgb)=>{
     const url='assets/'+rel,key=url+(srgb?':s':':l');
@@ -557,12 +579,14 @@ Ship.prototype.setSkin=async function(entry){
     plan.push({m,map:mapRel?load(mapRel,true):null,normal:nRel?load(nRel,false):null});
   }
   // swap only once everything is decoded, so the hull never flashes untextured
-  await Promise.all(plan.flatMap(p=>[p.map?.ready,p.normal?.ready].filter(Boolean)));
-  if(this.skinId!==id)return;
-  for(const p of plan){
-    if(p.m.userData.skinMap)p.m.map=p.map?.texture??p.m.userData.baseMap;
-    if(p.m.userData.normalFile)p.m.normalMap=p.normal?.texture??p.m.userData.baseNormal;
-  }
+  this.skinReady=Promise.all(plan.flatMap(p=>[p.map?.ready,p.normal?.ready].filter(Boolean))).then(()=>{
+    if(this.skinId!==id)return;
+    for(const p of plan){
+      if(p.m.userData.skinMap)p.m.map=p.map?.texture??p.m.userData.baseMap;
+      if(p.m.userData.normalFile)p.m.normalMap=p.normal?.texture??p.m.userData.baseNormal;
+    }
+  });
+  return this.skinReady;
 };
 
 // The low-resolution flag geometry is updated on the CPU, preserving its real attachment edge.

@@ -1,8 +1,10 @@
 // Time of day (astronomical sun), moon, weather presets with smooth transitions.
 import * as THREE from 'three';
 import { moonAt } from './astronomy.js';
+import { SCHARNHORST_SCENE, NORTH_CAPE_WEATHER } from './scharnhorst-data.js';
 
 export const WEATHER = {
+  northCape: NORTH_CAPE_WEATHER,
   clear:    { name: 'Ясно',          coverage: 0.10, type: 0.55, density: 0.9, base: 1500, thick: 2200, cirrus: 0.55, wind: 6,  haze: 1.7, fog: 0,      rain: 0,   lightning: 0, swell: 0.5, foam: 1.0 },
   fair:     { name: 'Кучевые',       coverage: 0.44, type: 0.40, density: 0.9, base: 1200, thick: 1800, cirrus: 0.35, wind: 8,  haze: 1.7, fog: 0,      rain: 0,   lightning: 0, swell: 0.7, foam: 1.0 },
   cloudy:   { name: 'Облачно',       coverage: 0.62, type: 0.55, density: 1.1, base: 1200, thick: 2800, cirrus: 0.2,  wind: 11, haze: 2.8, fog: 0,      rain: 0,   lightning: 0, swell: 0.9, foam: 1.1 },
@@ -16,26 +18,54 @@ export const WEATHER = {
   // 27 May 1941, KGV log at sunrise and Tovey's despatch: NW 8 (KGV: 8-9), rising sea, heavy NW swell (German
   // interrogation report; Tovey would not risk a Walrus), squalls, cloud base ~2,000 ft. Dorsetshire's photograph
   // shows a sea covered with whitecaps under heaped cumulus with brighter gaps: a cold-air outbreak behind a front.
-  atlanticGale: { name: 'Атлантика · 8 баллов', coverage: 0.86, type: 0.62, density: 1.3, base: 610, thick: 3200, cirrus: 0, wind: 19, haze: 3.8, fog: 0.00012, rain: 0.3, lightning: 0, swell: 2.6, foam: 1.35, swellPeriod: 13 },
+  // (haze: the cold north-westerly air behind the front is clean polar air; the gale's salt spray, not smog,
+  // makes the haze. Dorsetshire's prints show Bismarck as a sharp dark silhouette at 2-9 km: 3.8 had milked
+  // a ship 700 m off half away.)
+  atlanticGale: { name: 'Атлантика · 8 баллов', coverage: 0.86, type: 0.62, density: 1.3, base: 610, thick: 3200, cirrus: 0, wind: 19, haze: 2.2, fog: 0.00012, rain: 0.3, lightning: 0, swell: 2.6, foam: 1.35, swellPeriod: 13 },
   // 24 May 1941, Prinz Eugen log: overcast, wind E force 3; Hood survivor Briggs: heavy NE swell. Wind at the top
   // of force 3 (5.4 m/s), where Beaufort's "scattered white horses" match NH 69723.
   denmark: { name:'Датский пролив', coverage:.95,type:.25,density:1.25,base:760,thick:2300,cirrus:0,wind:5.4,haze:2.3,fog:.00006,rain:0,lightning:0,swell:2.2,foam:1.05,swellPeriod:12 },
-  tengo: { name:'Восточно-Китайское море',coverage:.78,type:.28,density:1.1,base:1100,thick:2300,cirrus:0,wind:4.5,haze:2.5,fog:.00008,rain:0,lightning:0,swell:.7,foam:1.0,swellPeriod:9 },
+  // (haze: NH 62581 from a Yorktown aircraft shows a near-black sea and crisp wakes below the cumulus)
+  tengo: { name:'Восточно-Китайское море',coverage:.78,type:.28,density:1.1,base:1100,thick:2300,cirrus:0,wind:4.5,haze:1.7,fog:.00008,rain:0,lightning:0,swell:.7,foam:1.0,swellPeriod:9 },
   // 7 April after 12:30: low overcast with breaks, worsening, light rain falling in curtains (HistoryNet,
   // "Killing the Yamato"); carrier fighters took off under a solid overcast at about 1,500 ft. A survivor's
   // memoir (Naval History, Oct. 2007) has the wind freshening and the sea getting rough once the force was out
   // of home waters: no figure survives, force 5 (8 m/s, many whitecaps) is taken.
   tengoFinal: { name:'Восточно-Китайское море · облачность и дождь',coverage:.93,type:.3,density:1.2,base:560,thick:2600,cirrus:0,wind:8,haze:3.2,fog:.0001,rain:.22,lightning:0,swell:1.2,foam:1.1,swellPeriod:10 },
-  // Working weather estimate, not a recovered 16:25 report from Taihō. TF 58's
-  // eastward launch courses concern the American force, hundreds of miles away.
-  // They do not independently establish this wind speed, cloud cover or visibility.
-  philippineSea: { name:'Филиппинское море · пассат',coverage:.32,type:.45,density:.9,base:700,thick:1600,cirrus:.25,wind:6,haze:1.8,fog:0,rain:0,lightning:0,swell:1.0,foam:1.0,swellPeriod:9 },
+  // Ozawa's Force A, 19 June 1944, in the afternoon (TF 58's "clear, virtually cloudless" day was 300 miles east).
+  // USS Cavalla's patrol report, quoted in combinedfleet's "The Sinking of Shokaku": 10:48 Shōkaku steaming into
+  // a southeast wind; 14:21, by the sinking Shōkaku some 25 miles from where Taihō went down, "visibility poor due
+  // to rain squalls all around"; the sea "fairly calm", "small squalls" gathering round the rescuers. So: tropical
+  // cumulus, some towering, with showers about (not over the ship), a southeast wind of force 3-4, a low sea;
+  // the sun out between the clouds. Amounts and heights are estimates within that description.
+  philippineSea: { name:'Филиппинское море · кучевые облака, шквалы вокруг',coverage:.6,type:.62,density:1,base:600,thick:3000,cirrus:.2,wind:5,haze:2.4,fog:0,rain:.25,lightning:0,swell:.8,foam:.9,swellPeriod:8 },
+  // 29 November 1944 off the Kii Peninsula. The accounts read (combinedfleet TROM; Wikipedia after Enright & Ryan)
+  // record no weather for that morning. Late November the winter monsoon sets in on the Pacific side of Japan: a
+  // north-westerly off the land, dry clear air, fair-weather cumulus, an old swell running in from the south.
+  // Climatological estimates, not a report.
+  // 4-5 June 1942 north-west of Midway, about Nagumo's carriers: a "light southeasterly breeze" (Battle of Midway,
+  // Wikipedia), scattered cumulus over the Japanese force with worse weather to the north-east and east (that
+  // hampered their search). Amounts and heights are estimates within that description; no log is to hand.
+  midway: { name:'Северо-западнее Мидуэя · лёгкий юго-восточный ветер, разорванная облачность',coverage:.45,type:.5,density:1,base:750,thick:1600,cirrus:.15,wind:4.5,haze:1.6,fog:0,rain:0,lightning:0,swell:.9,foam:.9,swellPeriod:10 },
+  kii: { name:'Тихий океан у Кии · северо-западный муссон',coverage:.35,type:.4,density:.9,base:900,thick:1400,cirrus:.3,wind:8,haze:1.5,fog:0,rain:0,lightning:0,swell:.9,foam:1.0,swellPeriod:9 },
   // Wellings recorded driving rain at 10:23. Exact coverage/rain strength at
   // 10:36 is an estimate; retain the same severe NW sea as the Tovey variant.
-  atlanticFinal: {name:'Атлантика · последние минуты',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:19,haze:4.2,fog:.00014,rain:.5,lightning:0,swell:2.6,foam:1.35,swellPeriod:13},
+  // (the squall of 10:23 has passed over: the prints from Dorsetshire at 10:25-10:38 show clear air between the
+  // ships and no rain falling on them - showers about, light rain, haze as atlanticGale)
+  atlanticFinal: {name:'Атлантика · последние минуты',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:19,haze:2.3,fog:.00008,rain:.3,lightning:0,swell:2.6,foam:1.35,swellPeriod:13},
   // the same morning by Rodney's log (08:26, NW 6-7) and the INRO chart of the battle (wind from 320 deg, force
   // 6-7, sea 4-5): a step lighter than Tovey's force 8
-  atlanticFinalModerate: {name:'Атлантика · 6–7 баллов',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:14,haze:4.0,fog:.00012,rain:.5,lightning:0,swell:2.0,foam:1.25,swellPeriod:12},
+  // 26 May 1941, evening, about Bismarck (Tovey's despatch para. 69; Somerville's para. 33 and 38): "she was under a
+  // cold front. A thick bank of cloud with base about 700 feet and top between 6,000 and 10,000 feet"; rain; the
+  // wind north-westerly, 320° force 7 that morning (Somerville para. 10), force 8 by the night. Amounts estimated.
+  coldFront: {name:'Атлантика · холодный фронт',coverage:.98,type:.55,density:1.45,base:215,thick:2400,cirrus:0,wind:17,haze:3.4,fog:.0002,rain:.5,lightning:0,swell:2.3,foam:1.3,swellPeriod:12},
+  // The sea of 10:25-10:38 itself: Dorsetshire's prints of those minutes (KBismarck; research/user-refs) show a
+  // short, steep wind sea thick with whitecaps but no long gale swell or spindrift streaks - force 6-7 by
+  // Beaufort's descriptions, as Rodney's log and the INRO chart give it ("sea 4-5" on the Douglas scale, Hs
+  // 1.25-4 m). Hence the default for the last minutes (Tovey's force 8 is the morning's, ~08:00-09:00): 13 m/s
+  // over a young, short sea (fetch 110 km) and the older 1.2 m swell of the night's gale; the simulation then
+  // measures Hs ~3 m at the ship, "rough" (Douglas 5).
+  atlanticFinalModerate: {name:'Атлантика · 6–7 баллов',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:13,haze:2.3,fog:.00008,rain:.3,lightning:0,swell:1.2,foam:1.25,swellPeriod:11},
 };
 for (const w of Object.values(WEATHER)) w.swellPeriod ??= 12;
 export const WEATHER_ORDER = ['clear', 'fair', 'cloudy', 'overcast', 'rain', 'gale', 'storm', 'fog'];
@@ -44,11 +74,11 @@ export const WEATHER_ORDER = ['clear', 'fair', 'cloudy', 'overcast', 'rain', 'ga
 // Only the May 27 clear-sector value has a historical distance anchor (Tovey: 12–13 miles).
 // These are rendering inputs, not reconstructed instrument readings; see HISTORICAL_NOTES.
 const VISIBILITY = {clear:[60,60],fair:[45,45],cloudy:[32,32],overcast:[25,25],
-  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[40,40]};
+  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[15,5],kii:[40,40],midway:[35,35],coldFront:[18,5]};
 for (const [key, [visibilityKm, rainVisibilityKm]] of Object.entries(VISIBILITY))
   Object.assign(WEATHER[key], {visibilityKm, rainVisibilityKm});
 // Effective fetch estimates keep the spectrum within a plausible sea-state range; not measured tracks.
-const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:220,denmark:120,tengo:120,tengoFinal:120,philippineSea:400};
+const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:110,denmark:120,tengo:120,tengoFinal:120,philippineSea:400,kii:150,midway:300,coldFront:260};
 for(const [key,fetchKm] of Object.entries(FETCH_KM))WEATHER[key].fetchKm=fetchKm;
 
 function weatherNoise(t, seed) {
@@ -59,14 +89,19 @@ function weatherNoise(t, seed) {
 
 // Evidence and uncertainty are recorded in HISTORICAL_NOTES.md. No exact track survives here.
 export const SCENARIOS = {
+  scharnhorstLast: SCHARNHORST_SCENE,
   may27: {
     name: '27 мая · перед последним боем',
     caption: ['27 мая 1941 · 08:43', 'Перед последним боем · время донесения (UTC+2)'],
-    // Approximate battle area, not an asserted fix at 08:43. Tovey uses zone -2 = UTC+2.
-    year:1941, latitude: 48.17, longitude: -16.12, timezone: 2, dayOfYear: 147, hours: 8 + 43 / 60,
+    // Bismarck at 08:43 on the INRO chart (assets/map/bismarck-final-battle.json, between its 08:08 and 08:49
+    // marks), a chart position, not a navigational fix. Tovey uses zone -2 = UTC+2.
+    year:1941, latitude: 48.04, longitude: -16.06, timezone: 2, dayOfYear: 147, hours: 8 + 43 / 60,
     weather: 'atlantic',
     windDir: 50 * Math.PI / 180,     // wind FROM 320°, blowing towards 140° (world XZ angle 50°)
-    heading: Math.PI - 8 * Math.PI / 180, // towards KGV, reciprocating its 188° bearing at 08:43
+    // "steering directly towards us" with KGV bearing 118° from him (Tovey, para. 81; London Gazette p. 4859):
+    // 298°, near the 330° into the wind Tovey gives for 06:00-07:00, and between the chart's 08:08-08:49 and
+    // 08:49-09:10 legs (~250°, ~315°). (Before 20.10.2026 the scene used 008°, from a misread "188°".)
+    heading: Math.PI - 298 * Math.PI / 180,
     speedKnots: 7,                  // Dramiński p.47, 07:53; also earlier signals in Wellings p.224
     listDegrees: 2, trimMetres: 0.6, // illustrative residual damage, NOT measured pre-battle values
     motion: 'damaged', swellDir: Math.PI/4,
@@ -79,8 +114,9 @@ export const SCENARIOS = {
   // either numerical solar altitude as an eyewitness measurement.
   // Overcast, cloud base ~760 m (Sunderland at 2,500 ft), wind E force 3 (Prinz Eugen's KTB), heavy swell
   // from the NE (Briggs), visual sighting at ~17-20 nm.
-  may24: {name:'24 мая · Датский пролив',caption:['24 мая 1941 · 05:35 (UTC+2)','Перед боем · Prinz Eugen впереди Bismarck · пасмурно'],
-    year:1941,latitude:63.33,longitude:-31.83,timezone:2,dayOfYear:144,hours:5+35/60,weather:'denmark',
+  // 05:45: after the British turned towards (05:37), before fire was opened (05:52) - vessels.js FINAL_FLEETS.may24
+  may24: {name:'24 мая · Датский пролив',caption:['24 мая 1941 · 05:45 (UTC+2)','Перед боем · Hood и Prince of Wales идут на сближение · огонь в 05:52'],
+    year:1941,latitude:63.33,longitude:-31.83,timezone:2,dayOfYear:144,hours:5+45/60,weather:'denmark',
     windDir:Math.PI, swellDir:3*Math.PI/4, heading:Math.PI-220*Math.PI/180,speedKnots:27,
     listDegrees:0,trimMetres:0,motion:'straight',formationSpacing:2500},
   // Bow-down trim ~1° is reported in Lütjens' 25 May signal (reconstructed KTB).
@@ -90,8 +126,24 @@ export const SCENARIOS = {
     year:1941,latitude:62.64,longitude:-33.1,timezone:2,dayOfYear:144,hours:8,weather:'denmark',
     windDir:Math.PI, swellDir:3*Math.PI/4, heading:Math.PI-220*Math.PI/180,speedKnots:27,
     listDegrees:2,trimMetres:4,motion:'straight',formationSpacing:3000,oilSlick:true,surfaceDamage:'may24after'},
+  // 26 May 1941, about 21:30 (UTC+2, the zone of Tovey's and Somerville's despatches). Ark Royal's second strike, 15
+  // Swordfish flown off at 19:15 from 48°35'N 16°54'W, attacked 20:55-21:25 (Somerville para. 32, 38); a hit right
+  // aft jammed both rudders 12° to port (Wikipedia, Last battle of Bismarck). "She was unable to keep off the wind,
+  // which providentially was from the north-west" (Tovey para. 69): the reports had her on 340°, then 000° (para.
+  // 70); she could only steam in circles; at 21:40 she fired six salvos at Sheffield, nine miles off (para. 72).
+  // The despatches give no position for the evening: this one lies between the Catalina's report of 15:25 (47°30'N
+  // 19°00'W, the aircraft's place) steamed on at ~20 kn towards Brest and the INRO chart's 08:08 next morning
+  // (48°04'N 15°59'W) - an estimate. The speed in the circle and its radius (12° of rudder: some 2.5 km across)
+  // are estimates too; the bow-down trim and port list left by the hit of 24 May as in may24after.
+  may26: {name:'26 мая · рули заклинило',hudDate:'26 мая 1941 · UTC+2',vessel:'bismarck',region:'atlantic',
+    caption:['26 мая 1941 · около 21:30','После атаки «Суордфишей» с «Арк Ройала» · рули заклинило на 12° влево · корабль идёт кругами'],
+    year:1941,latitude:47.2,longitude:-16.0,timezone:2,dayOfYear:146,hours:21.5,weather:'coldFront',
+    windDir:50*Math.PI/180,swellDir:Math.PI/4,heading:Math.PI-340*Math.PI/180,speedKnots:10,
+    listDegrees:2,trimMetres:3,motion:'circle',circle:{turn:1,radius:1300,rudderDeg:12}},
   yamato45: {name:'7 апреля · Ямато перед атаками',caption:['7 апреля 1945 · 12:20 JST','Операция Ten-Go · до первого массированного налёта'],
-    year:1945,latitude:30.75,longitude:128.45,timezone:9,dayOfYear:97,hours:12+20/60,weather:'tengo',
+    // on the USSBS track chart (chart-data.js yamatoLast) between its 12:00 mark (30.88 N, 128.08 E) and the place
+    // where Hamakaze sank at 12:48 (30°47'N 128°08'E); before 20.10.2026 the scene stood ~35 km east of the track
+    year:1945,latitude:30.85,longitude:128.09,timezone:9,dayOfYear:97,hours:12+20/60,weather:'tengo',
     windDir:0,swellDir:0,heading:Math.PI-205*Math.PI/180,speedKnots:22,
     listDegrees:0,trimMetres:0,motion:'zigzag'},
   bismarckLast:{name:'27 мая · Бисмарк перед гибелью',vessel:'bismarck',region:'atlantic',damage:'bismarckLast',
@@ -100,13 +152,17 @@ export const SCENARIOS = {
     year:1941,latitude:48+10/60,longitude:-(16+12/60),timezone:2,dayOfYear:147,hours:10+36/60,
     // Approximate final north-north-westerly attitude, read from the end of the
     // battle track, rather than the 008° course at the start of the engagement.
-    weather:'atlanticFinal',windDir:50*Math.PI/180,swellDir:Math.PI/4,heading:Math.PI-340*Math.PI/180,
+    weather:'atlanticFinalModerate',windDir:50*Math.PI/180,swellDir:Math.PI/4,heading:Math.PI-340*Math.PI/180,
     // 10:30 about 15° to port (Statz, who jumped then); 10:35 "a large list to port" (Dorsetshire), water at the
     // upper deck and the port 15 cm turrets almost under (KBismarck); she rolled over at 10:39 and went down by
     // the stern (Dorsetshire's photograph). The imposed flooded pose is an estimate of 10:36.
     // ~3.2° bow-up reproduces the raised stem in the Martin photograph. This
     // is a visual estimate, not an inclination measured by an eyewitness.
-    speedKnots:0,listDegrees:20,trimMetres:-14,immersionMetres:3.0,motion:'disabled'},
+    speedKnots:0,listDegrees:20,trimMetres:-14,immersionMetres:3.0,motion:'disabled',
+    // Dorsetshire's print of 10:36-10:38 shows her smoke lying low over the sea downwind, no higher than her
+    // superstructure for some hundreds of metres: stopped beam-on to a force 6-8 wind, the lee of her hull holds
+    // the plume down (battle-fire.js plume). 0.4 of the buoyant rise keeps it within ~25 m over the first 300 m.
+    smokeRise:.4},
   yamatoLast:{name:'7 апреля · Ямато перед гибелью',vessel:'yamato',region:'eastChina',damage:'yamatoLast',
       caption:['7 апреля 1945 · около 14:20 JST','Крен 20° · ещё на ходу, около 7 уз, вспомогательный руль заклинен влево · над кораблём самолёты TF 58 · реконструкция'],
     year:1945,latitude:30+22/60,longitude:128+4/60,timezone:9,dayOfYear:97,hours:14+20/60,
@@ -126,16 +182,52 @@ export const SCENARIOS = {
   // Haguro could not take her in tow. Ozawa had left by Wakatsuki for Haguro. 16:28 a second explosion; she sank
   // stern first, leaning to port, at 12°05'N 138°12'E (Pacific Wrecks; Wikipedia). Isokaze, Wakatsuki and
   // Hatsuzuki took off over 1,000 men. The 16:25 pose (8° to port, settled ~2.6 m, slightly down by the stern) is
-  // an estimate between those statements. Wind: that morning TF 58 turned "into the wind on course east-southeast"
-  // (Wikipedia, Battle of the Philippine Sea): from ~110 deg. Her heading, dead in the water, is not recorded:
-  // beam to the wind (course 020), the wind on her starboard side as she lists to port.
+  // an estimate between those statements. Wind: from the southeast where Force A was (Shōkaku "steaming into a
+  // southeast wind" at 10:48, USS Cavalla's report): from 135 deg. Her heading, dead in the water, is not
+  // recorded: lying beam to the wind (course 045), the wind on her starboard side as she lists to port.
+  // Shinano, 29 November 1944 (combinedfleet TROM; Wikipedia after Enright & Ryan): four torpedoes from Archerfish in
+  // her starboard side at 03:09-03:20; she steamed on, listing; dead in the water from 07:20; Hamakaze and Isokaze
+  // took her in tow at 08:50 towards Cape Shiono, the cables parted; 10:18 the crew released, 10:25 "List to
+  // starboard 35 degrees. The colors are lowered", Yukikaze alongside to take men off; 10:57 she "rolled over to
+  // starboard completely bottom up" and after a few minutes went down stern first, 33°07'N 137°04'E, 55 miles
+  // bearing 111 deg from Shiono Misaki. The scene's 10:50: 37 deg to starboard (negative: listDegrees is + to port),
+  // settled ~2.6 m (some 20,000 t flooded and counterflooded), down by the stern - estimates between 10:25 and
+  // 10:57; at 40 deg and more the starboard edge of her flight deck would lie metres under, as it does when the
+  // roll quickens. Her heading: the tow's, towards the
+  // cape (bearing 291 deg from where she sank).
+  shinanoLast:{name:'29 ноября 1944 · Синано перед гибелью',vessel:'shinano',region:'kii',damage:'shinanoLast',hudDate:'29 ноября 1944 · JST',
+      caption:['29 ноября 1944 · около 10:50 JST','Четыре торпеды «Арчерфиша» в правый борт · без хода · крен на правый борт · реконструкция'],
+    year:1944,latitude:33+7/60,longitude:137+4/60,timezone:9,dayOfYear:334,hours:10+50/60,
+    weather:'kii',windDir:45*Math.PI/180,swellDir:250*Math.PI/180,heading:Math.PI-291*Math.PI/180,
+    speedKnots:0,listDegrees:-37,trimMetres:-6,immersionMetres:2.6,motion:'disabled'},
+  // Kaga, 4 June 1942, Midway local time (UTC-12; combinedfleet TROM: "1022 (0722 JST)"). Burning since the four
+  // bomb hits of 10:22, dead in the water from 13:00, all her people taken off by Hagikaze and Maikaze by 17:15;
+  // sunset 18:56; at 19:25 Hagikaze "fires two torpedoes into her starboard side amidships aft" and she "begins
+  // to settle by the stern, yet remains on an even keel" (TROM). Her drift heading is not recorded: beam-on to the
+  // breeze, her starboard side to windward (illustrative).
+  kagaLast:{name:'4 июня 1942 · Кага перед гибелью',vessel:'kaga',region:'midway',damage:'kagaLast',hudDate:'4 июня 1942 · время Мидуэя (UTC−12)',
+      caption:['4 июня 1942 · около 19:20 по времени Мидуэя','Горит с 10:22 · без хода с 13:00 · людей сняли · «Хагикадзэ» готовит торпеды · реконструкция'],
+    year:1942,latitude:30+23.3/60,longitude:-(179+17.2/60),timezone:-12,dayOfYear:155,hours:19+20/60,
+    weather:'midway',windDir:-135*Math.PI/180,swellDir:-135*Math.PI/180,heading:Math.PI-20*Math.PI/180,
+    speedKnots:0,listDegrees:0,trimMetres:-2,immersionMetres:1.5,motion:'disabled'},
+  // Akagi, 5 June 1942, Midway local time. Hit at 10:26 the day before, dead in the water from 13:50, abandoned in
+  // the evening; 04:50 Yamamoto orders her scuttled, Arashi, Hagikaze, Maikaze and Nowaki each fire one torpedo,
+  // "two or three torpedo hits out of four fired into her starboard side"; she "lay over to starboard and sank tail
+  // first" at 05:20 (TROM: her bow the last to go; Wikipedia has bow first). Sunrise ~04:53 there. Her drift
+  // heading is not recorded: beam-on to the breeze, as a drifting carrier lies, her starboard side to windward so
+  // that the destroyers fire from upwind of her smoke (illustrative; the wreck's heading on the bottom says nothing
+  // of it - she turned on the way down).
+  akagiLast:{name:'5 июня 1942 · Акаги перед гибелью',vessel:'akagi',region:'midway',damage:'akagiLast',hudDate:'5 июня 1942 · время Мидуэя (UTC−12)',
+      caption:['5 июня 1942 · около 05:00 по времени Мидуэя','Горит с 10:26 4 июня · без хода с 13:50 · приказ Ямамото затопить · торпеды четырёх эсминцев · реконструкция'],
+    year:1942,latitude:30+30/60,longitude:-(178+40/60),timezone:-12,dayOfYear:156,hours:5,
+    weather:'midway',windDir:-135*Math.PI/180,swellDir:-135*Math.PI/180,heading:Math.PI-45*Math.PI/180,
+    speedKnots:0,listDegrees:-2,trimMetres:-1,immersionMetres:1.5,motion:'disabled'},
   taihoLast:{name:'19 июня 1944 · Тайхо перед гибелью',vessel:'taiho',region:'philippineSea',damage:'taihoLast',hudDate:'19 июня 1944 · JST',
       caption:['19 июня 1944 · около 16:25 JST','После взрыва паров бензина в 14:32 · без хода, горит от острова к носу · реконструкция'],
     year:1944,latitude:12+5/60,longitude:138+12/60,timezone:9,dayOfYear:171,hours:16+25/60,
-    weather:'philippineSea',windDir:200*Math.PI/180,swellDir:200*Math.PI/180,heading:Math.PI-20*Math.PI/180,
+    weather:'philippineSea',windDir:225*Math.PI/180,swellDir:225*Math.PI/180,heading:Math.PI-45*Math.PI/180,
     speedKnots:0,listDegrees:8,trimMetres:-3,immersionMetres:2.6,motion:'disabled',oilSlick:true},
 };
-
 export const TIMES = {
   dawn: 5.3, morning: 8.0, noon: 12.5, afternoon: 15.5, golden: 18.4, sunset: 19.6, dusk: 20.6, night: 23.5,
 };

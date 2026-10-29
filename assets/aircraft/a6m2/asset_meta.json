@@ -1,0 +1,39 @@
+{
+  "id": "a6m2",
+  "name": "A6M2",
+  "kind": "aircraft",
+  "path": "assets/aircraft/a6m2",
+  "model": "aircraft.glb",
+  "sourceArchive": "A6M2.zip",
+  "sourceSha256": "ea0dda6ddbdb643b1c6add83dddeb460d699df02e47d08dfd2e46360f5496b1e",
+  "modelSha256": "6455efe129cf1ae7ce75ef97383b60f1374270843c0c216983dae3a6a07989ae",
+  "bounds": {
+    "min": [
+      -5.840019226074219,
+      -1.4947400093078613,
+      -6.628029823303223
+    ],
+    "max": [
+      5.840057849884033,
+      1.679015040397644,
+      2.380692958831787
+    ]
+  },
+  "extent": [
+    11.680076599121094,
+    3.173755168914795,
+    9.008722305297852
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 56,
+  "materialCount": 7,
+  "vertices": 26476,
+  "sourceTriangles": 27008,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

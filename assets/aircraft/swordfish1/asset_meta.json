@@ -1,0 +1,39 @@
+{
+  "id": "swordfish1",
+  "name": "Swordfish Mk.I",
+  "kind": "aircraft",
+  "path": "assets/aircraft/swordfish1",
+  "model": "aircraft.glb",
+  "sourceArchive": "Swordfish Mk.I.zip",
+  "sourceSha256": "ad23dab7b22ec3162437555b5ef5ad1371da02be43345e4ab695b8628277a3a8",
+  "modelSha256": "2baf1cc4924075f15ac98ddb3fcd25f400ce8f68188a029ac4dc0e9ce2844bdd",
+  "bounds": {
+    "min": [
+      -6.913519859313965,
+      -2.0866780281066895,
+      -7.729515075683594
+    ],
+    "max": [
+      6.913519859313965,
+      1.9649020433425903,
+      3.451885938644409
+    ]
+  },
+  "extent": [
+    13.82703971862793,
+    4.05157995223999,
+    11.181401252746582
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 54,
+  "materialCount": 14,
+  "vertices": 142883,
+  "sourceTriangles": 149966,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

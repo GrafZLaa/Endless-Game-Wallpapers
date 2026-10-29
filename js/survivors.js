@@ -2,7 +2,7 @@
 // water in the fuel oil, and the drowned floating face down. Survivors of both ships remembered the sea thick
 // with oil and men; how many were in the water at the chosen minute, and where, is illustrative
 // (battle-damage-data.js casualties.swimmers). Each rides the sampled sea surface (main.js: one height sample
-// per man), in the ship's heading frame but not with her list or roll.
+// per man); laid out in the ship's heading frame, fixed in the sea once he is in the water.
 import * as THREE from 'three';
 
 export class Swimmers {
@@ -78,19 +78,33 @@ export class Swimmers {
   spawn(wx, wz, dead, soot = .6) {
     const m = this.free.pop(); if (!m) return;
     const s = this.ship, h = s.heading, dx = wx - s.root.position.x, dz = wz - s.root.position.z;
-    m.x = Math.cos(h) * dx - Math.sin(h) * dz; m.z = Math.sin(h) * dx + Math.cos(h) * dz;
+    m.x = Math.cos(h) * dx - Math.sin(h) * dz; m.z = Math.sin(h) * dx + Math.cos(h) * dz; m.wx = wx; m.wz = wz;
     m.dead = dead; m.pose = dead ? 5.5 + Math.floor(Math.random() * 5) / 10 : 4.4; m.soot = Math.min(1, soot + .25); m.h = null; m.from = -Infinity;
     m.q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), m.yaw);
     if (dead) m.q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
     for (const mesh of this.meshes) { const a = mesh.geometry.attributes.iCrew; a.setXYZW(m.index, m.index * 2.399 + .37, m.soot, m.pose, 0); a.needsUpdate = true; }
   }
-  resetPool() { for (const m of this.pool) m.from = Infinity; this.free = this.pool.slice(); }
+  // (the men who went in during the sinking go back to the pool and the reserve is laid out afresh, about the ship
+  // where she is then; those in the water from the start stay where they are)
+  resetPool() {
+    for (const m of this.pool) m.from = Infinity; this.free = this.pool.slice();
+    for (const m of this.men) if (m.from > 0) m.wx = m.wz = undefined;
+  }
 
-  world(m, out) {
+  // A man in the water stays where he went in: the sea, not the ship, holds him. A ship still under way (Yamato
+  // at 14:20, turning to port at ~7 kn, env.js) leaves the swimmers astern in her wake. Each is laid out in the
+  // ship's heading frame (x, z) and fixed in the world (wx, wz) once he is in the water.
+  anchor(m) {
     const s = this.ship, h = s.heading, p = s.root.position;
     // model +X (port) is world (cos h, -sin h); +Z (bow) is (sin h, cos h): as Ship.samplePoints
-    return out.set(p.x + Math.cos(h) * m.x + Math.sin(h) * m.z, p.z - Math.sin(h) * m.x + Math.cos(h) * m.z);
+    m.wx = p.x + Math.cos(h) * m.x + Math.sin(h) * m.z; m.wz = p.z - Math.sin(h) * m.x + Math.cos(h) * m.z;
   }
+  world(m, out) {
+    if (m.wx === undefined) { const s = this.ship, h = s.heading, p = s.root.position; return out.set(p.x + Math.cos(h) * m.x + Math.sin(h) * m.z, p.z - Math.sin(h) * m.x + Math.cos(h) * m.z); }
+    return out.set(m.wx, m.wz);
+  }
+  // the world recentred about the ship (main.js recenter)
+  shift(dx, dz) { for (const m of this.men) if (m.wx !== undefined) { m.wx -= dx; m.wz -= dz; } }
 
   samplePoints() { return this.men.map((m) => this.world(m, new THREE.Vector2())); }
 
@@ -103,6 +117,7 @@ export class Swimmers {
     const list = this.ship.sinkingList ?? 0, gone = new THREE.Matrix4().makeScale(0, 0, 0);
     this.men.forEach((m, i) => {
       if (m.from > list) { for (const mesh of this.meshes) mesh.setMatrixAt(i, gone); return; }
+      if (m.wx === undefined) this.anchor(m);
       const water = heights?.[i];
       if (Number.isFinite(water)) m.h = m.h === null ? water : m.h + (water - m.h) * k;
       this.world(m, w);

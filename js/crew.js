@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rigGeometry,animateMaterial } from './crew-rig.js';
 import { Swimmers } from './survivors.js';
 import { CrewSinking } from './crew-sinking.js';
+import { simplifyCrew } from './crew-lod.js';
 const cache=new Map();
 async function template(nation,rank,shared,patch){
   const key=nation+'_'+rank;
@@ -26,7 +27,9 @@ async function template(nation,rank,shared,patch){
       if(!g.attributes.normal)g.computeVertexNormals();parts.get(id).geometries.push(g);
     });
     const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});animateMaterial(depth,joints,time);
-    return {parts:[...parts.values()].map(p=>{const geometry=mergeGeometries(p.geometries,false);rigGeometry(geometry,joints);return {material:p.material,geometry};}),depth,joints};
+    // (the simplified models for men further off, crew-lod.js: about a quarter and a twelfth of the triangles)
+    return {parts:[...parts.values()].map(p=>{const geometry=mergeGeometries(p.geometries,false);rigGeometry(geometry,joints);
+      geometry.userData.crewLods=[simplifyCrew(geometry,.05),simplifyCrew(geometry,.11)];return {material:p.material,geometry};}),depth,joints};
   })());return cache.get(key);
 }
 
@@ -370,8 +373,9 @@ export class Crew{
     // Deck the sea washes over at the ship's steady list, trim and settling: the crests of a 6-7 m sea, with the
     // ship's own pitch and heave (up to ±2 m at the ends), sweep deck less than ~4 m above the mean level
     // (seen: men drawn at 2.5-2.7 m stood in the passing crests). Nobody stays there; the sea has taken them off.
-    const pose=s.battlePose,L=THREE.MathUtils.degToRad(pose?.listDegrees??0);
-    const awash=q=>pose&&q.y*Math.cos(L)-q.x*Math.sin(L)-q.z*(pose.trimMetres??0)/s.length-(pose.immersionMetres??0)<4;
+    // (spec.awash: that height for the scene's own sea - Taihō's "fairly calm" one washes far less deck)
+    const pose=s.battlePose,L=THREE.MathUtils.degToRad(pose?.listDegrees??0),washed=spec.awash??4;
+    const awash=q=>pose&&q.y*Math.cos(L)-q.x*Math.sin(L)-q.z*(pose.trimMetres??0)/s.length-(pose.immersionMetres??0)<washed;
     const floorAt=(x,z,top,bottom)=>{ray.set(new THREE.Vector3(x,top,z),down);ray.far=Math.max(.1,top-bottom);const h=cast().find(horizontal);return h&&!awash(h.point)?h.point.clone():null;};
     const free=(p,height)=>{ray.set(p.clone().add(new THREE.Vector3(0,.04,0)),up);ray.far=height;return !cast().length;};
     const clearAround=(p,h,r)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4;ray.set(new THREE.Vector3(p.x,p.y+h,p.z),new THREE.Vector3(Math.sin(a),0,Math.cos(a)));ray.far=r;if(cast().length)return false;}return true;};
@@ -503,13 +507,16 @@ export class Crew{
     // the hull's section along her length, for the men leaving her as she goes over (crew-sinking.js): every 3 m
     // the half-breadth at the waterline, the deck edge's height, the keel, and the high (starboard) side's girth
     // itself - from the deck edge down the side, round the bilge and along the bottom to the keel - as cast
-    // against the model, so that a man on the plating stands on the plating
+    // against the model, so that a man on the plating stands on the plating. For a ship listing to starboard
+    // the port side is cast (w = -1; Shinano's starboard side carries the island's sponson), the points kept
+    // with x as if on the starboard side: crew-sinking.js mirrors them back
     {
       const M=24,sec={z0:s.zMin+3,dz:3,M,B:[],T:[],K:[],G:[],S:[]},inward=new THREE.Vector3(),from=new THREE.Vector3();
+      const w=(s.battlePose?.listDegrees??0)<0?-1:1;
       for(let z=sec.z0;z<s.zMax-2;z+=3){
-        ray.set(new THREE.Vector3(-45,1.5,z),new THREE.Vector3(1,0,0));ray.far=45;const h=cast()[0];
-        const B=h?Math.max(1,-h.point.x):s.halfBeam;
-        ray.set(new THREE.Vector3(-(B-.5),30,z),down);ray.far=36;const top=cast().find(horizontal);
+        ray.set(new THREE.Vector3(-45*w,1.5,z),new THREE.Vector3(w,0,0));ray.far=45;const h=cast()[0];
+        const B=h?Math.max(1,-w*h.point.x):s.halfBeam;
+        ray.set(new THREE.Vector3(-(B-.5)*w,30,z),down);ray.far=36;const top=cast().find(horizontal);
         ray.set(new THREE.Vector3(0,-40,z),up);ray.far=50;const keel=cast()[0];
         sec.B.push(B);sec.T.push(top?Math.min(top.point.y,13):8);sec.K.push(keel?Math.min(keel.point.y,0):-(s.definition.draft??9.5));
       }
@@ -517,14 +524,22 @@ export class Crew{
       for(let i=1;i<sec.T.length-1;i++)if(sec.T[i]>Math.max(sec.T[i-1],sec.T[i+1])+1.5)sec.T[i]=(sec.T[i-1]+sec.T[i+1])/2;
       for(let i=0;i<sec.T.length;i++){
         const z=sec.z0+i*sec.dz,T=sec.T[i],K=sec.K[i],yc=(T+K)/2;
-        ray.set(new THREE.Vector3(-45,T-.35,z),new THREE.Vector3(1,0,0));ray.far=45;const e=cast()[0];
-        const Be=e?Math.max(.5,-e.point.x):sec.B[i],aEdge=Math.atan2(Be,-(T-.35-yc));
+        ray.set(new THREE.Vector3(-45*w,T-.35,z),new THREE.Vector3(w,0,0));ray.far=45;const e=cast()[0];
+        const Be=e?Math.max(.5,-w*e.point.x):sec.B[i],aEdge=Math.atan2(Be,-(T-.35-yc));
         // rays in towards the section's middle from all round the high side, from just under the deck edge to
         // straight below: the outermost plating each meets
+        // (each ray is cast 0.6 m fore and aft of the section as well, and the innermost of the three kept: a knee
+        // under a sponson or a gallery, a boom, a stanchion is met by one of them only, and a man half a metre
+        // from it stood in the air - Shinano's sides; the plating and the sponsons themselves are met by all three)
         const raw=[[-Be,T]];
         for(let k=1;k<=40;k++){
-          const a=aEdge*(1-k/40);inward.set(Math.sin(a),Math.cos(a),0);from.set(-Math.sin(a)*50,yc-Math.cos(a)*50,z);
-          ray.set(from,inward);ray.far=50;const hit=cast()[0];if(hit)raw.push([Math.min(0,hit.point.x),hit.point.y]);
+          const a=aEdge*(1-k/40);inward.set(w*Math.sin(a),Math.cos(a),0);let best=null;
+          for(const dz of [0,-.6,.6]){
+            from.set(-w*Math.sin(a)*50,yc-Math.cos(a)*50,z+dz);ray.set(from,inward);ray.far=50;const hit=cast()[0];
+            if(!hit){if(!dz)break;continue;}
+            if(!best||hit.distance>best.distance)best=hit;
+          }
+          if(best)raw.push([Math.min(0,w*best.point.x),best.point.y]);
         }
         raw.push([0,K]);
         // (a bilge keel or a fitting met edge-on stands out of the plating's run: not part of the girth)
@@ -542,11 +557,12 @@ export class Crew{
       }
       this.section=sec;
     }
-    // each man's way across the deck as she heels further (crew-sinking.js): the living up to the high side,
+    // each man's way across the deck as she heels further (crew-sinking.js): the living up to the high side (starboard,
+    // or port for a ship listing to starboard),
     // the dead and wounded down to the low; over the deck's own surface, up to the first thing in the way - a
     // bulkhead, a barbette, a mount, the rail - where the living hold on and the dead come to rest
     for(const m of men){
-      const sx=m.kind==='living'?-1:1,B=s.halfBeam+2,box=new THREE.Box3(new THREE.Vector3(-B,m.p.y-3,m.p.z-1),new THREE.Vector3(B,m.p.y+3,m.p.z+1));
+      const hs=(s.battlePose?.listDegrees??0)<0?1:-1,sx=m.kind==='living'?hs:-hs,B=s.halfBeam+2,box=new THREE.Box3(new THREE.Vector3(-B,m.p.y-3,m.p.z-1),new THREE.Vector3(B,m.p.y+3,m.p.z+1));
       const local=cells.filter(c=>c.b.intersectsBox(box)).map(c=>c.o),hitIn=()=>ray.intersectObjects(local,false);
       const pts=[m.p.x,m.p.y];let x=m.p.x,y=m.p.y,end='edge';
       for(let k=0;k<70;k++){
@@ -673,6 +689,8 @@ export class Crew{
   }
   async restore(){
     if(new URLSearchParams(location.search).get('crewcache')==='0')return false;
+    // (a ship with no working crew placed for her - Shinano: no file to ask for)
+    if(this.ship.definition.crewStations===false)return false;
     let c=null;
     try{const r=await fetch(this.ship.definition.base+'crew-'+this.ship.id+'.json');if(r.ok)c=await r.json();}catch{/* not built */}
     if(!c||c.version!==CREW_VERSION||c.ship!==this.ship.id)return false;

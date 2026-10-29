@@ -26,6 +26,19 @@ export const CHARTS = {
   // The Battle of the Philippine Sea, 19 June 1944: positions of the losses as usually given (Wikipedia, Pacific
   // Wrecks). TF 58 stood some 300 nm east of the Mobile Fleet, west of Saipan and Guam (its position is drawn
   // roughly, from the general accounts).
+  // Midway, 4-5 June 1942 (Midway time, UTC-12): where Kaga and Akagi went down, by combinedfleet TROM; their
+  // wrecks found in October 2019 by R/V Petrel (Kaga ~5,400 m, Akagi ~5,490 m). The atoll for scale.
+  kagaLast: {
+    name: 'Мидуэй · 4–5 июня 1942',
+    view: { lat: [27.6, 31.6], lon: [-180.6, -176.4] },
+    places: [
+      { lat: 30 + 23.3 / 60, lon: -(179 + 17.2 / 60), kind: 'sink', label: 'Кага затонул 4.06 19:25', note: '30°23,3′ с. ш. 179°17,2′ з. д. · combinedfleet TROM; обломки найдены в 2019 г., ~5 400 м' },
+      { lat: 30 + 30 / 60, lon: -(178 + 40 / 60), kind: 'sink', label: 'Акаги затонул 5.06 05:20', note: '30°30′ с. ш. 178°40′ з. д. · combinedfleet TROM; обломки найдены в 2019 г., ~5 490 м' },
+      { lat: 28.21, lon: -177.37, kind: 'port', label: 'Атолл Мидуэй' },
+    ],
+    tracks: [],
+    arrows: [],
+  },
   taihoLast: {
     name: 'Филиппинское море · 19 июня 1944',
     view: { lat: [9.5, 17], lon: [134.5, 147] },
@@ -40,6 +53,26 @@ export const CHARTS = {
     arrows: [
       { from: [12.4, 138.6], to: [14.0, 142.8], color: '#ff8f80', label: 'Японские ударные волны: «Великая марианская охота на индеек», 19.06' },
     ],
+  },
+  // Shinano's only voyage, 28-29 November 1944 (combinedfleet TROM; Wikipedia): out of Tokyo Bay for Kure,
+  // torpedoed by Archerfish at 03:09-03:20 (Abe's 03:34 report: 32-55.5'N, 137-37'E), turned for Shiono Point,
+  // sank at 10:57 at 33°07'N 137°04'E. The track is drawn through those points only.
+  shinanoLast: {
+    name: 'Рейс «Синано» · 28–29 ноября 1944',
+    view: { lat: [32.2, 35.6], lon: [135.0, 140.4] },
+    places: [
+      { lat: 33 + 7 / 60, lon: 137 + 4 / 60, kind: 'sink', label: 'Синано затонул 29.11 10:57', note: '33°07′ с. ш. 137°04′ в. д. · combinedfleet TROM; обломки не найдены' },
+      { lat: 32 + 55.5 / 60, lon: 137 + 37 / 60, kind: 'point', label: '03:09–03:20 · четыре торпеды «Арчерфиша»', note: '32°55,5′ с. ш. 137°37′ в. д. · донесение Абэ в 03:34' },
+      { lat: 35.28, lon: 139.67, kind: 'port', label: 'Йокосука' },
+      { lat: 33.43, lon: 135.76, kind: 'port', label: 'Мыс Сиономисаки' },
+    ],
+    tracks: [
+      { name: '«Синано» и эсминцы', color: '#ff8f80', dashed: false,
+        pts: [[35.28, 139.67], [34.9, 139.75], [33.6, 138.6], [32.925, 137.617], [33.117, 137.067]],
+        times: { 0: '28.11 13:30 Йокосука', 3: '29.11 03:09 торпеды', 4: '10:57 затонул' } },
+      { name: 'Шли к Куре', color: 'rgba(255,143,128,.55)', dashed: true, pts: [[33.117, 137.067], [33.43, 135.76], [34.24, 132.55]] },
+    ],
+    arrows: [],
   },
   yamatoLast: {
     name: 'Операция Ten-Go',
@@ -66,6 +99,57 @@ export const CHARTS = {
     ],
   },
 };
+CHARTS.akagiLast = CHARTS.kagaLast;
+
+// The Denmark Strait, 23-24 May 1941. The German line is drawn dashed, an order of events along the course of
+// ~220° the scene uses: the place of Suffolk's sighting on the evening of the 23rd is not given in the sources
+// used here, only "close to the ice edge". The place of the action is the one usually quoted (Hood blew up at
+// ~06:00); her wreck, found by Mearns in 2001 at ~2,800 m, is not published to the minute. British approach:
+// course 240° at 28 kn, turned towards at 05:37 (Wikipedia, Battle of the Denmark Strait; KBismarck).
+CHARTS.may24 = {
+  name: 'Датский пролив · 23–24 мая 1941',
+  view: { lat: [61.6, 68.2], lon: [-40, -19] },
+  places: [
+    { lat: 63 + 20 / 60, lon: -(31 + 50 / 60), kind: 'sink', label: 'Hood взорвался ≈06:00 (UTC+2)', note: '63°20′ с. ш. 31°50′ з. д. · обычно приводимое место боя; обломки найдены в 2001 г. на ≈2800 м, точное место не публикуется' },
+    { lat: 64.15, lon: -21.94, kind: 'port', label: 'Рейкьявик' },
+  ],
+  tracks: [
+    { name: 'Bismarck и Prinz Eugen', color: '#ff8f80', dashed: true,
+      pts: [[67.3, -25.8], [66.4, -27.2], [65.3, -28.9], [64.3, -30.4], [63 + 20 / 60, -(31 + 50 / 60)], [62.64, -33.1]],
+      times: { 0: '23.05 ≈19:20 · у кромки льда, «Саффолк»', 4: '24.05 05:35–06:00 · бой', 5: '08:00 · после боя, нефтяной след' } },
+  ],
+  arrows: [
+    { from: [63.6, -29.6], to: [63.12, -31.62], color: '#7fb8ff', label: 'Hood и Prince of Wales: 240°, в 05:37 — 280°, в 05:49 — 300°' },
+    { from: [66.5, -25.9], to: [64.1, -30.0], color: 'rgba(127,184,255,.6)', label: 'Norfolk и Suffolk за кормой' },
+  ],
+};
+CHARTS.may24after = CHARTS.may24;
+// 26 May 1941: Somerville's despatch (KBismarck transcription) gives Ark Royal's places when she flew off the
+// strikes and the Catalina's sighting; Bismarck's evening position is not given anywhere used here (the scene's is
+// an estimate, env.js may26).
+CHARTS.may26 = {
+  name: '26 мая 1941 · атака «Арк Ройала»',
+  view: { lat: [45.8, 50.6], lon: [-23.5, -13.2] },
+  places: [
+    { lat: 49 + 33 / 60, lon: -(21 + 47 / 60), kind: 'point', label: '10:30 · найден «Каталиной» Z/209', note: '49°33′ с. ш. 21°47′ з. д.' },
+    { lat: 47.5, lon: -19.0, kind: 'point', label: '15:25 · «Каталина» потеряла контакт', note: '47°30′ с. ш. 19°00′ з. д. (место самолёта)' },
+    { lat: 49 + 35 / 60, lon: -(18 + 30 / 60), kind: 'force', label: '14:50 · «Арк Ройал»: первый удар (по «Шеффилду»)', note: '49°35′ с. ш. 18°30′ з. д.' },
+    { lat: 48 + 35 / 60, lon: -(16 + 54 / 60), kind: 'force', label: '19:15 · «Арк Ройал»: второй удар, 15 «Суордфишей»', note: '48°35′ с. ш. 16°54′ з. д. · Сомервилл, п. 32' },
+    { lat: 48 + 10 / 60, lon: -(16 + 12 / 60), kind: 'sink', label: '27.05 10:40 · затонул', note: '48°10′ с. ш. 16°12′ з. д.' },
+  ],
+  tracks: [
+    { name: 'Bismarck', color: '#ff8f80', dashed: true, pts: [[49 + 33 / 60, -(21 + 47 / 60)], [47.5, -19.0], [47.2, -16.0], [48.06, -15.99]],
+      times: { 2: '20:55–21:25 · торпеда, рули заклинило', 3: '27.05 08:08' } },
+  ],
+  arrows: [
+    { from: [48 + 35 / 60, -(16 + 54 / 60)], to: [47.3, -16.1], color: '#7fb8ff', label: 'Ударная группа: 19:15 взлёт, 20:55 атака' },
+  ],
+};
+// 27 May at 08:43: the same chart of the last battle; the ships of the scene stand where Tovey's despatch and the
+// INRO chart put them at that minute (vessels.js FINAL_FLEETS.may27)
+CHARTS.may27 = { ...CHARTS.bismarckLast, name: 'Последний бой 27 мая · 08:43' };
+// Ten-Go at 12:20, before the first wave: the same USSBS chart
+CHARTS.yamato45 = { ...CHARTS.yamatoLast, name: 'Ten-Go · 7 апреля 1945, 12:20' };
 
 // degrees -> 48°09′ с. ш.
 export function dm(v, pos, neg) {

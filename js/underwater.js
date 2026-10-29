@@ -18,15 +18,7 @@ void main(){
   else if(uEye.y<uSurface&&endY>uSurface)fraction=clamp((uSurface-uEye.y)/(endY-uEye.y),0.0,1.0);
   else if(uEye.y>uSurface&&endY<uSurface)fraction=1.0-clamp((uSurface-uEye.y)/(endY-uEye.y),0.0,1.0);
   float path=distance*fraction;
-  if(uSiteOn>0.5){
-    // Segment/slab intersection: only the part INSIDE the finite water column attenuates.
-    vec3 safeDelta=mix(delta,vec3(1e-6),lessThan(abs(delta),vec3(1e-6)));
-    vec3 a=(uSiteMin-uEye)/safeDelta,b=(uSiteMax-uEye)/safeDelta;
-    vec3 lo=min(a,b),hi=max(a,b);
-    float entry=max(0.0,max(lo.x,max(lo.y,lo.z)));
-    float leave=min(1.0,min(hi.x,min(hi.y,hi.z)));
-    path=length(delta)*max(0.0,leave-entry);
-  }
+  // (the sea over a wreck site is the whole sea, not a tank: no clipping to the surveyed square)
   vec3 extinction=uAttenuation*(22.0/uVisibility);
   vec3 trans=exp(-extinction*path);
   // downwelling light reaching the object at its own depth; light from above the surface (sky through Snell's
@@ -35,9 +27,18 @@ void main(){
   vec3 down=exp(-uDiffuse*objectDepth);
   if(uSiteOn>0.5)down=vec3(1.0); // site lighting already accounts for depth
   vec3 scene=texture(tScene,vUv).rgb;
+  // The water's own light, scattered toward the eye all along the path. The daylight that does it dies away
+  // with depth as exp(-Kd depth): along a ray climbing at dirY the depth falls as s dirY, so the integral of
+  // exp(-(c - Kd dirY) s) gives the radiance: looking up, toward the light, the water is brighter and bluer;
+  // looking down it darkens to black; at every depth the whole of it dimmer and bluer than above (red goes
+  // first). For a level ray it is the old (1 - trans) blend.
   vec3 water=uInscatter*exp(-uDiffuse*max(0.0,uSurface-uEye.y));
-  // Beer-Lambert per colour plus depth-dependent diffuse illumination/backscatter.
-  fragColor=vec4(scene*down*trans+water*(1.0-trans),1.0);
+  float dirY=delta.y/max(length(delta),1e-4);
+  // Clear inspection water has zero extinction. Keep the analytic integral finite (0/0 made the whole
+  // underwater image black/NaN when the water was switched on with inspection light enabled).
+  vec3 k=max(max(extinction-uDiffuse*dirY,extinction*.05),vec3(1e-7));
+  vec3 glow=water*(extinction/k)*(1.0-exp(-k*path));
+  fragColor=vec4(scene*down*trans+glow,1.0);
 }`;
 export class Underwater{
   constructor(renderer){this.renderer=renderer;this.pass=new FSPass(shaderPass(FRAG,{
@@ -49,7 +50,8 @@ export class Underwater{
   render(app){
     const u=this.pass.uniforms,c=app.camera,region=app.env.region;
     if(app.waterOff)return app.hdr.texture;
-    if(!app.deep&&c.position.y>app.rig.waterHeight+.25)return app.hdr.texture;
+    // above the surface the water is the sea surface's own business (ocean shader), over a wreck site as well
+    if(c.position.y>app.rig.waterHeight+.25)return app.hdr.texture;
     u.tScene.value=app.hdr.texture;u.tDepth.value=app.hdr.depthTexture;
     u.uInvProjection.value.copy(c.projectionMatrixInverse);u.uCameraWorld.value.copy(c.matrixWorld);u.uEye.value.copy(c.position);
     u.uSurface.value=app.rig.waterHeight;u.uVisibility.value=app.settings.waterVisibility>0?app.settings.waterVisibility:region.visibility;

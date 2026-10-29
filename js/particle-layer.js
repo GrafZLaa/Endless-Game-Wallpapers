@@ -27,7 +27,9 @@ void main(){
   vec2 uv=(vec2(at)+.5)/uLowSize;
   float d=min(1500.0,texture(tLinearDepth,uv).r);
   float w=(x==0?1.0-f.x:f.x)*(y==0?1.0-f.y:f.y);
-  w*=exp(-abs(d-centre)/max(.25,centre*.002));
+  // the small floor keeps plain bilinear when all four are rejected (a crest pixel between troughs at the
+  // horizon): without it that pixel gets no smoke at all and the sea shows through in thin bright lines
+  w*=exp(-abs(d-centre)/max(.25,centre*.002))+.002;
   col+=texelFetch(tSmoke,at,0)*w;total+=w;
  }
  fragColor=total>.0001?col/total:vec4(0.0);

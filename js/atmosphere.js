@@ -218,6 +218,7 @@ uniform vec3 uSunColorGround;   // sun irradiance reaching sea level (incl. clou
 uniform vec3 uFogLightDir;
 uniform float uOvercast;        // 0 clear .. 1 closed deck: share of the low air lit only by diffuse cloud light
 uniform float uPreExposure;     // scale of all light sources (night precision), divided out in post
+uniform float uHazeScale;       // 1: the air between eye and object as it is; 1/zoom: "zoom as if closer" (settings)
 
 vec2 skyLutUV(vec3 rayDir, vec3 sunDir) {
   const float h = 6.360 + 0.00003;
@@ -260,8 +261,9 @@ vec3 fogInscatter(vec3 dir) {
 // approximate aerial perspective for a point at sea level heights
 vec3 aerialPerspective(vec3 col, vec3 wpos, vec3 cam) {
   vec3 d = wpos - cam;
-  float dist = length(d);
-  vec3 dir = d / max(dist, 1e-3);
+  // (a shader without the uniform reads 0: the air as it is)
+  float len = length(d), dist = len * (uHazeScale > 0.0 ? uHazeScale : 1.0);
+  vec3 dir = d / max(len, 1e-3);
   // sea-level extinction of air (1/m): rayleigh + mie(haze)
   vec3 ext = vec3(5.802e-6, 13.558e-6, 33.1e-6) * 0.92 + vec3((3.996e-6 + 4.4e-6) * uFogParams.z);
   vec3 T = exp(-ext * dist);

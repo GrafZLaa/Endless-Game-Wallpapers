@@ -118,7 +118,7 @@ export function cutPlating(mesh,holes){
   g.computeBoundingBox();g.computeBoundingSphere();mesh.geometry=g;return{removed,added,triangles:g.attributes.position.count/3};
 }
 
-export function addInternalStructure(ship,holes,surface){
+export function addInternalStructure(ship,holes,surface,parent=null){
   const group=new T.Group();group.name='battle-internal-structure';ship.model.add(group);
   const steel=new T.MeshStandardMaterial({color:0x59514a,roughness:.92,metalness:.45,side:T.DoubleSide,vertexColors:true});surface(steel,'edge');
   // sooted steel; the vertex shade below stands for how much daylight reaches each surface through the hole
@@ -138,17 +138,18 @@ export function addInternalStructure(ship,holes,surface){
       // A fan back-cap produced the conspicuous saucer-shaped old damage.
       const ap=a.clone().addScaledVector(h.normal,-inset),bp=b.clone().addScaledVector(h.normal,-inset);
       triangle(rim,rimCol,a,b,bi,.82);triangle(rim,rimCol,a,bi,ai,.82);h.rimTriangles+=2;
-      triangle(inside,insideCol,ai,bi,bp,side);triangle(inside,insideCol,ai,bp,ap,side);h.interiorTriangles+=2;
+      // (an opening into a space built behind it - Taihō's hangars, ship-interior.js - keeps only its torn edge)
+      if(!h.site.open){triangle(inside,insideCol,ai,bi,bp,side);triangle(inside,insideCol,ai,bp,ap,side);h.interiorTriangles+=2;}
     }
     // The inner bulkhead closes the compartment: without it the empty model shows through the hole, sea and all.
     // It is a flat wall at the bottom of the parallel recess, not a cone. It follows the cut's own outline,
     // slightly enlarged, so no gap remains where a grazing cut left no edge segment.
-    if(h.edges.length){
+    if(h.edges.length&&!h.site.open){
       const cc=h.centre.clone().addScaledVector(h.normal,-inset),n=32,ring=[];
       for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,k=radius(a,h)*1.1;ring.push(cc.clone().addScaledVector(h.across,Math.cos(a)*k*h.site.r[0]).addScaledVector(h.tangent,Math.sin(a)*k*h.site.r[1]));}
       for(let i=0;i<n;i++){triangle(inside,insideCol,cc,ring[i],ring[i+1],back);h.interiorTriangles++;}
     }
-    if(!h.edges.length||Math.min(...h.site.r)<.7)continue;
+    if(h.site.open||!h.edges.length||Math.min(...h.site.r)<.7)continue;
     // Broken internal frames are inference, kept behind the cut and clipped to its shape: transverse frames at
     // the real spacing of about 1.2 m, bent and some torn through, set back from the shell.
     const steps=Math.max(1,Math.floor(h.site.r[1]*.8/1.2));
@@ -176,5 +177,8 @@ export function addInternalStructure(ship,holes,surface){
     if(!positions.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
     const m=new T.Mesh(g,material);m.name=name;m.castShadow=m.receiveShadow=true;group.add(m);
   }
+  // Rim vertices were built in the model frame. Attach with their world transform preserved so that
+  // a damaged gun shield, its plate thickness and its dark interior share the same mechanical parent.
+  if(parent){group.updateMatrixWorld(true);parent.attach(group);}
   return {edgeSegments:holes.reduce((n,h)=>n+h.edges.length,0),rimTriangles:rim.length/9,interiorTriangles:inside.length/9};
 }

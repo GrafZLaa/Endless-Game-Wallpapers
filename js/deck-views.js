@@ -36,6 +36,22 @@ function staticHeight(ship, p) {
 }
 
 const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0);
+// Room round a man on the deck he stands on (strictDeckViews): plating at his feet' level out to `need` metres in
+// eight directions, or a rail, bulwark or wall closing that side first. A carrier's flight deck has no rail: an
+// eye a metre from its edge looks down past his own feet into the sea when he turns, as if hanging in the air.
+let needMargin = 1.2;
+function roomAround(ship, e, floorY, need) {
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, d = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+    let reach = need;
+    for (const y of [0.45, 1.0]) { const w = cast(ship, new THREE.Vector3(e.x, floorY + y, e.z), d, need); if (w) reach = Math.min(reach, w.distance - 0.1); }
+    for (let r = 0.5; r <= reach + 1e-6; r += 0.5) {
+      const h = cast(ship, new THREE.Vector3(e.x + d.x * r, floorY + 1.2, e.z + d.z * r), DOWN, 1.6);
+      if (!h || h.normal.y < 0.85 || Math.abs(h.point.y - floorY) > 0.35) return false;
+    }
+  }
+  return true;
+}
 // a place to stand with the eye at e: sound deck below, headroom, room round the body. Returns the eye or null.
 // (measured: true for a place given in vessels.js, already fitted on the intact model: only the deck under it,
 // the fires and the men are checked; the room for the body is taken as found)
@@ -46,12 +62,13 @@ function stand(ship, e, measured = false) {
     // A flat instrument or gun shield is not a standing platform. The carrier
     // export uses separate atlases for those fittings, even after mesh merging.
     const map=f.object.material?.userData.mapFile??'';
-    if(map&&!/taiho_1945_(?:hull|deck)|signal_platform|grid_/i.test(map))return null;
+    if(map&&!(ship.definition.deckMaps??/taiho_1945_(?:hull|deck)|signal_platform|grid_/i).test(map))return null;
     // Require an area under both feet, rather than a single successful ray.
     for(const [dx,dz] of [[.22,0],[-.22,0],[0,.22],[0,-.22]]){
       const h=cast(ship,new THREE.Vector3(e.x+dx,e.y,e.z+dz),DOWN,EYE+.6);
       if(!h||h.normal.y<.85||Math.abs(h.point.y-f.point.y)>.12)return null;
     }
+    if(!roomAround(ship,e,f.point.y,needMargin))return null;
   }
   const eye = new THREE.Vector3(e.x, f.point.y + EYE, e.z);
   if (staticHeight(ship, eye) < 4.8) return null;
@@ -86,6 +103,7 @@ export function settleView(ship, id, eye, look) {
   ship.root.updateMatrixWorld(true);
   ship.inverseRoot = ship.root.matrixWorld.clone().invert();
   solidList = null; solidList = solids(ship);
+  needMargin = ship.definition.deckViewMargin?.[id] ?? 1.2;
   // A place the crests wash over, or one lost in the smoke blown across the deck, is taken on the other side
   // instead, the view mirrored with it (vessels.js wreckMirror, chosen by measurement and by eye).
   if (ship.definition.wreckMirror?.includes(id)) {

@@ -97,9 +97,19 @@ vec4 marchClouds(vec3 ro, vec3 rd, float jitter, int maxSteps, float maxDist, ou
   vec2 hb = raySphere(ro, rd, ER + uCloudBase);
   vec2 ht = raySphere(ro, rd, ER + uCloudBase + uCloudThick);
   vec2 he = raySphere(ro, rd, ER);
-  if (he.x > 0.0) return vec4(0.0, 0.0, 0.0, 1.0); // hits the sea first
-  float t0 = max(hb.y, 0.0);
-  float t1 = ht.y;
+  // (ro is (0, height, 0)) From below the layer a ray that meets the sea first sees no cloud; from inside it the
+  // march runs to its top or down to its base; from above, in through the top and out through the base (or out
+  // of the top again past the limb) - the deck between an aircraft's eye and the sea.
+  float t0, t1;
+  if (ro.y < uCloudBase) {
+    if (he.x > 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
+    t0 = max(hb.y, 0.0); t1 = ht.y;
+  } else if (ro.y <= uCloudBase + uCloudThick) {
+    t0 = 0.0; t1 = hb.x > 0.0 ? hb.x : ht.y;
+  } else {
+    if (ht.x <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
+    t0 = ht.x; t1 = hb.x > 0.0 ? hb.x : ht.y;
+  }
   if (t1 <= t0) return vec4(0.0, 0.0, 0.0, 1.0);
   t1 = min(t1, t0 + maxDist);
   float len = t1 - t0;
@@ -187,7 +197,16 @@ void main() {
   vec3 horizon = lowSkyRadiance(normalize(vec3(rd.x, max(rd.y, 0.02), rd.z)));
   vec3 Lc = c.rgb * Ta + horizon * (1.0 - Ta) * (1.0 - c.a);
   float fade = smoothstep(0.0, 0.04, rd.y);
-  fragColor = vec4(Lc * fade, mix(1.0, c.a, fade));
+  // Below ~2 degrees the march is faded out (its rays meet the deck 100 km and more away). Under a closed deck
+  // what is there is the deck itself seen far off, merged into the air under it - not the clear sky beyond it,
+  // which showed as a white band all round the horizon at dawn and in the gales (and glittered on the sea).
+  // Under the deck's share uOvercast the faded rays meet more of the deck, not the sky: the clear sky shows only
+  // through the share of the sky that is open (twilight sky is several times brighter than the deck's base).
+  float deck = uOvercast * (1.0 - fade);
+  // From inside the cloud layer or above it the march goes down to the sea as well: there it is the deck itself
+  // (composited over the sea and the ships: CLOUD_OVER_FRAG), not the deck seen far off under it.
+  if (uCamWorld.y > uCloudBase && rd.y < 0.04) { fragColor = vec4(c.rgb * Ta + horizon * (1.0 - Ta) * (1.0 - c.a), c.a); return; }
+  fragColor = vec4(Lc * fade + horizon * deck, (1.0 - uOvercast) * mix(1.0, c.a, fade) + uOvercast * c.a * fade);
 }
 `;
 
@@ -214,7 +233,8 @@ void main() {
   vec4 ndc = vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
   vec4 wd = uInvViewProj * ndc;
   vec3 rd = normalize(wd.xyz / wd.w - uCamWorld);
-  float t = rd.y > 0.01 ? (uCloudMid - uCamWorld.y) / rd.y : 1e5;
+  float t = abs(rd.y) > 0.01 ? (uCloudMid - uCamWorld.y) / rd.y : 1e5;
+  if (t <= 0.0) t = 1e5;
   vec3 P = uCamWorld + rd * min(t, 60000.0);
   vec4 pc = uPrevViewProj * vec4(P, 1.0);
   vec2 puv = pc.xy / pc.w * 0.5 + 0.5;
@@ -236,6 +256,7 @@ ${CLOUD_GLSL}
 uniform float uFrame;
 uniform vec3 uWaterUp;   // upwelling radiance of the sea (for the lower hemisphere)
 uniform float uApplyFog;
+uniform float uPanoY;
 in vec2 vUv;
 out vec4 fragColor;
 void main() {
@@ -251,13 +272,17 @@ void main() {
     vec4 ci = cirrusLayer(rd);
     sky = sky * (1.0 - ci.a) + ci.rgb;
     float tMean;
-    vec4 c = marchClouds(vec3(0.0, uCamWorld.y, 0.0), rd, ign(gl_FragCoord.xy, uFrame), 36, 60000.0, tMean);
+    // (from the sea's height: it lights and is reflected in the sea and the ships, not the camera; a camera high
+    // over the deck saw the clear sky above it lighting a sea that lies under the overcast)
+    vec4 c = marchClouds(vec3(0.0, uPanoY, 0.0), rd, ign(gl_FragCoord.xy, uFrame), 36, 60000.0, tMean);
     vec3 ext = (vec3(5.802e-6, 13.558e-6, 33.1e-6) + vec3(8.4e-6 * uFogParams.z)) * 0.55;
     vec3 Ta = exp(-ext * tMean);
     vec3 horizon = lowSkyRadiance(normalize(vec3(rd.x, max(rd.y, 0.02), rd.z)));
     float fade = smoothstep(0.0, 0.04, rd.y);
     vec3 Lc = (c.rgb * Ta + horizon * (1.0 - Ta) * (1.0 - c.a)) * fade;
-    col = sky * mix(1.0, c.a, fade) + Lc;
+    // (the far deck at the horizon, as in the view: MAIN_FRAG)
+    float deck = uOvercast * (1.0 - fade);
+    col = sky * ((1.0 - uOvercast) * mix(1.0, c.a, fade) + uOvercast * c.a * fade) + Lc + horizon * deck;
     // fog
     if (uFogParams.x > 0.0 && uApplyFog > .5) {
       float od = uFogParams.x * uFogParams.y / max(rd.y, 0.02);
@@ -291,7 +316,29 @@ void main() {
   float T = exp(-e * 0.6) * 0.85 + 0.15 / (1.0 + 0.5 * e);
   // r: light reaching the ground incl. light diffused through the cloud (lighting of hulls and water body)
   // g: the direct beam alone (sun glitter on the sea needs the sun's disk, not diffuse cloud light)
-  fragColor = vec4(clamp(T, 0.02, 1.0), exp(-e), 0.0, 1.0);
+  // b: light let through by the smoke of burning ships, 1 here; smoke-shadow.js multiplies its plumes in
+  fragColor = vec4(clamp(T, 0.02, 1.0), exp(-e), 1.0, 1.0);
+}
+`;
+
+// The view's clouds over what is drawn below the horizon (the sea, the ships), for a camera inside or above the
+// layer. Where the ray meets the sea the cloud target holds the deck between eye and sea (MAIN_FRAG): the scene is
+// dimmed by its transmittance and its light added (blending One, SrcAlpha). Nothing is drawn from under the base.
+const OVER_FRAG = /* glsl */`
+${GLSL_COMMON}
+uniform sampler2D tClouds;
+uniform mat4 uInvViewProj;
+uniform vec3 uCamWorld;
+in vec2 vUv;
+out vec4 fragColor;
+const float ER = 6360000.0;
+void main() {
+  vec4 wd = uInvViewProj * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+  vec3 rd = normalize(wd.xyz / wd.w - uCamWorld);
+  vec3 oc = vec3(0.0, uCamWorld.y + ER, 0.0);
+  float b = dot(oc, rd), c = dot(oc, oc) - ER * ER, d = b * b - c;
+  if (d < 0.0 || -b - sqrt(d) <= 0.0) discard;   // the sky has its clouds already (sky.js)
+  fragColor = texture(tClouds, vUv);
 }
 `;
 
@@ -324,9 +371,11 @@ export class Clouds {
       uCamWorld: this.u.uCamWorld, uCloudMid: { value: 2500 }, uBlend: { value: 0.1 }, uTexel: { value: new THREE.Vector2() },
     }));
     this.panoPass = new FSPass(shaderPass(PANO_FRAG, {
-      ...shared, ...this.u, uFrame: { value: 0 }, uApplyFog:{value:1}, uWaterUp: { value: new THREE.Vector3(0.001, 0.003, 0.004) },
+      ...shared, ...this.u, uFrame: { value: 0 }, uApplyFog:{value:1}, uPanoY: { value: 20 }, uWaterUp: { value: new THREE.Vector3(0.001, 0.003, 0.004) },
     }));
     this.shadowPass = new FSPass(shaderPass(SHADOW_FRAG, { ...this.u, uRect: { value: new THREE.Vector4(0, 0, 12000, 12000) } }));
+    this.overPass = new FSPass(shaderPass(OVER_FRAG, { tClouds: { value: null }, uInvViewProj: { value: new THREE.Matrix4() }, uCamWorld: this.u.uCamWorld }, {
+      transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendEquation: THREE.AddEquation }));
 
     this.pano = makeRT(panoW, panoW / 2, { mipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrap: THREE.RepeatWrapping });
     this.pano.texture.wrapT = THREE.ClampToEdgeWrapping;
@@ -382,8 +431,20 @@ export class Clouds {
     this.resetHistory = false;
   }
 
+  // over the drawn scene (the HDR target), when the camera is in or above the cloud layer
+  renderOver(target, camera) {
+    if (camera.position.y <= this.u.uCloudBase.value || this.u.uCoverage.value < .01) return;
+    const ou = this.overPass.uniforms;
+    ou.tClouds.value = this.output;
+    ou.uInvViewProj.value.copy(camera.projectionMatrixInverse).premultiply(camera.matrixWorld);
+    const auto = this.renderer.autoClear; this.renderer.autoClear = false;
+    this.overPass.render(this.renderer, target);
+    this.renderer.autoClear = auto;
+  }
+
   renderPano() {
     this.panoK=this.panoPass.uniforms.uPreExposure.value;
+    this.panoPass.uniforms.uPanoY.value = Math.min(60, Math.max(2, this.u.uCamWorld.value.y));
     this.panoPass.uniforms.uFrame.value = this.frame;
     this.panoPass.uniforms.uApplyFog.value=0;
     this.panoPass.render(this.renderer,this.incidentPano);
@@ -392,7 +453,8 @@ export class Clouds {
   }
 
   renderShadow(center) {
-    const size = this.shadowRect.z;
+    // 14 km about the camera, wider as it climbs (256 texels: ~55 m each low down, ~0.5 km from 8 km up)
+    const size = this.shadowRect.z = Math.min(160000, 14000 * Math.max(1, center.y / 700));
     const snap = size / 256;
     this.shadowRect.x = Math.floor((center.x - size / 2) / snap) * snap;
     this.shadowRect.y = Math.floor((center.z - size / 2) / snap) * snap;

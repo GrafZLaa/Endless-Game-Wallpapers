@@ -1,0 +1,104 @@
+{
+  "de741e57-cdf3-42a2-8da3-65dcb1a26d53": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "b5n2_c_.jpg",
+    "spec": "b5n2_n_s.jpg",
+    "normal": "b5n2_n_n.jpg",
+    "ao": "b5n2_n_ao.jpg"
+  },
+  "60fd3e0f-d0e6-4820-a519-3361ffa529d9": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.17
+  },
+  "508895c2-cd97-4378-ac35-8a9e4a2d4f0c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "jp_holder04_c_.jpg",
+    "spec": "jp_holder04_n_s.jpg",
+    "normal": "jp_holder04_n_n.jpg",
+    "ao": "jp_holder04_n_ao.jpg"
+  },
+  "e99d5f41-51a8-4a1d-83d4-96e3a1647b14": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "jp_type97mod6_a_.jpg",
+    "spec": "jp_type97mod6_n_s.jpg",
+    "normal": "jp_type97mod6_n_n.jpg",
+    "ao": "jp_type97mod6_n_ao.jpg"
+  },
+  "8b737bb7-b10a-4a27-b907-fd2ae0a6b30a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "aircraft_inside5_a_.jpg",
+    "spec": "aircraft_inside5_n_s.jpg",
+    "normal": "aircraft_inside5_n_n.jpg",
+    "ao": "aircraft_inside5_n_ao.jpg"
+  },
+  "3376d017-1d43-4e73-bb7d-9f6141d9a06b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "barrage_balloon_rope.jpg",
+    "alpha": "barrage_balloon_rope_a.png"
+  },
+  "d0909b04-f1ff-46f3-a202-60964f11fc9b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "type_92_main_tex_d.jpg",
+    "spec": "type_92_main_tex_n_s.jpg",
+    "normal": "type_92_main_tex_n_n.jpg",
+    "ao": "type_92_main_tex_n_ao.jpg"
+  },
+  "23642d77-49d0-4537-933d-080ef7b91579": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "type_92_ammo_tex_d.jpg",
+    "spec": "type_92_ammo_tex_n_s.jpg",
+    "normal": "type_92_ammo_tex_n_n.jpg",
+    "ao": "type_92_ammo_tex_n_ao.jpg"
+  },
+  "b41108f3-10ea-4c3d-bccb-dd6385deac4d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "type_92_sight_tex_d.jpg",
+    "spec": "type_92_sight_tex_n_s.jpg",
+    "normal": "type_92_sight_tex_n_n.jpg",
+    "ao": "type_92_sight_tex_n_ao.jpg"
+  }
+}

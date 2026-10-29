@@ -93,7 +93,50 @@ function collectBismarck(model,toModel){
   return cluster(base,guns,2.6);
 }
 
-export function trainLightGuns(ship,rng,{elevation=[0,25],wrecked=.15}={}){
+// The last target of a mount still fighting (profile.engagement): where its guns were pointing when its crew was
+// killed, driven off or ordered off. kinds (shares in spec): 'low' - torpedo bombers running in low on one side
+// (spec.low.side: +1 port, -1 starboard), followed by the mounts on that side and, over the bow and the
+// quarter, by a few on the other; 'dive' - dive bombers above, most of them diving along the ship; 'strafe' -
+// fighters at middle heights; 'stowed' - a mount abandoned early (spec.stowed.z: the stretch of deck where the
+// crews were killed at the start), left fore and aft and level. Neighbouring mounts never point alike: a mount
+// within spec.spread.radius of another is re-aimed until it differs by spec.spread.bearing or .elevation.
+// Returns { bearing (deg from the bow, starboard +), elevation (deg) }. at: the mount in ship coordinates
+// (+x port). arc: [lo, hi] degrees off the bow over its own side that the mount can bear (default 5-175).
+export function lastEngagement(rng,at,spec,placed=[],arc=[5,175]){
+  const side=at.x>2?-1:at.x<-2?1:0;   // bearing sign of the mount's own side (port negative)
+  const own=(lo,hi)=>{const b=lo+rng()*(hi-lo);return side?side*b:(rng()<.5?-1:1)*b;};
+  const clampArc=b=>side?side*Math.min(arc[1],Math.max(arc[0],Math.abs(b))):b;
+  const pick=()=>{
+    if(spec.stowed&&at.z>spec.stowed.z[0]&&at.z<spec.stowed.z[1]&&rng()<spec.stowed.share)
+      return {bearing:clampArc((rng()<.5?0:180)+(rng()-.5)*20),elevation:-2+rng()*10};
+    const r=rng(),low=spec.low,lowSide=low.side>0?-1:1;
+    if(r<low.share){
+      const e=low.elevation[0]+rng()*(low.elevation[1]-low.elevation[0]);
+      // a mount on the attacked side bears on them anywhere abeam; one on the far side only across the bow or stern
+      if(!side||side===lowSide)return {bearing:clampArc(lowSide*(25+rng()*130)),elevation:e};
+      return {bearing:clampArc(side*(rng()<.5?5+rng()*30:145+rng()*30)),elevation:e+4};
+    }
+    if(r<low.share+spec.dive.share){
+      const e=spec.dive.elevation[0]+rng()*(spec.dive.elevation[1]-spec.dive.elevation[0]);
+      const b=rng()<spec.dive.along?(rng()<.5?5+rng()*35:140+rng()*35):arc[0]+rng()*(arc[1]-arc[0]);
+      return {bearing:clampArc(side?side*b:own(0,180)),elevation:e};
+    }
+    const e=spec.strafe.elevation[0]+rng()*(spec.strafe.elevation[1]-spec.strafe.elevation[0]);
+    return {bearing:clampArc(own(arc[0],arc[1])),elevation:e};
+  };
+  const sp=spec.spread??{radius:9,bearing:14,elevation:10};
+  let t=pick();
+  for(let i=0;i<8;i++){
+    const clash=placed.some(o=>Math.hypot(o.x-at.x,o.z-at.z)<sp.radius&&Math.abs(((o.bearing-t.bearing+540)%360)-180)<sp.bearing&&Math.abs(o.elevation-t.elevation)<sp.elevation);
+    if(!clash)break;t=pick();
+  }
+  placed.push({x:at.x,z:at.z,...t});
+  return t;
+}
+
+export function trainLightGuns(ship,rng,{elevation=[0,25],wrecked=.15,engagement=null,placed=[],atRest=false}={}){
+  // (a reconstruction with no source for them leaves them as built rather than choose for them)
+  if(atRest)return {trained:0,atRest:true};
   const model=ship.model;model.updateMatrixWorld(true);
   const toModel=model.matrixWorld.clone().invert();
   const mounts=ship.id==='yamato'?collectYamato(model,toModel):ship.id==='bismarck'?collectBismarck(model,toModel):[];
@@ -105,8 +148,10 @@ export function trainLightGuns(ship,rng,{elevation=[0,25],wrecked=.15}={}){
     const u=heading(gunPts.length?gunPts:m.base.flatMap(p=>points(p)),axis);if(!u)continue;
     // outboard mounts are found trained anywhere over their own side and towards bow or stern; mounts on the
     // centre line anywhere at all. A few are left square fore and aft.
-    let target;
-    if(Math.abs(axis.x)<2)target=rng()*Math.PI*2;
+    let target,aim=null;
+    const isWrecked=rng()<wrecked;
+    if(engagement&&!isWrecked){aim=lastEngagement(rng,axis,engagement,placed);target=-aim.bearing*D2R;}
+    else if(Math.abs(axis.x)<2)target=rng()*Math.PI*2;
     else if(rng()<.18)target=(rng()<.5?0:Math.PI)+(rng()-.5)*.4;
     else target=Math.atan2(Math.sign(axis.x),0)+(rng()*2-1)*80*D2R;
     const turn=target-Math.atan2(u.x,u.z);
@@ -123,7 +168,7 @@ export function trainLightGuns(ship,rng,{elevation=[0,25],wrecked=.15}={}){
       const trunnion=new T.Vector3(axis.x,y,axis.z),elev=new T.Group();elev.position.copy(trunnion).sub(axis);pivot.add(elev);
       const f2=new T.Matrix4().makeTranslation(-trunnion.x,-trunnion.y,-trunnion.z);
       for(const p of m.guns)place(p,elev,f2);
-      const r=rng(),e=r<wrecked?(rng()<.5?-6+rng()*4:elevation[1]+rng()*(80-elevation[1])):elevation[0]+rng()**.8*(elevation[1]-elevation[0]);
+      const e=aim?aim.elevation:isWrecked?(rng()<.5?-6+rng()*4:elevation[1]+rng()*(80-elevation[1])):elevation[0]+rng()**.8*(elevation[1]-elevation[0]);
       elev.quaternion.setFromAxisAngle(new T.Vector3().crossVectors(u,up).normalize(),e*D2R);
     }
     pivot.rotation.y=turn;trained++;

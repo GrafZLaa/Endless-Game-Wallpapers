@@ -134,6 +134,7 @@ uniform vec3 uLengths;
 uniform vec2 uOff0; uniform vec2 uOff1; uniform vec2 uOff2;
 uniform vec3 uKeyDir;        // dominant light (sun or moon)
 uniform vec3 uKeyColor;      // irradiance at sea level (rgb)
+uniform float uKeyLocal;     // 1: the key burns below the cloud deck (star shell), the deck does not shade it
 uniform vec3 uAmbient;       // sky irradiance (rgb)
 uniform sampler2D tEnv;      // equirect sky + clouds (HDR)
 uniform float uEnvMaxLod;
@@ -156,7 +157,8 @@ uniform vec2 uWakeWorldOffset;
 uniform float uRoughBase;
 uniform vec3 uWindStreak;     // xy: direction the wind blows to, z: streak strength (Beaufort 7+)
 uniform float uFoamCover;     // expected whitecap fraction of the area (Monahan & O'Muircheartaigh)
-uniform vec4 uTorp[2];        // torpedo tracks: xy where it was fired, zw where it ran to (world xz)
+uniform vec4 uTorp[4];        // torpedo tracks: xy where it was fired, zw where it ran to (world xz)
+uniform vec4 uTorpK;          // how much of a track each leaves (an oxygen Type 93: little)
 uniform float uTorpCount;
 uniform float uN;
 uniform mat4 uShipInvF;
@@ -353,10 +355,11 @@ void main() {
   float NoV = max(dot(N, V), 1e-3);
 
   // beyond the cloud-shadow map, fall back to the mean deck: a closed overcast lets no direct beam through
-  float cloudSh = 1.0, cloudDirect = 1.0 - uOvercast;
+  float cloudSh = 1.0, cloudDirect = mix(1.0 - uOvercast, 1.0, uKeyLocal);
   {
     vec2 cuv = (vWorld.xz - uCloudShadowRect.xy) / uCloudShadowRect.zw;
-    if (cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0) { vec4 cs = texture(tCloudShadow, cuv); cloudSh = cs.r; cloudDirect = cs.g; }
+    // (b: the shade of the smoke plumes on the water, stamped in by smoke-shadow.js)
+    if (cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0) { vec4 cs = texture(tCloudShadow, cuv); cloudSh = cs.r * cs.b; cloudDirect = cs.g * cs.b; }
   }
   float shadow = shipShadow();
   vec3 L = uKeyDir;
@@ -477,7 +480,7 @@ void main() {
   fw *= 1.0 - 0.7 * oil;
   // A torpedo's track: the bubbles of its exhaust rising along the run, a few metres wide where it has just
   // passed (at the ship), spread and broken up by the sea towards where it was fired two minutes before.
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 4; i++) {
     if (float(i) >= uTorpCount) break;
     vec2 ta = uTorp[i].xy, ab = uTorp[i].zw - ta;
     float L = max(length(ab), 1.0), sAlong = dot(vLagr - ta, ab / L);
@@ -485,7 +488,7 @@ void main() {
     float u = sAlong / L, across = abs(dot(vLagr - ta, vec2(-ab.y, ab.x) / L));
     float w = 2.5 + 7.0 * (1.0 - u), core = 1.0 - smoothstep(w * 0.35, w, across);
     float broken = smoothstep(0.25, 0.65, lace * 0.8 + 0.25 * sin(sAlong * 0.9 + lace * 4.0));
-    fw = max(fw, core * mix(0.08, 0.55, u * u) * mix(broken, 1.0, u * 0.45) * keep);
+    fw = max(fw, core * mix(0.08, 0.55, u * u) * mix(broken, 1.0, u * 0.45) * keep * uTorpK[i]);
   }
   // even the dense race keeps darker turbulent streaks between boils
   // White water as coverage, not as a veil: where the water is densest (the race right behind the stern) the

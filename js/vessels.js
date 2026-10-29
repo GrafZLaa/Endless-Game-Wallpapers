@@ -1,5 +1,7 @@
 // shp: installed shaft horsepower (sets acceleration and coasting: thrust against hull resistance)
+import { SCHARNHORST_VESSEL } from './scharnhorst-data.js';
 export const VESSELS = {
+  scharnhorst: SCHARNHORST_VESSEL,
   bismarck: { name:'Bismarck', shp:150000, base:'assets/', model:'bismarck.glb', maxSpeed:30,
     funnels:[[0,26.6,8.4]], bridge:[0,23.56,33.6],
     // captain's bridge: on the bridge shelter walkway (Dramiński C2/7, item 16) in front of the bridge-house windows
@@ -78,22 +80,93 @@ export const VESSELS = {
   // Taihō, armoured fleet carrier, flagship of the Mobile Fleet at the Philippine Sea (convert-taiho.py: the user's
   // World of Warships rip, 260.6 m; the rip's Bofors replaced by 25 mm triples). Displacement from the rip's
   // submerged hull (~34,700 t) between standard (~30,250 t) and full load: loaded for the battle.
-  taiho: { name:'Taihō', shp:160000, base:'assets/taiho/', model:'ship.glb', maxSpeed:33.3, noCrew:true,
+  taiho: { name:'Taihō', shp:160000, base:'assets/taiho/', model:'ship.glb', maxSpeed:33.3, noCrew:true, crewStations:false,
     // the funnel is canted out to starboard from the island (+X is port); eyes 1.70 m above the island decks
     // Ray-measured surviving platforms: lower gallery 21.075 m, upper 25.731 m.
     // The former x=-11 bridge position was outside the gallery, ten metres above the flight deck.
-    funnels:[[-19.6,29.8,12.5]], bridge:[-17.5,22.775,17.5], captainBridge:[-17.5,27.431,19], bridgeName:'Площадка острова · к корме', captainName:'Верхняя площадка острова',
-    bridgeLook:[-3,13,-150],captainBridgeLook:[-8,19,130],
-    strictDeckViews:true,forecastle:[8,14.173,115],forecastleName:'Полётная палуба · нос',
+    // The island's upper platforms in the game model are small and boxed in by beams: the second view is the flight
+    // deck beside the island instead, looking forward to the fires. The deck views stand well inside the flight
+    // deck (it has no rail): a man turning round sees deck about his feet, not the sea under him. The forward
+    // flight deck burns from the island to ~108 m forward: the bow view stands just ahead of the fires. The
+    // looks go some 5 degrees down, as a man's gaze rests: the deck ahead in the lower part of the view.
+    funnels:[[-19.6,29.8,12.5]], bridge:[-17.5,22.775,17.5], captainBridge:[-7,14.173,-8], bridgeName:'Площадка острова · к корме', captainName:'Полётная палуба · у острова',
+    bridgeLook:[-3,13,-150],captainBridgeLook:[2,3,120],
+    strictDeckViews:true,forecastle:[0,14.173,118.5],forecastleLook:[0,4,0],forecastleName:'Полётная палуба · нос',
+    // room needed round the eye (deck-views.js): on the open flight deck 7 m to its edge in every direction (a
+    // horizontal look shows the deck from ~6 m out), on the island's gallery 1.2 m or its rail
+    deckViewMargin:{forecastle:7,sternWake:7,aircraftDeck:7,captainBridge:7,bridge:1.2},
     deckViews:{
-      sternWake:{name:'Полётная палуба · корма',eye:[6,14.173,-105],look:[6,12,-230]},
-      aircraftDeck:{name:'Полётная палуба · к носу',eye:[-5,14.173,-45],look:[0,15,95]},
+      sternWake:{name:'Полётная палуба · корма',eye:[0,14.173,-98],look:[0,3,-230]},
+      aircraftDeck:{name:'Полётная палуба · к носу',eye:[0,14.173,-45],look:[0,2,95]},
     },
-    // Upwind of the large forward fires in the held 16:25 scene. This changes
-    // the observer, not the historically uncertain wind or the smoke opacity.
-    externalViews:{finalOverview:{eye:[-245,82,145],look:[0,10,5],name:'Последние минуты · с наветренного борта'}},
+    // Above the upwind beam: keep the fore/aft silhouette clear of the plume
+    // and the water's solar glare. Only the observer changes, not wind or smoke.
+    externalViews:{finalOverview:{eye:[-310,165,0],look:[0,10,5],name:'Последние минуты · с наветренного борта'}},
     displacementTonnes:34700, draft:9.6, gm:2.4, rollRadius:.38, heelLever:6,
     periods:[8.2,7.9,13.5], exhaustWidth:5, ensign:'naval_ensign_1889.svg', ensignAspect:1.5, crew:'japan', propRpm:300, rudderMax:35 },
+  // Akagi as at Midway, 4 June 1942 (convert-akagi.py: the user's World of Warships rip of her 1941 fit, 260.67 m).
+  // After the 1935-38 reconstruction: 36,500 t standard, 41,300 t full load, draught 8.71 m, 133,000 shp, 31.2 kn
+  // (Wikipedia after Jentschura). The island stands to port amidships, the funnels over the starboard side.
+  // GM and periods are estimates for a high-sided carrier hull (no measured values are known).
+  // Measured on the model: the flight deck rises from 17.6 m over the waterline at the stern to 20.0 m from
+  // amidships forward; the island's navigating bridge deck 25.3 m (roof 27.5 m) at x 13-17, z 4-10; the big
+  // funnel trunked down over the starboard side at z 8-24, its mouth some 10 m up and 20 m out from the centre line.
+  akagi: { name:'Akagi', shp:133000, base:'assets/akagi/', model:'ship.glb', maxSpeed:31.2, noCrew:true, crewStations:false,
+    deckMaps:/akagi_1941|jm182_deck|signal_platform|grid_/i, funnels:[[-20,10.5,16]],
+    bridge:[15,27,8], captainBridge:[4,21.35,-10], bridgeName:'Мостик острова', captainName:'Полётная палуба · у острова',
+    bridgeLook:[8,18,160],captainBridgeLook:[0,6,130],
+    strictDeckViews:true,forecastle:[0,21.69,100],forecastleLook:[0,4,0],forecastleName:'Полётная палуба · нос',
+    deckViewMargin:{forecastle:7,sternWake:7,aircraftDeck:7,captainBridge:7,bridge:1.2},
+    deckViews:{
+      sternWake:{name:'Полётная палуба · корма',eye:[0,20.02,-100],look:[0,3,-230]},
+      aircraftDeck:{name:'Полётная палуба · к носу',eye:[0,20.59,-60],look:[0,2,95]},
+    },
+    // (the final scene: from off her port quarter, high, across her towards the destroyers to starboard; her smoke
+    // drifts off to port, clear of the line of sight)
+    externalViews:{finalOverview:{eye:[420,200,-520],look:[-500,0,-50],name:'Последние минуты · с левой раковины, эсминцы за ним'}},
+    displacementTonnes:40300, draft:8.7, gm:2.3, rollRadius:.38, heelLever:6,
+    periods:[8.4,8.1,15], exhaustWidth:5, ensign:'naval_ensign_1889.svg', ensignAspect:1.5, crew:'japan', propRpm:210, rudderMax:35 },
+  // Kaga as at Midway, 4 June 1942 (convert-kaga.py: the user's World of Warships rip of her 1942 fit, 247.65 m).
+  // After the 1933-35 reconstruction: 38,200 t standard, 42,541 t full load, draught 9.48 m, 127,400 shp, 28.3 kn
+  // (Wikipedia after Jentschura). A small island to starboard forward, the funnel trunked down over the starboard
+  // side. GM and periods are estimates. Measured on the model: the flight deck 20.3 m over the waterline, level;
+  // the island's bridge deck 24.3 m at x -15..-17, z 38-44 (headroom: the roof at 27.3 m over z 38); the funnel's mouth over the starboard side at z 12-16.
+  kaga: { name:'Kaga', shp:127400, base:'assets/kaga/', model:'ship.glb', maxSpeed:28.3, noCrew:true, crewStations:false,
+    deckMaps:/kaga_1942_(?:hull|deckhouse)|signal_platform|grid_/i, funnels:[[-20,13,14]],
+    bridge:[-15,26,38], captainBridge:[-4,22.02,20], bridgeName:'Мостик острова', captainName:'Полётная палуба · у острова',
+    bridgeLook:[-6,18,170],captainBridgeLook:[0,6,130],
+    strictDeckViews:true,forecastle:[0,22.02,95],forecastleLook:[0,4,0],forecastleName:'Полётная палуба · нос',
+    deckViewMargin:{forecastle:7,sternWake:7,aircraftDeck:7,captainBridge:7,bridge:1.2},
+    deckViews:{
+      sternWake:{name:'Полётная палуба · корма',eye:[0,22.02,-95],look:[0,3,-230]},
+      aircraftDeck:{name:'Полётная палуба · к носу',eye:[0,22.02,-55],look:[0,2,95]},
+    },
+    externalViews:{finalOverview:{eye:[420,200,-520],look:[-500,0,-50],name:'Последние минуты · с левой раковины, эсминцы за ним'}},
+    displacementTonnes:41000, draft:9.4, gm:2.3, rollRadius:.38, heelLever:6,
+    periods:[8.6,8.2,15], exhaustWidth:5, ensign:'naval_ensign_1889.svg', ensignAspect:1.5, crew:'japan', propRpm:210, rudderMax:35 },
+  // Shinano, the third Yamato-class hull completed as a carrier, as on 29 November 1944 (convert-shinano.py: the
+  // user's World of Warships rip of her 1944 fit, 266 m; 265.8 m overall, beam 36.3 m, draught 10.3 m). The island
+  // with its funnel stands out over the starboard side. Displacement 65,800 t standard, 69,151 t normal, 73,000 t
+  // full (Wikipedia after Jentschura; Garzke & Dulin); her load on the day is not recorded: normal load taken.
+  // GM and periods are estimates for the hull with a high flight deck (no measured values are known).
+  shinano: { name:'Shinano', shp:150000, base:'assets/shinano/', model:'ship.glb', maxSpeed:27, noCrew:true, crewStations:false,
+    deckMaps:/shinano_1944_(?:hull|deck|deckhouse)|signal_platform|grid_/i,
+    // measured on the model: flight deck 14.21 m over the waterline (eyes 15.91), the island's compass bridge
+    // 23.2 m, its top (the trunked funnel's cap) ~37 m at x -24. At 37 deg to starboard the island leans out over
+    // the sea: the forward end of the compass bridge (x -21, z 7-11) is the one place on it with deck round a man
+    // and the eye ~4.9 m over the water (the 28.4 m grating above is the Type 13 radar's, half a metre across)
+    funnels:[[-24.5,36.5,0]], bridge:[-21,24.9,11], captainBridge:[-6,15.91,-30], bridgeName:'Мостик острова', captainName:'Полётная палуба · у острова',
+    bridgeLook:[-10,10,150],captainBridgeLook:[0,4,130],
+    strictDeckViews:true,forecastle:[0,15.91,100],forecastleLook:[0,4,0],forecastleName:'Полётная палуба · нос',
+    deckViewMargin:{forecastle:7,sternWake:7,aircraftDeck:7,captainBridge:7,bridge:1.2},
+    deckViews:{
+      sternWake:{name:'Полётная палуба · корма',eye:[0,15.91,-100],look:[0,3,-230]},
+      aircraftDeck:{name:'Полётная палуба · к носу',eye:[0,15.91,-60],look:[0,2,95]},
+    },
+    // from the low starboard side: the flight deck tilted towards the camera, the island leaning out over the sea
+    externalViews:{finalOverview:{eye:[-330,95,-150],look:[0,4,0],name:'Последние минуты · с правого борта'}},
+    displacementTonnes:69000, draft:10.3, gm:2.2, rollRadius:.38, heelLever:7,
+    periods:[9.4,9.2,18.6], exhaustWidth:6, ensign:'naval_ensign_1889.svg', ensignAspect:1.5, crew:'japan', propRpm:225, rudderMax:35 },
   // Ten-Go escorts (War Thunder models; see HISTORICAL_NOTES for the stand-ins). Funnel tops measured on
   // validation/side-view.html. Not selectable as the focus ship: there are no bridge views for them.
   yahagi: { name:'Yahagi', shp:100000, escort:true, base:'assets/tengo/agano/', model:'ship.glb', maxSpeed:35, scale:1.065,
@@ -127,6 +200,18 @@ export const VESSELS = {
   kiyoshimo: { name:'Yūgumo-class 1944', shp:52000, escort:true, base:'assets/tengo/kiyoshimo/', model:'ship.glb', maxSpeed:35,
     displacementTonnes:2500, gm:.9,
     funnels:[[0,12,16.3],[0,10.5,-.2]], periods:[5.4,5.2,9.1], exhaustWidth:2.6, ensign:'naval_ensign_1889.svg', ensignAspect:1.5, crew:'japan', propRpm:380, rudderMax:35 },
+  // War Thunder exports of 20 October 2026 (gamemodels3d.com, tools/prepare_download_assets.py --pack final-scenes).
+  // Funnel tops read off orthographic side views (tools/glb-shot.cjs): Haguro's trunked fore funnel has two
+  // mouths. Haguro in her 1944 fit; Hood as in 1941; Maori by her sister Eskimo (Tribal class, 1941 model).
+  haguro: { name:'Haguro', shp:130000, escort:true, base:'assets/japanese/haguro/', model:'ship.glb', maxSpeed:34,
+    displacementTonnes:15900, gm:1.3,
+    funnels:[[0,18,12.1],[0,17.1,8.1],[0,16.6,-6.9]], periods:[6.9,6.7,12.8], exhaustWidth:3.2, ensign:'naval_ensign_1889.svg', ensignAspect:1.5, crew:'japan', propRpm:320, rudderMax:35 },
+  hood: { name:'Hood', shp:144000, escort:true, base:'assets/british/hood/', model:'ship.glb', maxSpeed:29,
+    displacementTonnes:48400, gm:1.2,
+    funnels:[[0,23.8,21.4],[0,23.8,1.9]], periods:[8.8,8.2,16], exhaustWidth:5.2, ensign:'white_ensign.svg', ensignAspect:2, propRpm:200, rudderMax:35 },
+  tribal: { name:'Tribal-class', shp:44000, escort:true, base:'assets/british/eskimo/', model:'ship.glb', maxSpeed:36,
+    displacementTonnes:2500, gm:.8,
+    funnels:[[0,12.8,8.7],[0,12.3,-3.9]], periods:[5.2,5.0,8.8], exhaustWidth:2.4, ensign:'white_ensign.svg', ensignAspect:2, propRpm:350, rudderMax:35 },
 };
 
 // Ten-Go ring at 12:20 JST, 7 April 1945: Yamato in the centre, Yahagi leading, destroyers on a 1,500 m circle.
@@ -155,9 +240,16 @@ VESSELS.re2005 = { ...VESSELS.kagero45, escort:false, name:'Re.2005 Sagittario',
 // moment can last. list (deg, + to port) and immersion (m) for the crippled. See FINAL_MOMENTS.md for sources;
 // bearings and ranges not given there are illustrative.
 export const FINAL_FLEETS = {
+  // Fraser §76: Duke of York to the north, Norfolk among the nearby ships. Sectors/ranges are illustrative;
+  // Duke of York is a distant KGV-class sister-model (Prince of Wales), NOT an exact December 1943 fit.
+  // No aircraft or German destroyers: they did not accompany the ship at her end.
+  scharnhorstLast:[
+    {name:'Duke of York',model:'kgv',bearing:5,range:7000,course:0,speed:0},
+    {name:'Norfolk',model:'norfolk',bearing:285,range:4600,course:270,speed:0},
+  ],
   bismarckLast: [
     // Dorsetshire fired her last torpedo into the port side from ~2,200 m (KBismarck) at 10:36 and stayed
-    // to pick up survivors with the destroyer Maori (no model)
+    // to pick up survivors with the destroyer Maori
     // 2,600 yd in the action account; the sector/course are a reconstruction of
     // a reciprocal pass off the port beam, not a logged fix at 10:36.
     { name:'Dorsetshire', model:'norfolk', bearing:250, range:2380, course:160, speed:8 },
@@ -169,14 +261,91 @@ export const FINAL_FLEETS = {
     { name:'Rodney', model:'rodney', bearing:6, range:9000, course:27, speed:19, hold:300 },
     // KGV log: 10:22 course 027°, 19 knots. Relative positions remain estimates.
     { name:'King George V', model:'kgv', bearing:356, range:10000, course:27, speed:19, hold:300 },
+    // Maori, of Vian's flotilla, closing to pick up survivors with Dorsetshire (she took 25 of the 115 saved);
+    // shown by her sister Eskimo. Bearing, range and course illustrative: astern of Dorsetshire, closing.
+    { name:'Maori', model:'tribal', bearing:205, range:4200, course:25, speed:10 },
+  ],
+  // 24 May 1941 (UTC+2), after Jurens, "The Loss of HMS Hood - A Re-Examination" (INRO; NavWeaps): at 05:35 the
+  // Germans were sighted bearing 335° from the British, then on 240° at 28 kn; "altered course 40 degrees towards
+  // at 0537" and "20 degrees towards at 0549, putting the British on a course of 300 degrees"; Hood opened fire
+  // at 05:52 at ~25,000-26,500 yd with her forward turrets only ("too far forward of the beam": 10 of 18 heavy guns,
+  // Wikipedia). Reckoned from the sighting at ~38 km (Jurens; the 17 mi often quoted gives only 13 km at 05:52) on
+  // those courses, the German line on 220° at 28 kn: at 05:45 the range is 27.5 km, the British bear 154° from
+  // Bismarck, the Germans 54° on their starboard bow - their after turrets do not bear. Prince of Wales "4 cables
+  // distant, bearing 135 degrees from the flagship" (relative: on Hood's starboard quarter). Both steam (`live`)
+  // on 280° holding that bearing and range (main.js updateFleet): the scene is that one moment. (Before
+  // 20.10.2026: 05:35, 130°, course 240° - the British broadside-on, as at the very sighting.)
+  may24: [
+    { name:'Hood', model:'hood', bearing:154, range:27540, course:280, speed:28, live:true },
+    { name:'Prince of Wales', model:'kgv', bearing:152.5, range:27430, course:280, speed:28, live:true },
+  ],
+  // 27 May 1941, 08:43 (UTC+2). Tovey's despatch, para. 81 (London Gazette 38098, p. 4859): "at 0843 she came in
+  // sight, bearing 118°, 25,000 yards, steering directly towards us, our course at this time being 110°"; Rodney
+  // "stationed on a bearing of 010° ... not to close within six cables of me". The INRO chart (Garzke, Dulin,
+  // Jurens) agrees: KGV at 08:48 some 298° and 23 km from Bismarck, Rodney 2.5 km north of her, Norfolk shadowing
+  // from the north (08:08-08:54 on 081°, ~9.5 kn; at 08:43 ~340°, 21 km). Speeds of the battleships illustrative.
+  // All hold their 08:43 bearing and range while steaming (`live`): the scene is that one moment.
+  may27: [
+    { name:'King George V', model:'kgv', bearing:298, range:22860, course:110, speed:19, live:true },
+    { name:'Rodney', model:'rodney', bearing:303.5, range:23710, course:110, speed:19, live:true },
+    { name:'Norfolk', model:'norfolk', bearing:340, range:21300, course:81, speed:10, live:true },
   ],
   // Taihō at 16:25: the destroyers taking off her men (Pacific Wrecks: Isokaze, Wakatsuki and Hatsuzuki, over
-  // 1,000 saved), stopped or creeping close by; Haguro (no model) had tried to take her in tow. Bearings and ranges
+  // 1,000 saved), stopped or creeping close by; Haguro had tried to take her in tow. Bearings and ranges
   // are illustrative. Wakatsuki and Hatsuzuki are Akizuki-class; Isokaze, Kagerō-class, by the 1945 Kagerō model.
+  // 15:30-16:20 "Isokaze came alongside the stern and evacuated many men by direct transfer"; Isokaze, Wakatsuki
+  // and Akizuki rescued survivors, Hatsuzuki probably too, Haguro's boats took part (combinedfleet TROM; Pacific
+  // Wrecks: Isokaze, Wakatsuki, Hatsuzuki; Haguro nearby). Isokaze lies against her starboard quarter, parallel,
+  // her stern clear of the carrier's (Taihō on course 045: 95 m aft, 26 m to starboard of her centre); the three
+  // Akizuki-class boats a few hundred metres off, picking men up. Bearings and ranges apart from Isokaze's are
+  // illustrative. (Haguro last: the fleet keeps its order, saved views name ships by their place in it.)
   taihoLast: [
-    { name:'Wakatsuki', model:'akizuki', bearing:250, range:650, course:120, speed:0 },
-    { name:'Hatsuzuki', model:'akizuki', bearing:95, range:850, course:15, speed:0 },
-    { name:'Isokaze', model:'kagero45', bearing:330, range:1100, course:200, speed:3 },
+    { name:'Isokaze', model:'kagero45', bearing:209.7, range:98.5, course:45, speed:0 },
+    { name:'Wakatsuki', model:'akizuki', bearing:290, range:520, course:150, speed:0 },
+    { name:'Hatsuzuki', model:'akizuki', bearing:120, range:700, course:30, speed:0 },
+    { name:'Akizuki', model:'akizuki', bearing:345, range:900, course:250, speed:0 },
+    // Haguro, Ozawa's flagship from 16:06 (combinedfleet TROM), standing by: illustrative 1.6 km off the
+    // carrier's starboard bow, to windward of her smoke, bows to the south-easterly wind
+    { name:'Haguro', model:'haguro', bearing:75, range:1600, course:135, speed:0 },
+  ],
+  // Shinano at 10:50: Yukikaze, which came alongside after 10:25 to take men off (TROM), lies against her high port
+  // quarter, parallel, bows the same way; Hamakaze and Isokaze, whose tow by the bow had parted, stand off ahead
+  // and on the low starboard bow picking men out of the water. Ranges and bearings apart from Yukikaze's are
+  // illustrative. All three by the Kagerō-class 1945 model (Yukikaze herself; the 1944 fits differed in light AA).
+  shinanoLast: [
+    // (110 deg to port of Shinano's bow, 33 m from her centre: clear of the port bilge lifted out by the list)
+    { name:'Yukikaze', model:'kagero45', bearing:181, range:33, course:291, speed:0 },
+    { name:'Hamakaze', model:'kagero45', bearing:300, range:620, course:200, speed:0 },
+    { name:'Isokaze', model:'kagero45', bearing:20, range:520, course:150, speed:2 },
+  ],
+  // Kaga at 19:20, 4 June 1942 (Midway time): by 17:15 all her people were aboard Hagikaze and Maikaze, who stayed
+  // by her; at 19:25 Hagikaze "fires two torpedoes into her starboard side amidships aft" (combinedfleet TROM).
+  // Hagikaze abaft Kaga's starboard beam, beam-on to her, tubes trained; Maikaze further off, crowded with
+  // survivors. Kaga drifting beam-on to the south-easterly breeze, her starboard side to windward (env.js): the
+  // destroyers upwind of her smoke. Bearings, ranges and courses illustrative; both by the Kagerō-class 1945 model
+  // (in 1942 without radar, with fewer AA guns and the No.2 turret still aboard).
+  kagaLast: [
+    { name:'Hagikaze', model:'kagero45', bearing:125, range:1400, course:215, speed:0 },
+    { name:'Maikaze', model:'kagero45', bearing:70, range:2600, course:160, speed:0 },
+    // Akagi at the same minute, burning, dead in the water since 13:50 (final-tableau.js: her fires). How far off is
+    // not recorded and the sources disagree: the sinking positions of the TROMs lie 60 km apart (Kaga 30°23.3'N
+    // 179°17.2'W, Akagi next morning 30°30'N 178°40'W, both dead reckoning); the wrecks "some 18 nautical miles"
+    // (Baird Maritime, 2019; one later article has 1.6 km). Akagi drifted for ten hours more, and in the morning
+    // Kaga had been moving at 5-8 kn until 11:30. Taken: 28 km on the bearing of the recorded positions - hull down,
+    // her flight deck and the island just over the horizon, her smoke and its glow plain. Destroyers Arashi and
+    // Nowaki by her are left out: their hulls would be under the horizon. Soryū sank at 19:12, some 28 km to the
+    // north by the TROM positions: gone by 19:20. No view from her deck (observer: false): she is the far ship.
+    { name:'Akagi', model:'akagi', bearing:75, range:28000, course:45, speed:0, list:-1, immersion:1, observer:false },
+  ],
+  // Akagi at 05:00, 5 June 1942 (Midway time): ordered scuttled at 04:50; "two or three torpedo hits out of four
+  // fired into her starboard side" by Arashi, Hagikaze, Maikaze and Nowaki, one each (TROM). The four of the 4th
+  // Destroyer Division off her starboard side, beam-on to her, upwind of her smoke. Order of firing, bearings,
+  // ranges and courses illustrative; all by the Kagerō-class 1945 model (as above).
+  akagiLast: [
+    { name:'Arashi', model:'kagero45', bearing:140, range:1300, course:225, speed:0 },
+    { name:'Nowaki', model:'kagero45', bearing:115, range:1700, course:205, speed:0 },
+    { name:'Hagikaze', model:'kagero45', bearing:165, range:1900, course:255, speed:0 },
+    { name:'Maikaze', model:'kagero45', bearing:95, range:2300, course:185, speed:0 },
   ],
   yamatoLast: [
     // the three destroyers that rescued Yamato's 269 survivors, still under air attack and standing by;
@@ -190,18 +359,21 @@ export const FINAL_FLEETS = {
 };
 
 // ships that can be chosen as the focus (the camera and the controls follow them)
+
 export const FOCUS_VESSELS = Object.keys(VESSELS).filter((k) => !VESSELS[k].escort && !VESSELS[k].companion);
 export function sceneVessel(settings) {
-  if(settings.scenario==='bismarckLast')return 'bismarck';if(settings.scenario==='yamatoLast')return 'yamato';if(settings.scenario==='taihoLast')return 'taiho';
+  if(settings.scenario==='bismarckLast')return 'bismarck';if(settings.scenario==='yamatoLast')return 'yamato';if(settings.scenario==='taihoLast')return 'taiho';if(settings.scenario==='shinanoLast')return 'shinano';
+  if(settings.scenario==='akagiLast')return 'akagi';if(settings.scenario==='kagaLast')return 'kaga';
+  if(settings.scenario==='scharnhorstLast')return 'scharnhorst';
   if(settings.scenario==='yamato45') return 'yamato';
-  if(settings.scenario==='may27'||settings.scenario==='may24'||settings.scenario==='may24after') return 'bismarck';
+  if(settings.scenario==='may27'||settings.scenario==='may26'||settings.scenario==='may24'||settings.scenario==='may24after') return 'bismarck';
   return FOCUS_VESSELS.includes(settings.vessel) ? settings.vessel : 'bismarck';
 }
 // historical scenes available for a focus ship
-export const VESSEL_SCENARIOS = { bismarck:['may24','may24after','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], re2005:[] };
+export const VESSEL_SCENARIOS = { scharnhorst:['scharnhorstLast'], bismarck:['may24','may24after','may26','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], shinano:['shinanoLast'], akagi:['akagiLast'], kaga:['kagaLast'], re2005:[] };
 export function sceneLayout(settings) {
   if(VESSELS[sceneVessel(settings)]?.aircraft)return 'solo';
-  if(['bismarckLast','yamatoLast','taihoLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
+  if(['bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
   if(settings.scenario==='may24'||settings.scenario==='may24after')return 'pair';if(settings.scenario==='yamato45')return 'ring';
   if(settings.freeFormation==='ring'&&settings.vessel==='yamato')return 'ring';
   if(settings.freeFormation==='pair'&&settings.vessel==='bismarck')return 'pair';
@@ -209,8 +381,10 @@ export function sceneLayout(settings) {
   return 'solo';
 }
 export function comparisonIds(settings){return FOCUS_VESSELS.filter(id=>id!==sceneVessel(settings)&&!VESSELS[id].aircraft&&(settings.compareVessels??[]).includes(id));}
-// Stable battle-column order, independent of small differences in model length.
-export const COMPARISON_ORDER = ['hannover','satsuma','yamato','bismarck'];
-export function comparisonOrder(settings){const selected=new Set([sceneVessel(settings),...comparisonIds(settings)]);return COMPARISON_ORDER.filter(id=>selected.has(id));}
+// Stable battle-column order, independent of small differences in model length. Ships not named here (the carriers)
+// follow in the order of the vessel list: every ship chosen gets her place in the column.
+export const COMPARISON_ORDER = ['hannover','satsuma','yamato','bismarck','scharnhorst'];
+export function comparisonOrder(settings){const selected=new Set([sceneVessel(settings),...comparisonIds(settings)]);
+  return [...COMPARISON_ORDER.filter(id=>selected.has(id)),...FOCUS_VESSELS.filter(id=>selected.has(id)&&!COMPARISON_ORDER.includes(id))];}
 export function comparisonGap(settings,id){const value=Number(settings.comparisonGaps?.[id]);return Number.isFinite(value)?Math.max(50,Math.min(10000,value)):200;}
-export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24after','bismarckLast','yamatoLast','taihoLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }
+export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24','may24after','may26','may27','bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }

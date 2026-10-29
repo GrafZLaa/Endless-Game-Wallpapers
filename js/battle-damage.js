@@ -7,13 +7,16 @@ import { copyMaterial } from './material-copy.js';
 export { FINAL_DAMAGE } from './battle-damage-data.js';
 import { FINAL_DAMAGE } from './battle-damage-data.js';
 import { prepareCut, cutPlating, neutralColours, addInternalStructure } from './damage-geometry.js';
+import { buildInterior } from './ship-interior.js';
 import { bakeBattleField, patchBattleSurface } from './battle-surface.js';
 import { scatterDebris } from './battle-debris.js';
 import { CUT_CODE, signature } from './damage-cache.js';
 import { damageFittings } from './battle-fittings.js';
 import { detachParts, detachCapsule } from './detach-parts.js';
-import { trainLightGuns } from './battle-arms.js';
+import { trainLightGuns, lastEngagement } from './battle-arms.js';
 import { snapRigging } from './battle-rigging.js';
+import { compactIndexed } from './geometry-compact.js';
+import { splitWreckPlane, cutOut } from './wreck-cut.js';
 const D2R=Math.PI/180;
 // stages on the load timeline (window.loadMarks, as ship.js mark(); not imported from there: ship.js imports this)
 const mark=(n)=>(globalThis.loadMarks??=[]).push(['dmg:'+n,Math.round(performance.now())]);
@@ -45,16 +48,41 @@ function setPose(ship,profile){
   // Secondary and heavy AA mounts stand where each last fought or was abandoned: anywhere over its own side,
   // a few across the deck, each gun of an independently sleeved mount at its own elevation.
   const rng=random((profile.seed??1)+77);
+  // (the heavy AA mounts and the light ones share one list, so that no two neighbours point alike: battle-arms.js)
+  const placed=[];
   for(const m of turrets.mounts.filter(m=>turrets.groupOf(m)!=='main')){
     const side=Math.abs(m.pivot.x)<2?(rng()<.5?-1:1):(m.pivot.x>0?-1:1);
+    // a heavy AA mount still fighting: its last target (profile.engagement), within the arc it can bear
+    if(profile.engagement&&turrets.groupOf(m)==='aa'&&!profile.secondaryBearings?.[m.id]){
+      const arc=m.data.beamArc?[90-m.data.beamArc,90+m.data.beamArc]:[5,175],t=lastEngagement(rng,m.pivot,profile.engagement,placed,arc);
+      turrets.train(m,t.bearing);m.rel=m.target;
+      m.guns.forEach(g=>{g.elev=g.target=T.MathUtils.clamp(t.elevation,m.data.min,m.data.max);});
+      continue;
+    }
+    // (a reconstruction that sets its mounts one by one: those it has no source for stay as built, at rest;
+    // each listed one at its bearing and, if given, its guns' elevations - nothing drawn at random)
+    if(profile.secondaryExplicit){
+      const b=profile.secondaryBearings?.[m.id],el=profile.secondaryElevations?.[m.id];
+      turrets.train(m,b??m.rest);m.rel=m.target;m.guns.forEach((g,j)=>{g.elev=g.target=el?el[j%el.length]:0;});
+      continue;
+    }
     turrets.train(m,profile.secondaryBearings?.[m.id]??side*(20+rng()*140));m.rel=m.target;
     const [lo,hi]=profile.gunElevation?.[turrets.groupOf(m)]??[0,40],e=lo+rng()*(hi-lo);
     m.guns.forEach(g=>{g.elev=g.target=T.MathUtils.clamp(m.data.independent?e+(rng()-.5)*14:e,m.data.min,m.data.max);});
   }
-  // Every gunhouse stays seated on its barbette: a lifted or tilted turret is not supported by the evidence.
+  // A gunhouse stays seated on its barbette unless the drawing at the sinking shows it shifted (Bruno, Webb):
+  // profile.wreckedMounts lifts and cants it.
   turrets.update(0);wreckMounts(ship,profile.wreckedMounts);ship.damageFrozen=true;ship.model.updateMatrixWorld(true);
-  ship.lightGuns=trainLightGuns(ship,random((profile.seed??1)+91),profile.lightAA);
-  damageFittings(ship);
+  ship.lightGuns=trainLightGuns(ship,random((profile.seed??1)+91),{...profile.lightAA,engagement:profile.engagement,placed});
+  damageFittings(ship,{directorsAtRest:!!profile.directorsAtRest,doraBurst:profile.doraBurst!==false});
+  // A disabled director retains its earlier bearing; it need not agree with the last surviving battery.
+  // These are static reconstruction poses, never firing or target-tracking orders.
+  for(const d of turrets.directors){
+    const bearing=profile.directorBearings?.[d.node.name];if(bearing===undefined)continue;
+    d.rel=((bearing-d.rest+540)%360)-180;
+    d.node.quaternion.copy(d.base).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-d.rel*D2R));
+  }
+  ship.model.updateMatrixWorld(true);
 }
 
 // Light gun mounts wrecked by a hit: barrels bent apart and left at odd angles; a mount blown off its
@@ -67,17 +95,100 @@ function wreckMounts(ship,list=[]){
     ship.turrets.update(0);
     m.guns.forEach((g,j)=>g.node.rotateOnWorldAxis(up,(j%2?1:-1)*w.bend*D2R*(1+.35*j)));
     if(w.cant){m.node.rotateOnWorldAxis(new T.Vector3(...w.cant.axis).normalize(),w.cant.deg*D2R);m.node.position.y-=w.cant.sink;}
+    // a gunhouse partly blown away (cut): its triangles beyond a plane are dropped - the plane's normal in the
+    // mount's own frame [to the guns' left, up, along the guns], d metres out from the training axis; the guns stay
+    // (the plating left shows its dark inside: patchMaterial's darkBack)
+    if(w.cut){
+      ship.model.updateMatrixWorld(true);
+      const fwd=gunDirection(m),[a,b,c]=w.cut.normal;
+      const n=new T.Vector3(0,1,0).cross(fwd).normalize().multiplyScalar(a).add(new T.Vector3(0,b,0)).addScaledVector(fwd,c).normalize();
+      const toModel=ship.model.matrixWorld.clone().invert(),gunNodes=new Set(m.guns.map(g=>g.node)),meshes=[];
+      m.node.traverse(o=>{if(!o.isMesh)return;for(let q=o;q&&q!==m.node;q=q.parent)if(gunNodes.has(q))return;meshes.push(o);});
+      // the torn edge wanders ~0.4 m either side of the plane
+      const field=p=>p.clone().sub(m.pivot).dot(n)-w.cut.d-.4*Math.sin(p.x*2.3+p.y*3.1)*Math.cos(p.z*2.7-p.y*1.7);
+      for(const o of meshes)o.geometry=cutAway(o.geometry,toModel.clone().multiply(o.matrixWorld),field)??o.geometry;
+    }
   }
   ship.model.updateMatrixWorld(true);
 }
 
+// A geometry with what lies where field(p) > 0 (p in the frame M takes it to) torn away: triangles across the edge
+// are split into ~0.4 m pieces first, so that the edge follows the field's wander, then clipped on it. Every vertex
+// attribute is carried over (interpolated on the cut), and the material groups. Null if nothing was lost.
+function cutAway(g,M,field){
+  const idx=g.index,count=idx?idx.count:g.attributes.position.count,names=Object.keys(g.attributes);
+  const P=i=>new T.Vector3().fromBufferAttribute(g.attributes.position,i).applyMatrix4(M);
+  // a vertex is a blend of up to three source vertices: [[index, weight], ...]
+  const value=(v,a,c)=>v.reduce((s,[i,wt])=>s+a.getComponent(i,c)*wt,0);
+  const mix=(u,v,t)=>{const r=new Map();for(const [i,wt] of u)r.set(i,(r.get(i)??0)+wt*(1-t));for(const [i,wt] of v)r.set(i,(r.get(i)??0)+wt*t);return [...r];};
+  const posOf=v=>v.reduce((s,[i,wt])=>s.addScaledVector(P(i),wt),new T.Vector3());
+  const out=names.map(()=>[]),groups=g.groups.length?g.groups:[{start:0,count,materialIndex:0}],made=[];let lost=false;
+  const emit=tri=>{for(const v of tri)names.forEach((k,j)=>{const a=g.attributes[k];for(let c=0;c<a.itemSize;c++)out[j].push(value(v,a,c));});};
+  const clip=(tri,depth)=>{
+    const p=tri.map(posOf),d=p.map(field);
+    if(d.every(x=>x<=0)){emit(tri);return 3;}
+    if(d.every(x=>x>0)&&Math.min(...d)>1.2){lost=true;return 0;}
+    const edge=Math.max(p[0].distanceTo(p[1]),p[1].distanceTo(p[2]),p[2].distanceTo(p[0]));
+    if(edge>.45&&depth<6){
+      const m01=mix(tri[0],tri[1],.5),m12=mix(tri[1],tri[2],.5),m20=mix(tri[2],tri[0],.5);
+      return clip([tri[0],m01,m20],depth+1)+clip([m01,tri[1],m12],depth+1)+clip([m20,m12,tri[2]],depth+1)+clip([m01,m12,m20],depth+1);
+    }
+    lost=true;
+    // Sutherland-Hodgman against field <= 0, then a fan
+    const poly=[];
+    for(let k=0;k<3;k++){const a=tri[k],b=tri[(k+1)%3],da=d[k],db=d[(k+1)%3];
+      if(da<=0)poly.push(a);if((da<=0)!==(db<=0))poly.push(mix(a,b,da/(da-db)));}
+    let n=0;for(let k=1;k+1<poly.length;k++){emit([poly[0],poly[k],poly[k+1]]);n+=3;}
+    return n;
+  };
+  for(const gr of groups){
+    const start=out[0].length/g.attributes[names[0]].itemSize;let n=0;
+    for(let t=gr.start;t<Math.min(count,gr.start+gr.count);t+=3)n+=clip([0,1,2].map(k=>[[idx?idx.getX(t+k):t+k,1]]),0);
+    made.push({start,count:n,materialIndex:gr.materialIndex});
+  }
+  if(!lost)return null;
+  const r=new T.BufferGeometry();
+  names.forEach((k,j)=>{const a=g.attributes[k];r.setAttribute(k,new T.BufferAttribute(new Float32Array(out[j]),a.itemSize,a.normalized));});
+  if(g.groups.length)for(const gr of made)r.addGroup(gr.start,gr.count,gr.materialIndex);
+  r.computeBoundingBox();r.computeBoundingSphere();
+  return r;
+}
+
 // Structures torn loose and hanging by what is left of their fastenings: each piece turns about the edge
 // that still holds it. Which particular boat, searchlight or mount is shown so is illustrative.
+// a sheet with a second face on its other side: every triangle again, wound the other way, its normals reversed
+function twoFaced(g){
+  const n=g.attributes.position.count,out=new T.BufferGeometry();
+  for(const [name,a] of Object.entries(g.attributes)){
+    const k=a.itemSize,v=new a.array.constructor(n*2*k);v.set(a.array.subarray(0,n*k));v.set(a.array.subarray(0,n*k),n*k);
+    if(name==='normal')for(let i=n*k;i<2*n*k;i++)v[i]=-v[i];
+    out.setAttribute(name,new T.BufferAttribute(v,k,a.normalized));
+  }
+  const ix=g.index?Array.from(g.index.array):[...Array(n).keys()],back=[];
+  for(let t=0;t<ix.length;t+=3)back.push(ix[t]+n,ix[t+2]+n,ix[t+1]+n);
+  out.setIndex([...ix,...back]);out.computeBoundingBox();out.computeBoundingSphere();g.dispose();
+  return out;
+}
 function hangParts(ship,list=[]){
   if(!list.length)return [];
   const skip=o=>armament(o)||!visible(o)||/flag|PROP_|propeller|rudder/i.test(o.name);
   const boxes=list.map(h=>h.box?new T.Box3(new T.Vector3(...h.box[0]),new T.Vector3(...h.box[1])):new T.Box3());
-  const groups=detachParts(ship,boxes,skip,list.map(h=>h.minSize??0));
+  const groups=detachParts(ship,boxes.map((b,i)=>list[i].cut?new T.Box3():b),skip,list.map(h=>h.minSize??0));
+  // a plate that is one mesh with the plating round it (a carrier's lift platform) is cut out by planes (cut: true);
+  // lifted, its underside is in view: given one of its own, the same plate facing the other way with its normals
+  // turned (a back face would be drawn as the dark inside of torn plating). soot: how black the fire left it
+  // (applyBattleDamage); burnt steel is matte.
+  const matte=new Map();
+  list.forEach((h,i)=>{if(!h.cut)return;
+    const keep={geometry:new Map()};ship.model.traverse(o=>{if(o.isMesh)keep.geometry.set(o,o.geometry);});
+    groups[i]=cutOut(ship,boxes[i],skip,keep);
+    for(const part of groups[i]){
+      part.geometry=twoFaced(part.geometry);
+      if(!h.soot)continue;
+      if(!matte.has(part.material)){const m=copyMaterial(part.material);m.onBeforeCompile=part.material.onBeforeCompile;
+        m.customProgramCacheKey=part.material.customProgramCacheKey;m.roughnessMap=null;m.roughness=.95;m.metalness=0;matte.set(part.material,m);}
+      part.material=matte.get(part.material);
+    }});
   // beams taken by a capsule round their axis
   list.forEach((h,i)=>{if(h.capsule)groups[i]=detachCapsule(ship,new T.Vector3(...h.capsule[0]),new T.Vector3(...h.capsule[1]),h.capsule[2],skip);});
   // separate gun objects (Yamato's light AA, and mounts already trained) go with the structure they stand on
@@ -94,7 +205,7 @@ function hangParts(ship,list=[]){
     pivot.position.copy(hinge).add(new T.Vector3(...(h.drop??[0,0,0])));
     pivot.quaternion.setFromAxisAngle(new T.Vector3(...h.axis).normalize(),h.angle*D2R);
     ship.model.add(pivot);
-    return {label:h.label,parts:groups[i].length};
+    return {label:h.label,parts:groups[i].length,pivot,soot:h.soot??0};
   });
 }
 
@@ -199,6 +310,40 @@ function caster(ship,targets){
 }
 const gunDirection=m=>{const b=(m.rest+m.rel)*D2R;return new T.Vector3(-Math.sin(b),0,Math.cos(b));};
 
+// Only explicitly identified hit mounts may lose weapon plating. Never cut the trunnions, barrels,
+// blast bags or neighbouring AA riders with a hull-wide damage zone. Armour gets a small rigid rim;
+// a light shield can curl. The projectile's exact entry surface is a documented reconstruction limit.
+function cutWeaponPlating(ship,profile){
+  const holes=[];
+  for(const site of profile.weaponHoles??[]){
+    const m=ship.turrets.mounts.find(m=>m.id===site.mount);if(!m)continue;
+    const meshes=[];m.node.traverse(o=>{
+      if(!o.isMesh||!visible(o)||o.userData.flexibleBlastBag)return;
+      if(!site.anyPart&&!/#(?:auxiliary_caliber_turret|main_caliber_turret|aa_turret)_/.test(o.name))return;
+      for(let p=o.parent;p&&p!==m.node;p=p.parent)if(m.guns.some(g=>g.node===p))return;
+      // A small AA gun riding on a secondary turret is a separate weapon, not its armoured shell.
+      if(site.kind==='armor'&&/#aa_turret_/.test(o.name))return;
+      meshes.push(o);
+    });
+    const fwd=gunDirection(m),left=new T.Vector3(0,1,0).cross(fwd).normalize();
+    let origin=m.pivot.clone().addScaledVector(fwd,site.along??0).addScaledVector(left,site.across??0).add(new T.Vector3(0,site.up??0,0));
+    let dir=left.multiplyScalar(-Math.sign(site.across||1));
+    // along a gun's own bore from its trunnion: where a gun left beyond its travel goes through the plate
+    if(site.gun!=null){
+      const g=m.guns[site.gun],inv=ship.model.matrixWorld.clone().invert(),box=new T.Box3();ship.model.updateMatrixWorld(true);
+      origin=g.node.getWorldPosition(new T.Vector3()).applyMatrix4(inv);
+      g.node.traverse(o=>{if(o.isMesh)box.expandByObject(o);});
+      dir=box.getCenter(new T.Vector3()).applyMatrix4(inv).sub(origin).normalize();
+    }
+    const hit=caster(ship,meshes)(origin,dir,20);if(!hit)continue;
+    const h={site,centre:hit.point,normal:hit.normal,r:new T.Vector3().setScalar(Math.max(...site.r,site.depth)*1.5),removed:0,mount:m};
+    prepareCut(h,100+holes.length);
+    for(const mesh of meshes)cutPlating(mesh,[h]);
+    if(h.removed)holes.push(h);
+  }
+  return holes;
+}
+
 // Shell and bomb marks: blast soot of every cut hole, scattered hits inside documented zones, and the
 // individually recorded hits on particular mounts. Marks keep a minimum spacing so that no two coincide.
 function placeCraters(ship,profile,holes,cast,rng){
@@ -212,7 +357,11 @@ function placeCraters(ship,profile,holes,cast,rng){
     }
     const m=ship.turrets.mounts.find(m=>m.id===c.mount);if(!m)continue;
     const fwd=gunDirection(m),only=[];m.node.traverse(o=>{if(o.isMesh&&visible(o))only.push(o);});
-    const origin=m.pivot.clone().addScaledVector(fwd,c.along).add(new T.Vector3(0,c.up,0)),dir=c.top?new T.Vector3(0,-1,0):fwd.clone();
+    // in the gunhouse's own frame: along its guns (- behind), across (+ to the guns' left), up; cast from behind
+    // at the rear wall (default), down onto the roof (top), back at the face (face) or in at a side (side)
+    const left=new T.Vector3(0,1,0).cross(fwd).normalize();
+    const origin=m.pivot.clone().addScaledVector(fwd,c.along).addScaledVector(left,c.across??0).add(new T.Vector3(0,c.up,0));
+    const dir=c.top?new T.Vector3(0,-1,0):c.face?fwd.clone().negate():c.side?left.clone().multiplyScalar(-Math.sign(c.across||1)):fwd.clone();
     const hit=cast(origin,dir,40,only);if(!hit)continue;
     fit({centre:hit.point,normal:hit.normal,R:c.R,core:c.core,burning:c.burning,reach:2.4,seed:rng()*60,top:!!c.top,label:c.label});
   }
@@ -265,6 +414,37 @@ function placeFires(ship,profile,holes,craters,cast,rng){
 export function applyBattleDamage(ship,id,patch,cached=null,override=null){
   const profile=override??FINAL_DAMAGE[id];if(!profile||profile.vessel!==ship.id)throw Error('Invalid final-state profile');
   if(!profile.preservePose)setPose(ship,profile);mark('pose');
+  ship.model.updateMatrixWorld(true);
+  const modelInverse=ship.model.matrixWorld.clone().invert();
+  for(const part of profile.missingParts??[]){
+    const re=new RegExp(part.pattern);
+    ship.model.traverse(o=>{if(!o.isMesh||!re.test(o.name))return;
+      // Imported meshes are recentered locally and may now ride on a rotated director.
+      // A local geometry bound is not its height above the ship's baseline.
+      o.geometry.computeBoundingBox();
+      const box=o.geometry.boundingBox.clone().applyMatrix4(modelInverse.clone().multiply(o.matrixWorld));
+      if(box.min.y>=(part.above??-Infinity))o.visible=false;
+    });
+  }
+  // Structures shot away whole, inside a box of the model (Bismarck's foremast above the tower top, Webb): the
+  // triangles of the hull's own meshes whose middle lies in it are dropped; what stands below the box stays, a stump.
+  for(const part of profile.missingRegions??[]){
+    const [lo,hi]=part.box,c=new T.Vector3(),p=new T.Vector3(),meshes=[];
+    const inside=v=>v.x>lo[0]&&v.x<hi[0]&&v.y>lo[1]&&v.y<hi[1]&&v.z>lo[2]&&v.z<hi[2];
+    ship.model.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!armament(o)&&!o.userData.flexibleBlastBag)meshes.push(o);});
+    // a long member (a pole modelled as a few triangles from its foot to its truck) is cut through at a level, not
+    // judged by its middle: what is above the plane goes, the stump below stays
+    if(part.plane!=null){const keep={geometry:new Map(meshes.map(o=>[o,o.geometry])),visible:new Map()};
+      splitWreckPlane(ship,'y',part.plane,inside,o=>armament(o)||!!o.userData.flexibleBlastBag,keep);continue;}
+    for(const o of meshes){
+      const g=o.geometry,pos=g.attributes.position,ix=g.index,n=ix?ix.count:pos.count,W=modelInverse.clone().multiply(o.matrixWorld),kept=[];let cut=0;
+      for(let t=0;t<n;t+=3){
+        const v=[0,1,2].map(j=>ix?ix.getX(t+j):t+j);c.set(0,0,0);for(const i of v)c.add(p.fromBufferAttribute(pos,i).applyMatrix4(W));
+        if(inside(c.multiplyScalar(1/3))){cut++;continue;}kept.push(...v);
+      }
+      if(cut)o.geometry=compactIndexed(g,kept);
+    }
+  }
   // fire-control positions shot away: the hood with its rangefinder gone, the ring it turned on left open
   {const mains=(ship.turrets?.directors??[]).filter(d=>d.group==='main').sort((a,b)=>b.pivot.y-a.pivot.y);
     const pick={foretop:mains[0],conning:mains.find(d=>d.pivot.z>30&&d!==mains[0]),after:mains.find(d=>d.pivot.z<0)};
@@ -299,21 +479,31 @@ export function applyBattleDamage(ship,id,patch,cached=null,override=null){
       edges:holes.map(h=>{const a=new Float32Array(h.edges.length*6);h.edges.forEach(([u,v],k)=>{a.set(u.toArray(),k*6);a.set(v.toArray(),k*6+3);});return a;})};
     report.cache='miss';
   }
+  const weaponHoles=cutWeaponPlating(ship,profile);
   mark('cut');
   // Rays see the cut plating (open holes) and the guns; flags, glass and propellers are ignored.
   const solid=[];ship.model.traverse(o=>{if(o.isMesh&&visible(o)&&!o.material.transparent&&!/flag|PROP_|propeller|rudder/i.test(o.name))solid.push(o);});
   const rng=random(profile.seed??1),cast=caster(ship,solid);
-  const craters=placeCraters(ship,profile,holes,cast,rng),fires=placeFires(ship,profile,holes,craters,cast,rng);
+  const craters=placeCraters(ship,profile,[...holes,...weaponHoles],cast,rng),fires=placeFires(ship,profile,holes,craters,cast,rng);
   mark('craters+fires');ship.battleUniforms={uDamageWorldInverse:ship.damageWorldInverse,...bakeBattleField(ship,{zones:profile.char,splinters:profile.splinters,fires,strafe:profile.strafe,
     deck:{wood:profile.woodDeckBelow??0,zones:profile.deckWreck??[]},
     craters:craters.map(c=>({...c,centre:c.centre.toArray(),normal:c.normal.toArray()}))})};
   mark('bake');const surface=(m,kind)=>patchBattleSurface(m,ship,patch,kind);
   const armour=new Map(),skin=(o,kind,map)=>{const base=o.material;if(!map.has(base)){const m=copyMaterial(base);m.vertexColors=true;surface(m,kind);map.set(base,m);}o.material=map.get(base);};
   for(const mesh of meshes)if(mesh.visible)skin(mesh,'plating',materials);mark('skin');
-  // Weapons keep their meshes and pivots; they are blackened and marked but never perforated.
+  // a part thrown up out of a fire black with soot (hanging soot: 0..1), through its vertex colours (a copy: the
+  // damage cache may hold the arrays)
+  for(const h of hanging)if(h.soot)h.pivot.traverse(o=>{const c=o.geometry?.attributes?.color;if(!o.isMesh||!c)return;
+    const d=c.clone();for(let k=0;k<d.array.length;k++)d.array[k]*=1-.85*h.soot;o.geometry.setAttribute('color',d);});
+  // Generic damage keeps weapon topology. Only profile.weaponHoles above cuts explicitly named gun shields.
   ship.model.traverse(o=>{if(!o.isMesh||!visible(o)||!armament(o))return;neutralColours(o);skin(o,'armour',armour);});
   ship.skinMaterials=ship.skinMaterials.map(m=>materials.get(m)??m);
   report.structure=addInternalStructure(ship,holes,surface);mark('structure');
+  report.weapons=weaponHoles.map(h=>({mount:h.mount.id,label:h.site.label,point:h.centre.toArray(),removed:h.removed,
+    kind:h.site.kind,thickness:h.thickness,structure:addInternalStructure(ship,[h],surface,h.mount.node),
+    confidence:'hit mount reported; entry surface and contour inferred'}));
+  // the decks and compartments behind the plating, where the sides and decks are open (ship-interior.js)
+  if(profile.interior){ship.interiorSpec=profile.interior;ship.interior=buildInterior(ship,profile.interior,m=>surface(m,'interior'));report.interior=ship.interior.triangles;}
   // compartments the sea can reach (side holes from below the waterline to the low, awash side): the ocean
   // shader leaves its surface out inside them. Both ships lie with a heavy list to port (+x): the lowest first.
   ship.battleCavities=holes.filter(h=>!h.site.top&&h.centre.y<9&&h.edges.length).sort((a,b)=>(a.centre.y-.34*a.centre.x)-(b.centre.y-.34*b.centre.x)).slice(0,16)
@@ -331,6 +521,6 @@ export function applyBattleDamage(ship,id,patch,cached=null,override=null){
   if(debris)ship.model.add(debris.mesh);mark('debris');
   // stays and aerial wires cut by splinters and blast, their ends hanging (battle-rigging.js)
   report.rigging=snapRigging(ship,rng,craters,profile.rigging);
-  report.hanging=hanging;report.craters=craters.length;report.fires=fires.length;report.debris=debris?.pieces??0;
+  report.hanging=hanging.map(({label,parts})=>({label,parts}));report.craters=craters.length;report.fires=fires.length;report.debris=debris?.pieces??0;
   report.holes=holes.map(h=>({name:h.site.label,point:h.centre.toArray(),removed:h.removed,kind:h.site.kind??'shell',edges:h.edges.length,rimTriangles:h.rimTriangles,interiorTriangles:h.interiorTriangles,confidence:'zone supported; contour inferred'}));ship.damageReport=report;
 }

@@ -1,0 +1,39 @@
+{
+  "id": "hood",
+  "name": "HMS_Hood",
+  "kind": "ship",
+  "path": "assets/british/hood",
+  "model": "ship.glb",
+  "sourceArchive": "HMS_Hood.zip",
+  "sourceSha256": "324ed67a8c5168ff11f1af5edf6553dacede1fe3fa12b48e58025c70c1c87bdc",
+  "modelSha256": "5789272ac064ca0140e4701c3a7df9d53edea5fa8b8b8cdcfb39334f87437efe",
+  "bounds": {
+    "min": [
+      -15.850110054016113,
+      -10.123330116271973,
+      -133.947998046875
+    ],
+    "max": [
+      15.850110054016113,
+      47.45343780517578,
+      131.09930419921875
+    ]
+  },
+  "extent": [
+    31.700220108032227,
+    57.57676696777344,
+    265.04730224609375
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 633,
+  "materialCount": 95,
+  "vertices": 615962,
+  "sourceTriangles": 466353,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

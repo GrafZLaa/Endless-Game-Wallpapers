@@ -11,11 +11,13 @@ import { detachParts } from './detach-parts.js';
 import { BARBETTES, buildWreckDetail, buildRusticles, buildColonies } from './wreck-detail.js';
 import { splitWreckPlane } from './wreck-cut.js';
 import { shapeSternBreak, sternLip, sternBreakStation } from './wreck-bismarck-stern.js';
+import { TAIHO_WRECK, SHINANO_WRECK } from './wreck-carriers.js';
 import { wreckArmament } from './wreck-armament.js';
 import { cleanWreck } from './wreck-clean.js';
 import { wreckHull } from './wreck-hull.js';
 import { SITE_HALF, buildSiteEdge } from './wreck-site.js';
 import { YAMATO_WRECK } from './wreck-yamato.js';
+import { SCHARNHORST_WRECK } from './wreck-scharnhorst.js';
 
 const D = Math.PI / 180;
 
@@ -48,6 +50,10 @@ export const WRECKS = {
     hint: 'Дно находится на глубине 4790 м: чтобы выйти к океану, камере нужно подняться почти на 4,8 км. Колесо отдаляет камеру, кнопка «Океан» переносит её над водой, сохраняя останки внизу. Условный свет помогает осмотру. Реконструкция опирается на снимки 2001–2002 годов, реконструкцию Т. Шмида (2003) и материалы Magellan; точные рельеф, места обломков и степень коррозии между снятыми участками неизвестны.',
   },
   yamato: YAMATO_WRECK,
+  scharnhorst:SCHARNHORST_WRECK,
+  // not found: hypotheses (wreck-carriers.js)
+  taiho: TAIHO_WRECK,
+  shinano: SHINANO_WRECK,
 };
 
 // value noise, for the shape of the bottom
@@ -152,7 +158,7 @@ const WRECK_FRAG = /* glsl */`
 export class Abyss {
   constructor(app) {
     this.app = app; this.active = false; this.state = 'now'; this.lighting = 'survey';
-    this.uniforms = { uWreckAge: { value: 1 }, uWreckSilt: { value: 1 }, uWreckMarine:{value:app.ship.id==='yamato'?1:0}, uWreckOrigin: { value: new T.Vector3() } };
+    this.uniforms = { uWreckAge: { value: 1 }, uWreckSilt: { value: 1 }, uWreckMarine:{value:WRECKS[app.ship.id]?.marine??(app.ship.id==='yamato'?1:0)}, uWreckOrigin: { value: new T.Vector3() } };
     WRECKS[app.ship.id]?.preload?.();   // what the wreck is built from that is fetched, ahead of going down
   }
 
@@ -171,8 +177,10 @@ export class Abyss {
     app.sinking?.reset(); app.effects.battle.setEnabled(false);
     // what is changed, to be put back on the way up
     const keep = this.keep = { geometry: new Map(), visible: new Map(), added: [], parents: [], materials: new Map(),
-      root: { p: ship.root.position.clone(), q: ship.root.quaternion.clone() }, sinkDrop: ship.sinkDrop, heading: ship.heading, settings: { camera:app.settings.camera, followId:app.settings.followId, zoom:app.settings.zoom }, waterOff:app.waterOff };
-    app.waterOff=true; this.lighting='survey';
+      root: { p: ship.root.position.clone(), q: ship.root.quaternion.clone() }, sinkDrop: ship.sinkDrop, heading: ship.heading, settings: { camera:app.settings.camera, followId:app.settings.followId, zoom:app.settings.zoom }, waterOff:app.waterOff,inspectionLight:app.inspectionLight };
+    // Water visibility and lighting are independent controls. Showing water must not silently extinguish
+    // the survey light or leave the camera 300 m outside the ROV lamps' reach.
+    app.waterOff=true;app.inspectionLight=true; this.lighting='survey';
     ship.model.traverse((o) => { if (o.isMesh) keep.geometry.set(o, o.geometry); });
     const hide = (o) => { if (!o) return; keep.visible.set(o, o.visible); o.visible = false; };
     ship.root.visible = true;
@@ -208,7 +216,7 @@ export class Abyss {
     let [point,dist,pitch,yaw]=views[id]??views.overview;
     let target=ship.model.localToWorld(new T.Vector3(...point));
     const plan=WRECKS[ship.id];
-    this.lighting=app.waterOff?'survey':'lamps';
+    this.lighting=app.waterOff||app.inspectionLight?'survey':'lamps';
     if(plan.views){const v=plan.views(this),w=v[id]?.world?v[id]:v.overview;target=w.world.clone();dist=w.dist;pitch=w.pitch;yaw=w.yaw;}
     // Same world, same hull: the surface is genuinely 4.79 km above the wreck.
     if(id==='waterColumn'){target=this.origin.clone();target.y=-Math.min(1200,plan.depth*.5);dist=100;pitch=.1;yaw=1.75;}
@@ -247,7 +255,7 @@ export class Abyss {
     for(const [o,q] of keep.armPoses??[])o.quaternion.copy(q);
     for(const [o,m] of keep.swaps??[]){for(const x of [o.material].flat())x.dispose();o.material=m;}
     for(const [o,v] of this.surfaceObjects)o.visible=v;
-    ship.heading=keep.heading; app.waterOff=keep.waterOff;
+    ship.heading=keep.heading; app.waterOff=keep.waterOff;app.inspectionLight=keep.inspectionLight;
     ship.fixedPose = null; ship.sinkDrop = keep.sinkDrop; ship.root.position.copy(keep.root.p); ship.root.quaternion.copy(keep.root.q);
     // the sinking, if it had played, starts again from 10:36: its turrets went down with the wreck
     app.sinking?.reset();
@@ -566,7 +574,7 @@ export class Abyss {
       const r = new T.Vector3(x - this.origin.x, 0, z - this.origin.z), u = r.dot(this.down), v = sc ? Math.abs(r.dot(this.across)-scarOffset(u)) : 0;
       const inScar = sc && u > -sc.length && u < sc.beyond && v < sc.width * .5 ? 1 - T.MathUtils.smoothstep(v, sc.width * .3, sc.width * .5) : 0;
       const n = .9 + .2 * noise(x / 4, z / 4) + .12 * fbm(x / 40, z / 40, 2);
-      const base = [.60, .56, .49], churned = [.50, .47, .43];
+      const base = plan.floor?.base ?? [.60, .56, .49], churned = plan.floor?.churned ?? [.50, .47, .43];
       for (let c = 0; c < 3; c++) col[k * 3 + c] = (base[c] + (churned[c] - base[c]) * inScar) * n;
     }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * (N + 1) + i; idx.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2); }
@@ -645,13 +653,19 @@ void main(){ vec2 c=gl_PointCoord*2.0-1.0; float a=max(0.0,1.0-dot(c,c)); gl_Fra
   update(dt) {
     if (!this.active) return;
     const app = this.app, cam = app.camera, U = app.U, K = app.preExposure ?? 1;
-    this.lighting=app.waterOff?'survey':'lamps';
-    const inspection=app.waterOff, depth=Math.max(0,-cam.position.y), dark=inspection?1:T.MathUtils.smoothstep(depth,20,180);
+    this.lighting=app.waterOff||app.inspectionLight?'survey':'lamps';
+    const inspection=app.waterOff||app.inspectionLight, depth=Math.max(0,-cam.position.y), dark=inspection?1:T.MathUtils.smoothstep(depth,20,180);
+    // With the water shown it is the real sea: the surface to the horizon under the sky, the weather and the hour
+    // of the sinking above it (the scene's own environment, untouched), the daylight dying away below; only with
+    // the water hidden is the site a cut-out square for survey.
+    const live=!app.waterOff,above=cam.position.y>app.rig.waterHeight+.25;
+    this.surfaceLive=live&&above;
     const bounds=app.oceanU.uSiteBounds.value;
     const grid=app.oceanMesh.geometry.attributes.position;
-    bounds.set(this.origin.x,this.origin.z,SITE_HALF,Math.abs(grid.getX(0)));
+    bounds.set(this.origin.x,this.origin.z,live?0:SITE_HALF,Math.abs(grid.getX(0)));
     app.oceanU.uShipMask.value=0;app.oceanU.uEscCount.value=0;app.oceanU.uTorpCount.value=0;
-    U.uFogParams.value.x=0;
+    if(!this.surfaceLive)U.uFogParams.value.x=0;
+    const edge=this.group.getObjectByName('site-boundary');if(edge)edge.visible=!live;
     this.submerged=cam.position.y<app.rig.waterHeight+.3;
     app.keyLight.intensity *= 1-dark; app.scene.environmentIntensity *= 1-dark;
     if(dark>.999){U.uFogParams.value.x=0;U.uOvercast.value=1;U.uFogColor.value.setScalar(0);U.uLightning.value=0;U.uWetness.value=0;}
@@ -661,13 +675,17 @@ void main(){ vec2 c=gl_PointCoord*2.0-1.0; float a=max(0.0,1.0-dot(c,c)); gl_Fra
     const exposure=(lamps?180:18)/K, au=app.post.adaptPass.uniforms;
     // The cropped site has no sky in the exposure meter. Do not brighten the small water tile to white.
     const siteExposure=T.MathUtils.lerp(.9/K,exposure,dark);
-    au.uMinExp.value=siteExposure;au.uMaxExp.value=siteExposure;
+    // (above the open sea and in its upper, daylit water the eye adapts to the day as at the surface, main.js:
+    // the water bright and blue under the waves, dimming as the camera goes down into the twilight; below
+    // ~170 m the vehicle camera's fixed exposure for the lamps takes over)
+    if(inspection||dark>.97){au.uMinExp.value=siteExposure;au.uMaxExp.value=siteExposure;}
     if(dark>.999)app.post.finalPass.uniforms.uTint.value.set(1,1,1);
     for(const [o] of this.keep.visible)o.visible=false;
     // The 1941 tableau is illustrative; WWII ships do not appear in a 2026 survey.
     for(const [o] of this.surfaceObjects)o.visible=false;
     app.effects.battle.setEnabled(false);
-    app.audio.setPaused?.(true);
+    // the sea, the wind and the rain heard above the water; nothing from the surface at the bottom
+    app.audio.setPaused?.(!this.surfaceLive);
     const floor=this.height(cam.position.x,cam.position.z)+.8;
     const inSite=Math.abs(cam.position.x-this.origin.x)<SITE_HALF&&Math.abs(cam.position.z-this.origin.z)<SITE_HALF;
     if(inSite&&cam.position.y<floor){cam.position.y=floor;cam.lookAt(app.rig.orbit.target);cam.updateMatrixWorld();}
@@ -699,6 +717,6 @@ void main(){ vec2 c=gl_PointCoord*2.0-1.0; float a=max(0.0,1.0-dot(c,c)); gl_Fra
     u.uAttenuation.value.lerp(new T.Vector3(.115,.065,.045),blend);
     u.uVisibility.value=T.MathUtils.lerp(u.uVisibility.value,lamps?(fresh?15:30):1800,blend);
     u.uInscatter.value.lerp(new T.Vector3(.000004,.000007,.000009).multiplyScalar(K*(fresh?2:1)),blend);
-    if(this.app.waterOff){u.uAttenuation.value.setScalar(0);u.uInscatter.value.setScalar(0);}
+    if(this.app.waterOff||this.app.inspectionLight){u.uAttenuation.value.setScalar(0);u.uInscatter.value.setScalar(0);}
   }
 }

@@ -9,12 +9,14 @@ import { CHARTS, dm } from './chart-data.js';
 
 const D2R = Math.PI / 180;
 const VIEWS = {
-  atlantic: { name: 'Северная Атлантика', lon: [-82, 22], lat: [-2, 72] },
-  pacific: { name: 'Запад Тихого океана', lon: [100, 190], lat: [-4, 58] },
-  world: { name: 'Весь океан', lon: [-180, 180], lat: [-66, 76] },
+  barents:{name:'Нордкап',title:'Баренцево море · Нордкап',lon:[5,45],lat:[66,78]},
+  atlantic: { name: 'Атлантика', title: 'Северная Атлантика', lon: [-82, 22], lat: [-2, 72] },
+  pacific: { name: 'Тихий', title: 'Запад Тихого океана', lon: [100, 190], lat: [-4, 58] },
+  world: { name: 'Мир', title: 'Весь океан', lon: [-180, 180], lat: [-66, 76] },
 };
 // where the scenes happened (sinking positions as published; the scene positions are those in env.js)
 const PLACES = [
+  {name:'Scharnhorst · ≈19:45 26.12.1943 · место по донесению Фрейзера',lat:72+16/60,lon:28+41/60},
   { name: 'Bismarck опрокинулся · 27.05.1941 10:39', lat: 48 + 9 / 60, lon: -(16 + 7 / 60) },
   { name: 'Бой в Датском проливе · 24.05.1941', lat: 63 + 20 / 60, lon: -(31 + 50 / 60) },
   { name: 'Yamato затонул · 7.04.1945', lat: 30 + 22 / 60, lon: 128 + 4 / 60 },
@@ -27,28 +29,42 @@ export class MapTool extends Tool {
     super(app, 'map', 'КАРТА');
     // the final scenes open on their own chart: the place, the times, the ships and aircraft about
     this.chart = CHARTS[app.settings.scenario] ?? null;
-    if (this.chart) VIEWS.scene = { name: this.chart.name, lon: this.chart.view.lon, lat: this.chart.view.lat };
-    this.view = this.chart ? 'scene' : 'atlantic';
+    if (this.chart) VIEWS.scene = { name: this.chart.name, title: this.chart.name, lon: this.chart.view.lon, lat: this.chart.view.lat };
+    this.view = this.chart ? 'scene' : app.ship.id==='scharnhorst'?'barents':'atlantic';
     this.zoom = 1; this.cx = null; this.cy = null;   // zoom about the view's fit; centre in Mercator units
-    const tabs = document.createElement('div'); tabs.className = 'tool-grid'; this.body.append(tabs);
-    this.tabs = Object.entries(VIEWS).map(([id, v]) => {
-      const b = document.createElement('button'); b.className = 'p-btn'; b.type = 'button'; b.textContent = v.name;
-      b.addEventListener('click', () => { this.view = id; this.zoom = 1; this.cx = this.cy = null; this.draw(); });
-      tabs.append(b); return [id, b];
-    });
-    const near = document.createElement('button'); near.className = 'p-btn'; near.type = 'button'; near.textContent = this.chart ? 'Корабли рядом' : 'К кораблю';
-    near.addEventListener('click', () => this.chart ? this.fitScene() : this.centreOnShip(12));
-    tabs.append(near);
+    // The bar: on the left what one opens the chart for - the scene's own chart and the ships about her; on the
+    // right, small, the whole seas. The mode lit is the one the chart now shows (a wheel or a drag keeps it).
+    const bar = document.createElement('div'); bar.className = 'map-top'; this.body.append(bar);
+    const seg = (cls) => { const g = document.createElement('div'); g.className = 'map-seg ' + cls; bar.append(g); return g; };
+    const button = (g, label, title, fn) => { const b = document.createElement('button'); b.className = 'p-btn'; b.type = 'button'; b.textContent = label; b.title = title; b.addEventListener('click', () => { fn(); b.blur(); }); g.append(b); return b; };
+    const main = seg('main'), seas = seg('seas');
+    this.tabs = [];
+    if (this.chart) this.tabs.push(['chart', button(main, 'Схема сцены', this.chart.name + ': место, время, пути по источникам', () => { this.mode = 'chart'; this.view = 'scene'; this.zoom = 1; this.cx = this.cy = null; this.draw(); })]);
+    this.tabs.push(['ships', button(main, 'Корабли сцены', 'Приблизить к кораблям и самолётам сцены', () => { if (this.chart || this.units().length) this.fitScene(); else this.centreOnShip(12); this.mode = 'ships'; this.draw(); })]);
+    for (const [id, v] of Object.entries(VIEWS)) if (id !== 'scene') this.tabs.push([id, button(seas, v.name, v.title, () => { this.mode = id; this.view = id; this.zoom = 1; this.cx = this.cy = null; this.draw(); })]);
+    const help = button(seas, '?', 'Как пользоваться картой', () => { this.helpOpen = !this.helpOpen; help.classList.toggle('on', this.helpOpen); this.text(); });
+    this.mode = this.chart ? 'chart' : 'atlantic';
     this.canvas = document.createElement('canvas'); this.canvas.className = 'chart'; this.canvas.width = 900; this.canvas.height = 560;
     this.body.append(this.canvas);
+    // the ships and aircraft of the scene, by name: a click takes the camera to one (the chart's markers do the same)
+    this.shipBar = document.createElement('div'); this.shipBar.className = 'map-ships'; this.body.append(this.shipBar);
+    // keys while the chart is open: 1-9 the ships and aircraft in that row, 0 back to her own
+    window.addEventListener('keydown', (e) => {
+      if (!this.open || e.ctrlKey || e.altKey || e.metaKey || /input|select|textarea/i.test(e.target?.tagName ?? '')) return;
+      const n = /^Digit(\d)$/.exec(e.code)?.[1]; if (n === undefined) return;
+      const u = (this.shipList ?? [])[+n]; if (!u) return;
+      e.preventDefault(); e.stopPropagation(); this.follow(u.id, u.name);
+    }, true);
     this.info = document.createElement('p'); this.info.className = 'p-hint'; this.body.append(this.info);
+    // the ships steam on and the aircraft circle: the open chart follows them twice a second
+    setInterval(() => { if (this.open && !document.hidden) this.draw(); }, 500);
     this.canvas.addEventListener('mousemove', (e) => this.hover(e));
     this.canvas.addEventListener('click', (e) => { if (!this.dragged) this.pick(e); });
     // wheel: zoom in and out about the point under the cursor; drag: move the chart
     this.canvas.addEventListener('wheel', (e) => {
       e.preventDefault(); e.stopPropagation();
       const [x, y] = this.canvasXY(e), p = this.proj(), [lat, lon] = p.ll(x, y);
-      this.zoom = Math.min(400, Math.max(1, this.zoom * Math.exp(-e.deltaY * 0.0016)));
+      this.zoom = Math.min(400, Math.max(this.view === 'scene' ? 0.2 : 1, this.zoom * Math.exp(-e.deltaY * 0.0016)));
       const s = this.scale(), W = this.canvas.width, H = this.canvas.height;
       this.cx = p.wrap(lon) * D2R - (x - W / 2) / s;
       this.cy = mercY(lat) + (y - H / 2) / s;
@@ -70,7 +86,8 @@ export class MapTool extends Tool {
     if (this.chart?.battle) fetch(this.chart.battle).then((r) => r.json()).then((j) => { this.battle = j; this.draw(); }).catch(() => {});
     fetch('assets/map/land.json').then((r) => r.json()).then((j) => { this.land = j.rings; this.draw(); }).catch(() => { this.info.textContent = 'Не удалось загрузить береговые линии.'; });
   }
-  show(on) { super.show(on); if (this.open) this.draw(); }
+  // the first time it opens in a scene with other ships about, the chart opens on them (the whole region is a tab)
+  show(on) { super.show(on); if (!this.open) return; if (!this.fitted && this.units().length) { this.fitted = true; this.fitScene(); this.mode = 'ships'; this.draw(); } else this.draw(); }
   canvasXY(e) { const r = this.canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * this.canvas.width, (e.clientY - r.top) / r.height * this.canvas.height]; }
   // pixels per Mercator unit: the view's fit (latitudes to the height, longitudes to the width) times the zoom
   scale() {
@@ -89,7 +106,8 @@ export class MapTool extends Tool {
     const v = VIEWS[this.view], base = Math.min(H / (mercY(v.lat[1]) - mercY(v.lat[0])), W / ((v.lon[1] - v.lon[0]) * D2R));
     // Mercator units per metre at this latitude: 1 / (R cos lat)
     const need = Math.min(W, H) / (2 * r / (6371000 * Math.cos(env.latitude * D2R)));
-    this.zoom = Math.min(400, Math.max(1, need / base)); this.cx = (env.longitude ?? 0) * D2R; this.cy = mercY(env.latitude);
+    // (a scene's own chart may go out past its fit: the ships on the horizon can lie beyond the drawn battle)
+    this.zoom = Math.min(400, Math.max(this.view === 'scene' ? 0.2 : 1, need / base)); this.cx = (env.longitude ?? 0) * D2R; this.cy = mercY(env.latitude);
     this.draw();
   }
   // the other ships and the aircraft of the scene, as offsets from the focus ship (metres: x east, z south)
@@ -108,7 +126,8 @@ export class MapTool extends Tool {
   proj() {
     const W = this.canvas.width, H = this.canvas.height, s = this.scale(), [cx, cy] = this.centre();
     const lo = (cx - W / 2 / s) / D2R, hi = (cx + W / 2 / s) / D2R;
-    const wrap = (lon) => { let l = lon; while (l < lo - 1) l += 360; while (l > hi + 1) l -= 360; return l; };
+    // the copy of a longitude nearest the centre (across the date line); points just off a zoomed-in view stay put
+    const c0 = cx / D2R, wrap = (lon) => { let l = lon; while (l < c0 - 180) l += 360; while (l > c0 + 180) l -= 360; return l; };
     return {
       xy: (lat, lon) => [W / 2 + (wrap(lon) * D2R - cx) * s, H / 2 - (mercY(Math.max(-85, Math.min(85, lat))) - cy) * s],
       ll: (x, y) => { const lon = (cx + (x - W / 2) / s) / D2R, lat = fromMercY(cy - (y - H / 2) / s); return [lat, ((lon + 540) % 360) - 180]; },
@@ -126,7 +145,7 @@ export class MapTool extends Tool {
   }
   draw() {
     if (!this.open) return;
-    for (const [id, b] of this.tabs) b.classList.toggle('on', id === this.view);
+    for (const [id, b] of this.tabs) b.classList.toggle('on', id === this.mode);
     const c = this.canvas.getContext('2d'), W = this.canvas.width, H = this.canvas.height, p = this.proj(), v = VIEWS[this.view];
     c.fillStyle = '#0d2233'; c.fillRect(0, 0, W, H);
     // graticule
@@ -166,6 +185,7 @@ export class MapTool extends Tool {
     }
     this.markers = [];
     if (this.chart) this.drawChart(c, p);
+    this.drawUnits(c, p);
     // the ship: position and course
     const env = this.app.env, [sx, sy] = p.xy(env.latitude, env.longitude ?? 0), h = this.app.ship.heading;
     this.markers.push({ x: sx, y: sy, id: null });
@@ -207,7 +227,9 @@ export class MapTool extends Tool {
       const [x0, y0] = p.xy(...a.from), [x1, y1] = p.xy(...a.to), ang = Math.atan2(y1 - y0, x1 - x0);
       c.strokeStyle = a.color; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]);
       c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - 9 * Math.cos(ang - .4), y1 - 9 * Math.sin(ang - .4)); c.lineTo(x1 - 9 * Math.cos(ang + .4), y1 - 9 * Math.sin(ang + .4)); c.closePath(); c.fillStyle = a.color; c.fill();
-      label(a.label, x0 + 6, y0 + 14, a.color);
+      // (the label at the tail, or at the head when the tail is off the chart)
+      const inside = x0 > 0 && x0 < this.canvas.width - 40 && y0 > 12 && y0 < this.canvas.height;
+      label(a.label, (inside ? x0 : x1) + 6, (inside ? y0 : y1) + 14, a.color);
     }
     for (const pl of ch.places) {
       const [x, y] = p.xy(pl.lat, pl.lon), col = { sink: '#ff8f80', wreck: '#c8b38a', force: '#9cc3e6', port: '#cfd8cf', point: '#e8c46b' }[pl.kind];
@@ -219,32 +241,76 @@ export class MapTool extends Tool {
       label(pl.label, x + 9, y - 5, col);
       if (pl.note && this.zoom > 2.5) label(pl.note, x + 9, y + 9, 'rgba(220,225,215,.8)');
     }
-    // the ships and aircraft of the scene where they are now; a click takes the camera to one
+  }
+  // the ships and aircraft of the scene where they are now (also in the scenes without a chart); a click takes the
+  // camera to one. Names are written once a kilometre is a few pixels; the followed one is drawn brighter.
+  drawUnits(c, p) {
+    const env = this.app.env, s = this.app.settings, units = this.units();
+    const label = (t, x, y, col) => { c.fillStyle = 'rgba(13,34,51,.75)'; const w = c.measureText(t).width; c.fillRect(x - 2, y - 11, w + 4, 14); c.fillStyle = col; c.fillText(t, x, y); };
     const toLL = (dx, dz) => [env.latitude - dz / 111320, (env.longitude ?? 0) + dx / (111320 * Math.cos(env.latitude * D2R))];
-    for (const u of this.units()) {
+    const pxPerKm = this.scale() * 1000 / (6371000 * Math.cos(env.latitude * D2R));
+    c.font = '11px Segoe UI, sans-serif';
+    const placed = [];
+    const free = (x, y) => { let yy = y; for (let k = 0; k < 8 && placed.some((q) => Math.abs(q[0] - x) < 120 && Math.abs(q[1] - yy) < 13); k++) yy += 14; placed.push([x, yy]); return yy; };
+    for (const u of units) {
       const [x, y] = p.xy(...toLL(u.dx, u.dz)), course = Math.atan2(Math.sin(u.heading), -Math.cos(u.heading));
+      const on = s.camera === 'orbit' && s.followId === u.id;
       c.save(); c.translate(x, y); c.rotate(course);
-      if (u.air) { c.strokeStyle = '#ffe9a8'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -6); c.lineTo(0, 6); c.moveTo(-6, -1); c.lineTo(6, -1); c.moveTo(-3, 5); c.lineTo(3, 5); c.stroke(); }
-      else { c.fillStyle = '#9cc3e6'; c.strokeStyle = '#0d2233'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -8); c.lineTo(4, 6); c.lineTo(-4, 6); c.closePath(); c.stroke(); c.fill(); }
+      if (u.air) { c.strokeStyle = on ? '#ffffff' : '#ffe9a8'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -6); c.lineTo(0, 6); c.moveTo(-6, -1); c.lineTo(6, -1); c.moveTo(-3, 5); c.lineTo(3, 5); c.stroke(); }
+      else { c.fillStyle = on ? '#ffffff' : '#9cc3e6'; c.strokeStyle = '#0d2233'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -8); c.lineTo(4, 6); c.lineTo(-4, 6); c.closePath(); c.stroke(); c.fill(); }
       c.restore();
-      if (this.zoom > 20) label(u.name, x + 8, y + 4, u.air ? '#ffe9a8' : '#9cc3e6');
+      const km = Math.hypot(u.dx, u.dz) / 1000;
+      if (pxPerKm > 2.5 && !u.air) label(`${u.name} · ${km.toFixed(km < 10 ? 1 : 0)} км`, x + 8, free(x + 8, y + 4), on ? '#ffffff' : '#9cc3e6');
+      else if (pxPerKm > 20 && u.air) label(u.name, x + 8, y + 4, '#ffe9a8');
       this.markers.push({ x, y, id: u.id, name: u.name });
     }
+    this.shipButtons(units);
+  }
+  // the row of buttons under the chart: the focus ship, then the others, then the aircraft (one button for them)
+  shipButtons(units) {
+    const s = this.app.settings, ships = units.filter((u) => !u.air), air = units.find((u) => u.air);
+    const list = units.length ? [{ id: null, name: this.app.ship.callsign ?? this.app.ship.definition.name }, ...ships, ...(air ? [{ id: air.id, name: 'Самолёты', air: true }] : [])] : [];
+    this.shipList = list;
+    const key = list.map((u) => u.id + u.name).join('|');
+    if (key !== this.shipKey) {
+      this.shipKey = key; this.shipBar.replaceChildren();
+      if (list.length) { const l = document.createElement('span'); l.className = 'map-lbl'; l.textContent = 'Камера:'; this.shipBar.append(l); }
+      this.shipBtns = list.map((u, i) => {
+        const b = document.createElement('button'); b.className = 'p-btn'; b.type = 'button';
+        const km = u.id && !u.air ? Math.hypot(u.dx, u.dz) / 1000 : null;
+        b.innerHTML = `<kbd>${i}</kbd> ${u.name}${km !== null ? ` <span class="map-km">${km.toFixed(km < 10 ? 1 : 0)} км</span>` : ''}`;
+        b.title = u.id ? `Камера к нему: свободная камера вокруг (клавиша ${i})` : 'Камера обратно к своему кораблю (клавиша 0)';
+        b.addEventListener('click', () => { this.follow(u.id, u.name); b.blur(); });
+        this.shipBar.append(b); return [u.id, b];
+      });
+    }
+    const isAir = (id) => String(id).startsWith('air:');
+    for (const [id, b] of this.shipBtns ?? []) b.classList.toggle('on', s.camera === 'orbit' && (id === null ? !s.followId : isAir(id) ? isAir(s.followId) : s.followId === id));
+  }
+  // the free camera round a ship or an aircraft of the scene (null: back to the focus ship)
+  follow(id, name) {
+    const s = this.app.settings, rig = this.app.rig, air = String(id).startsWith('air:');
+    s.camera = 'orbit'; s.followId = id;
+    rig.orbit.tPivot.set(0, id ? (air ? 0.5 : 8) : 14, 0); rig.orbit.pivot.copy(rig.orbit.tPivot);
+    rig.orbit.tDist = rig.orbit.dist = id ? (air ? 30 : 260) : 520; rig.orbit.tPitch = rig.orbit.pitch = air ? 0.1 : 0.18;
+    s.applyAll(); s.save(); rig.cut = true;
+    this.text(id ? `Камера: ${name}` : 'Камера: свой корабль');
+    this.draw();
   }
   text(extra = '') {
     const env = this.app.env, s = this.app.settings, historical = !!SCENARIOS[s.scenario];
     const pos = `${dm(env.latitude, 'с. ш.', 'ю. ш.')}, ${dm(env.longitude ?? 0, 'в. д.', 'з. д.')}`;
-    this.info.innerHTML = `Корабль: ${pos} · ${env.region?.name ?? ''} · масштаб ×${this.zoom.toFixed(this.zoom < 10 ? 1 : 0)} (колесо — ближе/дальше, протяжка — сдвинуть)${extra ? '<br>' + extra : ''}<br>` +
-      (this.chart ? 'Щелчок по кораблю или самолёту — камера к нему (свободная камера вокруг него); по своему кораблю — обратно. «Корабли рядом» — приблизить. Точки — по источникам; пунктир — порядок событий и схема подхода, а не прокладка курса.'
+    this.info.innerHTML = `${pos} · ${env.region?.name ?? ''} · ×${this.zoom.toFixed(this.zoom < 10 ? 1 : 0)}${extra ? ' · ' + extra : ''}` + (!this.helpOpen ? '' : '<br>' +
+      (this.chart || this.units().length ? 'Колесо — ближе/дальше, протяжка — сдвинуть. Щелчок по кораблю на карте, кнопка под ней или цифра 1–9 — камера к нему (свободная камера вокруг); 0 — к своему. Расстояния — от своего корабля. Точки — по источникам; пунктир — порядок событий и схема подхода, а не прокладка курса.'
         : historical ? 'Историческая сцена: место по источникам, на карте менять нельзя. Чтобы выбрать своё место, переключитесь в свободный режим.'
-        : 'Щелчок по морю — перенести корабль туда. Широта и долгота задают солнце, луну и длину дня, климат места — воду, её цвет и температуру, ветер и типичную погоду сезона (оценка по широте и течениям).');
+        : 'Колесо — ближе/дальше, протяжка — сдвинуть. Щелчок по морю — перенести корабль туда. Широта и долгота задают солнце, луну и длину дня, климат места — воду, её цвет и температуру, ветер и типичную погоду сезона (оценка по широте и течениям).'));
   }
   hover(e) {
     if (!this.land) return;
     const r = this.canvas.getBoundingClientRect(), p = this.proj();
     const [lat, lon] = p.ll((e.clientX - r.left) / r.width * this.canvas.width, (e.clientY - r.top) / r.height * this.canvas.height);
     const env = this.app.env, c = climateAt(lat, lon, env.dayOfYear);
-    this.text(this.onLand(lat, lon) ? `${lat.toFixed(1)}°, ${lon.toFixed(1)}° — суша` :
+    this.text(this.onLand(lat, lon) ? `под курсором ${lat.toFixed(1)}°, ${lon.toFixed(1)}° — суша` :
       `${lat.toFixed(1)}°, ${lon.toFixed(1)}°: вода ≈${c.sst.toFixed(0)} °C · хлорофилл ${c.chl.toFixed(2)} мг/м³ · ветер ≈${c.wind.toFixed(0)} м/с от ${c.from}° · облачность ${Math.round(c.cloud * 100)}%`);
   }
   pick(e) {
@@ -252,15 +318,7 @@ export class MapTool extends Tool {
     // a ship or an aircraft of the scene: the free camera goes round it (the focus ship: back to her)
     const [mx, my] = this.canvasXY(e);
     const hit = (this.markers ?? []).filter((m) => Math.hypot(m.x - mx, m.y - my) < 14).sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my))[0];
-    if (hit && this.chart) {
-      const rig = this.app.rig, air = String(hit.id).startsWith('air:');
-      s.camera = 'orbit'; s.followId = hit.id;
-      rig.orbit.tPivot.set(0, hit.id ? (air ? 0.5 : 8) : 14, 0); rig.orbit.pivot.copy(rig.orbit.tPivot);
-      rig.orbit.tDist = rig.orbit.dist = hit.id ? (air ? 30 : 260) : 520; rig.orbit.tPitch = rig.orbit.pitch = air ? 0.1 : 0.18;
-      s.applyAll(); s.save(); rig.cut = true;
-      this.text(hit.id ? `Камера: ${hit.name}` : 'Камера: гибнущий корабль');
-      return;
-    }
+    if (hit && (this.chart || hit.id)) { this.follow(hit.id, hit.name); return; }
     if (SCENARIOS[s.scenario] || !this.land) return;
     const r = this.canvas.getBoundingClientRect(), p = this.proj();
     const [lat, lon] = p.ll((e.clientX - r.left) / r.width * this.canvas.width, (e.clientY - r.top) / r.height * this.canvas.height);

@@ -9,12 +9,14 @@ const D = Math.PI / 180;
 const weapon = o => /#(?:aa_|gun_|turret|tt_)|light-aa/.test(o.name);
 const random = seed => () => { seed=(Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; };
 
-export function prepareCompanion(ship) {
+export function prepareCompanion(ship, scenario) {
   if(ship.tableauPrepared)return;
   ship.tableauPrepared=true;
   const name=ship.callsign;
-  // Late-war AA positions, not a claimed bearing of any particular gun at 14:20.
-  if(ship.definition.crew==='japan')ship.lightGuns=trainLightGuns(ship,random(1945+name.length),
+  // Late-war AA positions round Yamato under air attack, not a claimed bearing of any particular gun at 14:20.
+  // By Taihō at 16:25 on 19 June 1944 no aircraft attacked (the American strike came on the 20th): the guns of
+  // the ships standing by stay as stowed, fore and aft. So at Midway at 19:20 on 4 June and 05:00 on the 5th.
+  if(ship.definition.crew==='japan'&&!['taihoLast','kagaLast','akagiLast'].includes(scenario))ship.lightGuns=trainLightGuns(ship,random(1945+name.length),
     {separateNodes:true,elevation:name==='Kasumi'?[4,28]:[20,65],wrecked:name==='Kasumi'?.12:0});
   const common={vessel:ship.id,preservePose:true,seed:1945,holes:[],fires:[],debris:[],char:[],splinters:[],craterZones:[]};
   let profile;
@@ -28,9 +30,20 @@ export function prepareCompanion(ship) {
       fires:[{id:'kasumi-forward',position:[2,5.5,4],width:2.8,height:4,intensity:.7,smokeRate:2.5},
         {id:'kasumi-aft',position:[-1,4.7,-24],width:2,height:3,intensity:.45,smokeRate:1.8}],
       debris:[[2,4],[-1,-24]]};
+  }else if(name==='Akagi'&&scenario==='kagaLast'){
+    // Akagi seen from Kaga's waters at 19:20 (vessels.js FINAL_FLEETS.kagaLast), 28 km off: her fires as they were
+    // that evening - "Fierce fires now raging as low as the Middle Deck" since the 15:00 explosion forward, burning
+    // "through the evening and next night" (TROM) - out of the lift well, the bomb hole and the forward flight
+    // deck; at that range only the smoke, its glow and the flames over the deck edge show. Places as in akagiLast.
+    profile={...common,seed:4061942,
+      fires:[{id:'akagi-lift',position:[0,19.5,-10],width:10,height:14,intensity:1,smokeRate:12,lifeScale:4},
+        {id:'akagi-forward',position:[0,20,28],width:10,height:12,intensity:1,smokeRate:10,lifeScale:4},
+        {id:'akagi-bow',position:[0,20,50],width:8,height:10,intensity:.9,smokeRate:8,lifeScale:4},
+        {id:'akagi-aft',position:[1,19.4,-19],width:6,height:8,intensity:.8,smokeRate:6,lifeScale:4}],
+      char:[{c:[0,20,10],r:[16,8,60],s:.9}]};
   }else if(name==='Fuyutsuki'){
     profile={...common,craterZones:[{c:[0,6,24],r:[5,4,12],n:9,dir:'any',size:[.1,.3],core:[.12,.24]}]};
-  }else if(name==='Rodney'){
+  }else if(name==='Rodney'&&scenario==='bismarckLast'){
     // Wellings: fragments from near misses at the starboard bow. No invented
     // direct heavy-shell hits or huge fires on the returning British ships.
     profile={...common,seed:1941,craterZones:[{c:[0,6,82],r:[13,3,14],n:10,dir:'starboard',size:[.08,.24],core:[.12,.24]}]};
@@ -107,17 +120,18 @@ export function observerViews(app) {
   const views={};
   if(app.layout!=='final')return views;
   app.fleet.slice(1).forEach((host,i)=>{
+    if(host.finalStation?.observer===false)return;
     const measured=deckObserver(host,app.ship);
     if(measured)views[`observerShip${i+1}`]={host,eye:measured.eye,name:`${host.callsign} · с палубы`,support:measured};
   });
-  for(const [i,type] of ['tbf1c','sb2c4','f6f5','f4u1d'].entries()){
+  for(const [i,type] of ['tbf1c','sb2c4','f6f5','f4u1d','swordfish1'].entries()){
     const a=app.aircraft?.planes.find(p=>p.plan.type===type);if(!a)continue;
     a.node.updateMatrixWorld(true);
     const local=app.ship.root.position.clone().applyMatrix4(a.node.matrixWorld.clone().invert());
     // Exterior viewing position above the inner wing: cockpit interiors in these
     // assets are incomplete. Do not label this as the pilot's eye position.
     views[`observerAir${i+1}`]={host:{root:a.node},eye:[Math.sign(local.x)*5.5,2.5,-1.5],aircraft:true,
-      name:`${({tbf1c:'Avenger',sb2c4:'Helldiver',f6f5:'Hellcat',f4u1d:'Corsair'})[type]} · над крылом`};
+      name:`${({tbf1c:'Avenger',sb2c4:'Helldiver',f6f5:'Hellcat',f4u1d:'Corsair',swordfish1:'Swordfish'})[type]} · над крылом`};
   }
   return views;
 }

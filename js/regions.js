@@ -42,11 +42,20 @@ export function waterOptics(chl) {
 
 const region = (r) => ({ ...r, ...waterOptics(r.chl) });
 export const REGIONS = {
-  atlantic: region({ name: 'Северная Атлантика', latitude: 48.17, longitude: -16.12, timezone: 0, temperature: 11, chl: 0.3 }),
+  // Winter water temperature and chlorophyll are seasonal estimates, not a 26 Dec 1943 station measurement.
+  // (the North Cape current carries Atlantic water: ~5 deg C at the surface off the Cape in December, Kola section)
+  barents: region({name:'Баренцево море · Нордкап',latitude:72+16/60,longitude:28+41/60,timezone:1,temperature:5,chl:.12}),
+  // (PAP observatory: surface ~13 deg C at the end of May)
+  atlantic: region({ name: 'Северная Атлантика', latitude: 48.17, longitude: -16.12, timezone: 0, temperature: 13, chl: 0.3 }),
   denmark: region({ name: 'Датский пролив · море Ирмингера', latitude: 63.5, longitude: -32.5, timezone: -2, temperature: 5, chl: 0.8 }),
   eastChina: region({ name: 'Восточно-Китайское море · Куросио', latitude: 30.37, longitude: 128.07, timezone: 9, temperature: 20, chl: 0.15 }),
   // Taihō's grave west of the Marianas: the oligotrophic North Pacific gyre, clear blue water -> ~0.06 in June
   philippineSea: region({ name: 'Филиппинское море', latitude: 12.08, longitude: 138.2, timezone: 9, temperature: 29, chl: 0.06 }),
   pacific: region({ name: 'Тихий океан · Япония', latitude: 30, longitude: 142, timezone: 9, temperature: 22, chl: 0.1 }),
+  // Shinano's grave off the Kii Peninsula: the Kuroshio's edge in late November, ~21 deg C, ~0.15 mg/m3
+  // Midway, where Akagi and Kaga were lost (~30 N 179 W): the oligotrophic North Pacific subtropical gyre in June,
+  // ~22 deg C at the surface, clear blue water -> ~0.07 mg/m3 (seasonal estimates, not 1942 measurements)
+  midway: region({ name: 'Тихий океан · северо-западнее Мидуэя', latitude: 30.4, longitude: -179.3, timezone: -12, temperature: 22, chl: 0.07 }),
+  kii: region({ name: 'Тихий океан · у полуострова Кии', latitude: 33.12, longitude: 137.07, timezone: 9, temperature: 21, chl: 0.15 }),
 };
-export function regionFor(settings) { return settings.region === 'auto' ? (['yamato','satsuma'].includes(settings.vessel) ? 'eastChina' : settings.vessel === 'taiho' ? 'philippineSea' : 'atlantic') : settings.region in REGIONS ? settings.region : 'atlantic'; }
+export function regionFor(settings) { return settings.region === 'auto' ? (['yamato','satsuma'].includes(settings.vessel) ? 'eastChina' : settings.vessel === 'scharnhorst' ? 'barents' : settings.vessel === 'taiho' ? 'philippineSea' : settings.vessel === 'shinano' ? 'kii' : ['akagi','kaga'].includes(settings.vessel) ? 'midway' : 'atlantic') : settings.region in REGIONS ? settings.region : 'atlantic'; }

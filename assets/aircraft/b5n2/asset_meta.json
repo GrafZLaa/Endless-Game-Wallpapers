@@ -1,0 +1,39 @@
+{
+  "id": "b5n2",
+  "name": "B5N2",
+  "kind": "aircraft",
+  "path": "assets/aircraft/b5n2",
+  "model": "aircraft.glb",
+  "sourceArchive": "B5N2.zip",
+  "sourceSha256": "b7a60e1f08db77e89fece5bf79fccfd403aad4e877c9aba2a7e9b7b2d22da9a2",
+  "modelSha256": "c6b02c1978007352996d3076ef85cefe633dfce2c0b1cc1587d5d5df7e4e7bb0",
+  "bounds": {
+    "min": [
+      -7.709630012512207,
+      -1.1749759912490845,
+      -7.298989772796631
+    ],
+    "max": [
+      7.710100173950195,
+      1.6888600587844849,
+      3.297297954559326
+    ]
+  },
+  "extent": [
+    15.419730186462402,
+    2.8638360500335693,
+    10.596287727355957
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 71,
+  "materialCount": 9,
+  "vertices": 82263,
+  "sourceTriangles": 79982,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

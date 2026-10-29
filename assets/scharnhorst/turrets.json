@@ -1,0 +1,2293 @@
+{
+ "source": "ship.glb",
+ "note": "gun mounts, model coordinates (+Y up, +Z bow, +X port); rest = bearing of the barrels at rest, deg clockwise from the bow",
+ "mounts": [
+  {
+   "id": "main0",
+   "kind": "main",
+   "rest": 180,
+   "pivot": [
+    0,
+    6.041,
+    -69.441
+   ],
+   "axis": "ring r 5.47",
+   "turret": [
+    "vehicle#main_caliber_turret_03_2_0",
+    "vehicle#main_caliber_turret_03_2_1",
+    "vehicle#main_caliber_turret_03_2_2",
+    "vehicle#main_caliber_turret_03_2_3"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     -5.6,
+     -75.01
+    ],
+    "max": [
+     5.6,
+     -60.92
+    ],
+    "y": 10
+   },
+   "guns": [
+    {
+     "initialElevation": 0.1276,
+     "cradle": "vehicle#main_caliber_gun_09_4_0",
+     "cradles": [
+      "vehicle#main_caliber_gun_09_4_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_84_5_0",
+      "vehicle#gun_barrel_84_5_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -2.783,
+      7.465,
+      -72.677
+     ]
+    },
+    {
+     "initialElevation": 0.1276,
+     "cradle": "vehicle#main_caliber_gun_08_6_0",
+     "cradles": [
+      "vehicle#main_caliber_gun_08_6_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_83_7_0",
+      "vehicle#gun_barrel_83_7_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      0,
+      7.465,
+      -72.677
+     ]
+    },
+    {
+     "initialElevation": 0.1276,
+     "cradle": "vehicle#main_caliber_gun_07_8_0",
+     "cradles": [
+      "vehicle#main_caliber_gun_07_8_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_82_9_0",
+      "vehicle#gun_barrel_82_9_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      2.782,
+      7.465,
+      -72.677
+     ]
+    }
+   ],
+   "maskExtractions": [
+    {
+     "source": "vehicle#main_caliber_turret_03_2_0",
+     "gun": 2,
+     "triangles": [
+      676,
+      677,
+      682,
+      683,
+      2706,
+      2707,
+      2708,
+      2709,
+      2710,
+      2711,
+      2712,
+      2713,
+      2714,
+      2715,
+      2716,
+      2717,
+      2718,
+      2719,
+      2720,
+      2721,
+      2722,
+      2723,
+      2724,
+      2725,
+      2908,
+      2909,
+      2910,
+      2911,
+      2912,
+      2913,
+      2914,
+      2915,
+      2916,
+      2917,
+      2918,
+      2919,
+      2920,
+      2921,
+      2922,
+      2923,
+      2924,
+      2925,
+      2926,
+      2927,
+      2928,
+      2929,
+      2930,
+      2931,
+      2932,
+      2933,
+      2934,
+      2935,
+      2936,
+      2937,
+      2938,
+      2939,
+      2940,
+      2941,
+      2942,
+      2943,
+      2944,
+      2945,
+      2946,
+      2947,
+      4173,
+      4174,
+      4175,
+      4176,
+      4177,
+      4178,
+      4179,
+      4180,
+      4181,
+      4182,
+      4183,
+      4184,
+      4185,
+      4186,
+      4187,
+      4188,
+      4189,
+      4190,
+      4191,
+      4192,
+      4193,
+      4194,
+      4195,
+      4196,
+      4197,
+      4198,
+      4199,
+      4200,
+      4201,
+      4202,
+      4203,
+      4204,
+      4205,
+      4206,
+      4207,
+      4208,
+      4209,
+      4210,
+      4211,
+      4212,
+      4213,
+      4214,
+      4215,
+      4216,
+      4217,
+      4218,
+      4219,
+      4220,
+      4221,
+      4222,
+      4223,
+      4224,
+      4225,
+      4226,
+      4227,
+      4228,
+      4229,
+      4230,
+      4231,
+      4232
+     ]
+    },
+    {
+     "source": "vehicle#main_caliber_turret_03_2_0",
+     "gun": 1,
+     "triangles": [
+      1306,
+      1307,
+      1334,
+      1335,
+      3152,
+      3153,
+      3154,
+      3155,
+      3156,
+      3157,
+      3158,
+      3159,
+      3160,
+      3161,
+      3162,
+      3163,
+      3164,
+      3165,
+      3166,
+      3167,
+      3168,
+      3169,
+      3170,
+      3171,
+      3172,
+      3173,
+      3174,
+      3175,
+      3176,
+      3177,
+      3178,
+      3179,
+      3180,
+      3181,
+      3182,
+      3183,
+      3184,
+      3185,
+      3186,
+      3187,
+      3188,
+      3189,
+      3190,
+      3191,
+      3204,
+      3205,
+      3206,
+      3207,
+      3208,
+      3209,
+      3210,
+      3211,
+      3212,
+      3213,
+      3214,
+      3215,
+      3216,
+      3217,
+      3218,
+      3219,
+      3220,
+      3221,
+      3222,
+      3223,
+      4233,
+      4234,
+      4235,
+      4236,
+      4237,
+      4238,
+      4239,
+      4240,
+      4241,
+      4242,
+      4243,
+      4244,
+      4245,
+      4246,
+      4247,
+      4248,
+      4249,
+      4250,
+      4251,
+      4252,
+      4253,
+      4254,
+      4255,
+      4256,
+      4257,
+      4258,
+      4259,
+      4260,
+      4261,
+      4262,
+      4263,
+      4264,
+      4265,
+      4266,
+      4267,
+      4268,
+      4269,
+      4270,
+      4271,
+      4272,
+      4273,
+      4274,
+      4275,
+      4276,
+      4277,
+      4278,
+      4279,
+      4280,
+      4281,
+      4282,
+      4283,
+      4284,
+      4285,
+      4286,
+      4287,
+      4288,
+      4289,
+      4290,
+      4291,
+      4292
+     ]
+    },
+    {
+     "source": "vehicle#main_caliber_turret_03_2_0",
+     "gun": 0,
+     "triangles": [
+      1426,
+      1427,
+      1428,
+      1429,
+      3245,
+      3246,
+      3247,
+      3248,
+      3249,
+      3250,
+      3251,
+      3252,
+      3253,
+      3254,
+      3255,
+      3256,
+      3257,
+      3258,
+      3259,
+      3260,
+      3261,
+      3262,
+      3263,
+      3264,
+      3265,
+      3266,
+      3267,
+      3268,
+      3269,
+      3270,
+      3271,
+      3272,
+      3273,
+      3274,
+      3275,
+      3276,
+      3277,
+      3278,
+      3279,
+      3280,
+      3281,
+      3282,
+      3283,
+      3284,
+      3341,
+      3342,
+      3343,
+      3344,
+      3345,
+      3346,
+      3347,
+      3348,
+      3349,
+      3350,
+      3351,
+      3352,
+      3353,
+      3354,
+      3355,
+      3356,
+      3357,
+      3358,
+      3359,
+      3360,
+      4293,
+      4294,
+      4295,
+      4296,
+      4297,
+      4298,
+      4299,
+      4300,
+      4301,
+      4302,
+      4303,
+      4304,
+      4305,
+      4306,
+      4307,
+      4308,
+      4309,
+      4310,
+      4311,
+      4312,
+      4313,
+      4314,
+      4315,
+      4316,
+      4317,
+      4318,
+      4319,
+      4320,
+      4321,
+      4322,
+      4323,
+      4324,
+      4325,
+      4326,
+      4327,
+      4328,
+      4329,
+      4330,
+      4331,
+      4332,
+      4333,
+      4334,
+      4335,
+      4336,
+      4337,
+      4338,
+      4339,
+      4340,
+      4341,
+      4342,
+      4343,
+      4344,
+      4345,
+      4346,
+      4347,
+      4348,
+      4349,
+      4350,
+      4351,
+      4352
+     ]
+    }
+   ],
+   "bags": [
+    "vehicle#ex_decor_29_3_0"
+   ]
+  },
+  {
+   "id": "secondary1",
+   "kind": "secondary",
+   "rest": -180,
+   "pivot": [
+    7.984,
+    6.167,
+    -37.812
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#auxiliary_caliber_turret_07_10_0",
+    "vehicle#auxiliary_caliber_turret_07_10_1"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     5.46,
+     -41.14
+    ],
+    "max": [
+     10.51,
+     -34.48
+    ],
+    "y": 8.27
+   },
+   "guns": [
+    {
+     "initialElevation": 0.1111,
+     "cradle": "vehicle#auxiliary_caliber_gun_07_11_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_07_11_0"
+     ],
+     "sourceSlice": {
+      "axis": "x",
+      "level": 7.98415994644165,
+      "side": -1
+     },
+     "barrels": [
+      "vehicle#gun_barrel_66_12_0",
+      "vehicle#gun_barrel_66_12_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      7.159,
+      7.661,
+      -40.013
+     ]
+    },
+    {
+     "initialElevation": 0.1113,
+     "cradle": "vehicle#auxiliary_caliber_gun_07_11_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_07_11_0"
+     ],
+     "sourceSlice": {
+      "axis": "x",
+      "level": 7.98415994644165,
+      "side": 1
+     },
+     "barrels": [
+      "vehicle#gun_barrel_65_13_0",
+      "vehicle#gun_barrel_65_13_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      8.81,
+      7.661,
+      -40.013
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secondary2",
+   "kind": "secondary",
+   "rest": -180,
+   "pivot": [
+    -7.984,
+    6.167,
+    -37.812
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#auxiliary_caliber_turret_08_14_0",
+    "vehicle#auxiliary_caliber_turret_08_14_1"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     -10.51,
+     -41.14
+    ],
+    "max": [
+     -5.46,
+     -34.48
+    ],
+    "y": 8.27
+   },
+   "guns": [
+    {
+     "initialElevation": 0.1111,
+     "cradle": "vehicle#auxiliary_caliber_gun_08_15_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_08_15_0"
+     ],
+     "sourceSlice": {
+      "axis": "x",
+      "level": -7.984144926071167,
+      "side": -1
+     },
+     "barrels": [
+      "vehicle#gun_barrel_72_17_0",
+      "vehicle#gun_barrel_72_17_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -8.81,
+      7.661,
+      -40.013
+     ]
+    },
+    {
+     "initialElevation": 0.1113,
+     "cradle": "vehicle#auxiliary_caliber_gun_08_15_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_08_15_0"
+     ],
+     "sourceSlice": {
+      "axis": "x",
+      "level": -7.984144926071167,
+      "side": 1
+     },
+     "barrels": [
+      "vehicle#gun_barrel_71_16_0",
+      "vehicle#gun_barrel_71_16_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -7.159,
+      7.661,
+      -40.013
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secondary3",
+   "kind": "secondary",
+   "rest": 0,
+   "pivot": [
+    8.874,
+    6.119,
+    15.092
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#auxiliary_caliber_turret_01_18_0",
+    "vehicle#auxiliary_caliber_turret_01_18_1"
+   ],
+   "riders": [
+    "vehicle#ex_armor_07_19_0",
+    "vehicle#ex_armor_07_19_1",
+    "vehicle#ex_armor_07_19_2",
+    "vehicle#turret_06_20_0",
+    "vehicle#aa_turret_06_24_0",
+    "vehicle#aa_turret_06_24_1",
+    "vehicle#optic_turret_09_25_0",
+    "vehicle#aa_gun_06_26_0",
+    "vehicle#aa_gun_06_26_1",
+    "vehicle#gun_barrel_24_27_0",
+    "vehicle#gun_barrel_22_28_0",
+    "vehicle#gun_barrel_23_29_0",
+    "vehicle#gun_barrel_21_30_0"
+   ],
+   "roof": {
+    "min": [
+     6.35,
+     11.76
+    ],
+    "max": [
+     11.4,
+     18.42
+    ],
+    "y": 7.77
+   },
+   "guns": [
+    {
+     "initialElevation": 0.1216,
+     "cradle": "vehicle#auxiliary_caliber_gun_01_21_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_01_21_0"
+     ],
+     "sourceSlice": {
+      "axis": "x",
+      "level": 8.87408995628357,
+      "side": -1
+     },
+     "barrels": [
+      "vehicle#gun_barrel_18_23_0",
+      "vehicle#gun_barrel_18_23_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      8.049,
+      7.613,
+      17.294
+     ]
+    },
+    {
+     "initialElevation": 0.1218,
+     "cradle": "vehicle#auxiliary_caliber_gun_01_21_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_01_21_0"
+     ],
+     "sourceSlice": {
+      "axis": "x",
+      "level": 8.87408995628357,
+      "side": 1
+     },
+     "barrels": [
+      "vehicle#gun_barrel_17_22_0",
+      "vehicle#gun_barrel_17_22_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      9.7,
+      7.613,
+      17.294
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secondary4",
+   "kind": "secondary",
+   "rest": 0,
+   "pivot": [
+    -8.874,
+    6.119,
+    15.092
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#auxiliary_caliber_turret_02_31_0",
+    "vehicle#auxiliary_caliber_turret_02_31_1"
+   ],
+   "riders": [
+    "vehicle#ex_armor_08_32_0",
+    "vehicle#ex_armor_08_32_1",
+    "vehicle#ex_armor_08_32_2",
+    "vehicle#turret_09_33_0",
+    "vehicle#aa_turret_09_37_0",
+    "vehicle#aa_turret_09_37_1",
+    "vehicle#optic_turret_10_38_0",
+    "vehicle#aa_gun_09_39_0",
+    "vehicle#aa_gun_09_39_1",
+    "vehicle#gun_barrel_28_40_0",
+    "vehicle#gun_barrel_26_41_0",
+    "vehicle#gun_barrel_27_42_0",
+    "vehicle#gun_barrel_25_43_0"
+   ],
+   "roof": {
+    "min": [
+     -11.4,
+     11.76
+    ],
+    "max": [
+     -6.35,
+     18.42
+    ],
+    "y": 7.77
+   },
+   "guns": [
+    {
+     "initialElevation": 0.1222,
+     "cradle": "vehicle#auxiliary_caliber_gun_02_34_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_02_34_0"
+     ],
+     "sourceSlice": {
+      "axis": "x",
+      "level": -8.874104976654053,
+      "side": -1
+     },
+     "barrels": [
+      "vehicle#gun_barrel_20_36_0",
+      "vehicle#gun_barrel_20_36_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -9.7,
+      7.613,
+      17.294
+     ]
+    },
+    {
+     "initialElevation": 0.1212,
+     "cradle": "vehicle#auxiliary_caliber_gun_02_34_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_02_34_0"
+     ],
+     "sourceSlice": {
+      "axis": "x",
+      "level": -8.874104976654053,
+      "side": 1
+     },
+     "barrels": [
+      "vehicle#gun_barrel_19_35_0",
+      "vehicle#gun_barrel_19_35_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -8.049,
+      7.613,
+      17.294
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secondary5",
+   "kind": "secondary",
+   "rest": 0,
+   "pivot": [
+    12.91,
+    5.474,
+    0.41
+   ],
+   "axis": "ring r 1.2",
+   "turret": [
+    "vehicle#auxiliary_caliber_turret_03_44_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     11.58,
+     -1.54
+    ],
+    "max": [
+     14.24,
+     2.15
+    ],
+    "y": 6.79
+   },
+   "guns": [
+    {
+     "initialElevation": -0.3988,
+     "cradle": "vehicle#auxiliary_caliber_gun_03_46_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_03_46_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_39_47_0",
+      "vehicle#gun_barrel_39_47_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      12.852,
+      6.927,
+      0.025
+     ]
+    }
+   ],
+   "bags": [
+    "vehicle#ex_decor_11_45_0"
+   ]
+  },
+  {
+   "id": "secondary6",
+   "kind": "secondary",
+   "rest": 0,
+   "pivot": [
+    -12.854,
+    5.474,
+    0.41
+   ],
+   "axis": "ring r 1.2",
+   "turret": [
+    "vehicle#auxiliary_caliber_turret_04_48_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     -14.18,
+     -1.54
+    ],
+    "max": [
+     -11.52,
+     2.15
+    ],
+    "y": 6.79
+   },
+   "guns": [
+    {
+     "initialElevation": -0.3988,
+     "cradle": "vehicle#auxiliary_caliber_gun_04_50_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_04_50_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_40_51_0",
+      "vehicle#gun_barrel_40_51_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -12.912,
+      6.927,
+      0.025
+     ]
+    }
+   ],
+   "bags": [
+    "vehicle#ex_decor_12_49_0"
+   ]
+  },
+  {
+   "id": "secondary7",
+   "kind": "secondary",
+   "rest": 180,
+   "pivot": [
+    -12.88,
+    5.474,
+    -10.686
+   ],
+   "axis": "ring r 1.2",
+   "turret": [
+    "vehicle#auxiliary_caliber_turret_06_52_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     -14.21,
+     -12.43
+    ],
+    "max": [
+     -11.55,
+     -8.74
+    ],
+    "y": 6.79
+   },
+   "guns": [
+    {
+     "initialElevation": -0.3988,
+     "cradle": "vehicle#auxiliary_caliber_gun_06_54_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_06_54_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_46_55_0",
+      "vehicle#gun_barrel_46_55_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -12.822,
+      6.927,
+      -10.301
+     ]
+    }
+   ],
+   "bags": [
+    "vehicle#ex_decor_17_53_0"
+   ]
+  },
+  {
+   "id": "secondary8",
+   "kind": "secondary",
+   "rest": 180,
+   "pivot": [
+    12.885,
+    5.474,
+    -10.686
+   ],
+   "axis": "ring r 1.2",
+   "turret": [
+    "vehicle#auxiliary_caliber_turret_05_56_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     11.55,
+     -12.43
+    ],
+    "max": [
+     14.21,
+     -8.74
+    ],
+    "y": 6.79
+   },
+   "guns": [
+    {
+     "initialElevation": -0.3988,
+     "cradle": "vehicle#auxiliary_caliber_gun_05_58_0",
+     "cradles": [
+      "vehicle#auxiliary_caliber_gun_05_58_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_45_59_0",
+      "vehicle#gun_barrel_45_59_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      12.942,
+      6.927,
+      -10.301
+     ]
+    }
+   ],
+   "bags": [
+    "vehicle#ex_decor_18_57_0"
+   ]
+  },
+  {
+   "id": "main9",
+   "kind": "main",
+   "rest": 0,
+   "pivot": [
+    0,
+    9.66,
+    43.619
+   ],
+   "axis": "ring r 5.45",
+   "turret": [
+    "vehicle#main_caliber_turret_02_137_0",
+    "vehicle#main_caliber_turret_02_137_1",
+    "vehicle#main_caliber_turret_02_137_2",
+    "vehicle#main_caliber_turret_02_137_3"
+   ],
+   "riders": [
+    "vehicle#ex_armor_04_139_0",
+    "vehicle#ex_armor_04_139_1",
+    "vehicle#ex_armor_04_139_2",
+    "vehicle#ex_armor_04_139_3",
+    "vehicle#turret_01_140_0",
+    "vehicle#aa_turret_01_147_0",
+    "vehicle#aa_turret_01_147_1",
+    "vehicle#optic_turret_01_148_0",
+    "vehicle#aa_gun_01_149_0",
+    "vehicle#aa_gun_01_149_1",
+    "vehicle#gun_barrel_08_150_0",
+    "vehicle#gun_barrel_10_151_0",
+    "vehicle#gun_barrel_07_152_0",
+    "vehicle#gun_barrel_09_153_0"
+   ],
+   "roof": {
+    "min": [
+     -5.6,
+     35.1
+    ],
+    "max": [
+     5.6,
+     49.19
+    ],
+    "y": 13.62
+   },
+   "guns": [
+    {
+     "initialElevation": 0.1233,
+     "cradle": "vehicle#main_caliber_gun_04_141_0",
+     "cradles": [
+      "vehicle#main_caliber_gun_04_141_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_04_142_0",
+      "vehicle#gun_barrel_04_142_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      2.783,
+      11.094,
+      46.859
+     ]
+    },
+    {
+     "initialElevation": 0.1232,
+     "cradle": "vehicle#main_caliber_gun_05_143_0",
+     "cradles": [
+      "vehicle#main_caliber_gun_05_143_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_05_144_0",
+      "vehicle#gun_barrel_05_144_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      0,
+      11.085,
+      46.859
+     ]
+    },
+    {
+     "initialElevation": 0.1232,
+     "cradle": "vehicle#main_caliber_gun_06_145_0",
+     "cradles": [
+      "vehicle#main_caliber_gun_06_145_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_06_146_0",
+      "vehicle#gun_barrel_06_146_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -2.783,
+      11.085,
+      46.859
+     ]
+    }
+   ],
+   "maskExtractions": [
+    {
+     "source": "vehicle#main_caliber_turret_02_137_0",
+     "gun": 2,
+     "triangles": [
+      570,
+      571,
+      576,
+      577,
+      2106,
+      2107,
+      2108,
+      2109,
+      2110,
+      2111,
+      2112,
+      2113,
+      2114,
+      2115,
+      2116,
+      2117,
+      2118,
+      2119,
+      2120,
+      2121,
+      2122,
+      2123,
+      2124,
+      2125,
+      2308,
+      2309,
+      2310,
+      2311,
+      2312,
+      2313,
+      2314,
+      2315,
+      2316,
+      2317,
+      2318,
+      2319,
+      2320,
+      2321,
+      2322,
+      2323,
+      2324,
+      2325,
+      2326,
+      2327,
+      2328,
+      2329,
+      2330,
+      2331,
+      2332,
+      2333,
+      2334,
+      2335,
+      2336,
+      2337,
+      2338,
+      2339,
+      2340,
+      2341,
+      2342,
+      2343,
+      2344,
+      2345,
+      2346,
+      2347,
+      3283,
+      3284,
+      3285,
+      3286,
+      3287,
+      3288,
+      3289,
+      3290,
+      3291,
+      3292,
+      3293,
+      3294,
+      3295,
+      3296,
+      3297,
+      3298,
+      3299,
+      3300,
+      3301,
+      3302,
+      3303,
+      3304,
+      3305,
+      3306,
+      3307,
+      3308,
+      3309,
+      3310,
+      3311,
+      3312,
+      3313,
+      3314,
+      3315,
+      3316,
+      3317,
+      3318,
+      3319,
+      3320,
+      3321,
+      3322,
+      3323,
+      3324,
+      3325,
+      3326,
+      3327,
+      3328,
+      3329,
+      3330,
+      3331,
+      3332,
+      3333,
+      3334,
+      3335,
+      3336,
+      3337,
+      3338,
+      3339,
+      3340,
+      3341,
+      3342
+     ]
+    },
+    {
+     "source": "vehicle#main_caliber_turret_02_137_0",
+     "gun": 1,
+     "triangles": [
+      1054,
+      1055,
+      1056,
+      1057,
+      2460,
+      2461,
+      2462,
+      2463,
+      2464,
+      2465,
+      2466,
+      2467,
+      2468,
+      2469,
+      2470,
+      2471,
+      2472,
+      2473,
+      2474,
+      2475,
+      2476,
+      2477,
+      2478,
+      2479,
+      2600,
+      2601,
+      2602,
+      2603,
+      2604,
+      2605,
+      2606,
+      2607,
+      2608,
+      2609,
+      2610,
+      2611,
+      2612,
+      2613,
+      2614,
+      2615,
+      2616,
+      2617,
+      2618,
+      2619,
+      2620,
+      2621,
+      2622,
+      2623,
+      2624,
+      2625,
+      2626,
+      2627,
+      2628,
+      2629,
+      2630,
+      2631,
+      2632,
+      2633,
+      2634,
+      2635,
+      2636,
+      2637,
+      2638,
+      2639,
+      3403,
+      3404,
+      3405,
+      3406,
+      3407,
+      3408,
+      3409,
+      3410,
+      3411,
+      3412,
+      3413,
+      3414,
+      3415,
+      3416,
+      3417,
+      3418,
+      3419,
+      3420,
+      3421,
+      3422,
+      3423,
+      3424,
+      3425,
+      3426,
+      3427,
+      3428,
+      3429,
+      3430,
+      3431,
+      3432,
+      3433,
+      3434,
+      3435,
+      3436,
+      3437,
+      3438,
+      3439,
+      3440,
+      3441,
+      3442,
+      3443,
+      3444,
+      3445,
+      3446,
+      3447,
+      3448,
+      3449,
+      3450,
+      3451,
+      3452,
+      3453,
+      3454,
+      3455,
+      3456,
+      3457,
+      3458,
+      3459,
+      3460,
+      3461,
+      3462
+     ]
+    },
+    {
+     "source": "vehicle#main_caliber_turret_02_137_0",
+     "gun": 0,
+     "triangles": [
+      1060,
+      1061,
+      1062,
+      1063,
+      2372,
+      2373,
+      2374,
+      2375,
+      2376,
+      2377,
+      2378,
+      2379,
+      2380,
+      2381,
+      2382,
+      2383,
+      2384,
+      2385,
+      2386,
+      2387,
+      2388,
+      2389,
+      2390,
+      2391,
+      2660,
+      2661,
+      2662,
+      2663,
+      2664,
+      2665,
+      2666,
+      2667,
+      2668,
+      2669,
+      2670,
+      2671,
+      2672,
+      2673,
+      2674,
+      2675,
+      2676,
+      2677,
+      2678,
+      2679,
+      2680,
+      2681,
+      2682,
+      2683,
+      2684,
+      2685,
+      2686,
+      2687,
+      2688,
+      2689,
+      2690,
+      2691,
+      2692,
+      2693,
+      2694,
+      2695,
+      2696,
+      2697,
+      2698,
+      2699,
+      3343,
+      3344,
+      3345,
+      3346,
+      3347,
+      3348,
+      3349,
+      3350,
+      3351,
+      3352,
+      3353,
+      3354,
+      3355,
+      3356,
+      3357,
+      3358,
+      3359,
+      3360,
+      3361,
+      3362,
+      3363,
+      3364,
+      3365,
+      3366,
+      3367,
+      3368,
+      3369,
+      3370,
+      3371,
+      3372,
+      3373,
+      3374,
+      3375,
+      3376,
+      3377,
+      3378,
+      3379,
+      3380,
+      3381,
+      3382,
+      3383,
+      3384,
+      3385,
+      3386,
+      3387,
+      3388,
+      3389,
+      3390,
+      3391,
+      3392,
+      3393,
+      3394,
+      3395,
+      3396,
+      3397,
+      3398,
+      3399,
+      3400,
+      3401,
+      3402
+     ]
+    }
+   ],
+   "bags": [
+    "vehicle#ex_decor_02_138_0"
+   ]
+  },
+  {
+   "id": "dp10",
+   "kind": "dp",
+   "rest": 0,
+   "pivot": [
+    9.422,
+    7.863,
+    5.809
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#aa_turret_12_158_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     7.94,
+     3.54
+    ],
+    "max": [
+     10.9,
+     8.07
+    ],
+    "y": 8.41
+   },
+   "guns": [
+    {
+     "initialElevation": -0.7155,
+     "cradle": "vehicle#aa_gun_12_159_0",
+     "cradles": [
+      "vehicle#aa_gun_12_159_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_35_160_0",
+      "vehicle#gun_barrel_35_160_1",
+      "vehicle#gun_barrel_36_161_0",
+      "vehicle#gun_barrel_36_161_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      9.422,
+      9.498,
+      5.415
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dp11",
+   "kind": "dp",
+   "rest": 0,
+   "pivot": [
+    -9.427,
+    7.863,
+    5.809
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#aa_turret_13_162_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     -10.91,
+     3.54
+    ],
+    "max": [
+     -7.95,
+     8.07
+    ],
+    "y": 8.41
+   },
+   "guns": [
+    {
+     "initialElevation": -0.7155,
+     "cradle": "vehicle#aa_gun_13_163_0",
+     "cradles": [
+      "vehicle#aa_gun_13_163_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_38_164_0",
+      "vehicle#gun_barrel_38_164_1",
+      "vehicle#gun_barrel_37_165_0",
+      "vehicle#gun_barrel_37_165_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -9.427,
+      9.498,
+      5.415
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dp12",
+   "kind": "dp",
+   "rest": 0,
+   "pivot": [
+    12.692,
+    7.863,
+    -4.678
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#aa_turret_14_171_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     11.21,
+     -6.94
+    ],
+    "max": [
+     14.17,
+     -2.41
+    ],
+    "y": 8.41
+   },
+   "guns": [
+    {
+     "initialElevation": -0.7155,
+     "cradle": "vehicle#aa_gun_14_172_0",
+     "cradles": [
+      "vehicle#aa_gun_14_172_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_42_173_0",
+      "vehicle#gun_barrel_42_173_1",
+      "vehicle#gun_barrel_41_174_0",
+      "vehicle#gun_barrel_41_174_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      12.692,
+      9.498,
+      -5.071
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dp13",
+   "kind": "dp",
+   "rest": 0,
+   "pivot": [
+    -12.698,
+    7.863,
+    -4.678
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#aa_turret_15_175_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     -14.18,
+     -6.94
+    ],
+    "max": [
+     -11.22,
+     -2.41
+    ],
+    "y": 8.41
+   },
+   "guns": [
+    {
+     "initialElevation": -0.7155,
+     "cradle": "vehicle#aa_gun_15_176_0",
+     "cradles": [
+      "vehicle#aa_gun_15_176_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_44_177_0",
+      "vehicle#gun_barrel_44_177_1",
+      "vehicle#gun_barrel_43_178_0",
+      "vehicle#gun_barrel_43_178_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -12.698,
+      9.498,
+      -5.071
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dp14",
+   "kind": "dp",
+   "rest": -180,
+   "pivot": [
+    9.355,
+    7.863,
+    -15.706
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#aa_turret_19_179_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     7.88,
+     -17.97
+    ],
+    "max": [
+     10.83,
+     -13.44
+    ],
+    "y": 8.41
+   },
+   "guns": [
+    {
+     "initialElevation": -0.7155,
+     "cradle": "vehicle#aa_gun_19_180_0",
+     "cradles": [
+      "vehicle#aa_gun_19_180_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_53_181_0",
+      "vehicle#gun_barrel_53_181_1",
+      "vehicle#gun_barrel_54_182_0",
+      "vehicle#gun_barrel_54_182_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      9.355,
+      9.498,
+      -15.312
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dp15",
+   "kind": "dp",
+   "rest": -180,
+   "pivot": [
+    -9.35,
+    7.863,
+    -15.706
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#aa_turret_20_183_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     -10.83,
+     -17.97
+    ],
+    "max": [
+     -7.87,
+     -13.44
+    ],
+    "y": 8.41
+   },
+   "guns": [
+    {
+     "initialElevation": -0.7155,
+     "cradle": "vehicle#aa_gun_20_184_0",
+     "cradles": [
+      "vehicle#aa_gun_20_184_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_55_185_0",
+      "vehicle#gun_barrel_55_185_1",
+      "vehicle#gun_barrel_56_186_0",
+      "vehicle#gun_barrel_56_186_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -9.35,
+      9.498,
+      -15.312
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dp16",
+   "kind": "dp",
+   "rest": 180,
+   "pivot": [
+    -0.019,
+    7.713,
+    -57.139
+   ],
+   "axis": "shield centre",
+   "turret": [
+    "vehicle#aa_turret_29_187_0"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     -1.5,
+     -59.4
+    ],
+    "max": [
+     1.46,
+     -54.88
+    ],
+    "y": 8.26
+   },
+   "guns": [
+    {
+     "initialElevation": -0.7155,
+     "cradle": "vehicle#aa_gun_29_188_0",
+     "cradles": [
+      "vehicle#aa_gun_29_188_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_79_189_0",
+      "vehicle#gun_barrel_79_189_1",
+      "vehicle#gun_barrel_80_190_0",
+      "vehicle#gun_barrel_80_190_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -0.019,
+      9.348,
+      -56.746
+     ]
+    }
+   ]
+  },
+  {
+   "id": "main17",
+   "kind": "main",
+   "rest": 0,
+   "pivot": [
+    0,
+    6.003,
+    60.737
+   ],
+   "axis": "ring r 5.46",
+   "turret": [
+    "vehicle#main_caliber_turret_01_198_0",
+    "vehicle#main_caliber_turret_01_198_1",
+    "vehicle#main_caliber_turret_01_198_2",
+    "vehicle#main_caliber_turret_01_198_3"
+   ],
+   "riders": [],
+   "roof": {
+    "min": [
+     -5.57,
+     52.22
+    ],
+    "max": [
+     5.57,
+     66.31
+    ],
+    "y": 8.43
+   },
+   "guns": [
+    {
+     "initialElevation": 0.1252,
+     "cradle": "vehicle#main_caliber_gun_01_200_0",
+     "cradles": [
+      "vehicle#main_caliber_gun_01_200_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_01_201_0",
+      "vehicle#gun_barrel_01_201_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      2.782,
+      7.436,
+      63.978
+     ]
+    },
+    {
+     "initialElevation": 0.1251,
+     "cradle": "vehicle#main_caliber_gun_02_202_0",
+     "cradles": [
+      "vehicle#main_caliber_gun_02_202_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_02_203_0",
+      "vehicle#gun_barrel_02_203_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      0,
+      7.427,
+      63.978
+     ]
+    },
+    {
+     "initialElevation": 0.1251,
+     "cradle": "vehicle#main_caliber_gun_03_204_0",
+     "cradles": [
+      "vehicle#main_caliber_gun_03_204_0"
+     ],
+     "barrels": [
+      "vehicle#gun_barrel_03_205_0",
+      "vehicle#gun_barrel_03_205_1"
+     ],
+     "masks": [],
+     "trunnion": [
+      -2.783,
+      7.427,
+      63.978
+     ]
+    }
+   ],
+   "maskExtractions": [
+    {
+     "source": "vehicle#main_caliber_turret_01_198_0",
+     "gun": 2,
+     "triangles": [
+      224,
+      225,
+      226,
+      227,
+      2116,
+      2117,
+      2118,
+      2119,
+      2120,
+      2121,
+      2122,
+      2123,
+      2124,
+      2125,
+      2126,
+      2127,
+      2128,
+      2129,
+      2130,
+      2131,
+      2132,
+      2133,
+      2134,
+      2135,
+      2628,
+      2629,
+      2630,
+      2631,
+      2632,
+      2633,
+      2634,
+      2635,
+      2636,
+      2637,
+      2638,
+      2639,
+      2640,
+      2641,
+      2642,
+      2643,
+      2644,
+      2645,
+      2646,
+      2647,
+      2648,
+      2649,
+      2650,
+      2651,
+      2652,
+      2653,
+      2654,
+      2655,
+      2656,
+      2657,
+      2658,
+      2659,
+      2660,
+      2661,
+      2662,
+      2663,
+      2664,
+      2665,
+      2666,
+      2667,
+      3657,
+      3658,
+      3659,
+      3660,
+      3661,
+      3662,
+      3663,
+      3664,
+      3665,
+      3666,
+      3667,
+      3668,
+      3669,
+      3670,
+      3671,
+      3672,
+      3673,
+      3674,
+      3675,
+      3676,
+      3677,
+      3678,
+      3679,
+      3680,
+      3681,
+      3682,
+      3683,
+      3684,
+      3685,
+      3686,
+      3687,
+      3688,
+      3689,
+      3690,
+      3691,
+      3692,
+      3693,
+      3694,
+      3695,
+      3696,
+      3697,
+      3698,
+      3699,
+      3700,
+      3701,
+      3702,
+      3703,
+      3704,
+      3705,
+      3706,
+      3707,
+      3708,
+      3709,
+      3710,
+      3711,
+      3712,
+      3713,
+      3714,
+      3715,
+      3716
+     ]
+    },
+    {
+     "source": "vehicle#main_caliber_turret_01_198_0",
+     "gun": 1,
+     "triangles": [
+      1250,
+      1251,
+      1252,
+      1253,
+      2888,
+      2889,
+      2890,
+      2891,
+      2892,
+      2893,
+      2894,
+      2895,
+      2896,
+      2897,
+      2898,
+      2899,
+      2900,
+      2901,
+      2902,
+      2903,
+      2904,
+      2905,
+      2906,
+      2907,
+      2908,
+      2909,
+      2910,
+      2911,
+      2912,
+      2913,
+      2914,
+      2915,
+      2916,
+      2917,
+      2918,
+      2919,
+      2920,
+      2921,
+      2922,
+      2923,
+      2924,
+      2925,
+      2926,
+      2927,
+      2928,
+      2929,
+      2930,
+      2931,
+      2932,
+      2933,
+      2934,
+      2935,
+      2936,
+      2937,
+      2938,
+      2939,
+      2940,
+      2941,
+      2942,
+      2943,
+      2944,
+      2945,
+      2946,
+      2947,
+      3717,
+      3718,
+      3719,
+      3720,
+      3721,
+      3722,
+      3723,
+      3724,
+      3725,
+      3726,
+      3727,
+      3728,
+      3729,
+      3730,
+      3731,
+      3732,
+      3733,
+      3734,
+      3735,
+      3736,
+      3737,
+      3738,
+      3739,
+      3740,
+      3741,
+      3742,
+      3743,
+      3744,
+      3745,
+      3746,
+      3747,
+      3748,
+      3749,
+      3750,
+      3751,
+      3752,
+      3753,
+      3754,
+      3755,
+      3756,
+      3757,
+      3758,
+      3759,
+      3760,
+      3761,
+      3762,
+      3763,
+      3764,
+      3765,
+      3766,
+      3767,
+      3768,
+      3769,
+      3770,
+      3771,
+      3772,
+      3773,
+      3774,
+      3775,
+      3776
+     ]
+    },
+    {
+     "source": "vehicle#main_caliber_turret_01_198_0",
+     "gun": 0,
+     "triangles": [
+      1254,
+      1255,
+      1256,
+      1257,
+      3004,
+      3005,
+      3006,
+      3007,
+      3008,
+      3009,
+      3010,
+      3011,
+      3012,
+      3013,
+      3014,
+      3015,
+      3016,
+      3017,
+      3018,
+      3019,
+      3020,
+      3021,
+      3022,
+      3023,
+      3024,
+      3025,
+      3026,
+      3027,
+      3028,
+      3029,
+      3030,
+      3031,
+      3032,
+      3033,
+      3034,
+      3035,
+      3036,
+      3037,
+      3038,
+      3039,
+      3040,
+      3041,
+      3042,
+      3043,
+      3044,
+      3045,
+      3046,
+      3047,
+      3048,
+      3049,
+      3050,
+      3051,
+      3052,
+      3053,
+      3054,
+      3055,
+      3056,
+      3057,
+      3058,
+      3059,
+      3060,
+      3061,
+      3062,
+      3063,
+      3777,
+      3778,
+      3779,
+      3780,
+      3781,
+      3782,
+      3783,
+      3784,
+      3785,
+      3786,
+      3787,
+      3788,
+      3789,
+      3790,
+      3791,
+      3792,
+      3793,
+      3794,
+      3795,
+      3796,
+      3797,
+      3798,
+      3799,
+      3800,
+      3801,
+      3802,
+      3803,
+      3804,
+      3805,
+      3806,
+      3807,
+      3808,
+      3809,
+      3810,
+      3811,
+      3812,
+      3813,
+      3814,
+      3815,
+      3816,
+      3817,
+      3818,
+      3819,
+      3820,
+      3821,
+      3822,
+      3823,
+      3824,
+      3825,
+      3826,
+      3827,
+      3828,
+      3829,
+      3830,
+      3831,
+      3832,
+      3833,
+      3834,
+      3835,
+      3836
+     ]
+    }
+   ],
+   "bags": [
+    "vehicle#ex_decor_01_199_0"
+   ]
+  }
+ ]
+}

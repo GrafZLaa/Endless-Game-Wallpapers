@@ -1,0 +1,39 @@
+{
+  "id": "scharnhorst",
+  "name": "Scharnhorst",
+  "kind": "ship",
+  "path": "assets/scharnhorst",
+  "model": "ship.glb",
+  "sourceArchive": "Scharnhorst.zip",
+  "sourceSha256": "c4daf3c09999837111edda753caec384e2e030b5e50791216c1526cea3469598",
+  "modelSha256": "00b800383d29d20f7bc1eb6f9898f7134e4ba4e0b3ee9079335d84d471feef4a",
+  "bounds": {
+    "min": [
+      -15.515362739562988,
+      -9.133367538452148,
+      -123.32340240478516
+    ],
+    "max": [
+      15.515366554260254,
+      49.95976638793945,
+      117.70073699951172
+    ]
+  },
+  "extent": [
+    31.030729293823242,
+    59.09313201904297,
+    241.02413940429688
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 628,
+  "materialCount": 75,
+  "vertices": 669635,
+  "sourceTriangles": 526574,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

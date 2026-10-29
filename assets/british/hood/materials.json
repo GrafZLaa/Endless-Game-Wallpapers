@@ -1,0 +1,1140 @@
+{
+  "79cc6d84-ffbc-4810-b2c7-e3ce73147e3e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_flatgullgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "7f27eede-ce20-429b-8d05-0cfcf54136c9": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "headlight_glass_c__white_ao.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n_n.jpg",
+    "ao": "headlight_glass_n_ao.jpg"
+  },
+  "b3d0f47e-b8db-4a4a-9b8d-31add7b0a2fe": {
+    "color": [
+      0.6,
+      0.702,
+      0.455
+    ],
+    "opacity": 1.0,
+    "map": "rope_c.jpg",
+    "alpha": "rope_c_a.png"
+  },
+  "547ebd97-b062-4ca8-b961-cde8405ef0b7": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1,
+    "map": "porthole_glass_c.jpg",
+    "spec": "porthole_glass_n_s.jpg",
+    "normal": "porthole_glass_n.jpg",
+    "alpha": "porthole_glass_c_a.png"
+  },
+  "a7018a69-c383-4a58-99b4-12a3e12674a8": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_flatgullgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "b04736a3-51b3-4af1-afdb-fb9570927cfb": {
+    "color": [
+      0.184,
+      0.835,
+      0.153
+    ],
+    "opacity": 1.0,
+    "map": "net_d_c.jpg",
+    "alpha": "net_d_c_a.png"
+  },
+  "7dd836dc-511c-4a1b-b33e-0d803387b83b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_flatgullgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "afa677e8-c31c-4d91-8e0b-6851252c5461": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_white.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "a86bea81-5914-4951-bf5d-beda22d655db": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_b15.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "9bb4a6aa-cd95-499a-ae8f-471edbc0825c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_flatgullgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "9e946d6b-79a6-493a-9131-6b9c3880cc2d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_darkgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "4cbe77d8-e259-409e-a670-89e124644275": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_wood.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "ae41a70a-2ed2-4ed3-a88b-6f19dbae703d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_flatgullgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "dd03a2f9-d78c-491f-955c-9df63e9e027e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_darkgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "07df670b-f567-4a44-a659-54bdbef03594": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_darkgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "935c04c3-e855-4a42-8c6e-86b8fdc9b322": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_rubber_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_rubber_n_s.jpg",
+    "normal": "lifeboat_uk_rubber_n.jpg",
+    "ao": "lifeboat_uk_rubber_ao.jpg"
+  },
+  "328a6e8d-6f8d-4a9c-8421-91384d84bdd3": {
+    "color": [
+      0.408,
+      0.816,
+      0.875
+    ],
+    "opacity": 0.1,
+    "map": "headlight_glass_c.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n.jpg",
+    "alpha": "headlight_glass_c_a.png"
+  },
+  "5f57f77f-0c19-46e2-aa6b-41b2bc6ed646": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "net_c_c.jpg",
+    "alpha": "net_c_c_a.png"
+  },
+  "2d220fee-167d-4b5a-810e-1760429abc79": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_102mm_mk19_qfmk16_c_camo_flatgullgrey.jpg",
+    "spec": "turret_102mm_mk19_qfmk16_n_s.jpg",
+    "normal": "turret_102mm_mk19_qfmk16_n.jpg",
+    "ao": "turret_102mm_mk19_qfmk16_ao.jpg"
+  },
+  "1ab02e11-c668-436c-a162-9f50ecfc8cc0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_flatgullgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "c776b4c4-7ef3-4aa4-815a-6f439d2dd360": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_102mm_mk19_qfmk16_c_camo_flatgullgrey.jpg",
+    "spec": "turret_102mm_mk19_qfmk16_n_s.jpg",
+    "normal": "turret_102mm_mk19_qfmk16_n.jpg",
+    "ao": "turret_102mm_mk19_qfmk16_ao.jpg"
+  },
+  "88b2663a-393f-4c88-93ae-410b3f59a70d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_102mm_mk19_qfmk16_c.jpg",
+    "spec": "turret_102mm_mk19_qfmk16_n_s.jpg",
+    "normal": "turret_102mm_mk19_qfmk16_n_n.jpg",
+    "ao": "turret_102mm_mk19_qfmk16_n_ao.jpg",
+    "alpha": "turret_102mm_mk19_qfmk16_c_a.png"
+  },
+  "17a19479-9e59-40c7-9606-71d12c4d0e9a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "sight_navy_01_c.jpg",
+    "spec": "sight_navy_01_n_s.jpg",
+    "normal": "sight_navy_01_n_n.jpg",
+    "ao": "sight_navy_01_n_ao.jpg",
+    "alpha": "sight_navy_01_c_a.png"
+  },
+  "0554bf65-c172-4382-9052-3b1e3c07b5fb": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "gun_102mm_qfmk16_c_camo_flatgullgrey.jpg",
+    "spec": "gun_102mm_qfmk16_n_s.jpg",
+    "normal": "gun_102mm_qfmk16_n.jpg",
+    "ao": "gun_102mm_qfmk16_ao.jpg"
+  },
+  "1381044d-f8e4-49e3-82de-d63dd24931de": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rifled_barrel_a_c.jpg",
+    "spec": "rifled_barrel_a_n_s.jpg",
+    "normal": "rifled_barrel_a_n_n.jpg",
+    "ao": "rifled_barrel_a_n_ao.jpg"
+  },
+  "68d1b81b-ab5a-45c1-8ebf-29725f67517e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_vickers_5in_mk1_c_camo_flatgullgrey.jpg",
+    "spec": "turret_vickers_5in_mk1_n_s.jpg",
+    "normal": "turret_vickers_5in_mk1_n.jpg",
+    "ao": "turret_vickers_5in_mk1_ao.jpg"
+  },
+  "d9b1b95d-f1cd-400f-833a-c48451628d6d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_vickers_5in_mk3_c_camo_flatgullgrey.jpg",
+    "spec": "mg_vickers_5in_mk3_n_s.jpg",
+    "normal": "mg_vickers_5in_mk3_n.jpg",
+    "ao": "mg_vickers_5in_mk3_ao.jpg"
+  },
+  "f1fa275a-b8d1-4469-a1e4-328a2310c9f5": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_vickers_5in_mk3_ammo_c_camo_flatgullgrey.jpg",
+    "spec": "mg_vickers_5in_mk3_ammo_n_s.jpg",
+    "normal": "mg_vickers_5in_mk3_ammo_n_n.jpg",
+    "ao": "mg_vickers_5in_mk3_ammo_n_ao.jpg"
+  },
+  "312546e0-fa7a-4cc3-84f8-204af54a2308": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_381mm_mk2_twin_c_camo_flatgullgrey.jpg",
+    "spec": "turret_381mm_mk2_twin_n_s.jpg",
+    "normal": "turret_381mm_mk2_twin_n.jpg",
+    "ao": "turret_381mm_mk2_twin_ao.jpg"
+  },
+  "9824af1d-da31-4678-b0c8-b7ef0873626c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_381mm_mk2_twin_c_camo_white.jpg",
+    "spec": "turret_381mm_mk2_twin_n_s.jpg",
+    "normal": "turret_381mm_mk2_twin_n.jpg",
+    "ao": "turret_381mm_mk2_twin_ao.jpg"
+  },
+  "955bc81d-a118-4587-8d4b-ff8f944244d7": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_381mm_mk2_twin_c_camo_flatgullgrey.jpg",
+    "spec": "turret_381mm_mk2_twin_n_s.jpg",
+    "normal": "turret_381mm_mk2_twin_n.jpg",
+    "ao": "turret_381mm_mk2_twin_ao.jpg"
+  },
+  "0189ecd1-6a67-4d8b-ae0a-e7380884a023": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_381mm_mk2_twin_c_camo_flatgullgrey.jpg",
+    "spec": "turret_381mm_mk2_twin_n_s.jpg",
+    "normal": "turret_381mm_mk2_twin_n.jpg",
+    "ao": "turret_381mm_mk2_twin_ao.jpg"
+  },
+  "240ea77b-321c-4290-bb6d-0ce37c67827a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rifled_barrel_c_c__white_ao.jpg",
+    "spec": "rifled_barrel_c_n_s.jpg",
+    "normal": "rifled_barrel_c_n_n.jpg",
+    "ao": "rifled_barrel_c_n_ao.jpg"
+  },
+  "485976a3-f2e0-4889-a440-de510286d2ee": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_381mm_mk2_twin_c_camo_flatgullgrey.jpg",
+    "spec": "turret_381mm_mk2_twin_n_s.jpg",
+    "normal": "turret_381mm_mk2_twin_n.jpg",
+    "ao": "turret_381mm_mk2_twin_ao.jpg"
+  },
+  "d6c2ef1f-8e03-42c1-aa33-fd2ac689e93b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rocket_launcher_up_c_camo_flatgullgrey.jpg",
+    "spec": "rocket_launcher_up_n_s.jpg",
+    "normal": "rocket_launcher_up_n.jpg",
+    "ao": "rocket_launcher_up_ao.jpg"
+  },
+  "e6052132-0b04-4e29-be82-7ff47a3194e4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rocket_launcher_up_c_camo_flatgullgrey.jpg",
+    "spec": "rocket_launcher_up_n_s.jpg",
+    "normal": "rocket_launcher_up_n.jpg",
+    "ao": "rocket_launcher_up_ao.jpg"
+  },
+  "3bfbbc31-5c61-4451-9c09-e3c237e289c3": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "net_d_c.jpg",
+    "spec": "net_d_n_s.jpg",
+    "normal": "net_d_n_n.jpg",
+    "ao": "net_d_n_ao.jpg",
+    "alpha": "net_d_c_a.png"
+  },
+  "386ed701-3bf4-44a1-9ee3-db44c9b0bc01": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_eight_2pdr_pompom_c_camo_flatgullgrey.jpg",
+    "spec": "turret_eight_2pdr_pompom_n_s.jpg",
+    "normal": "turret_eight_2pdr_pompom_n.jpg",
+    "ao": "turret_eight_2pdr_pompom_ao.jpg"
+  },
+  "6b0cfe44-0a9e-4a2a-8c45-032238c7e335": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "flag_c.jpg",
+    "spec": "flag_n_s.jpg",
+    "normal": "flag_n_n.jpg",
+    "ao": "flag_n_ao.jpg",
+    "alpha": "flag_c_a.png"
+  },
+  "cf1d38a0-7112-49f2-9035-9d2dd4169570": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_eight_2pdr_pompom_c_camo_flatgullgrey.jpg",
+    "spec": "turret_eight_2pdr_pompom_n_s.jpg",
+    "normal": "turret_eight_2pdr_pompom_n.jpg",
+    "ao": "turret_eight_2pdr_pompom_ao.jpg"
+  },
+  "164e7794-2f75-4f4c-af44-ff9edc73c1fa": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_eight_2pdr_pompom_c_camo_flatgullgrey.jpg",
+    "spec": "turret_eight_2pdr_pompom_n_s.jpg",
+    "normal": "turret_eight_2pdr_pompom_n.jpg",
+    "ao": "turret_eight_2pdr_pompom_ao.jpg"
+  },
+  "a66e0606-f27e-4a1c-9848-c469408e8acf": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_eight_2pdr_pompom_c_camo_flatgullgrey.jpg",
+    "spec": "turret_eight_2pdr_pompom_n_s.jpg",
+    "normal": "turret_eight_2pdr_pompom_n.jpg",
+    "ao": "turret_eight_2pdr_pompom_ao.jpg"
+  },
+  "a30ba131-cd29-4692-a2ce-26b035ccadf6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_eight_2pdr_pompom_c_camo_flatgullgrey.jpg",
+    "spec": "turret_eight_2pdr_pompom_n_s.jpg",
+    "normal": "turret_eight_2pdr_pompom_n.jpg",
+    "ao": "turret_eight_2pdr_pompom_ao.jpg"
+  },
+  "75fbe0fa-c777-48ad-b892-04605031628e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "sight_navy_04_c.jpg",
+    "spec": "sight_navy_04_n_s.jpg",
+    "normal": "sight_navy_04_n_n.jpg",
+    "ao": "sight_navy_04_n_ao.jpg",
+    "alpha": "sight_navy_04_c_a.png"
+  },
+  "b09a70f1-fe43-414a-a09a-65a12cabdd53": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "gun_2pdr_pompom_mk8_c_camo_flatgullgrey.jpg",
+    "spec": "gun_2pdr_pompom_mk8_n_s.jpg",
+    "normal": "gun_2pdr_pompom_mk8_n.jpg",
+    "ao": "gun_2pdr_pompom_mk8_ammo_ao.jpg"
+  },
+  "6a9cf429-141b-4351-af5f-fc55863a348e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_flatgullgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "b5389ed9-bfde-4715-bba2-7fd7e6f12662": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_b15.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "4a1fc48f-c4a2-4438-8833-b853c93d4e95": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_darkgrey.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "6472a42a-7f6f-4d18-98f7-3f9cfeb548c3": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_wood.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "76997cce-0db3-40d6-b498-32c46e51cb76": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_hood_c_camo_wood.jpg",
+    "spec": "battlecruiser_hood_n_s.jpg",
+    "normal": "battlecruiser_hood_n.jpg",
+    "ao": "battlecruiser_hood_ao.jpg"
+  },
+  "23003d92-8edc-4e6d-a127-36db15cb8325": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_sailing_gig_30ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_sailing_gig_30ft_n_s.jpg",
+    "normal": "lifeboat_uk_sailing_gig_30ft_n.jpg",
+    "ao": "lifeboat_uk_sailing_gig_30ft_ao.jpg"
+  },
+  "ce37a42c-8263-48eb-b9da-e1b77332368b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_35ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_35ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_35ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_35ft_ao.jpg"
+  },
+  "708ee6ac-93a4-4af1-b00d-88ec527d828c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_35ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_35ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_35ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_35ft_ao.jpg"
+  },
+  "f2ff1bc1-389e-4afd-b9d3-913cb1df8b1c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_35ft_c_camo_wood.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_35ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_35ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_35ft_ao.jpg"
+  },
+  "7f0d5aae-e0bb-4057-a626-5b69208f52e0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_35ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_35ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_35ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_35ft_ao.jpg"
+  },
+  "31d5138b-533f-4237-97ed-64810bf4db73": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_35ft_c_camo_wood.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_35ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_35ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_35ft_ao.jpg"
+  },
+  "31d49557-9f88-4c8d-8cd1-d620ad72cf02": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_35ft_c_camo_darkgrey.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_35ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_35ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_35ft_ao.jpg"
+  },
+  "02015dfe-d09b-4980-8280-7dffa6d56a95": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_35ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_35ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_35ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_35ft_ao.jpg"
+  },
+  "d53ddb26-eb27-41c5-bc35-774d2d9dce31": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_sailing_gig_30ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_sailing_gig_30ft_n_s.jpg",
+    "normal": "lifeboat_uk_sailing_gig_30ft_n.jpg",
+    "ao": "lifeboat_uk_sailing_gig_30ft_ao.jpg"
+  },
+  "bf13011d-aac0-45a2-a08b-c7653fdc1979": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_sailing_gig_30ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_sailing_gig_30ft_n_s.jpg",
+    "normal": "lifeboat_uk_sailing_gig_30ft_n.jpg",
+    "ao": "lifeboat_uk_sailing_gig_30ft_ao.jpg"
+  },
+  "21b23412-e57c-4aff-8da6-2ddee5260b70": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_32ft_c_camo_white.jpg",
+    "spec": "lifeboat_uk_whaleboat_32ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_32ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_32ft_ao.jpg"
+  },
+  "dcdb8eb5-a615-4297-a978-5fd240496306": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_32ft_c_camo_darkgrey.jpg",
+    "spec": "lifeboat_uk_whaleboat_32ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_32ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_32ft_ao.jpg"
+  },
+  "db457223-b076-40b4-abbc-bbcad8f32ab1": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_32ft_c_camo_white.jpg",
+    "spec": "lifeboat_uk_whaleboat_32ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_32ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_32ft_ao.jpg"
+  },
+  "f3c68eb0-0e64-4674-bfca-8241fdd67545": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_32ft_c_camo_darkgrey.jpg",
+    "spec": "lifeboat_uk_whaleboat_32ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_32ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_32ft_ao.jpg"
+  },
+  "cea5d9a3-9af8-4ddf-aa0e-3e5559624302": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_32ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_whaleboat_32ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_32ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_32ft_ao.jpg"
+  },
+  "c6fb3619-93f5-41c7-903e-c18a13730089": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_32ft_c_camo_darkgrey.jpg",
+    "spec": "lifeboat_uk_whaleboat_32ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_32ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_32ft_ao.jpg"
+  },
+  "f596db67-1a7d-4f31-945e-ff4d6e27908b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_32ft_c_camo_white.jpg",
+    "spec": "lifeboat_uk_whaleboat_32ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_32ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_32ft_ao.jpg"
+  },
+  "68d8e49c-8ca5-4f11-908d-3fa1c744494b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_carley_float_10ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_carley_float_10ft_n_s.jpg",
+    "normal": "lifeboat_uk_carley_float_10ft_n.jpg",
+    "ao": "lifeboat_uk_carley_float_10ft_ao.jpg"
+  },
+  "5b09f7eb-a3f2-4d9e-8263-cfe265d88135": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_carley_float_10ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_carley_float_10ft_n_s.jpg",
+    "normal": "lifeboat_uk_carley_float_10ft_n.jpg",
+    "ao": "lifeboat_uk_carley_float_10ft_ao.jpg"
+  },
+  "52f5c8f4-5a7b-4b72-97f4-6fcbf48e9b0a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_carley_float_10ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_carley_float_10ft_n_s.jpg",
+    "normal": "lifeboat_uk_carley_float_10ft_n.jpg",
+    "ao": "lifeboat_uk_carley_float_10ft_ao.jpg"
+  },
+  "76af0730-5e31-446c-92ba-f5872aee9b6b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motordingi_16ft_a_c_camo_darkgrey.jpg",
+    "spec": "lifeboat_uk_motordingi_16ft_a_n_s.jpg",
+    "normal": "lifeboat_uk_motordingi_16ft_a_n.jpg",
+    "ao": "lifeboat_uk_motordingi_16ft_a_ao.jpg"
+  },
+  "be77cfc6-bb8c-4ecc-b2cd-28677f6d4841": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motordingi_16ft_a_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_motordingi_16ft_a_n_s.jpg",
+    "normal": "lifeboat_uk_motordingi_16ft_a_n.jpg",
+    "ao": "lifeboat_uk_motordingi_16ft_a_ao.jpg"
+  },
+  "d47ebf56-f7c4-4a49-bc7a-985cd6ba045e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "detail_wood_lattice_c.jpg",
+    "spec": "detail_wood_lattice_n_s.jpg",
+    "normal": "detail_wood_lattice_n_n.jpg",
+    "ao": "detail_wood_lattice_n_ao.jpg"
+  },
+  "a7f27710-2f39-4651-a48d-b2a577a993eb": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motordingi_16ft_a_c_camo_wood.jpg",
+    "spec": "lifeboat_uk_motordingi_16ft_a_n_s.jpg",
+    "normal": "lifeboat_uk_motordingi_16ft_a_n.jpg",
+    "ao": "lifeboat_uk_motordingi_16ft_a_ao.jpg"
+  },
+  "48843edc-fd78-41e1-82df-601ec973d2bd": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_25ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_25ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_25ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_25ft_ao.jpg"
+  },
+  "6fd477cf-a54a-4098-a114-e10132b16714": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_25ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_25ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_25ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_25ft_ao.jpg"
+  },
+  "0650e6c1-3ba0-4398-9d3e-44e29f503268": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_25ft_c_camo_wood.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_25ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_25ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_25ft_ao.jpg"
+  },
+  "f31e1125-1c5b-416a-a164-f1c762ff1150": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_25ft_c_camo_darkgrey.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_25ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_25ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_25ft_ao.jpg"
+  },
+  "7dec3431-c712-4dd6-927b-bd02ed2c32c8": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_25ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_25ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_25ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_25ft_ao.jpg"
+  },
+  "11bc3074-99e0-4a24-a589-52bf3beb09c8": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_fastmotorboat_25ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_fastmotorboat_25ft_n_s.jpg",
+    "normal": "lifeboat_uk_fastmotorboat_25ft_n.jpg",
+    "ao": "lifeboat_uk_fastmotorboat_25ft_ao.jpg"
+  },
+  "f95c97d5-79c3-48e3-84f9-45a97cbf591a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motordingi_16ft_a_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_motordingi_16ft_a_n_s.jpg",
+    "normal": "lifeboat_uk_motordingi_16ft_a_n.jpg",
+    "ao": "lifeboat_uk_motordingi_16ft_a_ao.jpg"
+  },
+  "7e5f95d2-7d1f-417c-a8e2-c2eac94358ae": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motordingi_16ft_a_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_motordingi_16ft_a_n_s.jpg",
+    "normal": "lifeboat_uk_motordingi_16ft_a_n.jpg",
+    "ao": "lifeboat_uk_motordingi_16ft_a_ao.jpg"
+  },
+  "0957a984-2a0d-47ec-8b3a-67eaa0c5a493": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "net_e_c.jpg",
+    "spec": "net_e_n_s.jpg",
+    "normal": "net_e_n_n.jpg",
+    "ao": "net_e_n_ao.jpg",
+    "alpha": "net_e_c_a.png"
+  },
+  "80b961c6-9d84-4e97-9432-c59195665f27": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "net_e_c.jpg",
+    "alpha": "net_e_c_a.png"
+  },
+  "2623fa1c-8c08-4701-a142-cd4572275369": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_27ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_whaleboat_27ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_27ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_27ft_ao.jpg"
+  },
+  "7a32d3c8-6ebc-4abe-8f1d-8036cee506af": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_27ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_whaleboat_27ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_27ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_27ft_ao.jpg"
+  },
+  "02bb970e-68c2-4d56-8206-c5c4ed4a0d42": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_27ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_whaleboat_27ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_27ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_27ft_ao.jpg"
+  },
+  "c596749b-26ea-4bf2-8955-36bea0cd95df": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_whaleboat_27ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_whaleboat_27ft_n_s.jpg",
+    "normal": "lifeboat_uk_whaleboat_27ft_n.jpg",
+    "ao": "lifeboat_uk_whaleboat_27ft_ao.jpg"
+  },
+  "37f36556-2175-4e5a-bea9-c7a8e84d1fdf": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motorboat_42_45ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_motorboat_42_45ft_n_s.jpg",
+    "normal": "lifeboat_uk_motorboat_42_45ft_n.jpg",
+    "ao": "lifeboat_uk_motorboat_42_45ft_ao.jpg"
+  },
+  "ef5e28d7-4995-4a45-a0d0-520516bd761b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motorboat_42_45ft_c_camo_red.jpg",
+    "spec": "lifeboat_uk_motorboat_42_45ft_n_s.jpg",
+    "normal": "lifeboat_uk_motorboat_42_45ft_n.jpg",
+    "ao": "lifeboat_uk_motorboat_42_45ft_ao.jpg"
+  },
+  "0aa88d75-2e6c-4403-abad-f286859cf35a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motorboat_42_45ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_motorboat_42_45ft_n_s.jpg",
+    "normal": "lifeboat_uk_motorboat_42_45ft_n.jpg",
+    "ao": "lifeboat_uk_motorboat_42_45ft_ao.jpg"
+  },
+  "2e39eea5-c742-4f0b-9c9e-59d743155aaa": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motorboat_42_45ft_c_camo_red.jpg",
+    "spec": "lifeboat_uk_motorboat_42_45ft_n_s.jpg",
+    "normal": "lifeboat_uk_motorboat_42_45ft_n.jpg",
+    "ao": "lifeboat_uk_motorboat_42_45ft_ao.jpg"
+  },
+  "9182ae50-1f90-4045-8e29-ac2d90f5eaf8": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motorboat_42_45ft_c_camo_flatgullgrey.jpg",
+    "spec": "lifeboat_uk_motorboat_42_45ft_n_s.jpg",
+    "normal": "lifeboat_uk_motorboat_42_45ft_n.jpg",
+    "ao": "lifeboat_uk_motorboat_42_45ft_ao.jpg"
+  },
+  "3d75c6f3-e291-472a-8f48-3bd6453c8e5d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motorboat_42_45ft_c_camo_wood.jpg",
+    "spec": "lifeboat_uk_motorboat_42_45ft_n_s.jpg",
+    "normal": "lifeboat_uk_motorboat_42_45ft_n.jpg",
+    "ao": "lifeboat_uk_motorboat_42_45ft_ao.jpg"
+  },
+  "9e5967e1-13ba-4370-a824-2563a83c3beb": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_uk_motorboat_42_45ft_c_camo_wood.jpg",
+    "spec": "lifeboat_uk_motorboat_42_45ft_n_s.jpg",
+    "normal": "lifeboat_uk_motorboat_42_45ft_n.jpg",
+    "ao": "lifeboat_uk_motorboat_42_45ft_ao.jpg"
+  }
+}

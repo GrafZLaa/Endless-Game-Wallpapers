@@ -1,0 +1,1022 @@
+{
+ "79967530-a9bf-40c9-892f-5fd8c275e127": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_deckbasaltgrau.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "6cf1a736-dce3-497b-80d5-15789daf26ee": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_oxidrot.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "60e0516f-b82a-4698-9350-3258b36efe24": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_flat_darkgrey.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "73c1c026-9e38-4a6b-b923-077f430f5fc4": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_dark_wood.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "91732f5b-7ed6-4100-91a7-abde618ccd9c": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_flat_darkgrey.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "79f46160-8ce5-46ec-8242-bed178cb7db9": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_flat_darkgrey.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "5042a5df-0237-4979-ab0c-ca7e972c0c87": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_dark_wood.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "9f038082-c3e3-4ea7-b917-09154e26218b": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_dark_wood.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "89974016-99a5-4a59-9108-8a82b3f9aa5d": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_hellgrau_50.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "f8ff15f7-1a7c-4123-95e4-2c48524ee529": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1.0,
+  "map": "rope_c.jpg",
+  "alpha": "rope_c_a.png",
+  "battleMap": "north_cape_rope_c.jpg",
+  "skin": true
+ },
+ "e906ab71-07e4-4cd0-8c3e-f048e8a3af74": {
+  "color": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "opacity": 0.1,
+  "map": "porthole_glass_c.jpg",
+  "spec": "porthole_glass_n_s.jpg",
+  "normal": "porthole_glass_n.jpg",
+  "alpha": "porthole_glass_c_a.png"
+ },
+ "860a4591-d790-4290-837c-8aba8a6b79c6": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_283mm_skc34_triple_c_camo_deckbasaltgrau.jpg",
+  "spec": "turret_283mm_skc34_triple_n_s.jpg",
+  "normal": "turret_283mm_skc34_triple_n.jpg",
+  "ao": "turret_283mm_skc34_triple_ao.jpg",
+  "battleMap": "north_cape_turret_283mm_skc34_triple_c.jpg",
+  "skin": true
+ },
+ "f2c16fb1-d400-45f5-9e42-ee3ded40cde2": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_283mm_skc34_triple_c_camo_deckbasaltgrau.jpg",
+  "spec": "turret_283mm_skc34_triple_n_s.jpg",
+  "normal": "turret_283mm_skc34_triple_n.jpg",
+  "ao": "turret_283mm_skc34_triple_ao.jpg",
+  "battleMap": "north_cape_turret_283mm_skc34_triple_c.jpg",
+  "skin": true
+ },
+ "776471fa-c1dc-4f85-a1f9-c16773dff5be": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "rifled_barrel_c_c__white_ao.jpg",
+  "spec": "rifled_barrel_c_n_s.jpg",
+  "normal": "rifled_barrel_c_n_n.jpg",
+  "ao": "rifled_barrel_c_n_ao.jpg"
+ },
+ "fb54852e-29db-4c04-8c95-78582522dccd": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_283mm_skc34_triple_c_camo_hellgrau_50.jpg",
+  "spec": "turret_283mm_skc34_triple_n_s.jpg",
+  "normal": "turret_283mm_skc34_triple_n.jpg",
+  "ao": "turret_283mm_skc34_triple_ao.jpg",
+  "battleMap": "north_cape_turret_283mm_skc34_triple_c.jpg",
+  "skin": true
+ },
+ "d1f7315f-09f7-4a3a-8c29-a4c34df2590c": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_283mm_skc34_triple_c_camo_deckbasaltgrau.jpg",
+  "spec": "turret_283mm_skc34_triple_n_s.jpg",
+  "normal": "turret_283mm_skc34_triple_n.jpg",
+  "ao": "turret_283mm_skc34_triple_ao.jpg",
+  "battleMap": "north_cape_turret_283mm_skc34_triple_c.jpg",
+  "skin": true
+ },
+ "1a895eaf-299e-4a77-9021-673d6ed7b71a": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_150mm_l55_skc28_lc34_c_camo_deckbasaltgrau.jpg",
+  "spec": "turret_150mm_l55_skc28_lc34_n_s.jpg",
+  "normal": "turret_150mm_l55_skc28_lc34_n.jpg",
+  "ao": "turret_150mm_l55_skc28_lc34_ao.jpg",
+  "battleMap": "north_cape_turret_150mm_l55_skc28_lc34_c.jpg",
+  "skin": true
+ },
+ "2fef452c-d380-4cc7-ac13-c313d4a5edfa": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_150mm_l55_skc28_lc34_c_camo_flat_darkgrey.jpg",
+  "spec": "turret_150mm_l55_skc28_lc34_n_s.jpg",
+  "normal": "turret_150mm_l55_skc28_lc34_n.jpg",
+  "ao": "turret_150mm_l55_skc28_lc34_ao.jpg",
+  "battleMap": "north_cape_turret_150mm_l55_skc28_lc34_c.jpg",
+  "skin": true
+ },
+ "3bad4309-c3e9-4d8e-a4da-5aa2e1358935": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_flat_darkgrey.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "2937775e-8b74-45b7-94b3-c1340ff40217": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_flak_38_c_camo_deckbasaltgrau.jpg",
+  "spec": "turret_flak_38_n_s.jpg",
+  "normal": "turret_flak_38_n.jpg",
+  "ao": "turret_flak_38_ao.jpg",
+  "battleMap": "north_cape_turret_flak_38_c.jpg",
+  "skin": true
+ },
+ "ccb1a6b4-4ca2-4351-9ecb-b281fec57015": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "mg_c38_c_camo_deckbasaltgrau.jpg",
+  "spec": "mg_c38_n_s.jpg",
+  "normal": "mg_c38_n.jpg",
+  "ao": "mg_c38_ao.jpg"
+ },
+ "4f6f9bce-370e-4472-9272-5b5b88623118": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_150mm_l55_skc28_mpl35_c_camo_deckbasaltgrau.jpg",
+  "spec": "turret_150mm_l55_skc28_mpl35_n_s.jpg",
+  "normal": "turret_150mm_l55_skc28_mpl35_n.jpg",
+  "ao": "turret_150mm_l55_skc28_mpl35_ao.jpg",
+  "battleMap": "north_cape_turret_150mm_l55_skc28_mpl35_c.jpg",
+  "skin": true
+ },
+ "301b0471-c8d1-483c-9958-97327adcd79c": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_150mm_l55_skc28_mpl35_c_camo_deckbasaltgrau.jpg",
+  "spec": "turret_150mm_l55_skc28_mpl35_n_s.jpg",
+  "normal": "turret_150mm_l55_skc28_mpl35_n.jpg",
+  "ao": "turret_150mm_l55_skc28_mpl35_ao.jpg",
+  "battleMap": "north_cape_turret_150mm_l55_skc28_mpl35_c.jpg",
+  "skin": true
+ },
+ "eb544443-5545-4efe-bcbf-d5458a110292": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_flat_darkgrey.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "b18b0ca3-13a7-492f-9c53-0eb5ced5a34b": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1.0,
+  "map": "net_f_c.jpg",
+  "spec": "net_f_n_s.jpg",
+  "normal": "net_f_n.jpg",
+  "ao": "net_f_ao.jpg",
+  "alpha": "net_f_c_a.png",
+  "battleMap": "north_cape_net_f_c.jpg",
+  "skin": true
+ },
+ "e08ccf19-cd62-47c0-878a-ab36254cbb92": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "headlight_glass_c.jpg",
+  "spec": "headlight_glass_n_s.jpg",
+  "normal": "headlight_glass_n_n.jpg",
+  "ao": "headlight_glass_n_ao.jpg"
+ },
+ "668a7067-6d5f-4e7e-989c-d5e20c707ceb": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1.0,
+  "map": "net_c_c.jpg",
+  "spec": "net_c_n_s.jpg",
+  "normal": "net_c_n.jpg",
+  "ao": "net_c_ao.jpg",
+  "alpha": "net_c_c_a.png",
+  "battleMap": "north_cape_net_c_c.jpg",
+  "skin": true
+ },
+ "8daf818c-63e9-4aac-9557-ead8ea6b5eba": {
+  "color": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "opacity": 0.1,
+  "map": "headlight_glass_c.jpg",
+  "spec": "headlight_glass_n_s.jpg",
+  "normal": "headlight_glass_n.jpg",
+  "alpha": "headlight_glass_c_a.png"
+ },
+ "8ccb5f56-798d-468a-a4a3-893a0c3e256d": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "battleship_scharnhorst_c_camo_flat_darkgrey.jpg",
+  "spec": "battleship_scharnhorst_n_s.jpg",
+  "normal": "battleship_scharnhorst_n.jpg",
+  "ao": "battleship_scharnhorst_ao.jpg",
+  "battleMap": "north_cape_battleship_scharnhorst_c.jpg",
+  "skin": true
+ },
+ "de7e73a3-0d67-4b51-a553-9a5dabe74b91": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_8_5m_wood_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_8_5m_wood_n_s.jpg",
+  "normal": "lifeboat_ger_8_5m_wood_n.jpg",
+  "ao": "lifeboat_ger_8_5m_wood_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_8_5m_wood_c.jpg",
+  "skin": true
+ },
+ "6bb05609-8268-47aa-a43a-d8c3d3365e57": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_8_5m_wood_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_8_5m_wood_n_s.jpg",
+  "normal": "lifeboat_ger_8_5m_wood_n.jpg",
+  "ao": "lifeboat_ger_8_5m_wood_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_8_5m_wood_c.jpg",
+  "skin": true
+ },
+ "9bbdb0e3-a8f0-4ec8-b399-fa36dea6c583": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_verkehrsboot_c_camo_oxidrot.jpg",
+  "spec": "lifeboat_ger_verkehrsboot_n_s.jpg",
+  "normal": "lifeboat_ger_verkehrsboot_n.jpg",
+  "ao": "lifeboat_ger_verkehrsboot_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_verkehrsboot_c.jpg",
+  "skin": true
+ },
+ "2c995a96-3b69-4bb5-81c0-bb75547b841e": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_verkehrsboot_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_verkehrsboot_n_s.jpg",
+  "normal": "lifeboat_ger_verkehrsboot_n.jpg",
+  "ao": "lifeboat_ger_verkehrsboot_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_verkehrsboot_c.jpg",
+  "skin": true
+ },
+ "586154e8-b7fb-4413-abdd-3c5ee77e4d46": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_verkehrsboot_c_camo_black.jpg",
+  "spec": "lifeboat_ger_verkehrsboot_n_s.jpg",
+  "normal": "lifeboat_ger_verkehrsboot_n.jpg",
+  "ao": "lifeboat_ger_verkehrsboot_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_verkehrsboot_c.jpg",
+  "skin": true
+ },
+ "47400460-7ab3-4ba2-8de5-16563f4875f2": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_verkehrsboot_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_verkehrsboot_n_s.jpg",
+  "normal": "lifeboat_ger_verkehrsboot_n.jpg",
+  "ao": "lifeboat_ger_verkehrsboot_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_verkehrsboot_c.jpg",
+  "skin": true
+ },
+ "81d2fccd-0ced-478a-ac9c-527fe3db9a6b": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_verkehrsboot_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_verkehrsboot_n_s.jpg",
+  "normal": "lifeboat_ger_verkehrsboot_n.jpg",
+  "ao": "lifeboat_ger_verkehrsboot_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_verkehrsboot_c.jpg",
+  "skin": true
+ },
+ "8e052517-225a-4574-8f09-0624c458b7e5": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "headlight_glass_c__white_ao.jpg",
+  "spec": "headlight_glass_n_s.jpg",
+  "normal": "headlight_glass_n_n.jpg",
+  "ao": "headlight_glass_n_ao.jpg"
+ },
+ "f1604a81-dd33-41d8-bb77-48b062a38908": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_motorboat_c_camo_oxidrot.jpg",
+  "spec": "lifeboat_ger_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_motorboat_n.jpg",
+  "ao": "lifeboat_ger_motorboat_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_motorboat_c.jpg",
+  "skin": true
+ },
+ "fab09d47-108d-4cde-abc4-0c1c229805c4": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_motorboat_c_camo_black.jpg",
+  "spec": "lifeboat_ger_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_motorboat_n.jpg",
+  "ao": "lifeboat_ger_motorboat_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_motorboat_c.jpg",
+  "skin": true
+ },
+ "475f5aae-479e-4f99-9fec-058f6a5014d0": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_motorboat_c_camo_black.jpg",
+  "spec": "lifeboat_ger_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_motorboat_n.jpg",
+  "ao": "lifeboat_ger_motorboat_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_motorboat_c.jpg",
+  "skin": true
+ },
+ "80a9e770-034d-4bc7-b633-a3153fde88d0": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_motorboat_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_motorboat_n.jpg",
+  "ao": "lifeboat_ger_motorboat_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_motorboat_c.jpg",
+  "skin": true
+ },
+ "8d5593e9-ce29-402b-b1a1-ba79a5f46177": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_motorboat_c_camo_black.jpg",
+  "spec": "lifeboat_ger_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_motorboat_n.jpg",
+  "ao": "lifeboat_ger_motorboat_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_motorboat_c.jpg",
+  "skin": true
+ },
+ "2e038426-94e5-4564-8373-20e7de507276": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_motorboat_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_motorboat_n.jpg",
+  "ao": "lifeboat_ger_motorboat_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_motorboat_c.jpg",
+  "skin": true
+ },
+ "8086ece1-ec95-4448-8fb5-35a8b622b377": {
+  "color": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "opacity": 0.1,
+  "map": "headlight_glass_c.jpg",
+  "spec": "headlight_glass_n_s.jpg",
+  "normal": "headlight_glass_n.jpg",
+  "alpha": "headlight_glass_c_a.png"
+ },
+ "f85f9e7c-6ada-4275-a29f-2205347eb365": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_11_5m_motorboat_c_camo_hellgrau_50.jpg",
+  "spec": "lifeboat_ger_11_5m_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_11_5m_motorboat_n.jpg",
+  "ao": "lifeboat_ger_11_5m_motorboat_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_11_5m_motorboat_c.jpg",
+  "skin": true
+ },
+ "d9a7e470-de82-4448-bb9f-68da70f75523": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_11_5m_motorboat_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_11_5m_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_11_5m_motorboat_n.jpg",
+  "ao": "lifeboat_ger_11_5m_motorboat_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_11_5m_motorboat_c.jpg",
+  "skin": true
+ },
+ "07df0f59-605e-4b0f-83e1-47320adc2b53": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_11_5m_motorboat_c_camo_oxidrot.jpg",
+  "spec": "lifeboat_ger_11_5m_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_11_5m_motorboat_n.jpg",
+  "ao": "lifeboat_ger_11_5m_motorboat_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_11_5m_motorboat_c.jpg",
+  "skin": true
+ },
+ "4249bbb4-8626-4c09-95f3-8ff6c2cd70ae": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_11_5m_motorboat_c_camo_oxidrot.jpg",
+  "spec": "lifeboat_ger_11_5m_motorboat_n_s.jpg",
+  "normal": "lifeboat_ger_11_5m_motorboat_n.jpg",
+  "ao": "lifeboat_ger_11_5m_motorboat_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_11_5m_motorboat_c.jpg",
+  "skin": true
+ },
+ "8ac0fc80-0bd1-41f4-919d-533904901bc2": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_it_4_5m_3_65m_yal_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_it_4_5m_3_65m_yal_n_s.jpg",
+  "normal": "lifeboat_it_4_5m_3_65m_yal_n.jpg",
+  "ao": "lifeboat_it_4_5m_3_65m_yal_ao.jpg",
+  "battleMap": "north_cape_lifeboat_it_4_5m_3_65m_yal_c.jpg",
+  "skin": true
+ },
+ "7df93f7a-d208-46a9-b6e6-6f70cffa043c": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_it_4_5m_3_65m_yal_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_it_4_5m_3_65m_yal_n_s.jpg",
+  "normal": "lifeboat_it_4_5m_3_65m_yal_n.jpg",
+  "ao": "lifeboat_it_4_5m_3_65m_yal_ao.jpg",
+  "battleMap": "north_cape_lifeboat_it_4_5m_3_65m_yal_c.jpg",
+  "skin": true
+ },
+ "8ab6e31a-1169-4c44-ae98-665e39c27892": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_c_c_camo_deckbasaltgrau.jpg",
+  "spec": "lifeboat_ger_c_n_s.jpg",
+  "normal": "lifeboat_ger_c_n.jpg",
+  "ao": "lifeboat_ger_c_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_c_c.jpg",
+  "skin": true
+ },
+ "60e06ac1-f894-49cc-a81f-9e74465fb724": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_c_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_c_n_s.jpg",
+  "normal": "lifeboat_ger_c_n.jpg",
+  "ao": "lifeboat_ger_c_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_c_c.jpg",
+  "skin": true
+ },
+ "5939d09e-538b-4119-beaa-4c17f0dd0fa6": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_6m_jollboot_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_6m_jollboot_n_s.jpg",
+  "normal": "lifeboat_ger_6m_jollboot_n.jpg",
+  "ao": "lifeboat_ger_6m_jollboot_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_6m_jollboot_c.jpg",
+  "skin": true
+ },
+ "f40e6180-a982-42f4-95ff-5cf2a1c12b8b": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_6m_jollboot_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_6m_jollboot_n_s.jpg",
+  "normal": "lifeboat_ger_6m_jollboot_n.jpg",
+  "ao": "lifeboat_ger_6m_jollboot_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_6m_jollboot_c.jpg",
+  "skin": true
+ },
+ "c7281c63-241a-4d09-aa81-024226e2502a": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_6m_jollboot_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_6m_jollboot_n_s.jpg",
+  "normal": "lifeboat_ger_6m_jollboot_n.jpg",
+  "ao": "lifeboat_ger_6m_jollboot_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_6m_jollboot_c.jpg",
+  "skin": true
+ },
+ "078f708d-dcde-4346-a62f-bb1ddbd15a67": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_6m_jollboot_c_camo_flat_darkgrey.jpg",
+  "spec": "lifeboat_ger_6m_jollboot_n_s.jpg",
+  "normal": "lifeboat_ger_6m_jollboot_n.jpg",
+  "ao": "lifeboat_ger_6m_jollboot_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_6m_jollboot_c.jpg",
+  "skin": true
+ },
+ "35afbb16-89d7-47b5-a452-3cf58209f664": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "lifeboat_ger_a_c_camo_deckbasaltgrau.jpg",
+  "spec": "lifeboat_ger_a_n_s.jpg",
+  "normal": "lifeboat_ger_a_n.jpg",
+  "ao": "lifeboat_ger_a_ao.jpg",
+  "battleMap": "north_cape_lifeboat_ger_a_c.jpg",
+  "skin": true
+ },
+ "d4ea3dca-0c88-4270-950e-2f003ecbb98d": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1.0,
+  "map": "net_e_c.jpg",
+  "spec": "net_e_n_s.jpg",
+  "normal": "net_e_n.jpg",
+  "ao": "_white_ao.jpg",
+  "alpha": "net_e_c_a.png",
+  "battleMap": "north_cape_net_e_c.jpg",
+  "skin": true
+ },
+ "baf1b100-633f-44b9-8520-5f965b14dd4a": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "tt_533mm_triple_c_camo_deckbasaltgrau.jpg",
+  "spec": "tt_533mm_triple_n_s.jpg",
+  "normal": "tt_533mm_triple_n.jpg",
+  "ao": "tt_533mm_triple_ao.jpg",
+  "battleMap": "north_cape_tt_533mm_triple_c.jpg",
+  "skin": true
+ },
+ "33675e0a-c5d4-4fc0-b3f1-9b9bc1f9f53f": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_105mm_l65_skc33_lc31_c_camo_flat_darkgrey.jpg",
+  "spec": "turret_105mm_l65_skc33_lc31_n_s.jpg",
+  "normal": "turret_105mm_l65_skc33_lc31_n.jpg",
+  "ao": "turret_105mm_l65_skc33_lc31_ao.jpg",
+  "battleMap": "north_cape_turret_105mm_l65_skc33_lc31_c.jpg",
+  "skin": true
+ },
+ "c726599e-29b2-4c8e-a2f5-e66cb37ec4f3": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "rifled_barrel_a_c__white_ao.jpg",
+  "spec": "rifled_barrel_a_n_s.jpg",
+  "normal": "rifled_barrel_a_n_n.jpg",
+  "ao": "rifled_barrel_a_n_ao.jpg"
+ },
+ "d0803abd-ac4f-4430-8f64-36cd17ac916f": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_skc30_lc30_c_camo_flat_darkgrey.jpg",
+  "spec": "turret_skc30_lc30_n_s.jpg",
+  "normal": "turret_skc30_lc30_n.jpg",
+  "ao": "turret_skc30_lc30_ao.jpg",
+  "battleMap": "north_cape_turret_skc30_lc30_c.jpg",
+  "skin": true
+ },
+ "89b80241-7199-4012-a179-7c32fcf12fd4": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "gun_37mm_skc30_c_camo_flat_darkgrey.jpg",
+  "spec": "gun_37mm_skc30_n_s.jpg",
+  "normal": "gun_37mm_skc30_n.jpg",
+  "ao": "gun_37mm_skc30_ao.jpg"
+ },
+ "2e69c2b2-5274-431e-bbfc-88d30db60f4f": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "rifled_barrel_a_c_camo_flat_darkgrey.jpg",
+  "spec": "rifled_barrel_a_n_s.jpg",
+  "normal": "rifled_barrel_a_n_n.jpg",
+  "ao": "rifled_barrel_a_n_ao.jpg"
+ },
+ "ef1ebb92-5a58-4121-b3f6-4bd705fb9e48": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "turret_sockellafette30_c30_c_camo_flat_darkgrey.jpg",
+  "spec": "turret_sockellafette30_c30_n_s.jpg",
+  "normal": "turret_sockellafette30_c30_n.jpg",
+  "ao": "turret_sockellafette30_c30_ao.jpg",
+  "battleMap": "north_cape_turret_sockellafette30_c30_c.jpg",
+  "skin": true
+ },
+ "4c00f6fb-b866-4220-8255-6e3dc73b6e39": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1.0,
+  "map": "net_e_c.jpg",
+  "alpha": "net_e_c_a.png",
+  "battleMap": "north_cape_net_e_c.jpg",
+  "skin": true
+ },
+ "51cd95aa-1885-413a-a27f-a13686d78890": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "mg_c38_c_camo_flat_darkgrey.jpg",
+  "spec": "mg_c38_n_s.jpg",
+  "normal": "mg_c38_n.jpg",
+  "ao": "mg_c38_ao.jpg"
+ },
+ "3e22853d-00a4-4ee6-bf10-6d887eeb1ea2": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "sight_navy_03_c__white_ao.jpg",
+  "spec": "sight_navy_03_n_s.jpg",
+  "normal": "sight_navy_03_n_n.jpg",
+  "ao": "sight_navy_03_n_ao.jpg"
+ },
+ "9a811c94-fe31-40b1-b46d-2c6b399fccb9": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "flag_c.jpg",
+  "spec": "flag_n_s.jpg",
+  "normal": "flag_n_n.jpg",
+  "ao": "flag_n_ao.jpg"
+ },
+ "ba729b9d-24fe-4b47-b6e5-cebc8a6c2267": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "mg_c30_c_camo_flat_darkgrey.jpg",
+  "spec": "mg_c30_n_s.jpg",
+  "normal": "mg_c30_n.jpg",
+  "ao": "mg_c30_ao.jpg"
+ },
+ "9f5e51bb-ef38-4529-a636-d7dd09152a2c": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "airplane_ger_ar196_c_camo_glossgreen.jpg",
+  "spec": "airplane_ger_ar196_n_s.jpg",
+  "normal": "airplane_ger_ar196_n.jpg",
+  "ao": "airplane_ger_ar196_ao.jpg",
+  "battleMap": "north_cape_airplane_ger_ar196_c.jpg",
+  "skin": true
+ },
+ "063778cc-86a5-462c-babe-91d401de1c6b": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "airplane_ger_ar196_c_camo_flat_darkgrey.jpg",
+  "spec": "airplane_ger_ar196_n_s.jpg",
+  "normal": "airplane_ger_ar196_n.jpg",
+  "ao": "airplane_ger_ar196_ao.jpg",
+  "battleMap": "north_cape_airplane_ger_ar196_c.jpg",
+  "skin": true
+ },
+ "72d9ac0b-59bc-456e-a3b2-73ac76355388": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "airplane_ger_ar196_c_camo_hellgrau_50.jpg",
+  "spec": "airplane_ger_ar196_n_s.jpg",
+  "normal": "airplane_ger_ar196_n.jpg",
+  "ao": "airplane_ger_ar196_ao.jpg",
+  "battleMap": "north_cape_airplane_ger_ar196_c.jpg",
+  "skin": true
+ },
+ "4f0a4b09-e4af-4125-b938-3a4427a3f4c8": {
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "opacity": 1,
+  "map": "sight_navy_02_c.jpg",
+  "spec": "sight_navy_02_n_s.jpg",
+  "normal": "sight_navy_02_n.jpg",
+  "ao": "_white_ao.jpg",
+  "alpha": "sight_navy_02_c_a.png"
+ },
+ "9afd6452-0134-43f9-83bd-4cc90fe1a7ce": {
+  "color": [
+   0.176,
+   0.71,
+   0.957
+  ],
+  "opacity": 0.1,
+  "map": "airplane_ger_ar196_c.jpg",
+  "spec": "airplane_ger_ar196_n_s.jpg",
+  "normal": "airplane_ger_ar196_n.jpg",
+  "alpha": "airplane_ger_ar196_c_a.png",
+  "battleMap": "north_cape_airplane_ger_ar196_c.jpg",
+  "skin": true
+ }
+}

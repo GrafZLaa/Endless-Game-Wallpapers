@@ -1,8 +1,10 @@
+import { SCHARNHORST_DAMAGE } from './scharnhorst-data.js';
 // Reconstructed zones, not an exact hit count. Sources and uncertainty are in
 // research/BATTLE_RECONSTRUCTION_RU.md. Positions within a documented zone are inferred.
 // fireZones / craterZones / splinters / debrisZones are filled by a seeded scatter onto the real model
 // surfaces (battle-damage.js): the zone is the claim, the individual mark inside it is illustrative.
 export const FINAL_DAMAGE = {
+  scharnhorstLast:SCHARNHORST_DAMAGE,
   // Lindemann's damage signal, transmitted by Prinz Eugen at 09:50: through-hit
   // in XX–XXI (port entry, starboard exit above the armoured deck), and XIII–XIV
   // below the port belt. Locations/sizes are fitted to the model, not measured holes.
@@ -32,7 +34,6 @@ export const FINAL_DAMAGE = {
       // bridge below them had only minor damage
       {id:'aa-control-forward',position:[0,28,18],width:2,height:3,intensity:.6,smokeRate:2},
       {id:'fore-hangar-port',position:[7,10,12],width:5,height:7,intensity:1,smokeRate:6},
-      {id:'fore-hangar-starboard',position:[-7,10,12],width:4,height:6,intensity:.8,smokeRate:4},
       {id:'funnel-base',position:[2,14,6],width:4,height:8,intensity:1,smokeRate:6},
       {id:'aft-superstructure',position:[3,11,-27],width:5,height:8,intensity:1,smokeRate:6},
       {id:'aft-deckhouse-starboard',position:[-6,10,-21],width:3,height:5,intensity:.8,smokeRate:3},
@@ -80,9 +81,30 @@ export const FINAL_DAMAGE = {
     // Light mounts near the bridge and hangar hits, barrels bent and left at odd angles (assignment illustrative;
     // the accounts agree that Bismarck's secondary and AA guns were silenced and wrecked).
     // 09:02 the forward main battery control post was hit and put out of action (KBismarck; Garzke and Dulin);
-    // Webb draws the conning tower with its rangefinder hood gone, an open ring left on top
-    lostDirectors:['conning'],
-    wreckedMounts:[{id:'HT6',elev:[-8,31],bend:7},{id:'HT7',elev:[52,-3],bend:9,cant:{axis:[0,0,1],deg:4,sink:.06}}],
+    // Webb draws the conning tower with its rangefinder hood gone, an open ring left on top. About 09:13 the after
+    // control station was knocked out "by a 14-inch shell that destroyed the cupola" (KBismarck, last battle):
+    // its hood is gone too. The foretop rangefinder, "disabled" by the 09:02 hits, keeps its hood, holed
+    // (craters below).
+    lostDirectors:['conning','after'],
+    // The foremast: 09:02 shells "struck the forecastle, foremast and disabled the foretop rangefinder" (KBismarck),
+    // and Webb draws the tower at sinking with no pole above the foretop - only the main mast stands, its aerials
+    // hanging. The pole and its yards are gone from just above the foretop roof, with the aerials that ran from it
+    // aft to the main mast; the funnel cap and the foretop director stay below and ahead of the box.
+    missingRegions:[{box:[[-6.5,20,14.5],[6.5,45,19.5]],plane:32,label:'foremast above the foretop, shot away'},
+      {box:[[-6.5,31.5,-8],[6.5,45,14.5]],label:'aerials from the foremast to the main mast, fallen'}],
+    wreckedMounts:[{id:'HT6',elev:[-8,31],bend:7},{id:'HT7',elev:[52,-3],bend:9,cant:{axis:[0,0,1],deg:4,sink:.06}},
+      // Bruno, re-read 24 Oct 2026: Webb draws its two barrels far apart, ~55 and ~35 deg in the port profile (the
+      // higher one is the second gun). Corrected for the 40 deg training that is ~48 and ~28 deg - beyond the +30 deg
+      // travel and the top of the gun-port slot for the higher one. A barrel cannot stand above the slot without
+      // going through the roof, so the higher gun is at the slot's top (32 deg in the gunhouse) and the other is set
+      // as far below it as Webb draws the gap (~16 deg lower): the two read as one cocked up, one down, without
+      // either passing through armour. The lower gun's angle is thereby a reconstruction, not Webb's 28 deg.
+      // Bruno lifted ~0.5 m and its back raised ~4 deg (Webb's profile). Its guns cannot stand higher in the
+      // gunhouse than the top of the gun-port slot, +30 deg: the wrecked gun is run up against that stop (the
+      // 55 deg read off the drawing would put a 15 m barrel through the 13 cm roof - checked in side close-ups,
+      // the barrel leaves the slot from 33 deg). The other at the 24 deg measured, +4 for the cant. Trained 40 deg
+      // to port of the bow: the tilt is about the horizontal axis across its guns, up x (sin 40, 0, cos 40).
+      {id:'MT2',elev:[16,32],bend:0,cant:{axis:[.766,0,-.643],deg:4,sink:-.5}}],
     // Pieces torn loose and hanging by what is left: the port motor launch knocked off its chocks (a 24 May
     // 14-in shell had already passed through one of the boats), a funnel searchlight tipped over its platform
     // edge, the main-mast yard cock-billed. Illustrative within the documented wreckage of boat deck and funnel.
@@ -97,23 +119,45 @@ export const FINAL_DAMAGE = {
       {box:[[3.6,19.8,8.3],[6.6,22.9,13.3]],hinge:[6.5,19.9,10.8],axis:[0,0,1],angle:-38,label:'port funnel searchlight'},
       {box:[[-4.2,38.8,-12.4],[4.2,39.4,-11.5]],hinge:[0,39.1,-11.95],axis:[0,0,1],angle:21,label:'main-mast yard'},
     ],
-    // A British witness saw the back of B turret blow out (Spink lot 22001000285); the burning rear is kept,
-    // the gunhouse itself stays seated on its barbette.
+    // The main turrets as Webb draws them at the time of sinking (outboard profile from port and plan, NavWeaps
+    // INRO pic. 6; bow to the left in both), turret by turret:
+    // - Bruno: blackened over the face and down the barbette, the back gone (a British witness saw the back of B
+    //   turret blow out: Spink lot 22001000285; USNI 1991: a shell tore armour off the top of the barbette), one
+    //   gun cocked up far beyond its travel - only a hit that wrecked its cradle and elevating gear could leave it
+    //   there. Burning inside. The gunhouse is drawn lifted a little off its barbette, its back higher than its
+    //   face: shifted on its roller path by the blast that blew the back out (wreckedMounts below).
+    // - Anton: the guns depressed; the right side wall of the gunhouse, toward its back, holed and blackened (the
+    //   dark patch on the plan, the dark end on the profile); the roof clean.
+    // - Caesar: the face and the front of the roof wrecked and blackened; the guns at their limit.
+    // - Dora: the rear blackened and holed, the roof clean; the right gun burst (battle-fittings.js).
+    // The size of each hit is read from a 1:800 drawing: a reconstruction, not a survey of the turrets.
     craters:[{mount:'MT2',along:-13,up:2.6,R:1.4,core:.4,burning:1,label:'Bruno rear wall'},
+      {mount:'MT2',along:12,up:.9,face:true,R:1.25,core:.3,burning:.6,label:'Bruno face (Webb)'},
       // USNI Proceedings 1991: a shell struck near the top of Bruno's barbette and tore away armour.
-      {from:[0,8.6,48],dir:[0,0,1],far:16,R:1.5,core:.3,burning:0,label:'Bruno barbette top (USNI 1991)'}],
+      {from:[0,8.6,48],dir:[0,0,1],far:16,R:1.5,core:.3,burning:0,label:'Bruno barbette top (USNI 1991)'},
+      // 09:02 shells "struck the forecastle, foremast and disabled the foretop rangefinder" (KBismarck)
+      {from:[0,31.2,70],dir:[0,0,-1],far:46,R:1.1,core:.3,burning:0,label:'foretop rangefinder hood, 09:02 (KBismarck)'},
+      {from:[22,30.6,24],dir:[-1,0,0],far:24,R:.9,core:.3,burning:0,label:'foretop rangefinder hood, port side'},
+      {mount:'MT1',along:-3.5,up:1.8,across:-12,side:true,R:1.4,core:.3,burning:0,label:'Anton right side wall (Webb)'},
+      {mount:'MT3',along:12,up:.9,face:true,R:1.2,core:.3,burning:.5,label:'Caesar face (Webb)'},
+      {mount:'MT3',along:3,up:9,top:true,R:1.3,core:.3,burning:.5,label:'Caesar roof front (Webb)'},
+      {mount:'MT4',along:-13,up:2.2,R:1.3,core:.35,burning:.5,label:'Dora rear (Webb)'}],
     // Splinters of 16-in, 14-in and 8-in shells riddled thin superstructure plating, the funnel and the boats.
     splinters:[{c:[0,18,5],r:[15,12,44],s:1},{c:[0,22,8],r:[6,7,6],s:1},{c:[0,7,0],r:[19,3,95],s:.35},{c:[0,14,5],r:[12,3,20],s:1}],
     // Some 300-400 hits: the superstructure from the bridge to the after control position was holed all over
     // (Rodney and King George V closed to 3-4 km); the holes in each zone are scattered, not individually known.
+    // Holes do not close on the seabed: the starboard face of the superstructure, whole on the wreck (Schmid's 2003
+    // reconstruction from the 2001-2002 surveys; the survey footage), was whole at 10:36. The scatter stays on the
+    // port side (KBismarck: King George V "always kept herself on Bismarck's portside"); the starboard holes once put there by
+    // symmetry (lower bridge, hangar, funnel base) are gone, the belt penetrations' inferred places moved to port.
     holeZones:[
       // Garzke and Dulin (wreck survey): the gunfire was concentrated on the forward superstructure and the
       // conning tower; the lower bridge deck was hit by two 14-inch shells; the admiral's bridge above had only
       // very minor damage. The scatter is held below it.
-      {c:[0,16,30],r:[0,4.5,10],n:14,size:[.35,1.15],burning:.2},{c:[0,22,26],r:[0,1.5,6],n:3,size:[.25,.5]},
-      {c:[0,21,7],r:[0,6,5],n:9,size:[.3,.9]},
-      {c:[0,13,2],r:[0,2.5,20],n:12,size:[.4,1.2],burning:.15},
-      {c:[0,16,-27],r:[0,6,11],n:12,size:[.35,1.05],burning:.2},
+      {c:[0,16,30],r:[0,4.5,10],side:1,n:14,size:[.35,1.15],burning:.2},{c:[0,22,26],r:[0,1.5,6],side:1,n:3,size:[.25,.5]},
+      {c:[0,21,7],r:[0,6,5],side:1,n:9,size:[.3,.9]},
+      {c:[0,13,2],r:[0,2.5,20],side:1,n:12,size:[.4,1.2],burning:.15},
+      {c:[0,16,-27],r:[0,6,11],side:1,n:12,size:[.35,1.05],burning:.2},
       {c:[0,22,40],r:[6,8,0],n:9,size:[.4,1.1],face:'fore'},
       {c:[0,15,-38],r:[6,5,0],n:5,size:[.4,1],face:'aft'},
       // (no scatter of holes in the side armour: the wreck shows the belt pierced only four times, below)
@@ -136,10 +180,8 @@ export const FINAL_DAMAGE = {
       // (Webb drawing / Statz account); keep the armoured tower itself seated.
       {c:[6.2,15.6,40],r:[2.4,1.4,5],shift:[-.6,-1.5,.3]},
       {c:[8,24,29],r:[5,5,9],shift:[1.1,-1.2,.5]},
-      {c:[-7,23,28],r:[4,4,8],shift:[-.5,-.7,.3]},
       {c:[0,29,7.5],r:[4,3,5],shift:[.9,-.9,-.5]},
       {c:[7,10.3,12],r:[5,2,6],shift:[.3,-.8,0]},
-      {c:[-7,10.3,12],r:[5,2,6],shift:[-.2,-.6,0]},
     ],
     holes:[
       // Webb: open bridge deck ripped in two places outside the conning tower.
@@ -150,24 +192,24 @@ export const FINAL_DAMAGE = {
       {side:1,y:12.8,z:35.5,r:[1.5,2.2],kind:'structure',depth:2,label:'below open bridge port wing'},
       // the two 14-inch hits on the lower bridge deck (Garzke and Dulin), not the admiral's bridge above it
       {side:1,y:16,z:27,r:[2.6,3.8],kind:'structure',depth:3,label:'port lower bridge',burning:.8},
-      // Webb's "Open bridge - battle damage 27 May 1941": a large ragged hole in the forward face below the open
-      // bridge, beside the conning tower (its place across the face read from the drawing, approximate)
-      {face:1,x:-4.5,y:15,r:[2.4,1.7],kind:'structure',depth:2.6,label:'lower bridge front (Webb)',burning:.4},
-      {side:-1,y:16.5,z:26,r:[1.7,2.6],kind:'structure',depth:2.6,label:'starboard lower bridge'},
+      // Webb's "Open bridge - battle damage 27 May 1941": a large ragged hole low in the forward face below the open
+      // bridge. Read from the drawing (seen from ahead on the port bow): 58% of the face's width from its starboard
+      // corner, 63% of its height down from the bridge deck, ~23% wide and ~26% high - so just to port of the
+      // centre line, ~11.4 m up, some 4 x 1.8 m (re-read 24 Oct 2026; it had been put at the starboard edge, at the
+      // deck's edge, where the face stayed whole). A ragged hole there shows on the wreck footage too.
+      {face:1,x:1.5,y:11.4,r:[2.1,1.0],kind:'structure',depth:2.6,label:'lower bridge front (Webb)',burning:.4},
       // "several 14-inch shells from King George V punched a large hole in the port conning tower armor"
       {side:1,y:13.5,z:46,r:[1.1,1.5],kind:'armor',label:'port conning tower armour breach'},
       {side:1,y:16,z:28,r:[1.1,1.5],label:'below port bridge wing'},
       {side:1,y:25,z:8,r:[1.2,1.6],label:'funnel shell damage'},
-      {side:-1,y:20,z:8,r:[1.6,2.1],label:'funnel base damage',burning:.7},
       {side:1,y:9.8,z:12,r:[2.8,5.5],kind:'structure',depth:5,label:'forward port hangar',burning:1},
-      {side:-1,y:9.8,z:12,r:[2.8,5.5],kind:'structure',depth:4.5,label:'forward starboard hangar',burning:.8},
       // The side armour, as seen on the wreck: pierced only four times - two holes in the 320 mm main belt and two
       // in the 145 mm upper belt above it (the 2001-2002 surveys, in "The Battleship Bismarck", Draminski 2018).
       // Which shells and the exact places are not known; these places are inferred.
       {side:1,y:6,z:38,r:[.45,.8],kind:'armor',label:'upper belt (145 mm) penetration 1 of 2'},
-      {side:-1,y:7,z:-40,r:[.45,.7],kind:'armor',label:'upper belt (145 mm) penetration 2 of 2'},
+      {side:1,y:7,z:-40,r:[.45,.7],kind:'armor',label:'upper belt (145 mm) penetration 2 of 2'},
       {side:1,y:1.8,z:14,r:[.5,.75],kind:'armor',label:'main belt (320 mm) penetration 1 of 2'},
-      {side:-1,y:1.4,z:-22,r:[.5,.75],kind:'armor',label:'main belt (320 mm) penetration 2 of 2'},
+      {side:1,y:1.4,z:-22,r:[.5,.75],kind:'armor',label:'main belt (320 mm) penetration 2 of 2'},
       {top:true,x:9,z:5,r:[2.5,3.7],label:'port catapult deck rupture'},
       {top:true,x:-4,z:-84,r:[1.2,2.8],label:'after deck shell damage'},
       {top:true,x:6,z:61,r:[1.1,2.1],label:'fore deck shell damage'},
@@ -192,8 +234,12 @@ export const FINAL_DAMAGE = {
     // BOW IS AT THE LEFT of that drawing; lower edge is PORT, not starboard.
     // Read from barrel directions, rounded to degrees (drawing tolerance ~5°):
     // Anton aft-port, Bruno forward-port, Caesar forward-port, Dora aft-starboard.
-    main:[[-132,[-5,-5.5]],[-40,[65,30]],[-43,[30,30]],[170,[18,8]]],
-    mainPoseSource:{url:'https://www.navweaps.com/index_inro/no21993-pic6.jpg',author:'Thomas G. Webb',bearingToleranceDeg:5,elevation:'Bruno: damaged gun beyond normal elevation limit, approximate profile; Caesar at maximum elevation'},
+    // Elevations measured on the profile and corrected for each turret's training (a gun trained 40 deg off the
+    // bow shows steeper in profile than it is): Bruno's wrecked gun drawn far above the rest (~55 deg), but no
+    // gun can leave its slot: it stands at the +30 stop (wreckedMounts), the other ~24; Caesar at its +30 limit;
+    // Dora ~28 and, the burst right gun (the first, on the port side facing aft), ~22. Travel -5.5..+30 deg.
+    main:[[-132,[-5,-5.5]],[-40,[12,32]],[-43,[30,30]],[170,[22,28]]],
+    mainPoseSource:{url:'https://www.navweaps.com/index_inro/no21993-pic6.jpg',author:'Thomas G. Webb',bearingToleranceDeg:5,elevation:'Bruno: damaged gun drawn beyond the +30 deg limit (~55 deg after correcting for training), shown at the +30 stop of its gun-port slot; Caesar at maximum elevation; Dora ~28/22'},
     // The six 15 cm gunhouses in the same plan; less legible than the main
     // battery (~10 degrees). IDs map to the extracted model's barbette centres.
     secondaryBearings:{AT1:-38,AT2:0,AT3:-90,AT4:50,AT5:-45,AT6:45},
@@ -214,22 +260,27 @@ export const FINAL_DAMAGE = {
       posts:{gun:[.55,.08,.04],lookout:[.6,.1,.05],bridge:[.75,.1,.1],walk:[.6,.1,0]},
       stayActs:{cling:.55,stand:.25,wave:.2},
       // and men killed in the open between them
-      dead:[{c:[0,20,30],r:[10,8,12],n:6,officers:.25},{c:[0,14,0],r:[12,4,22],n:6},{c:[0,12.5,-12],r:[12,2.5,12],n:4},
-        {c:[0,9,72],r:[11,2.5,30],n:8},{c:[0,15,-28],r:[9,6,9],n:4},
+      dead:[{c:[0,20,30],r:[10,8,12],n:6,officers:.25},{c:[0,14,0],r:[12,4,22],n:12},{c:[0,12.5,-12],r:[12,2.5,12],n:6},
+        {c:[0,9,72],r:[11,2.5,30],n:14},{c:[0,15,-28],r:[9,6,9],n:6},
         // (by 10:36 the quarterdeck is under the sea's crests, env.js: the dead there have been washed off; those
         // killed round the after superstructure still lie where the deck is clear of the water)
-        {c:[-5,8,-48],r:[8,2.5,14],n:6}],
+        {c:[-5,8,-48],r:[8,2.5,14],n:10}],
       nearHits:.35,
-      wounded:[{c:[0,12,0],r:[12,6,30],n:12},{c:[-7,8,-40],r:[6,2.5,12],n:5}],
+      wounded:[{c:[0,12,0],r:[12,6,30],n:18},{c:[-7,8,-40],r:[6,2.5,12],n:7}],
       // The last aboard at 10:36, where the deck is still clear of the sea (env.js: down by the stern ~3 degrees,
       // 20 degrees to port, the port deck edge under from the stern to the forecastle): along the high starboard
       // rail, where Müllenheim-Rechberg went over; on the forecastle, the highest deck left; round the after
       // superstructure; a few at the edge of the water on the port side, about to let go (yaw pi/2: facing +x,
       // port). Holding on at the rails and fittings, calling to the men in the water, standing before jumping.
-      living:[{c:[-13,8,5],r:[3.5,2.5,40],n:24,face:-Math.PI/2,acts:{cling:.4,wave:.15,stand:.45}},
-        {c:[-1,9,98],r:[8,2.5,18],n:16,face:Math.PI/2,acts:{cling:.35,wave:.15,stand:.5}},
-        {c:[-6,8,-36],r:[6,2.5,12],n:8,face:-Math.PI/2,acts:{cling:.45,wave:.15,stand:.4}},
-        {c:[3,8,40],r:[4,2,20],n:8,face:Math.PI/2,acts:{cling:.4,wave:.2,stand:.4}}],
+      // Several hundred were still on the upper deck when she went over and many of them were seen on her bottom
+      // (Dorsetshire's officers; the survivors' accounts): a crowd, not a few figures. The numbers per place are
+      // an estimate of what the open decks above the sea could hold at the rail and round the turrets.
+      living:[{c:[-13,8,5],r:[3.5,2.5,40],n:70,face:-Math.PI/2,acts:{cling:.4,wave:.15,stand:.45}},
+        {c:[-1,9,98],r:[8,2.5,18],n:45,face:Math.PI/2,acts:{cling:.35,wave:.15,stand:.5}},
+        {c:[-6,8,-36],r:[6,2.5,12],n:22,face:-Math.PI/2,acts:{cling:.45,wave:.15,stand:.4}},
+        {c:[3,8,40],r:[4,2,20],n:16,face:Math.PI/2,acts:{cling:.4,wave:.2,stand:.4}},
+        // on the high side of the superstructure decks, holding on until she is past the vertical
+        {c:[-8,13,-4],r:[5,3,20],n:14,face:-Math.PI/2,acts:{cling:.6,wave:.15,stand:.25}}],
       // some who had left their posts are still on the way to the low side; a shipmate with some of the wounded
       leaving:.18,toward:Math.PI/2,leavingActs:{cling:.4,stand:.45,wave:.15},helpers:.25,
       // Accounts estimate hundreds left in the water after rescue. That is not
@@ -243,6 +294,43 @@ export const FINAL_DAMAGE = {
   // (08:10, starboard forward abreast No.1 elevator); the 14:32 vapour explosion forward: the armoured flight deck
   // heaved up, the hangar sides blown out; fire from the island forward. Positions inside these described areas
   // are illustrative; no photograph of her last hours is known.
+  // Shinano, 29 November 1944, about 10:50 (combinedfleet TROM, Tully; Wikipedia after Enright & Ryan): four of
+  // Archerfish's torpedoes in the starboard side aft of the island at 03:09-03:20, run shallow and bursting at the
+  // joint of the belt and the bulge, ~4.3 m down. The forward-most "right about frame 104" (No.2 damage control
+  // station, the air compressor room, the AA magazines beside it); one into No.3 boiler room; one where the
+  // starboard outboard shaft leaves the hull (the outboard engine room); one aft into the refrigerated stores.
+  // Their places along the hull apart from the first are illustrative. No bomb, no shell, no fire on deck: a column
+  // of smoke from the No.2 lift well, its platform down (Kuboki's drawing from Yukikaze, TROM note 2). The model's
+  // lifts are at deck level: the well is not cut, the smoke rises where it was.
+  shinanoLast: {
+    vessel:'shinano',seed:29111944,
+    motion:{massRatio:1.25,rollStiffnessRatio:.35,heaveDamping:.45,pitchDamping:.4,rollDamping:.3,quadraticRoll:2},
+    fires:[{id:'no2-lift-smoke',position:[0,12.8,-88],width:7,height:3,intensity:.15,smokeRate:5}],
+    fireZones:[],craterZones:[],strafe:[],craters:[],woodDeckBelow:0,deckWreck:[],hanging:[],holeZones:[],splinters:[],
+    debrisZones:[],debris:[],char:[],
+    holes:[
+      {side:-1,y:-4.3,z:4,r:[2.6,5.2],kind:'torpedo',depth:2.5,label:'frame 104: No.2 damage control station, air compressor room, AA magazines'},
+      {side:-1,y:-4.3,z:-18,r:[2.6,5.2],kind:'torpedo',depth:2.5,label:'No.3 boiler room'},
+      {side:-1,y:-4.3,z:-48,r:[2.6,5.2],kind:'torpedo',depth:2.5,label:'starboard outboard shaft, outboard engine room'},
+      {side:-1,y:-4.3,z:-82,r:[2.6,5.2],kind:'torpedo',depth:2.5,label:'refrigerated stores'},
+    ],
+    // 2,515 aboard (2,175 crew, 300 yard workers, 40 civilians); 1,080 saved, 1,435 lost (Wikipedia; TROM). At 10:18
+    // the crew were released to save themselves; from 10:25 Yukikaze lay alongside taking men off (TROM). No enemy
+    // fire: nobody lies dead on the open decks; those killed by the hits died below. On a deck canted ~40 deg
+    // nobody stands: the last aboard hold on along the high port side of the flight deck and its galleries, crowd
+    // aft where Yukikaze lies, climb up the slope; hundreds are already in the water, most off the low starboard
+    // side where they slid and jumped, others round the destroyer. The numbers are illustrative.
+    casualties:{
+      posts:{},
+      dead:[],
+      wounded:[{c:[14,14.2,-40],r:[6,1,50],n:6}],
+      living:[{c:[16,14.2,-10],r:[5,1.2,70],n:55,face:Math.PI/2,acts:{cling:.6,climb:.3,wave:.1,stand:0}},
+        {c:[16,14.2,-95],r:[5,1.2,18],n:30,face:Math.PI/2,acts:{cling:.5,climb:.2,wave:.3,stand:0}},
+        {c:[6,14.2,40],r:[8,1.2,50],n:25,face:Math.PI/2,acts:{cling:.5,climb:.5,wave:0,stand:0}}],
+      leaving:0,helpers:.3,
+      swimmers:{n:380,dead:.08,port:.3,starboard:.5,range:[3,320],reserve:300},
+    },
+  },
   taihoLast: {
     vessel:'taiho',seed:19061944,
     motion:{massRatio:1.15,rollStiffnessRatio:.7,heaveDamping:.4,pitchDamping:.35,rollDamping:.25,quadraticRoll:2},
@@ -251,6 +339,16 @@ export const FINAL_DAMAGE = {
       {id:'island-front',position:[-10,13,38],width:6,height:11,intensity:1,smokeRate:6},
       {id:'forward-deck',position:[2,13.5,85],width:8,height:12,intensity:.95,smokeRate:6},
       {id:'bow-deck',position:[0,13,108],width:5,height:8,intensity:.8,smokeRate:4},
+      // the fire ran from the island forward without a break, and out of the blown-out hangar sides: the smoke of
+      // the whole burning length rolls together into one mass, not separate columns
+      {id:'deck-68',position:[3,13,68],width:11,height:14,intensity:1,smokeRate:8},
+      {id:'deck-96',position:[-2,13.2,96],width:9,height:11,intensity:.9,smokeRate:6},
+      {id:'hangar-port-62',position:[15.5,8,62],width:7,height:8,intensity:.9,smokeRate:6},
+      {id:'hangar-stbd-66',position:[-16.5,8,66],width:6,height:7,intensity:.85,smokeRate:5},
+      // the second explosion at 16:28 (sinking.js) sets the hangar abreast the island ablaze through the torn deck
+      // and the blown-out port side (after: seconds into the sinking)
+      {id:'blast-1628-deck',position:[3,12.6,18],width:14,height:18,intensity:1,smokeRate:10,after:180},
+      {id:'blast-1628-side',position:[15.8,7.5,16],width:9,height:10,intensity:1,smokeRate:7,after:180},
     ],
     fireZones:[
       {c:[0,15,72],r:[12,4,38],n:9,width:[1.5,4],intensity:[.65,1]},
@@ -272,6 +370,30 @@ export const FINAL_DAMAGE = {
       {c:[0,12,72],r:[16,8,42],s:.97},{c:[-13,20,28],r:[8,11,12],s:.85},
       {c:[15,7,72],r:[4,7,34],s:.9},{c:[-15,7,72],r:[4,7,34],s:.9},{c:[0,14,108],r:[12,5,14],s:.7},
     ],
+    // The two hangars behind the torn sides and deck (ship-interior.js), from the description of her structure
+    // (armouredcarriers.com, after Lengerer and Ahlberg): enclosed, about 150 m long, the upper 18 m wide, the
+    // lower 17 m, about 5 m clear; the flight deck 12.5 m above the waterline on 70 cm box beams; fire curtains,
+    // upper five sections, lower four; foam pipes along the walls; blast-relief slits in the sides; the forward
+    // lift (13.6 m) jammed part way down, partly collapsed, a Zero on it. Here the lower hangar's clear height is
+    // a little under 5 m to keep its floor above the waterline. The hangars run from the after lift to the bow
+    // compartments (the forward end beyond the forward lift is an assumption). 14:32 "blew out the light hangar
+    // walls" forward on both sides; 16:28 (as placed in sinking.js) to port abreast the island: walls left out
+    // there. Both hangars "charred ruins" after 14:32. The wrecks' places are illustrative.
+    interior:{name:'hangars',aircraftModel:'a6m5',z:[-97,96],flightDeckUnder:11.8,beamDepth:.7,beamSpacing:2.4,upperFloor:6.1,deckThickness:.15,
+      lowerFloor:.6,upperHalfWidth:9,lowerHalfWidth:8.5,centreX:.5,shellHalfWidth:15,curtains:[5,4],envLight:.45,
+      // (the walls blown out behind the 14:32 holes in the plating and over the lift; the length of wall that
+      // went is not recorded)
+      wallGaps:[{side:1,z:[46,96],y:[6,12]},{side:-1,z:[58,72],y:[6,12]},{side:1,z:[56,70],y:[0,6]},
+        {side:1,z:[-1,37],y:[6,12]},{side:-1,z:[5,27],y:[6,12]},{side:1,z:[5,29],y:[0,6]}],
+      char:[{c:[0,6,45],r:[17,9,70],s:.95},{c:[0,6,-40],r:[17,9,45],s:.45},{c:[5,8,18],r:[15,8,24],s:1}],
+      lift:{x:0,width:13.6,z:[45.4,59],bottom:-3,platform:10.4,tilt:[.2,-.07]},
+      // decks open: the lift well through all of them; the flight deck over the 16:28 blast (its rupture with the
+      // petals bent back, sinking.js) and the deck between the hangars under it (the blast went off just above it)
+      openings:[{rect:[-6.8,6.8,45.4,59],levels:['deck','mid','bottom']},{c:[3,18],r:[7.2,10.5],rough:.3,levels:['deck']},
+        {c:[3,18],r:[5,7.5],rough:.35,levels:['mid']}],
+      wrecks:[{at:[0,10.8,51],broken:true,yaw:.3},{at:[-3,6.1,32],folded:true},{at:[4,6.1,40],broken:true},{at:[-2,6.1,14],broken:true},
+        {at:[3.5,6.1,-6],folded:true},{at:[-4,6.1,66],broken:true},{at:[-2,.6,36],broken:true},{at:[3,.6,20],folded:true}],
+      debris:[{c:[2,30],r:[8,34],y:6.1,n:46},{c:[0,40],r:[7,26],y:.6,n:26}]},
     // the armoured flight deck heaved up over the explosion forward, as the staff officer on the bridge saw it
     // ("the flight deck heave up. The sides blew out", WarHistory; Pacific Wrecks: "buckling the armored flight
     // deck upward"), most over the forward elevator, where the deck is open into the elevator well. A tear of the
@@ -279,33 +401,239 @@ export const FINAL_DAMAGE = {
     folds:[{c:[0,12.5,66],r:[13,3,34],shift:[0,2.2,0]},{c:[0,12.5,52],r:[9,2.5,10],shift:[0,1.6,.3]}],
     holes:[
       {side:-1,y:-3.5,z:47,r:[2.6,5.2],kind:'torpedo',depth:2.5,label:'08:10 Albacore torpedo, starboard abreast No.1 elevator'},
-      {side:1,y:8,z:62,r:[3.5,6.5],kind:'structure',depth:4,label:'14:32 port hangar side blown out',burning:1},
-      {side:1,y:8.5,z:88,r:[3,5.5],kind:'structure',depth:4,label:'14:32 port hangar side blown out, forward',burning:.9},
-      {side:-1,y:8,z:66,r:[3.5,6],kind:'structure',depth:4,label:'14:32 starboard hangar side blown out',burning:1},
-      {side:-1,y:8.5,z:92,r:[2.8,5],kind:'structure',depth:4,label:'14:32 starboard hangar side, forward',burning:.8},
-      {top:true,x:0,z:52,r:[3.5,5],kind:'bomb',label:'No.1 elevator well, open to the hangar',burning:1},
+      {side:1,y:8,z:62,r:[3.5,6.5],kind:'structure',depth:4,label:'14:32 port hangar side blown out',open:true,burning:1},
+      {side:1,y:8.5,z:88,r:[3,5.5],kind:'structure',depth:4,label:'14:32 port hangar side blown out, forward',open:true,burning:.9},
+      {side:-1,y:8,z:66,r:[3.5,6],kind:'structure',depth:4,label:'14:32 starboard hangar side blown out',open:true,burning:1},
+      {side:-1,y:8.5,z:92,r:[2.8,5],kind:'structure',depth:4,label:'14:32 starboard hangar side, forward',open:true,burning:.8},
+      {top:true,x:0,z:52,r:[3.5,5],kind:'bomb',label:'No.1 elevator well, open to the hangar',open:true,burning:1},
     ],
+    // Her people at 16:25 (combinedfleet TROM after the Japanese records; Pacific Wrecks): abandoning ship since the
+    // 14:32 explosion; "Isokaze came alongside the stern and evacuated many men by direct transfer" (15:30-16:20),
+    // Wakatsuki, Hatsuzuki and Akizuki picked men up, Haguro's boats took part; over 1,000 saved. At a list of
+    // ~8 deg men still stand. They crowd the open quarterdeck under the after end of the flight deck (6.6 m over
+    // the water, z -127..-101; the zone's height keeps them off the boats' canopies), towards its starboard side where Isokaze lies; more wait on the after flight deck,
+    // aft of and upwind from the fires; the burnt and injured of 14:32 laid out there, shipmates by some; a few
+    // dead where the blast and the fire caught them by the island. Men in the water off the stern and the starboard
+    // quarter, about the destroyers. Numbers and places illustrative.
+    casualties:{
+      posts:{},
+      dead:[{c:[-2,14.2,22],r:[10,1,12],n:6}],
+      wounded:[{c:[0,14.2,-58],r:[11,1,26],n:24}],
+      living:[{c:[-5,6,-114],r:[8.5,1.3,12],n:60,face:-Math.PI/2,acts:{cling:0,climb:0,wave:.25,stand:.75}},
+        {c:[-6,14.2,-84],r:[8,1.2,18],n:45,face:-Math.PI/2,acts:{cling:0,climb:0,wave:.2,stand:.8}},
+        {c:[3,14.2,-30],r:[10,1.2,16],n:25,face:Math.PI,acts:{cling:0,climb:0,wave:.1,stand:.9}}],
+      leaving:0,helpers:.2,
+      // settled 2.6 m and down by the stern, the quarterdeck stands ~3.3 m over the water at her starboard quarter:
+      // in the low sea of that afternoon (USS Cavalla: "fairly calm") crests of ~1 m wash only below 1.5 m
+      awash:1.5,
+      swimmers:{n:170,dead:.04,port:.15,starboard:.5,range:[3,220],reserve:120},
+    },
+  },
+  // Akagi at 05:00, 5 June 1942, Midway time (ship coordinates: +X port, +Z bow, Y up from the waterline; flight
+  // deck 17.6 m at the stern rising to 20.0 m from z 40; island to port at z 3-12; lifts at z ~46, -16..-3.5 and
+  // ~-74). combinedfleet TROM: at 10:26 "One direct hit is scored amidships in the vicinity of the island, starting a
+  // fire in both hangar levels"; the bomb "slices through the net-guards of the fantail and explodes under the port
+  // quarter" (rudder jammed at 20 deg); a "near-miss port-side amidships-forward". Shattered Sword (Parshall & Tully)
+  // puts the hit at the aft edge of the amidships lift, bursting in the upper hangar among the armed B5Ns; the plan
+  // by Kolyadko (2020, the user's reference), measured on the model, agrees: Best's hit at z ~-18 on the profile
+  // (-22 on the plan view), Kroeger's near miss off the port side at z ~+20, forward of the island, Weber's off the
+  // port quarter at z ~-114.
+  // 11:20 "Fire is pouring out of the amidships elevator and surrounding the bridge"; 11:40 "Fire spreads forward on
+  // flight deck"; 15:00 a large explosion "blows open the fire-protection bulkheads forward", fires "as low as the
+  // Middle Deck"; she "burns through the evening and next night". Nobody aboard: the last men left by 21:30. What
+  // eighteen hours of fire left of the wooden flight deck, the lift and the aircraft is not described: reconstructed.
+  akagiLast: {
+    vessel:'akagi',seed:5061942,
+    motion:{massRatio:1.2,rollStiffnessRatio:.6,heaveDamping:.45,pitchDamping:.4,rollDamping:.28,quadraticRoll:2},
+    // still burning, lower than the day before: fire in the hangars forward, out of the lift well and the hole aft of
+    // it; the smoke of the whole length one mass, drifting off to port before the breeze
+    fires:[
+      {id:'amidships-lift',position:[0,19,-10],width:8,height:7,intensity:.55,smokeRate:9},
+      {id:'forward-deck',position:[0,20,28],width:7,height:5,intensity:.45,smokeRate:7},
+      {id:'forward-lift',position:[0,20,46],width:6,height:5,intensity:.4,smokeRate:6},
+    ],
+    // (the fire low by now: a few flames out of the broken deck forward, much smoke)
+    fireZones:[
+      {c:[0,21,20],r:[10,3,36],n:3,width:[1.2,2.4],intensity:[.3,.5]},
+    ],
+    // (one bomb hit her: no spread of craters over the deck)
+    craterZones:[],
+    // (the wooden flight deck - planking on steel - up to 20.04 m: its burnt and blown-out planks are shaded)
+    strafe:[],craters:[],woodDeckBelow:20.3,splinters:[],debris:[],
+    // The amidships lift's platform thrown up out of its well by the burst under its after edge, standing on its
+    // forward edge, the after end up. Not described for Akagi; inferred from Hiryū, hit the same way that day and
+    // photographed from Hōshō's aircraft at sunrise on 5 June: "part of the forward elevator is standing upright
+    // just in front of the island, where it had been thrown by an explosion in the hangar" (NH 73064). And at
+    // 11:20 "Fire is pouring out of the amidships elevator" (TROM): the well was open. The angle is illustrative.
+    hanging:[{cut:true,box:[[-6.25,19.2,-16.05],[5.45,20.3,-3.45]],hinge:[-.4,19.65,-3.45],axis:[1,0,0],angle:42,drop:[0,-.8,0],soot:.8,
+      label:'amidships lift platform, thrown up'}],
+    // the wooden flight deck burnt through and broken over the burning hangars, from the lift forward
+    deckWreck:[{c:[0,-12],r:[12,16],s:.85,char:.95},{c:[0,30],r:[12,34],s:.7,char:.9},{c:[0,-32],r:[11,10],s:.75,char:.95}],
+    // the near miss to port forward of the island: splinter holes in the side; and where the fire vented out of the
+    // hangars forward (Japanese hangar sides were light plating with openings: where, not recorded)
+    holeZones:[
+      {c:[0,9,20],r:[0,4,11],side:1,n:9,size:[.2,.55],burning:0,label:'near miss to port, splinters'},
+      // Weber's bomb, through the fantail's net guards, burst under the port quarter
+      {c:[0,6,-112],r:[0,2.5,8],side:1,n:4,size:[.15,.4],burning:0,label:'bomb under the port quarter, splinters'},
+      {c:[0,15,40],r:[0,2.5,26],n:5,size:[.6,1.3],burning:.3,label:'hangar side burnt through'},
+    ],
+    debrisZones:[{c:[0,20.5,-12],r:[11,2,18],n:22},{c:[0,20.5,30],r:[11,2,30],n:18}],
+    char:[
+      {c:[0,19,-10],r:[16,7,24],s:.97},{c:[0,20,32],r:[16,6,40],s:.9},{c:[14.5,24,7],r:[5,8,8],s:.9},
+      {c:[15,14,30],r:[3,6,40],s:.75},{c:[-15,14,30],r:[3,6,40],s:.75},{c:[0,19,-50],r:[14,5,14],s:.55},
+      {c:[7,19.5,-26],r:[6,3,6],s:.95},{c:[-7,19.4,-31],r:[6,3,6],s:.95},
+    ],
+    // The flight deck over the forward hangar, burning since 11:40 and blasted at 15:00 ("blows open the fire-
+    // protection bulkheads forward"), collapsed into it - as Hiryū's over her forward hangar ("collapsed flight deck
+    // over the forward hangar", NH 73065); and sagging by the lift.
+    folds:[{c:[0,20,26],r:[12.5,3.5,24],shift:[0,-2.6,0]},{c:[0,19.6,-22],r:[9,2.5,8],shift:[0,-.7,0]}],
+    // the amidships lift: open - at 11:20 "Fire is pouring out of the amidships elevator" (TROM). Whether its platform
+    // was down at the hangar for the strike being readied or thrown in by the burst at its aft edge is not recorded:
+    // here it lies tilted in the upper hangar. (The plate's outline from the model: x -6.2..5.4, z -16..-3.5; the
+    // plate is part of the deck's mesh, so the well is a rupture cut through it.)
+    holes:[
+      {top:true,x:1,z:-19,r:[3,3.4],kind:'bomb',label:'10:26 Best, 1,000 lb: aft edge of the amidships lift',open:true,burning:.4},
+    ],
+    // The hangars behind the deck (ship-interior.js): Akagi had three hangar decks forward and two aft; two are
+    // drawn. Heights from the model's freeboard and the published hangar heights (~4.5-5 m clear), approximate; the
+    // flight deck slopes, so the ceiling is set under its lowest point aft. Every aircraft's place illustrative:
+    // B5N2 torpedo bombers being rearmed in the upper hangar (where the bomb burst), D3A1s below, burnt Zeros on
+    // the deck aft where the CAP was being recovered; after eighteen hours of fire the airframes sagged.
+    interior:{name:'hangars',z:[-72,72],flightDeckUnder:18.3,beamDepth:.6,beamSpacing:2.4,upperFloor:12.8,deckThickness:.15,
+      lowerFloor:7.6,upperHalfWidth:11,lowerHalfWidth:10.5,centreX:0,shellHalfWidth:15,curtains:[4,3],envLight:.4,seed:5061942,
+      wallGaps:[{side:1,z:[18,64],y:[12,18]},{side:-1,z:[18,64],y:[12,18]}],
+      char:[{c:[0,13,0],r:[17,9,80],s:1},{c:[0,8,-50],r:[17,6,30],s:.6}],
+      lift:{x:-.4,width:11.6,z:[-16,-3.5],bottom:7.6,platform:null,tilt:[0,0]},
+      // (the hangar's deckhead left out under the collapsed deck forward: the deck lies down in the hangar there)
+      openings:[{rect:[-6.2,5.4,-16,-3.5],levels:['deck','mid']},{c:[1,-19],r:[3.2,3.6],rough:.3,levels:['deck']},
+        {c:[0,26],r:[12.5,20],rough:.25,levels:['deck']},
+        {c:[0,-19],r:[2.4,2.8],rough:.35,levels:['mid']}],
+      wrecks:[
+        {at:[1,12.8,-30],model:'b5n2',yaw:Math.PI+.1,broken:true,melt:.8},{at:[-1.5,12.8,-43],model:'b5n2',yaw:Math.PI-.15,melt:.7},
+        {at:[0,12.8,4],model:'b5n2',yaw:.12,broken:true,melt:.8},{at:[1.5,12.8,17],model:'b5n2',yaw:-.1,melt:.75},
+        {at:[-1,12.8,30],model:'b5n2',yaw:.2,broken:true,melt:.85},
+        {at:[0,7.6,-30],model:'d3a1',yaw:Math.PI,melt:.6},{at:[1,7.6,-45],model:'d3a1',yaw:Math.PI+.2,broken:true,melt:.6},
+        {at:[-.5,7.6,12],model:'d3a1',yaw:.1,melt:.7},
+        // two of the CAP Zeros on the deck abaft the hole, burnt where they stood when the fire came up out of it
+        {at:[7,19.42,-26],model:'a6m2',yaw:.15,broken:true,melt:.8},{at:[-7,19.35,-31],model:'a6m2',yaw:-.25,broken:true,melt:.75},
+      ],
+      debris:[{c:[0,-15],r:[9,30],y:12.8,n:40},{c:[0,20],r:[9,30],y:12.8,n:30},{c:[0,-20],r:[8,30],y:7.6,n:20}]},
+    // nobody aboard: the last left her before midnight (TROM); her 263 dead lie below
+    casualties:{posts:{},dead:[],wounded:[],living:[],leaving:0,helpers:0,nearHits:0,swimmers:{n:0,dead:0,port:0,starboard:0,range:[3,10],reserve:0}},
+  },
+  // Kaga at 19:20, 4 June 1942, Midway time (flight deck level at 20.3 m; island to starboard at z 36-45, the
+  // forward lift abreast it at z 32.7-43.3; the aft lift about z -80; the hinomaru z 80-99). TROM: at 10:22 "struck
+  // by a minimum of one 1,000-pound (450-kg) and three 500-pound (230-kg) bombs", "inducing explosions among armed
+  // and fueled torpedo planes on the hangar decks", "One of the bombs destroyed the bridge", killing Captain Okada
+  // and most there; the fires "soon out of control"; dead in the water at 13:00; at 14:10 Nautilus's torpedo "hits
+  // the starboard quarter, but fails to explode". The hits' places after the plan by Kolyadko (2020; the user's
+  // reference): five, four of 500 lb from VS-6 and one of 1,000 lb from VB-6, measured off it on the model -
+  //   #1 Gallaher, aft, a little to starboard, just forward of the after lift (he hit the plane standing there and
+  //      its fuel); #5 Goldsmith (1,000 lb) amidships aft, to port; #4 Dickinson on the deck at the island's front,
+  //      the starboard edge (the refuelling cart: the bridge destroyed); #3 Dexter forward of it, to starboard;
+  //   #2 Kleiss forward on the centre line at the edge of the red circle ("went four decks below before exploding").
+  // Each is a hole into the hangar. Where the hangar sides gave to the explosions is not recorded: reconstructed.
+  kagaLast: {
+    vessel:'kaga',seed:4061942,
+    motion:{massRatio:1.2,rollStiffnessRatio:.6,heaveDamping:.45,pitchDamping:.4,rollDamping:.28,quadraticRoll:2},
+    // nine hours on, the fires still out of control: flames out of the bomb holes, out of the blown hangar sides;
+    // the fiercest forward, where three bombs and the fuel of the cart went in; red in the dusk
+    fires:[
+      {id:'hit-2-forward',position:[1,20.5,75],width:9,height:11,intensity:1,smokeRate:9},
+      {id:'hit-3-island',position:[-10,20.5,57],width:9,height:11,intensity:1,smokeRate:9},
+      {id:'hit-4-bridge',position:[-12,21,47],width:6,height:8,intensity:.9,smokeRate:6},
+      {id:'hit-5-amidships',position:[8,20.5,-19],width:9,height:10,intensity:.95,smokeRate:8},
+      {id:'hit-1-aft',position:[-7,20.5,-69],width:8,height:10,intensity:.9,smokeRate:8},
+    ],
+    // (lower flames between, through the burnt-through planking: the fire is in the hangars under the deck)
+    fireZones:[
+      {c:[0,21.5,0],r:[11,2,75],n:5,width:[1.2,2.6],intensity:[.45,.8]},
+      {c:[-15,26,40],r:[3,4,5],n:2,width:[1,2],intensity:[.5,.8]},
+    ],
+    // (five bombs, each a hole below: only the blast-scorched front of the island besides)
+    craterZones:[
+      {c:[-17,25,44],r:[3,4,3],n:4,dir:'any',size:[.5,1.1],core:[.2,.35],burning:.3,minY:20},
+    ],
+    // (the wooden flight deck at 20.32 m: its burnt and blown-out planks are shaded)
+    strafe:[],craters:[],woodDeckBelow:20.6,splinters:[],debris:[],
+    // The forward lift's platform, beside the island, thrown up by the bursts in the hangar forward of it (#4 and #3
+    // a few metres ahead of its forward edge) and left standing near upright on its after edge. Inferred from Hiryū
+    // (NH 73064: her forward lift "standing upright just in front of the island, where it had been thrown by an
+    // explosion in the hangar"); for Kaga no account or photograph says so. The angle is illustrative.
+    hanging:[{cut:true,box:[[-6.55,19.9,32.65],[4.45,20.7,43.35]],hinge:[-1.05,20.32,32.65],axis:[1,0,0],angle:-72,drop:[0,-.4,-.5],soot:.7,
+      label:'forward lift platform, thrown up'}],
+    deckWreck:[{c:[0,62],r:[13,20],s:.9,char:.95},{c:[4,-19],r:[12,14],s:.85,char:.95},{c:[-4,-69],r:[12,14],s:.85,char:.95},
+      {c:[0,20],r:[12,14],s:.6,char:.85},{c:[0,-45],r:[12,12],s:.6,char:.85}],
+    // the hangar sides blown out by the explosions of the armed aircraft (where: reconstruction)
+    holeZones:[{c:[0,16,0],r:[0,2.5,60],n:8,size:[.7,1.5],burning:.7,label:'hangar side burnt through'}],
+    debrisZones:[{c:[0,21,62],r:[11,2,16],n:20},{c:[3,21,-19],r:[10,2,10],n:14},{c:[-3,21,-69],r:[10,2,10],n:14}],
+    char:[
+      {c:[0,20,0],r:[17,7,85],s:.95},{c:[-17,25,41],r:[5,8,8],s:1},
+      {c:[15,15,0],r:[3,6,70],s:.8},{c:[-15,15,0],r:[3,6,70],s:.8},
+    ],
+    // The flight deck over the forward hangar, where three bombs burst, collapsed into it (as Hiryū's: "collapsed
+    // flight deck over the forward hangar", NH 73065); sagging amidships; the bridge front stove in by the blast
+    folds:[{c:[0,20.3,62],r:[12.5,3.5,17],shift:[0,-3,0]},{c:[0,20.3,-19],r:[11,3,14],shift:[0,-.9,0]},
+      {c:[-17,25,45],r:[3,3,2.5],shift:[0,-.3,-.8]}],
+    holes:[
+      {top:true,x:1,z:75,r:[2.4,2.8],kind:'bomb',label:'10:22 #2 Kleiss, 500 lb: forward, at the edge of the red circle',open:true,burning:1},
+      {top:true,x:-10.5,z:57,r:[2.4,2.8],kind:'bomb',label:'10:22 #3 Dexter, 500 lb: forward of the island, starboard',open:true,burning:1},
+      {top:true,x:-12.5,z:47.5,r:[2.2,2.6],kind:'bomb',label:'10:22 #4 Dickinson, 500 lb: by the island, the refuelling cart',open:true,burning:.8},
+      {top:true,x:8,z:-19,r:[3,3.4],kind:'bomb',label:'10:22 #5 Goldsmith, 1,000 lb: amidships aft, port',open:true,burning:1},
+      {top:true,x:-7,z:-69,r:[2.4,2.8],kind:'bomb',label:'10:22 #1 Gallaher, 500 lb: forward of the after lift',open:true,burning:.9},
+      {face:1,x:-17.5,y:25.6,r:[1.5,.9],kind:'structure',depth:1.6,label:'bridge windows blown in',open:true,burning:.3},
+      {side:-1,y:16.5,z:56,r:[3,5],kind:'structure',depth:4,label:'starboard hangar side blown out, forward',open:true,burning:1},
+      {side:1,y:16.5,z:-20,r:[3,5.5],kind:'structure',depth:4,label:'port hangar side blown out, amidships',open:true,burning:1},
+      {side:-1,y:16.5,z:-66,r:[3,5],kind:'structure',depth:4,label:'starboard hangar side blown out, aft',open:true,burning:.9},
+      {side:1,y:11,z:68,r:[2.6,4],kind:'structure',depth:4,label:'port lower hangar side blown out, forward',open:true,burning:.8},
+    ],
+    interior:{name:'hangars',z:[-88,86],flightDeckUnder:19.6,beamDepth:.6,beamSpacing:2.4,upperFloor:13.8,deckThickness:.15,
+      lowerFloor:8.4,upperHalfWidth:11,lowerHalfWidth:10.5,centreX:0,shellHalfWidth:16,curtains:[4,3],envLight:.4,seed:4061942,
+      wallGaps:[{side:-1,z:[48,64],y:[13.8,20]},{side:1,z:[-28,-12],y:[13.8,20]},{side:-1,z:[-74,-58],y:[13.8,20]},{side:1,z:[62,74],y:[8.4,13.8]}],
+      char:[{c:[0,13,0],r:[17,9,100],s:1}],
+      // the forward lift's well, its platform thrown out of it
+      lift:{x:-1.05,width:10.9,z:[32.7,43.3],bottom:8.4,platform:null,tilt:[0,0]},
+      // the decks holed under each bomb; Kleiss's went "four decks below": the deck between the hangars too; the
+      // hangar's deckhead left out under the collapsed deck forward
+      openings:[{rect:[-6.5,4.4,32.7,43.3],levels:['deck','mid']},{c:[0,62],r:[12.5,14],rough:.25,levels:['deck']},{c:[1,75],r:[2.6,3],rough:.3,levels:['deck']},{c:[1,75],r:[2,2.4],rough:.35,levels:['mid']},
+        {c:[-10.5,57],r:[2.6,3],rough:.3,levels:['deck']},{c:[-12.5,47.5],r:[2.4,2.8],rough:.3,levels:['deck']},
+        {c:[8,-19],r:[3.2,3.6],rough:.3,levels:['deck']},{c:[8,-19],r:[2.4,2.8],rough:.35,levels:['mid']},
+        {c:[-7,-69],r:[2.6,3],rough:.3,levels:['deck']}],
+      wrecks:[
+        {at:[0,13.8,-48],model:'b5n2',yaw:Math.PI+.12,broken:true,melt:.75},{at:[1.5,13.8,-30],model:'b5n2',yaw:Math.PI-.1,melt:.7},
+        {at:[-1,13.8,8],model:'b5n2',yaw:.15,broken:true,melt:.8},{at:[1,13.8,21],model:'b5n2',yaw:-.1,melt:.75},
+        {at:[0,13.8,60],model:'b5n2',yaw:.05,broken:true,melt:.8},
+        {at:[0,8.4,-20],model:'d3a1',yaw:Math.PI,melt:.6},{at:[-1,8.4,-2],model:'d3a1',yaw:Math.PI+.25,broken:true,melt:.65},
+        {at:[.5,8.4,20],model:'d3a1',yaw:.1,melt:.6},
+        // the Zero Gallaher's bomb struck, standing on the deck aft (his account), and one amidships (the plan)
+        {at:[-9,20.32,-64],model:'a6m2',yaw:.2,broken:true,melt:.85},{at:[3,20.32,-30],model:'a6m2',yaw:-.15,broken:true,melt:.75},
+      ],
+      debris:[{c:[0,0],r:[9,60],y:13.8,n:60},{c:[0,-10],r:[8,40],y:8.4,n:30}]},
+    // all her people off by 17:15, aboard Hagikaze and Maikaze (TROM); her 814 dead lie where they fell, below and
+    // in the burnt hangars - none drawn on the open deck after nine hours of fire
+    casualties:{posts:{},dead:[],wounded:[],living:[],leaving:0,helpers:0,nearHits:0,swimmers:{n:0,dead:0,port:0,starboard:0,range:[3,10],reserve:0}},
   },
   yamatoLast: {
     vessel:'yamato',seed:1945,
     motion:{massRatio:1.22,rollStiffnessRatio:.55,heaveDamping:.45,pitchDamping:.4,rollDamping:.28,quadraticRoll:2.5},
     evidence:'research/BATTLE_RECONSTRUCTION_RU.md#yamato',
     fires:[
-      // Burning paint, bedding, wood and AA ammunition in the superstructure give grey smoke; the fire round the
-      // wrecked after 15.5 cm turret and its handling rooms burned blackest. No burning oil on deck is recorded.
-      {id:'aft-secondary',position:[2,14,-48],width:6,height:9,intensity:1,smokeRate:5},
-      {id:'aft-mast',position:[-3,12,-38],width:4,height:7,intensity:.85,smokeRate:3,smoke:'grey'},
-      {id:'aft-aa-port',position:[10,11,-45],width:3,height:5,intensity:.8,smokeRate:2,smoke:'grey'},
-      {id:'aft-aa-starboard',position:[-10,11,-44],width:3,height:4,intensity:.7,smokeRate:2,smoke:'grey'},
-      {id:'port-amidships',position:[11,12,-18],width:4,height:6,intensity:.85,smokeRate:2.5,smoke:'grey'},
-      {id:'amidships-upper',position:[6,16,-9],width:3,height:5,intensity:.8,smokeRate:2,smoke:'grey'},
-      {id:'fore-superstructure',position:[7,13,20],width:3,height:4,intensity:.65,smokeRate:2,smoke:'grey'},
+      // Burning paint, bedding, wood and AA ammunition in the superstructure, and steam: the photographs taken
+      // from the aircraft (NH 62580, NH 62581) show whitish smoke over her amidships and aft, no black plume.
+      // No burning oil on deck is recorded.
+      {id:'aft-secondary',position:[2,14,-48],width:6,height:9,intensity:1,smokeRate:5,smoke:'white'},
+      {id:'aft-mast',position:[-3,12,-38],width:4,height:7,intensity:.85,smokeRate:3,smoke:'white'},
+      {id:'aft-aa-port',position:[10,11,-45],width:3,height:5,intensity:.8,smokeRate:2,smoke:'white'},
+      {id:'aft-aa-starboard',position:[-10,11,-44],width:3,height:4,intensity:.7,smokeRate:2,smoke:'white'},
+      {id:'port-amidships',position:[11,12,-18],width:4,height:6,intensity:.85,smokeRate:2.5,smoke:'white'},
+      {id:'amidships-upper',position:[6,16,-9],width:3,height:5,intensity:.8,smokeRate:2,smoke:'white'},
+      {id:'fore-superstructure',position:[7,13,20],width:3,height:4,intensity:.65,smokeRate:2,smoke:'white'},
     ],
     // Appendix 102: 12:41 two bombs near the after mast (after fire control, No. 2 auxiliary gun, No. 13 radar);
     // fires aft persisted to the end; bombs and strafing wrecked the open AA positions amidships.
     fireZones:[
-      {c:[0,14,-42],r:[10,6,10],n:6,width:[1,2.6],intensity:[.55,.95],smoke:'grey'},
-      {c:[3,12,-16],r:[11,4,14],n:6,width:[.8,2],intensity:[.45,.85],smoke:'grey'},
+      {c:[0,14,-42],r:[10,6,10],n:6,width:[1,2.6],intensity:[.55,.95],smoke:'white'},
+      {c:[3,12,-16],r:[11,4,14],n:6,width:[.8,2],intensity:[.45,.85],smoke:'white'},
       {c:[7,12,22],r:[5,3,6],n:1,width:[.8,1.4],intensity:[.4,.6]},
       // the wrecked starboard after 12.7 cm mount and the bomb through the forecastle
       {c:[-7,13,-32],r:[4,3,4],n:2,width:[.8,1.6],intensity:[.5,.8]},
@@ -368,44 +696,63 @@ export const FINAL_DAMAGE = {
       {c:[12,12,-18],r:[7,5,12],shift:[.7,-.8,.3]},
       {c:[-12,12,-42],r:[7,5,10],shift:[-.6,-1,.4]}],
     holes:[
-      {side:1,y:-2,z:11,r:[2.5,5],kind:'torpedo',depth:2.5,label:'port underwater amidships damage'},
-      {side:1,y:-3,z:-14,r:[2.7,5.7],kind:'torpedo',depth:2.5,label:'port machinery spaces'},
-      {side:1,y:-2,z:-46,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'port aft torpedo damage'},
-      {side:-1,y:-2.5,z:-28,r:[2.8,5.8],kind:'torpedo',depth:2.5,label:'starboard underwater damage'},
-      {side:-1,y:-3,z:2,r:[2.3,4.8],kind:'torpedo',depth:2.5,label:'starboard machinery damage'},
+      // The hits by Yamato's own action report (USSBS, Campaigns of the Pacific War, App. 102, pp. 335-336),
+      // ten torpedoes, nine to port: 12:45 one port forward; 13:37 three and 13:44 two port amidships; 14:07 one
+      // starboard amidships; 14:12 two port, amidships and aft; 14:17 one port amidships. Pacific Wrecks: seven to
+      // nine of them "within about 150 ft of each other" on the port side amidships. (The survivors' interrogation,
+      // IJO-32, gave 6-8 to port and 2-3 to starboard; the ship's report is taken.) Below the waterline to port at
+      // the 20 deg list; the starboard one, abreast the machinery, is lifted clear of the sea and shows.
+      {side:1,y:-3,z:60,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'12:45 torpedo, port forward'},
+      {side:1,y:-2.5,z:24,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'13:37 torpedo, port amidships'},
+      {side:1,y:-2,z:11,r:[2.5,5],kind:'torpedo',depth:2.5,label:'13:37 torpedo, port amidships'},
+      {side:1,y:-3.5,z:-2,r:[2.5,5],kind:'torpedo',depth:2.5,label:'13:37 torpedo, port amidships'},
+      {side:1,y:-4,z:17,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'13:44 torpedo, port amidships'},
+      {side:1,y:-3,z:-14,r:[2.7,5.7],kind:'torpedo',depth:2.5,label:'13:44 torpedo, port machinery spaces'},
+      {side:-1,y:-3,z:2,r:[2.3,4.8],kind:'torpedo',depth:2.5,label:'14:07 torpedo, starboard amidships'},
+      {side:1,y:-2.2,z:-21,r:[2.5,5],kind:'torpedo',depth:2.5,label:'14:12 torpedo, port amidships'},
+      {side:1,y:-2,z:-46,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'14:12 torpedo, port aft'},
+      {side:1,y:-3,z:-30,r:[2.5,5],kind:'torpedo',depth:2.5,label:'14:17 torpedo, port amidships aft'},
       {side:1,y:13,z:-48,r:[2.4,4],kind:'structure',depth:3.5,label:'aft secondary battery destruction',burning:1},
       {side:-1,y:13,z:-48,r:[1.8,3],kind:'structure',depth:3,label:'aft superstructure damage'},
-      {top:true,x:5,z:-48,r:[2.8,4.2],kind:'bomb',label:'aft AA deck bomb damage',burning:.8},
-      {top:true,x:12,z:-10,r:[1.5,2.7],kind:'bomb',label:'port amidships bomb damage',burning:.6},
-      {top:true,x:-7,z:-53,r:[1.8,2.4],kind:'bomb',depth:2.5,label:'aft command deck bomb rupture'},
-      {top:true,x:10,z:-37,r:[1.6,2.3],kind:'bomb',depth:2.4,label:'aft mast port deck rupture'},
-      {top:true,x:8,z:24,r:[1.4,2],kind:'bomb',depth:2.2,label:'forward port superstructure bomb damage'},
-      {top:true,x:9,z:70,r:[1.1,1.7],kind:'bomb',depth:2,label:'port forecastle bomb damage'},
-      {top:true,x:13,z:4,r:[1.3,1.8],kind:'bomb',depth:2.3,label:'port AA platform bomb rupture'},
-      {top:true,x:12,z:-24,r:[1.4,2.1],kind:'bomb',depth:2.5,label:'port amidships aft bomb rupture'},
       {side:1,y:14,z:16,r:[1.4,2.2],kind:'structure',depth:2.8,label:'forward port deckhouse blast damage'},
-      // Ten torpedoes in most accounts; USSBS interrogation: 6-8 to port, 2-3 to starboard. Appendix 102:
-      // 12:45 port forward, 13:37 three port amidships, 13:44 two port amidships. Seven port, three starboard.
-      {side:1,y:-3,z:60,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'12:45 torpedo, port forward'},
-      {side:1,y:-2.5,z:24,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'torpedo, port amidships'},
-      {side:1,y:-3.5,z:-2,r:[2.5,5],kind:'torpedo',depth:2.5,label:'torpedo, port amidships'},
-      {side:1,y:-3,z:-30,r:[2.5,5],kind:'torpedo',depth:2.5,label:'torpedo, port amidships aft'},
-      {side:-1,y:-3,z:-58,r:[2.3,4.6],kind:'torpedo',depth:2.5,label:'torpedo, starboard aft'},
-      // USSBS IJO-32: three bomb hits immediately forward of No. 3 main turret; Pacific Wrecks: a bomb through
-      // the forecastle forward of, and to starboard of, the breakwater.
-      {top:true,x:3,z:-57,r:[1.3,1.8],kind:'bomb',depth:2.3,label:'bomb forward of No. 3 turret'},
-      {top:true,x:-3.5,z:-58.5,r:[1.1,1.5],kind:'bomb',depth:2.2,label:'bomb forward of No. 3 turret'},
+      // Bombs. The ship's report: 12:41 two "near aft mast" (the after fire control room, the after 15.5 cm turret,
+      // No.13 radar wrecked) and 14:02 three port amidships. IJO-32 places the first ones "immediately forward of
+      // No.3 main turret"; combinedfleet (Hackett, Kingsepp) a Corsair's bomb on the port bow superstructure at
+      // 13:22; Pacific Wrecks one on the port capstan and one through the forecastle to starboard of the breakwater.
+      // Nine in all, against five in the ship's report and six to eight in later counts: each a separately
+      // described place, not a claimed total.
+      {top:true,x:10,z:-37,r:[1.6,2.3],kind:'bomb',depth:2.4,label:'12:41 bomb near the after mast'},
+      {top:true,x:5,z:-48,r:[2.8,4.2],kind:'bomb',label:'12:41 bomb, after 15.5 cm turret and after fire control',burning:.8},
+      {top:true,x:3,z:-57,r:[1.3,1.8],kind:'bomb',depth:2.3,label:'bomb forward of No. 3 turret (IJO-32)'},
+      {top:true,x:8,z:24,r:[1.4,2],kind:'bomb',depth:2.2,label:'13:22 bomb, port bow superstructure'},
+      {top:true,x:12,z:-10,r:[1.5,2.7],kind:'bomb',label:'14:02 bomb, port amidships',burning:.6},
+      {top:true,x:13,z:4,r:[1.3,1.8],kind:'bomb',depth:2.3,label:'14:02 bomb, port AA platform'},
+      {top:true,x:12,z:-24,r:[1.4,2.1],kind:'bomb',depth:2.5,label:'14:02 bomb, port amidships aft'},
+      {top:true,x:9,z:70,r:[1.1,1.7],kind:'bomb',depth:2,label:'bomb on the port capstan'},
       {top:true,x:-5,z:80,r:[1.2,1.8],kind:'bomb',depth:2.2,label:'bomb through the forecastle, starboard'},
     ],
-    // Independent sleeves and separate turret training; illustrative stopped
-    // settings, NOT claimed readings of nine guns from a final photograph.
+    // Where the three guns of each turret stopped: no photograph of 14:20 shows them. The forward turrets had fired
+    // Type 3 shells at the attacking aircraft until power and hydraulics failed. Each 46 cm gun was in its own
+    // sleeve and was loaded only at the fixed +3 deg loading angle (NavWeaps, 46 cm/45 Type 94): after every
+    // salvo each gun ran down to +3, was rammed, and climbed back on its own. When the power went, the three
+    // guns of a turret were caught at different points of that cycle - one at the loading angle, the others on
+    // their way up or laid. The angles are illustrative, within the mounts' -5..+45 deg.
     main:[[-22,[3,28,18]],[8,[34,12,41]],[-145,[16,3,27]]],
     // the forward 15.5 cm turret last engaged to port, where most attacks came from; the after one was put
-    // out of action at 12:41 near its rest bearing. The 12.7 cm and 25 mm mounts were firing at aircraft to
-    // the end: high elevations, every mount on its own bearing (illustrative), some wrecked.
+    // out of action at 12:41 near its rest bearing.
     secondaryBearings:{secondary1:-64,secondary2:171},
     gunElevation:{secondary:[4,22],aa:[18,82]},
-    lightAA:{elevation:[12,78],wrecked:.22},
+    // The 12.7 cm and 25 mm mounts fired at aircraft until their crews were killed or the order to abandon ship
+    // came; each is left on its last target (battle-arms.js lastEngagement). The last waves (13:37-14:17) put nine
+    // of their ten torpedoes into the port side: the Avengers ran in low on the port beam and bow and pulled
+    // away over the ship - the port mounts are left low to port, a few on the starboard side low across the bow
+    // or quarter; Helldivers dove from above, most along her length (high elevations, bow or stern); Hellcats
+    // and Corsairs strafed ahead of each attack (middle heights). The AA crews round the after mast were killed by
+    // the 12:41 bombs: half those mounts stand as they were stowed. A fifth are wrecked. No two neighbours alike.
+    // Shares and heights are a reconstruction from the attack pattern, not a record of any one mount.
+    engagement:{low:{side:1,share:.42,elevation:[1,14]},dive:{share:.33,elevation:[48,86],along:.6},
+      strafe:{elevation:[16,42]},stowed:{z:[-62,-30],share:.5},spread:{radius:9,bearing:16,elevation:12}},
+    lightAA:{elevation:[12,78],wrecked:.2},
     debris:[[8,-44],[-8,-45],[9,-32],[-9,-35],[6,-52],[-5,-58]],
     // 3,332 aboard, 269 saved by the destroyers (USSBS; other counts 276-280). The exposed 25 mm and 12.7 cm
     // crews were cut down by bombs, rockets and strafing; the after AA positions were a slaughter by 13:00.
@@ -419,16 +766,24 @@ export const FINAL_DAMAGE = {
       // open posts (NHHC H-Gram 044-3). Aruga lashed himself to the binnacle, Itō went to his cabin.
       posts:{gun:[.5,.15,.08],lookout:[.35,.1,.15],bridge:[.4,.25,.25],walk:[.5,.15,0]},
       stayActs:{cling:.6,stand:.2,wave:.2},
-      dead:[{c:[12,13,-12],r:[5,4,25],n:8},{c:[-12,13,-12],r:[5,4,25],n:6},{c:[0,13,-42],r:[12,6,12],n:10},
-        {c:[0,22,2],r:[8,10,15],n:6,officers:.2},{c:[0,9,-72],r:[10,3,14],n:4},{c:[0,10,72],r:[8,3,20],n:3}],
+      // The open 25 mm and 12.7 cm positions held some 800 men (50 triple 25 mm mounts with about nine men each,
+      // twelve 12.7 cm twins with about twelve, the directors and lookouts). Survivors describe the AA crews as
+      // annihilated (Yoshida, "Requiem for Battleship Yamato"; NHHC H-Gram 044-3: "appalling casualties" among the
+      // unprotected gun crews): the dead lie thickest on the port AA platforms amidships, round the after mast
+      // and on the bridge levels. The visible open decks show about two hundred; the figure is an estimate.
+      dead:[{c:[12,13,-12],r:[6,4,26],n:30},{c:[-12,13,-12],r:[6,4,25],n:16},{c:[0,13,-42],r:[13,6,13],n:30},
+        {c:[9,10,15],r:[4,2,10],n:8},{c:[-9,10,15],r:[4,2,10],n:6},
+        {c:[0,22,2],r:[8,10,15],n:10,officers:.2},{c:[0,9,-72],r:[10,3,14],n:7},{c:[0,10,72],r:[8,3,20],n:4}],
       nearHits:.4,
-      wounded:[{c:[0,12,-15],r:[13,5,30],n:20},{c:[-6,10,30],r:[6,3,20],n:10}],
+      wounded:[{c:[0,12,-15],r:[13,5,30],n:30},{c:[-6,10,30],r:[6,3,20],n:12},{c:[0,13,-40],r:[10,5,10],n:8}],
       // The living climb the canted deck to the high starboard side (yaw -pi/2: facing -x): hanging on to the
       // rails, mounts and fittings against the slope, scrambling up on hands and feet, waving and shouting;
       // not a crowd waiting in rows. Some kneel by the wounded; others are on their way from their posts.
-      living:[{c:[-13,9,10],r:[6,3,42],n:30,face:-Math.PI/2,acts:{cling:.45,climb:.2,wave:.15,stand:.2}},
-        {c:[-4,10,75],r:[8,3,20],n:14,face:-Math.PI/2,acts:{cling:.25,climb:.4,wave:.15,stand:.2}},
-        {c:[-5,11,-62],r:[9,3,22],n:12,face:-Math.PI/2,acts:{cling:.25,climb:.45,wave:.1,stand:.2}}],
+      // (hundreds on deck at the order to abandon ship, crowding to the high side and later onto her bottom, by
+      // the survivors' memoirs; the numbers per place are estimates of what the open decks held)
+      living:[{c:[-13,9,10],r:[6,3,42],n:80,face:-Math.PI/2,acts:{cling:.45,climb:.2,wave:.15,stand:.2}},
+        {c:[-4,10,75],r:[8,3,20],n:40,face:-Math.PI/2,acts:{cling:.25,climb:.4,wave:.15,stand:.2}},
+        {c:[-5,11,-62],r:[9,3,22],n:30,face:-Math.PI/2,acts:{cling:.25,climb:.45,wave:.1,stand:.2}}],
       leaving:.5,toward:-Math.PI/2,leavingActs:{cling:.35,climb:.45,wave:.1,stand:.1},helpers:.4,
       // The order to abandon ship came at about 14:02 (too late, by most accounts): by 14:20 hundreds were in the
       // water off both sides; of 3,332 aboard 269-276 were saved. The number shown is illustrative.

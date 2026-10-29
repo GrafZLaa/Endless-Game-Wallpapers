@@ -107,3 +107,17 @@ export function splitParts(parts, axis, level) {
   }
   return [below, above];
 }
+
+// A rectangle cut out of a deck by four planes (a lift's platform: in the game models its plate is one mesh with
+// the deck round it, no part of its own). Only triangles about the deck's height (box.min.y..box.max.y, by their
+// middles) are cut. The pieces inside the box are returned loose, in the model's coordinates; what the cuts took
+// off round them is put back on the model as it was.
+export function cutOut(ship, box, skip, keep) {
+  const deck = (c) => c.y > box.min.y && c.y < box.max.y;
+  const taken = splitWreckPlane(ship, 'z', box.max.z, deck, skip, keep, false);
+  const [aft, along] = splitParts(taken, 'z', box.min.z);
+  const [starboard, rest] = splitParts(along, 'x', box.min.x);
+  const [inside, port] = splitParts(rest, 'x', box.max.x);
+  for (const m of [...aft, ...starboard, ...port]) { m.name = m.name.replace(/^wreck-piece:/, 'cut-rest:'); ship.model.add(m); }
+  return inside;
+}

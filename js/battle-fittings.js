@@ -28,19 +28,23 @@ function slice(g,n,d){
 }
 
 // the bend of one strip: s metres beyond the root of the split, a point rho out from the gun's axis toward the
-// strip's middle -> how far out and how far along it now lies, and the turn of its surface (phi)
-function bend(theta,s,rho){
-  const n=10,ramp=.7;let x=0,y=0;
-  for(let q=0;q<n;q++){const phi=theta*T.MathUtils.smoothstep((q+.5)/n*s,0,ramp);x+=Math.sin(phi)*s/n;y+=Math.cos(phi)*s/n;}
-  const phi=theta*T.MathUtils.smoothstep(s,0,ramp);
+// strip's middle -> how far out and how far along it now lies, and the turn of its surface (phi). The strip turns
+// out by theta just past the root and curls further out towards its free end (curl at the muzzle): Webb draws
+// the strips splayed like the petals of a peeled fruit, the ends bent well back
+function bend(theta,s,rho,curl=0,span=1){
+  const n=12,ramp=.7,ang=v=>theta*T.MathUtils.smoothstep(v,0,ramp)+curl*Math.min(1,Math.max(0,v/span))**2;
+  let x=0,y=0;
+  for(let q=0;q<n;q++){const phi=ang((q+.5)/n*s);x+=Math.sin(phi)*s/n;y+=Math.cos(phi)*s/n;}
+  const phi=ang(s);
   return{out:x+rho*Math.cos(phi),along:y-rho*Math.sin(phi),phi};
 }
 
 function burstBarrel(meshes,length,rOut,rIn){
   const root=.71*length,span=length-root,TAU=Math.PI*2,hash=x=>{const a=Math.sin(x*127.1+311.7)*43758.5453;return a-Math.floor(a);};
-  // five strips of uneven width (cracks at these angles round the bore, radians), bent out 4-12 degrees
+  // five strips of uneven width (cracks at these angles round the bore, radians), turned out 10-22 degrees at the
+  // root and curling a further 20-45 degrees to the free end, as drawn
   const cracks=[.2,1.35,2.6,3.55,4.9].map((c,i)=>c+(hash(i+11)-.5)*.3);
-  const strips=cracks.map((c,i)=>({a0:c,a1:cracks[(i+1)%5]+(i===4?TAU:0),theta:T.MathUtils.degToRad(4+8*hash(i+5))}));
+  const strips=cracks.map((c,i)=>({a0:c,a1:cracks[(i+1)%5]+(i===4?TAU:0),theta:T.MathUtils.degToRad(10+12*hash(i+5)),curl:T.MathUtils.degToRad(20+25*hash(i+23))}));
   for(const S of strips)S.mid=(S.a0+S.a1)/2;
   const within=(S,a)=>{let b=a;while(b<S.a0)b+=TAU;while(b>=S.a0+TAU)b-=TAU;return b;};
   const stripOf=(a)=>strips.find(S=>within(S,a)<S.a1)??strips[0];
@@ -49,7 +53,7 @@ function burstBarrel(meshes,length,rOut,rIn){
   const place=(p,nrm,S)=>{
     const s=-p.z-root;if(s<=0)return;
     const ux=Math.cos(S.mid),uy=Math.sin(S.mid),rho=p.x*ux+p.y*uy,lx=p.x-rho*ux,ly=p.y-rho*uy;
-    const sf=s-fray(S,Math.atan2(p.y,p.x))*T.MathUtils.smoothstep(s,span-1.2,span),b=bend(S.theta,sf,rho);
+    const sf=s-fray(S,Math.atan2(p.y,p.x))*T.MathUtils.smoothstep(s,span-1.2,span),b=bend(S.theta,sf,rho,S.curl,span);
     p.set(lx+b.out*ux,ly+b.out*uy,-(root+b.along));
     if(nrm){
       const nr=nrm.x*ux+nrm.y*uy,lnx=nrm.x-nr*ux,lny=nrm.y-nr*uy,na=-nrm.z,c=Math.cos(b.phi),sn=Math.sin(b.phi);
@@ -92,10 +96,10 @@ function burstBarrel(meshes,length,rOut,rIn){
   return g;
 }
 
-export function damageFittings(ship){
+export function damageFittings(ship,{directorsAtRest=false,doraBurst=true}={}){
   const report={burstBarrel:null,directors:[],removedAircraft:0};
   ship.model.traverse(o=>{if(/aircraft_/i.test(o.name)){o.visible=false;report.removedAircraft++;}});
-  if(ship.id==='bismarck'){
+  if(ship.id==='bismarck'&&doraBurst){
     const dora=ship.turrets.mounts.find(m=>m.id==='MT4');
     // At its aft-facing rest bearing, the right gun is on +X (ship's port).
     const gun=dora.guns.reduce((a,b)=>a.node.position.x>b.node.position.x?a:b);
@@ -120,12 +124,12 @@ export function damageFittings(ship){
   // Every director and rangefinder stands where it was last trained (on a target, or left when its crew was
   // killed): main-battery directors over the bow quarters, AA directors anywhere. Bearings are illustrative.
   const turn=new T.Quaternion(),up=new T.Vector3(0,1,0);
-  ship.turrets.directors.forEach((d,i)=>{
+  if(!directorsAtRest)ship.turrets.directors.forEach((d,i)=>{
     const r=Math.abs(Math.sin(i*91.7+d.pivot.z*3.1)*43758.5453)%1,r2=Math.abs(Math.sin(i*17.3+d.pivot.x*7.7)*12543.21)%1;
     d.rel=d.group==='main'?(r<.5?-1:1)*(25+r2*110):(r-.5)*340;
     d.node.quaternion.copy(d.base).multiply(turn.setFromAxisAngle(up,-d.rel*Math.PI/180));
   });
-  for(const d of ship.turrets.directors){
+  for(const d of directorsAtRest?[]:ship.turrets.directors){
     const p=d.pivot;
     const damaged=ship.id==='bismarck'?p.z>15&&p.y>26:p.z<-29;
     if(!damaged)continue;

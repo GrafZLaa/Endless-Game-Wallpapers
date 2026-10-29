@@ -20,13 +20,18 @@ export const PHOTO_VIEWS = {
       view: () => ({ pivot: [0, 8, 0], yaw: -1.25, pitch: 0.0016, dist: 9000, fov: 7 }) },
   ],
   // The print from Dorsetshire captioned 10:36-10:38 (KBismarck photo 044): down by the stern, the bow lifted,
-  // listing heavily. Its bow is at the right, as she is seen from her starboard side - Dorsetshire's first run
-  // (~10:25, 3,600 yd), or a mirrored print: at 10:36 the cruiser was on her port side (uboat.net, navweaps
-  // INRO). Range ~2,700 m and the lens (Bismarck ~27% of the frame's width) are read from the print.
+  // listing heavily. Its sharpest outline is the bow: lifted, the near deck edge running down into the sea some
+  // 55 m abaft the stem. With her list to port that can only be her low (port) side - from starboard the near
+  // edge is the high one, metres clear of the water - so the print is mirrored (the bow at the right). Port is
+  // where Dorsetshire was at 10:36, firing her last torpedo from some 2,200-2,400 m (KBismarck). Set on the
+  // cruiser's own station of the scene (bearing 250 deg, 2,380 m; the eye at her side, 8 m up), the model matches
+  // the mirrored print in length (the hull and her smoke ~26% of the width: a ~23 deg lens), place and outline at
+  // ~10:38 (list ~28 deg, down by the stern): the photograph is of the last minute before the roll.
   bismarckLast: [
-    { id: 'dorsetshireSinking', name: 'С Dorsetshire · Bismarck оседает кормой', photo: 'assets/reference/dorsetshire-sinking.webp',
-      note: 'Снимок с Dorsetshire (KBismarck: 10:36–10:38): Bismarck глубоко сел кормой, нос приподнят, крен на левый борт. Нос на отпечатке справа — так корабль виден с правого борта: это первый торпедный заход Dorsetshire (~10:25) либо зеркальный отпечаток; в 10:36 крейсер был у левого борта. Сравните подъём носа и осадку кормы с моделью.',
-      view: () => ({ pivot: [0, 4, 0], yaw: -1.67, pitch: 0.0012, dist: 2700, fov: 8 }) },
+    { id: 'dorsetshireSinking', name: 'С Dorsetshire · Bismarck оседает кормой', photo: 'assets/reference/dorsetshire-sinking.webp', mirrored: true,
+      note: 'Снимок с Dorsetshire (KBismarck: 10:36–10:38), показан зеркально: на отпечатке нос справа. Острее всего на нём нос — приподнят, ближний край палубы уходит в воду в ~55 м от форштевня. При крене на левый борт так виден только левый, низкий борт; там Dorsetshire и был в 10:36, в 2,2–2,4 км. С этой точки модель совпадает с отпечатком по длине, месту в кадре и силуэту около 10:38 (крен ~28°, корма села, нос задран): вид ставит затопление на этот момент, «⟲» возвращает к 10:36. Тёмная масса за носом — корабль в дыму, дым стелется над водой.',
+      at: 125,
+      view: () => ({ pivot: [0, -32, 113], yaw: 1.571, pitch: 0.0186, dist: 2368, fov: 12.9 }) },
   ],
   yamato45: [
     { id: 'nh62581', name: 'NH 62581 · с самолёта Yorktown', photo: 'assets/reference/h62581.jpg',

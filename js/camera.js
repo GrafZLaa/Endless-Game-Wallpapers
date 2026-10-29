@@ -39,6 +39,9 @@ const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmp2Mat = new THREE
 const tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
 const COURSE_TAU = 45;
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 100;
+// the free camera may look straight down on the ship (or straight up): 89.9 degrees, the camera's up turned with
+// its azimuth so that the view does not spin or flip there (an up vector along the world's would be undefined)
+const PITCH_MAX = Math.PI / 2 - 0.002;
 
 export class CameraRig {
   constructor(camera, dom) {
@@ -104,7 +107,7 @@ export class CameraRig {
       } else if (drag === 'orbit') {
         const o = this.orbit;
         o.tYaw -= dx * 0.004;
-        o.tPitch = THREE.MathUtils.clamp(o.tPitch + dy * 0.003, -1.5, 1.5);
+        o.tPitch = THREE.MathUtils.clamp(o.tPitch + dy * 0.003, -PITCH_MAX, PITCH_MAX);
       } else if (drag === 'look') this.headLook(dx, dy);
       else if (drag === 'pan') this.pan(dx, dy);
       this.onFreeChange?.();
@@ -223,7 +226,7 @@ export class CameraRig {
     const o = this.orbit, eye = this.orbitPosition(ship, o, new THREE.Vector3());
     const d = this.pivotWorld(ship, o.pivot, new THREE.Vector3()).sub(eye).normalize();
     const az = Math.atan2(d.x, d.z) + dAz;
-    const el = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)) + dEl, -1.5, 1.5);
+    const el = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)) + dEl, -PITCH_MAX, PITCH_MAX);
     const target = eye.clone().add(tmp2.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(o.dist));
     this.setPivotKeepEye(ship, target, eye);
   }
@@ -299,7 +302,8 @@ export class CameraRig {
       this.fade = Math.max(0, this.fade - dt * 1.5);
       const eye = this.fromTarget.eye(tmp), look = tmp2.copy(ship.root.position).setY(ship.root.position.y + 12);
       cam.position.copy(eye);
-      cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(this.fitFov(this.bridgeFov ?? 53)) / 2) / this.zoom));
+      // (the bridge FOV is horizontal: a man's view across the screen, as on board)
+      cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(this.bridgeFov ?? 53) / 2) / cam.aspect / this.zoom));
       cam.up.set(0, 1, 0);
       cam.lookAt(look);
       const d = this.deckLook, k = 1 - Math.exp(-dt * 10);
@@ -351,7 +355,7 @@ export class CameraRig {
         } else if(s.id==='underwaterStern'){
           const v=this.underwaterView(ship);l=v.eye;lk=v.look;
         } else if(s.id==='forecastle'&&ship.deckView){
-          l=[...ship.deckView];lk=[0,l[1]+2,l[2]-90];
+          l=[...ship.deckView];lk=ship.definition.forecastleLook?[...ship.definition.forecastleLook]:[0,l[1]+2,l[2]-90];
         } else if(s.id==='formation'&&this.formationLayout==='compare'&&this.formationBounds){
           const b=this.formationBounds,cx=(b.minX+b.maxX)/2,cz=(b.minZ+b.maxZ)/2;
           const direction=new THREE.Vector3(.83,.45,-.32).normalize(),right=new THREE.Vector3(direction.z,0,-direction.x).normalize(),up=new THREE.Vector3().crossVectors(direction,right);
@@ -440,7 +444,8 @@ export class CameraRig {
       // no floor at the sea surface: the free camera may dive (underwater rendering takes over)
       this.orbitPosition(ship, o, cam.position);
       cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(this.fitFov(this.freeFov)) / 2) / this.zoom));
-      cam.up.set(0, 1, 0);
+      // the camera's own up: tilted back with the pitch, so it stays defined looking straight down
+      { const a = o.yaw + (this.followFrame?.heading ?? this.orbitFrame?.heading ?? ship.heading); cam.up.set(-Math.sin(a) * Math.sin(o.pitch), Math.cos(o.pitch), -Math.cos(a) * Math.sin(o.pitch)); }
       cam.lookAt(o.target);
       // near plane: never clip the sea surface just above or below the lens, nor the plating the camera flies
       // past or through (ship.field: distance to the nearest plate)

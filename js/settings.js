@@ -26,7 +26,10 @@ export const QUALITY = {
   low:    { level: 1, fft: 128, grid: 160, cloudScale: 0.33, cloudSteps: 44, panoW: 256, shadow: 1024, msaa: 0, reflection: false },
   medium: { level: 1, fft: 256, grid: 220, cloudScale: 0.4,  cloudSteps: 56, panoW: 320, shadow: 2048, msaa: 2, reflection: true },
   high:   { level: 2, fft: 256, grid: 288, cloudScale: 0.5,  cloudSteps: 72, panoW: 384, shadow: 2048, msaa: 4, reflection: true },
-  ultra:  { level: 2, fft: 256, grid: 384, cloudScale: 0.62, cloudSteps: 96, panoW: 512, shadow: 4096, msaa: 4, reflection: true },
+  // Ultra (20.10.2026): a 512 wave field resolves ripples down to ~6 cm in the finest cascade (31 m / 512) and
+  // ~2 m swell detail in the largest; denser sea grid, clouds marched at 0.8 resolution in 128 steps. ~3.6 ms a
+  // 1080p frame before on an RTX 5070 Ti laptop: room within the 60 fps cap.
+  ultra:  { level: 2, fft: 512, grid: 512, cloudScale: 0.8, cloudSteps: 128, panoW: 768, shadow: 4096, msaa: 4, reflection: true },
 };
 for (const q of Object.values(QUALITY)) q.gridAlpha = gridAlpha(q.grid);
 const QUALITY_LABELS = { low: 'Низкое', medium: 'Среднее', high: 'Высокое', ultra: 'Ультра' };
@@ -53,21 +56,29 @@ const WE_MAP = {
   volume: ['volume', 0.01], exposure: ['exposure'], grain: ['grain', 0.01], vignette: ['vignette', 0.01],
   scenario: ['scenario'], caption: ['caption'], zoom: ['zoom', 0.01], cameramotion: ['cameraMotion', 0.01],
   timerate: ['timeRate'], seavolume: ['seaVolume', 0.01], windvolume: ['windVolume', 0.01], enginevolume: ['engineVolume', 0.01],
-  bridgefov: ['bridgeFov'], movement: ['movement'], camerafollow: ['cameraFollow'],
+  bridgefov: ['bridgeFov'], viewfov: ['viewFov'], clearzoom: ['clearZoom'], movement: ['movement'], camerafollow: ['cameraFollow'],
   vessel:['vessel'],atlanticevidence:['atlanticEvidence'],bismarckskin:['skin'],savedview:['savedView'],photoview:['photoView'],
   freeformation:['freeFormation'],
 };
 
+// The field of view that shows things at their true size: the angle the screen itself fills seen from where one
+// sits (then the picture overlays the scene as through a window). A 15-16" laptop (~34.5 cm wide) seen from
+// ~55 cm: 35 deg across; a 24-27" monitor (53-60 cm) from 65-70 cm: ~45 deg. Wider angles show more but shrink
+// and distance everything (a 40 m flight deck looks narrow at 78 deg).
+export const VIEW_FOV = { eye16: 35, eye24: 45, view53: 53, wide: 70 };
+const VIEW_FOV_LABELS = [['eye16', 'Как глазом · ноутбук 15–16″ (35°)'], ['eye24', 'Как глазом · монитор 24–27″ (45°)'], ['view53', 'Обзорное (53°)'], ['wide', 'Широкое (70°)'], ['custom', 'Своё (ползунки)']];
+const verticalFov = (h, aspect = 16 / 9) => 2 * Math.atan(Math.tan(h * Math.PI / 360) / aspect) * 180 / Math.PI;
+
 const DEFAULTS = {
-  quality: 'high', renderScale: 1, frameCap: 60,
+  quality: 'high', renderScale: 1, frameCap: 60, dynamicResolution: true,
   time: 'realtime', hours: 15.5, cycleMinutes: 1440,
   weather: 'fair', wind: 0, shipSpeed: 20, shotDuration: 40, camera: 'director', sunLighting: false,
   parallax: true, letterbox: false, smoke: 1, battleFire:true, battleSmoke:true, casualties:true, finalFleet:true, plane:false, planeTurn:'straight', planeCourse:0, planeAltitude:600, planeSpeed:450, planeRadius:3, audio: false, volume: 0.6,
   exposure: 0, grain: 0.02, vignette: 0.3, bloom: 0.05,
   scenario: 'free', caption: true,
   zoom: 1, cameraMotion: 0.7, timeRate: 1, seaVolume: 1, windVolume: 0.8, engineVolume: 0.55,
-  bridgeFov: 53, movement: 'historical', flySpeed: 1,
-  vessel:'bismarck',atlanticEvidence:'tovey',skin:'auto',savedView:'',freeView:null,photoView:'',
+  bridgeFov: 35, viewFov: 'eye16', clearZoom: false, fovVersion: 0, movement: 'historical', flySpeed: 1,
+  vessel:'bismarck',atlanticEvidence:'tovey',skin:'auto',skinByVessel:{},savedView:'',freeView:null,freeViews:{},photoView:'',
   region:'auto',latitude:0,longitude:0,customPosition:false,dayOfYear:Math.floor((Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-Date.UTC(new Date().getFullYear(),0,0))/86400000),
   weatherTransition:0,rainAmount:-1,cloudCover:-1,cloudBase:0,visibilityKm:0,seaWind:-1,swell:-1,windBearing:0,
   waterVisibility:0,waterTemperature:-3,crew:true,crewDensity:1,nightLights:'auto',
@@ -100,6 +111,7 @@ export class Settings {
       this.readWE(pendingWE.props);
     }
     if (!(this.quality in QUALITY)) this.quality = 'high';
+    this.skinByVessel={...(this.skinByVessel&&typeof this.skinByVessel==='object'?this.skinByVessel:{})};
     if(!Array.isArray(this.compareVessels))this.compareVessels=[];
     this.comparisonGaps={...(this.comparisonGaps&&typeof this.comparisonGaps==='object'?this.comparisonGaps:{})};
     if (!['orbit', 'fly', 'director', 'saved', 'photo', 'from', ...SHOTS.map(s => s.id)].includes(this.camera)) this.camera = 'director';
@@ -110,8 +122,14 @@ export class Settings {
       if (params.get('scenario') === 'free' || params.get('scenario') in SCENARIOS) this.scenario = params.get('scenario');
       if (['orbit', 'fly', 'director', 'saved', 'photo'].includes(params.get('camera')) || SHOTS.some(s => s.id === params.get('camera'))) this.camera = params.get('camera');
       if (params.get('vessel') in VESSELS) this.vessel = params.get('vessel');
+      const requested=params.get('scenario');
+      if(requested&&requested!=='free'&&!(requested in SCENARIOS))this.scenario=requested.startsWith('bismarck')?'bismarckLast':'free';
     }
+    if(this.scenario!=='free'&&!(this.scenario in SCENARIOS))this.scenario=String(this.scenario).startsWith('bismarck')?'bismarckLast':'free';
+    if(!(this.weather in WEATHER))this.weather='fair';
   }
+
+  skinChoice(vessel) { return this.skinByVessel[vessel] ?? (vessel==='bismarck'?this.skin:'auto'); }
 
   readWE(p) {
     if(p.freeformation?.value!==undefined)this.formationChosen=true;
@@ -119,6 +137,9 @@ export class Settings {
       const v = p[wk]?.value;
       if (v === undefined) continue;
       this[key] = scale ? v * scale : v;
+    }
+    for(const [property,vessel] of Object.entries({bismarckskin:'bismarck',yamatoskin:'yamato',scharnhorstskin:'scharnhorst'})){
+      if(p[property]?.value!==undefined)this.skinByVessel={...this.skinByVessel,[vessel]:p[property].value};
     }
     for(const [key,id] of Object.entries({comparebismarck:'bismarck',compareyamato:'yamato',compareh44:'hannover',comparea150:'satsuma'})){
       const value=p[key]?.value;if(value===undefined)continue;
@@ -132,7 +153,7 @@ export class Settings {
   applyWE(p) {
     const prevQuality = this.quality;
     this.readWE(p);
-    try { localStorage.setItem('naval-we-load-settings',JSON.stringify({scenario:this.scenario,vessel:this.vessel,freeFormation:this.freeFormation,compareVessels:this.compareVessels,comparisonGaps:this.comparisonGaps})); } catch { /* storage unavailable */ }
+    try { localStorage.setItem('naval-we-load-settings',JSON.stringify({scenario:this.scenario,vessel:this.vessel,skin:this.skin,skinByVessel:this.skinByVessel,freeFormation:this.freeFormation,compareVessels:this.compareVessels,comparisonGaps:this.comparisonGaps})); } catch { /* storage unavailable */ }
     if (this.quality !== prevQuality) {
       try { localStorage.setItem('bismarck-we-quality', this.quality); } catch { /* storage unavailable */ }
       if (this.app) { location.reload(); return; }
@@ -151,15 +172,36 @@ export class Settings {
     try { localStorage.setItem('bismarck-settings', JSON.stringify(o)); } catch { /* storage unavailable */ }
   }
 
+  // a newly chosen ship or scene opens on its own view: the last minutes on their overview, the others from the
+  // side; the free camera, the view from another ship and the saved views do not carry over to it
+  sceneCamera() {
+    if (SCENARIOS[this.scenario]?.damage) this.camera = 'finalOverview';
+    else if (['orbit', 'fly', 'from', 'photo', 'saved', 'finalOverview'].includes(this.camera)) this.camera = 'side';
+    this.followId = null; this.zoom = 1;
+  }
+
   attach(app) {
     this.app = app;
     app.rig.onZoom = (zoom) => { this.zoom = zoom; this.save(); this.refreshPanel?.(); };
-    // the free camera survives a reload (e.g. after switching the scene)
-    if (this.freeView) app.rig.applyView(this.freeView, true);
+    // (once: the field of view moves to the size of the screen as seen by the eye, VIEW_FOV; before it was 53 deg
+    // on board and 50 deg vertical, ~78 deg across, for the free camera)
+    if (this.fovVersion !== 1) {
+      this.fovVersion = 1; this.viewFov = 'eye16'; this.bridgeFov = VIEW_FOV.eye16;
+      if (this.freeView) this.freeView.fov = verticalFov(VIEW_FOV.eye16);
+    }
+    if (VIEW_FOV[this.viewFov]) app.rig.freeFov = verticalFov(VIEW_FOV[this.viewFov]);
+    // The free camera survives a reload of the same scene (F5, a change of quality), each scene keeping its own: a
+    // view kept from one ship or scene put the camera somewhere meaningless in the next (the old single freeView).
+    const viewKey = sceneLoadKey(this) + '|' + this.scenario;
+    if (this.freeViews?.[viewKey]) app.rig.applyView(this.freeViews[viewKey], true);
     let freeTimer = 0;
     this.onFreeChange = app.rig.onFreeChange = () => {
       clearTimeout(freeTimer);
-      freeTimer = setTimeout(() => { this.freeView = app.rig.currentView(); this.save(); }, 400);
+      freeTimer = setTimeout(() => {
+        const views = { ...(this.freeViews ?? {}) }; delete views[viewKey]; views[viewKey] = app.rig.currentView();
+        const keys = Object.keys(views); for (const k of keys.slice(0, Math.max(0, keys.length - 24))) delete views[k];
+        this.freeViews = views; this.freeView = null; this.save();
+      }, 400);
     };
     if (!this.isGame) {
       liveSettings = this;
@@ -181,7 +223,8 @@ export class Settings {
     if(app.scenario&&!SCENARIOS[this.scenario]&&!this.formationChosen)this.freeFormation=app.layout;
     this.formationChosen=false;
     const ruined=!!SCENARIOS[this.scenario]?.damage;
-    if(!ruined&&(this.camera==='finalOverview'||this.camera==='from'))this.camera='side';
+    // (the view from another ship: in the final scenes, and in the others with ships about, e.g. KGV on 27 May)
+    if(!ruined&&(this.camera==='finalOverview'||(this.camera==='from'&&!(SCENARIOS[this.scenario]&&app.fleet.length>1))))this.camera='side';
     if(this.camera==='formation'&&app.fleet.length<2)this.camera='side';
     if(this.isGame){
       const url=new URL(location.href);
@@ -212,7 +255,7 @@ export class Settings {
       // historical mode: place, date, sea state and course are fixed
       env.applyScenario(sc);
       const weather=sc===SCENARIOS.may27 && this.atlanticEvidence==='tovey'?'atlanticGale'
-        :sc===SCENARIOS.bismarckLast && this.atlanticEvidence==='rodney'?'atlanticFinalModerate':sc.weather;
+        :sc.weather;
       if(env.weatherKey!==weather) env.setWeather(weather,true);
       env.windOverride = null;
     } else {
@@ -279,7 +322,8 @@ export class Settings {
     rig.targetZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Number(this.zoom) || 1));
     rig.follow = this.cameraFollow;
     rig.motion = Math.max(0, Math.min(1, Number(this.cameraMotion) || 0));
-    rig.bridgeFov = Math.max(30, Math.min(95, Number(this.bridgeFov) || 53));
+    if (VIEW_FOV[this.viewFov]) this.bridgeFov = VIEW_FOV[this.viewFov];
+    rig.bridgeFov = Math.max(20, Math.min(95, Number(this.bridgeFov) || 35));
     rig.shotDuration = this.shotDuration;
     rig.parallaxOn = this.parallax && !this.isGame;
     const photos = photoViewsFor(this.scenario);
@@ -289,7 +333,11 @@ export class Settings {
       // the viewpoint of a surviving photograph of this scene
       rig.mode = 'orbit';
       const pv = photos.find((p) => p.id === this.photoView) ?? photos[0], key = `photo:${pv.id}:${app.ship.id}`;
-      if (rig.appliedView !== key) { rig.applyView(pv.view(app.ship.id), true); rig.targetZoom = rig.zoom = 1; this.zoom = 1; rig.appliedView = key; }
+      if (rig.appliedView !== key) {
+        rig.applyView(pv.view(app.ship.id), true); rig.targetZoom = rig.zoom = 1; this.zoom = 1; rig.appliedView = key;
+        // a print of a later moment of the sinking: the play is set to it and held, to be compared like for like
+        if (pv.at != null && app.sinking) { app.sinking.play(1); app.sinking.rate = 0; app.sinking.t = pv.at; }
+      }
     } else if (this.camera === 'saved') {
       // Wallpaper Engine: a view saved in the browser, by name (or the newest one)
       rig.mode = 'orbit';
@@ -309,15 +357,16 @@ export class Settings {
         }
         rig.mode = 'from'; rig.fromTarget = t;
       }
-      else { this.camera = 'finalOverview'; rig.mode = 'director'; rig.fixedShot = 'finalOverview'; rig.nextShot(); }
+      else { this.camera = app.ship.battleDamage ? 'finalOverview' : 'side'; rig.mode = 'director'; rig.fixedShot = this.camera; rig.nextShot(); }
     }
     else {
       rig.mode = 'director';
       const fixed = this.camera === 'director' ? null : this.camera;
       if (rig.fixedShot !== fixed) { rig.fixedShot = fixed; rig.nextShot(); }
     }
-    // a historical scene keeps the paint, smoke, deck watch and blackout of that day
-    app.applySkin(sc ? 'auto' : this.skin, this.scenario);
+    // Paint can be inspected independently of the historical scene. Other scene
+    // parameters (weather, damage, watch and blackout) keep their own settings.
+    app.applySkin(this.skinChoice(app.ship.id), this.scenario);
     app.sunLighting = this.sunLighting && !sc;
     app.effects.smokeAmount = ruined?0:sc ? 1 : this.smoke;
     app.effects.battle.setEnabled(ruined&&this.battleFire&&!app.deep);app.effects.battle.setSmoke(this.battleSmoke);
@@ -329,7 +378,7 @@ export class Settings {
     fu.uBloom.value = this.bloom;
     app.audio.mix = { sea: this.seaVolume, wind: this.windVolume, engine: this.engineVolume };
     app.audio.setEnabled(this.audio, this.volume);
-    if (app.size && Math.abs(app.size.w - Math.round(window.innerWidth * (window.devicePixelRatio || 1) * this.renderScale)) > 2) app.resize();
+    if (app.size && Math.abs(app.size.w - Math.round(window.innerWidth * (window.devicePixelRatio || 1) * this.renderScale * (app.pacing?.scale ?? 1))) > 2) app.resize();
     this.refreshPanel?.();
   }
 
@@ -346,6 +395,8 @@ export class Settings {
       b.addEventListener('click', () => { this.camera = 'photo'; this.photoView = pv.id; this.app.rig.appliedView = null; this.applyAll(); this.save(); });
       const a = document.createElement('a'); a.href = pv.photo; a.target = '_blank'; a.rel = 'noopener';
       const img = document.createElement('img'); img.src = pv.photo; img.alt = pv.name; img.loading = 'lazy';
+      // (a print published mirrored is shown the right way round, as the view sees it)
+      if (pv.mirrored) img.style.transform = 'scaleX(-1)';
       a.append(img);
       const note = document.createElement('p'); note.className = 'p-hint'; note.textContent = pv.note;
       card.append(b, a, note); p.append(card);
@@ -506,18 +557,18 @@ export class Settings {
     const md = sec('СЦЕНА',()=>!app.deep);
     // ships only: the Re.2005 study (?vessel=re2005) is not part of the Bismarck and Yamato scenes and stays off the panel
     buttons(md, FOCUS_VESSELS.filter((k) => !VESSELS[k].aircraft || k === vesselId).map((k) => [k, VESSELS[k].name.replace(/ ·.*/, '')]), (id) => sceneVessel(this) === id,
-      (id) => { if (id !== sceneVessel(this)) { this.vessel = id; this.scenario = 'free'; } }, 'two');
+      (id) => { if (id !== sceneVessel(this)) { this.vessel = id; this.scenario = 'free'; this.sceneCamera(); } }, 'two');
     if(vesselId==='hannover')hint(md,'H-44 · 345 × 51,5 м · осадка 12,7 м. Проектные габариты; детали игровой модели условны.');
     if(vesselId==='satsuma')hint(md,'A-150 · вариант 8×510 мм · 287,5 × 39,9 м · осадка 11,2 м. По выбранной таблице проекта; детали модели условны.');
     const scenes = VESSEL_SCENARIOS[vesselId] ?? [];
     buttons(md, [['free', 'Свободный'], ...scenes.map((k) => [k, SCENARIOS[k].name])],
-      (id) => this.scenario === id, (id) => { this.scenario = id;if(SCENARIOS[id]?.damage){this.camera='finalOverview';this.zoom=1;} }, scenes.length > 1 ? 'one' : 'two');
+      (id) => this.scenario === id, (id) => { this.scenario = id; this.sceneCamera(); }, scenes.length > 1 ? 'one' : 'two');
     // (what the scene rests on, and the one choice between sources, folded away: the scene itself comes first)
     const about = document.createElement('details'); about.className = 'p-more';
     const aboutSum = document.createElement('summary'); aboutSum.textContent = 'О сцене: источники и допущения'; about.append(aboutSum); md.append(about);
     showWhen(about, () => !free());
-    select(about, 'Погода по', [['tovey', 'KGV и Тови · 8 баллов, тяжёлая зыбь'], ['rodney', 'Rodney 08:26 и схема INRO · 6–7 баллов']], () => this.atlanticEvidence, (v) => { this.atlanticEvidence = v; }, () => this.scenario === 'may27' || this.scenario === 'bismarckLast');
-    hint(about, 'Место, время, погода, ход и курс заданы по источникам; их можно менять в свободном режиме. <a href="IMMERSION_UPDATE.html" target="_blank" rel="noopener">Фотографии, проверка и допущения</a>', () => !free()&&!SCENARIOS[this.scenario]?.damage, true);
+    select(about, 'Погода по', [['tovey', 'KGV и Тови · 8 баллов, тяжёлая зыбь'], ['rodney', 'Rodney 08:26 и схема INRO · 6–7 баллов']], () => this.atlanticEvidence, (v) => { this.atlanticEvidence = v; }, () => this.scenario === 'may27');
+    hint(about, 'Место, время, погода, ход и курс заданы по источникам; их можно менять в свободном режиме. <a href="HISTORICAL_NOTES.html" target="_blank" rel="noopener">Источники и допущения</a>', () => !free()&&!SCENARIOS[this.scenario]?.damage, true);
     hint(about,'Последние минуты на плаву: пожары, погибшие и уцелевшие на палубе, корабли и самолёты рядом (всё можно скрыть в разделе «Корабль»). Крен и осадка — оценки по свидетельствам и снимкам; расчёта затопления нет. <a href="FINAL_MOMENTS.html" target="_blank" rel="noopener">Источники и допущения</a>',()=>!!SCENARIOS[this.scenario]?.damage,true);
     const formations=[['solo','Один корабль'],...(vesselId==='bismarck'?[['pair','С Prinz Eugen']]:vesselId==='yamato'?[['ring','Экран Ten-Go']]:[]),['compare','Совместный строй · колонна']];
     select(md, 'Эскорт', formations,
@@ -585,16 +636,20 @@ export class Settings {
     buttons(c, shots.filter((s) => s.onboard).map(shotButton), (id) => this.camera === id, (id) => { this.camera = id; }, 'two');
     // the final scenes: the sinking ship from the others there (their bridges) and from beside the aircraft
     const others = [...app.fleet.map((x, i) => 'ship:' + i), ...(app.aircraft?.planes ?? []).map((x, i) => 'air:' + i)].map((id) => app.vesselTarget(id)).filter((t) => t && app.seenFrom(t));
-    if (others.length && app.ship.battleDamage) {
+    if (others.length && (app.ship.battleDamage || SCENARIOS[this.scenario])) {
       hint(c, 'Со стороны · с мостиков других кораблей и с самолётов (колесо — бинокль):');
       buttons(c, others.map((t) => [t.id, t.name]), (id) => this.camera === 'from' && this.fromId === id, (id) => { this.camera = 'from'; this.fromId = id; }, 'two');
     }
+    select(c, 'Поле зрения', VIEW_FOV_LABELS, () => this.viewFov, (v) => { this.viewFov = v; if (VIEW_FOV[v]) { this.bridgeFov = VIEW_FOV[v]; app.rig.freeFov = verticalFov(VIEW_FOV[v]); this.onFreeChange?.(); } });
+    hint(c, 'Чтобы корабль был своего настоящего размера, поле зрения должно быть тем углом, под которым вы видите сам экран: тогда картинка — окно в сцену. Шире — видно больше, но всё мельче и дальше.');
     slider(c, 'Приближение', () => this.zoom, (x) => { this.zoom = x; }, ZOOM_MIN, ZOOM_MAX, 0.01, (x) => `×${x.toFixed(x < 10 ? 2 : 1)}`, { key:'zoom', log: true });
+    select(c, 'Дымка при приближении', [['false', 'Настоящая · как в бинокль'], ['true', 'Как подойти ближе']], () => String(!!this.clearZoom), (v) => { this.clearZoom = v === 'true'; });
+    hint(c, 'В бинокль воздух между вами и кораблём остаётся: за 10 км при видимости 20 км корабль бледный, как бы сильно ни приблизить. «Как подойти ближе» — дымка считается по расстоянию, делённому на приближение: ×100 с 10 км — как со 100 м.', () => !!this.clearZoom || Number(this.zoom) > 3);
     const onboard = () => this.camera === 'director' || !!SHOTS.find((s) => s.id === this.camera)?.onboard;
     select(c, 'Камера', [['course', 'Рядом, по среднему курсу'], ['world', 'Рядом, сохранять направление'], ['ship', 'Вместе с курсом корабля']], () => this.cameraFollow, (v) => { this.cameraFollow = v; }, () => this.camera !== 'fly' && !SHOTS.find((s) => s.id === this.camera)?.onboard);
-    slider(c, 'FOV мостика', () => this.bridgeFov, (x) => { this.bridgeFov = x; }, 30, 95, 1, (x) => `${x.toFixed(0)}° гор.`, { key:'bridgeFov', when: onboard });
+    slider(c, 'FOV мостика', () => this.bridgeFov, (x) => { this.bridgeFov = x; this.viewFov = 'custom'; }, 20, 95, 1, (x) => `${x.toFixed(0)}° гор.`, { key:'bridgeFov', when: () => onboard() && this.viewFov === 'custom' });
     slider(c, 'Качка взгляда', () => this.cameraMotion, (x) => { this.cameraMotion = x; }, 0, 1, 0.05, (x) => `${Math.round(x * 100)}%`, { key:'cameraMotion', when: onboard });
-    hint(c, 'FOV 53° при ×1 — экран шириной 60 см с расстояния 60 см. Приближение сужает поле зрения, как бинокль: ×7 — морской бинокль 7×50.', onboard);
+    hint(c, 'Приближение сужает поле зрения, как бинокль: ×7 — морской бинокль 7×50.', onboard);
     this.buildFreeCamera(c, refreshers, slider);
     select(c, 'Свет', [['true', 'Солнце на видимый борт'], ['false', 'Курс как есть']], () => String(this.sunLighting), (v) => { this.sunLighting = v === 'true'; }, () => free() && this.camera === 'director');
 
@@ -628,6 +683,12 @@ export class Settings {
       id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&isB());
     buttons(bottom,[['overview','Общий вид места'],['main','Кормовая часть'],['props','Винты и рули'],['stern','Корма'],['gash','Пробоина 32 м',()=>YAMATO_STEPS.hole],['broken','Излом кормовой части'],['bow','Носовая часть'],['forebreak','Барбет № 1'],['mast','Обломки грот-мачты'],['tower','Верх мостика'],['no1','Башня № 1'],['no2','Башня № 2'],['no3','Башня № 3'],['debris','Поле обломков']],
       id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&isY());
+    // (Taihō and Shinano: hypothetical wrecks, wreck-carriers.js)
+    const isC=()=>app.ship.id==='taiho'||app.ship.id==='shinano';
+    buttons(bottom,[['overview','Общий вид останков'],['main','Корпус вверх килем'],['bow','Отделённый нос'],['props','Винты и валы'],['stern','Кормовая палуба'],['mast','Мачта'],['bridge','Обломки надстройки']],
+      id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&app.ship.id==='scharnhorst');
+    buttons(bottom,[['overview','Общий вид'],['bow','Нос'],['stern','Корма'],['island','Остров'],['deck','Полётная палуба'],['debris',()=>app.ship.id==='shinano'?'Сорванный остров':'Упавшая мачта']].map(([id,n])=>[id,typeof n==='function'?n():n]),
+      id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&isC());
     buttons(bottom,[['site','Весь участок'],['top','Над местом гибели'],['surface','У поверхности']],id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep);
     slider(bottom,'Дистанция камеры',()=>app.rig.orbit.tDist,x=>{app.rig.orbit.tDist=x;},.5,12000,.1,
       x=>x<1000?`${Math.round(x)} м`:`${(x/1000).toFixed(2)} км`,{log:true,defaultValue:255,when:()=>!!app.deep});
@@ -637,12 +698,13 @@ export class Settings {
 
     // ---- ship
     const s = sec('КОРАБЛЬ',()=>!app.deep);
-    if (app.fleet.some((x) => x.id === 'bismarck')) {
-      select(s, 'Камуфляж', [['auto', 'По сцене (исторический)'], ...(app.skinList ?? []).map((k) => [k.id, k.name])], () => this.skin, (v) => { this.skin = v; }, free);
-      const skinHint = hint(s, '', free);
+    const shipSkins=(app.skinList??[]).filter(k=>(k.vessel??'bismarck')===app.ship.id);
+    if (shipSkins.length) {
+      select(s, 'Окраска', [['auto', 'По сцене'], ...shipSkins.map((k) => [k.id, k.name])], () => this.skinChoice(app.ship.id), (v) => { this.skinByVessel[app.ship.id]=v;if(app.ship.id==='bismarck')this.skin=v; });
+      const skinHint = hint(s, '');
       refreshers.push(() => { const k = app.skinList?.find((x) => x.id === app.skinId); skinHint.textContent = k ? `${k.note}${k.fictional ? ' · не историческая окраска' : ''}` : ''; });
     }
-    hint(s, 'Исторический режим: параметры сцены закреплены. В финальных состояниях повреждения и положения орудий частично реконструированы; огонь можно скрыть для осмотра.', () => !free());
+    hint(s, 'Время, место и погода сцены закреплены. В финальных состояниях повреждения и положения орудий частично реконструированы; огонь можно скрыть для осмотра.', () => !free());
     select(s, 'Пожары и дым', [['true','Показать'],['false','Скрыть для осмотра']], () => String(this.battleFire), v=>{this.battleFire=v==='true';},()=>!!app.ship.battleDamage);
     select(s, 'Дым пожаров', [['true','Показать'],['false','Только пламя']], () => String(this.battleSmoke), v=>{this.battleSmoke=v==='true';},()=>!!app.ship.battleDamage&&this.battleFire);
     select(s, 'Люди на палубе', [['true','Погибшие, раненые, уцелевшие'],['false','Скрыть']], () => String(this.casualties), v=>{this.casualties=v==='true';},()=>!!app.ship.battleDamage);
@@ -658,9 +720,14 @@ export class Settings {
     select(im, 'Качество', Object.keys(QUALITY).map(k => [k, QUALITY_LABELS[k]]), () => this.quality, (v) => { this.quality = v; this.save(); location.reload(); });
     slider(im, 'Масштаб', () => this.renderScale, (x) => { this.renderScale = x; }, 0.5, 1, 0.05, (x) => `${Math.round(x * 100)}%`, { key:'renderScale' });
     // the frame cap: above 60 the sea looks the same, while the laptop draws (and heats) for every frame
-    select(im, 'Частота кадров', [['30', '30 к/с · тише и холоднее'], ['60', '60 к/с'], ['90', '90 к/с'], ['0', 'Без ограничения']], () => String(this.frameCap), (v) => { this.frameCap = +v; });
+    // (kept to a whole number of the display's refreshes, pacing.js: on 144 Hz "60" is every 2nd refresh, 72 a second)
+    select(im, 'Частота кадров', [['30', '≈30 к/с · тише и холоднее'], ['60', '≈60 к/с'], ['90', '≈90 к/с'], ['0', 'Каждое обновление экрана']], () => String(this.frameCap), (v) => { this.frameCap = +v; });
+    select(im, 'Разрешение', [['true', 'Само снижается, если кадр не успевает'], ['false', 'Всегда полное']], () => String(this.dynamicResolution !== false), (v) => { this.dynamicResolution = v === 'true'; });
     const fpsHint=hint(im,'Измеряю частоту кадров…');
-    refreshers.push(()=>{fpsHint.textContent=app.paused?'На паузе':app.measuredFps?`${app.measuredFps.toFixed(0)} FPS · ${app.measuredFrameMs.toFixed(1)} мс/кадр`:'Измеряю частоту кадров…';});
+    refreshers.push(()=>{
+      const pc=app.pacing,hz=pc?Math.round(pc.hz):0;
+      const pace=pc?` · экран ${hz} Гц, кадр каждые ${pc.every} обновл.${pc.scale<.995?` · разрешение ${Math.round(pc.scale*100)}%`:''}${pc.gpu!==null?` · GPU ${pc.gpu.toFixed(1)} мс, CPU ${pc.cpu.toFixed(1)} мс`:''}`:'';
+      fpsHint.textContent=app.paused?'На паузе':app.measuredFps?`${app.measuredFps.toFixed(0)} FPS · ${app.measuredFrameMs.toFixed(1)} мс/кадр${pace}`:'Измеряю частоту кадров…';});
     {
       let gpu = '';
       try { const gl = app.renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch { /* not exposed */ }

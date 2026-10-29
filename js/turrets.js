@@ -12,13 +12,33 @@
 // The big guns were individually sleeved and elevate one by one; the 12.7 cm pair shares a cradle.
 // Bearings are relative to the bow, clockwise (starboard positive), in degrees. Model frame: +X port, +Z bow.
 import * as THREE from 'three';
+import { compactIndexed } from './geometry-compact.js';
 
 export const GUN_DATA = {
+  scharnhorst:{
+    main:{label:'28,3 cm SK C/34',short:'28 см',train:7.2,elevRate:8,min:-8,max:40,load:2,arc:150,independent:true,names:['«Антон»','«Бруно»','«Цезарь»']},
+    secondary:{label:'15 cm SK C/28',short:'15 см',train:8,elevRate:8,min:-10,max:40,load:3,sweep:150,independent:true},
+    dp:{label:'10,5 cm SK C/33',short:'10,5 см',train:8,elevRate:10,min:-8,max:80,load:null,sweep:175,independent:false},
+  },
   bismarck: {
     MT: { label: '38 cm SK C/34', short: '38 см', train: 5, elevRate: 6, min: -5.5, max: 30, load: 2.5, arc: 145, independent: true, names: ['«Антон»', '«Бруно»', '«Цезарь»', '«Дора»'] },
     AT: { label: '15 cm SK C/28', short: '15 см', train: 9, elevRate: 8, min: -10, max: 40, load: 3, sweep: 150, independent: true },
     C31: { label: '10,5 cm SK C/33 · Dop. L. C/31d', short: '10,5 см', train: 8, elevRate: 10, min: -8, max: 80, load: null, sweep: 175, independent: false },
     C37: { label: '10,5 cm SK C/33 · Dop. L. C/37', short: '10,5 см', train: 8.5, elevRate: 12, min: -10, max: 80, load: null, sweep: 175, independent: false },
+  },
+  // H-44 and A-150 (World of Warships rips, convert-hannover.py, convert-satsuma.py): each gun mount is one mesh, its
+  // barrels joined to the gunhouse; Turrets.fromWows cuts the barrels out by shape when the ship loads (pattern: the
+  // mount objects; guns: barrels per mount). The armament is the game's, not the studies' - said in the labels.
+  // Training and elevation rates are estimates scaled from Bismarck's 38 cm and Yamato's 46 cm.
+  hannover: {
+    main: { label: '48,3 cm (модель WoWs; в проекте H-44 — 50,8 cm)', short: '48 см', train: 3, elevRate: 5, min: -5, max: 30, load: 2.5, arc: 145, independent: true, names: ['«Антон»', '«Бруно»', '«Цезарь»', '«Дора»'], pattern: /^ggm124_/, guns: 2 },
+    dp: { label: '12,8 cm (модель WoWs; в проекте — 15 cm и 10,5 cm)', short: '12,8 см', train: 8, elevRate: 12, min: -8, max: 80, load: null, sweep: 175, independent: false, pattern: /^ggs123_/, guns: 2 },
+  },
+  satsuma: {
+    main: { label: '51 cm/45 (модель WoWs: 4 башни; в проекте A-150 — 3 башни, 6 стволов)', short: '51 см', train: 2, elevRate: 7, min: -5, max: 45, load: 3, arc: 150, independent: true, names: ['№ 1', '№ 2', '№ 3', '№ 4'], pattern: /^jgm187_/, guns: 2 },
+    secondary: { label: '20,3 cm (модель WoWs; в проекте не подтверждены)', short: '20 см', train: 6, elevRate: 10, min: -5, max: 55, load: 5, sweep: 150, independent: true, pattern: /^jgs198_/, guns: 2 },
+    // (open mounts: the gunhouse-face cut finds no face, the breeches would stay behind - they train only)
+    dp: { label: '10 cm/65 Тип 98', short: '10 см', train: 8, elevRate: 16, min: -10, max: 90, load: null, sweep: 175, independent: false, pattern: /^jgs(076|026)_/, guns: 2, elevate: false },
   },
   yamato: {
     main: { label: '46 см Тип 94', short: '46 см', train: 2, elevRate: 8, min: -5, max: 45, load: 3, arc: 150, independent: true, names: ['№ 1', '№ 2', '№ 3'] },
@@ -39,6 +59,7 @@ export class Turrets {
     if (!data) return;
     s.model.updateMatrixWorld(true);
     if (s.id === 'bismarck') await this.fromNodes(data);
+    else if (Object.values(data).some((d) => d.pattern)) this.fromWows(data);
     else {
       let spec = null;
       try { spec = await fetch(s.definition.base + 'turrets.json').then((r) => r.ok ? r.json() : null); } catch { spec = null; }
@@ -127,6 +148,158 @@ export class Turrets {
   groupOf(m) { return m.kind === 'main' || m.kind === 'MT' ? 'main' : m.kind === 'secondary' || m.kind === 'AT' ? 'secondary' : 'aa'; }
 
   // Yamato: meshes exported in ship coordinates; build pivot groups from turrets.json (build-turrets.cjs)
+  // The World of Warships rips (H-44, A-150): a mount is one object, gunhouse and barrels in one mesh. Its barrels
+  // are cut out by shape: in the mount's own frame (along its barrels), the gunhouse is the broad part and its face
+  // is where the section narrows below half the gunhouse's width; what lies ahead of the face is barrels (with
+  // their blast bags), split among the guns by the widest gaps across. Each gun elevates about a trunnion a little
+  // behind the face at the height of its barrel; the mount trains about the centre of its gunhouse at its base.
+  // Fittings standing on a gunhouse (ladders, hatches) ride with it.
+  fromWows(data) {
+    const model = this.ship.model; model.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(model.matrixWorld).invert();
+    const named = []; model.traverse((o) => { if (o.name && o !== model) named.push(o); });
+    const names = new Set(named.map((o) => o.name));
+    const meshesOf = (o) => { const out = []; o.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) out.push(m); }); return out; };
+    const hullObj = /^[gj]s[ab]\d+_/;
+    // every other object's box, for the riders
+    const boxes = named.filter((o) => o.isMesh && !hullObj.test(o.name)).map((o) => ({ o, b: new THREE.Box3().setFromObject(o).applyMatrix4(inv) }));
+    const taken = new Set();
+    for (const [kind, d] of Object.entries(data)) {
+      if (!d.pattern) continue;
+      // one mount per object (GLTFLoader names a node's repeated primitives name_1, name_2)
+      const groups = new Map();
+      for (const o of named) {
+        if (!d.pattern.test(o.name)) continue;
+        const base = /_\d+$/.test(o.name) && names.has(o.name.replace(/_\d+$/, '')) && d.pattern.test(o.name.replace(/_\d+$/, '')) ? o.name.replace(/_\d+$/, '') : o.name;
+        const list = groups.get(base) ?? []; for (const m of meshesOf(o)) if (!list.includes(m)) list.push(m); groups.set(base, list);
+      }
+      for (const [id, meshes] of groups) {
+        if (!meshes.length || meshes.some((m) => taken.has(m))) continue;
+        // the triangles in model coordinates
+        // (and the islands they make, vertices welded by position: in these meshes each barrel, ring and the base
+        // disc of the mount is an island of its own)
+        const tris = [], islands = [], v = new THREE.Vector3();
+        for (const [mi, m] of meshes.entries()) {
+          const W = inv.clone().multiply(m.matrixWorld), pos = m.geometry.attributes.position, idx = m.geometry.index, n = idx ? idx.count : pos.count;
+          const weld = new Map(), parent = [], tv = [];
+          const vid = (vi) => { const k = Math.round(pos.getX(vi) * 1e3) + ',' + Math.round(pos.getY(vi) * 1e3) + ',' + Math.round(pos.getZ(vi) * 1e3); let r = weld.get(k); if (r === undefined) { r = parent.length; parent.push(r); weld.set(k, r); } return r; };
+          const find = (q) => { while (parent[q] !== q) { parent[q] = parent[parent[q]]; q = parent[q]; } return q; };
+          for (let t = 0; t < n; t += 3) {
+            const v0 = vid(idx ? idx.getX(t) : t), v1 = vid(idx ? idx.getX(t + 1) : t + 1), v2 = vid(idx ? idx.getX(t + 2) : t + 2);
+            tv.push(v0); parent[find(v1)] = find(v0); parent[find(v2)] = find(v0);
+          }
+          const byRoot = new Map();
+          for (let t = 0; t < n; t += 3) {
+            const c = new THREE.Vector3(), r = find(tv[t / 3]);
+            let isl = byRoot.get(r); if (!isl) { isl = { tris: [], pts: [] }; byRoot.set(r, isl); islands.push(isl); }
+            for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx ? idx.getX(t + k) : t + k).applyMatrix4(W); c.add(v); isl.pts.push(v.clone()); }
+            const q = { mi, t: t / 3, c: c.multiplyScalar(1 / 3), isl }; tris.push(q); isl.tris.push(q);
+          }
+        }
+        if (tris.length < 12) continue;
+        for (const isl of islands) isl.box = new THREE.Box3().setFromPoints(isl.pts);
+        // the mount's base disc, flat and round, under the gunhouse: its middle is the training axis (the barbette;
+        // convert-hannover.py's circularBases give the same places)
+        const disc = islands.filter((i) => { const z = i.box.getSize(new THREE.Vector3()); return z.y < .3 && z.x > 2 && Math.abs(z.x - z.z) < .05 * z.x; })
+          .sort((i1, i2) => i2.box.max.x - i2.box.min.x - (i1.box.max.x - i1.box.min.x))[0];
+        // the barrels' direction: from the middle of the mount (the median of its triangles, which crowd in the
+        // gunhouse) to the farthest of them, the muzzles; a centreline mount's snapped to the ship's axis
+        const med = (f) => { const l = tris.map(f).sort((p1, p2) => p1 - p2); return l[Math.floor(l.length / 2)]; };
+        const dc = disc?.box.getCenter(new THREE.Vector3());
+        const mx = dc ? dc.x : med((q) => q.c.x), mz = dc ? dc.z : med((q) => q.c.z), box = new THREE.Box3(); for (const q of tris) box.expandByPoint(q.c);
+        // (the far end of the farthest-reaching long thin island, a barrel: the back of a gunhouse can reach further
+        // than its muzzles, as on A-150's 20 cm mounts; the farthest triangle when there is no such island)
+        let tip = null, reach = -1;
+        for (const i of islands) {
+          const z = i.box.getSize(new THREE.Vector3());
+          if (Math.max(z.x, z.z) < 2.5 || Math.min(z.x, z.z) > 1.2 || z.y > 1.2) continue;
+          for (const p of i.pts) { const r = Math.hypot(p.x - mx, p.z - mz); if (r > reach) { reach = r; tip = p; } }
+        }
+        tip ??= tris.reduce((b, q) => (Math.hypot(q.c.x - mx, q.c.z - mz) > Math.hypot(b.c.x - mx, b.c.z - mz) ? q : b)).c;
+        let da = Math.atan2(tip.x - mx, tip.z - mz);
+        if (Math.abs(mx) < 1.5 || Math.abs(Math.sin(da)) < .17) da = Math.cos(da) > 0 ? 0 : Math.PI;
+        const dx = Math.sin(da), dz = Math.cos(da);
+        // along the barrels and across them; the section's width along the mount, every 0.25 m
+        const a = (q) => (q.c.x - mx) * dx + (q.c.z - mz) * dz, across = (q) => (q.c.x - mx) * dz - (q.c.z - mz) * dx, bins = new Map();
+        for (const q of tris) { const k = Math.floor(a(q) / .25), r = bins.get(k) ?? [1e9, -1e9], w = across(q); r[0] = Math.min(r[0], w); r[1] = Math.max(r[1], w); bins.set(k, r); }
+        const width = Math.max(...[...bins.values()].map((r) => r[1] - r[0]));
+        let face = -1e9;
+        for (const [k, r] of bins) if (r[1] - r[0] >= .5 * width) face = Math.max(face, (k + 1) * .25);
+        // each island along and across the barrels, and its height
+        for (const isl of islands) {
+          const r = { a: [1e9, -1e9], w: [1e9, -1e9], h: isl.box.max.y - isl.box.min.y };
+          for (const p of isl.pts) { const pa = (p.x - mx) * dx + (p.z - mz) * dz, pw = (p.x - mx) * dz - (p.z - mz) * dx; r.a[0] = Math.min(r.a[0], pa); r.a[1] = Math.max(r.a[1], pa); r.w[0] = Math.min(r.w[0], pw); r.w[1] = Math.max(r.w[1], pw); }
+          isl.span = r;
+        }
+        // the face: the front of the gunhouse, its bulkiest island (the section-width estimate above when none)
+        const bulk = (i) => { const z = i.box.getSize(new THREE.Vector3()); return z.x * z.y * z.z; };
+        const body = islands.filter((i) => i !== disc).sort((i1, i2) => bulk(i2) - bulk(i1))[0];
+        if (body && body.span.a[1] - body.span.a[0] > 2) face = body.span.a[1];
+        // the barrels: long thin islands reaching out of the face, and what lies wholly in front of it (muzzle
+        // rings); the gunhouse keeps its face, its gun ports and all else of its own
+        const thin = (i) => Math.max(i.span.w[1] - i.span.w[0], i.span.h) < .35 * width && i.span.a[1] - i.span.a[0] > 1;
+        const out = d.elevate === false ? [] : islands.filter((i) => i !== body && i !== disc && ((i.span.a[1] > face + .5 && thin(i)) || i.span.a[0] > face - .05));
+        // one gun to each run of islands across, split where they part (at the widest gaps, if the runs and the
+        // guns do not match)
+        const mid = (i) => (i.span.w[0] + i.span.w[1]) / 2, runs = [];
+        for (const i of [...out].sort((i1, i2) => mid(i1) - mid(i2))) { const r = runs[runs.length - 1]; if (r && mid(i) - r.hi < .35) { r.list.push(i); r.hi = Math.max(r.hi, mid(i)); } else runs.push({ list: [i], lo: mid(i), hi: mid(i) }); }
+        while (runs.length > (d.guns ?? 1)) { let k = 1; for (let j = 2; j < runs.length; j++) if (runs[j].lo - runs[j - 1].hi < runs[k].lo - runs[k - 1].hi) k = j; runs[k - 1].list.push(...runs[k].list); runs[k - 1].hi = runs[k].hi; runs.splice(k, 1); }
+        const sets = runs.map((r) => r.list.flatMap((i) => i.tris)), barrels = new Set(sets.flat());
+        if (d.elevate !== false && barrels.size < 6) continue;
+        // the training axis: the base disc's middle; without one, the gunhouse's middle at its base
+        const house = new THREE.Box3(); for (const q of tris) if (!barrels.has(q) && a(q) <= face + .05) house.expandByPoint(q.c);
+        const hc = dc ?? house.getCenter(new THREE.Vector3());
+        const pivot = new THREE.Vector3(Math.abs(hc.x) < (dc ? .05 : 1.5) ? 0 : hc.x, box.min.y, hc.z);
+        const node = new THREE.Group(); node.name = 'mount:' + id; node.position.copy(pivot); model.add(node); node.updateMatrixWorld(true);
+        // the barrels out of the meshes, a gun at a time; the rest of the mesh is the gunhouse
+        const cutOut = (m, list, name) => {
+          const g = m.geometry, idx = g.index, pos = g.attributes.position, map = new Map(), out = [];
+          for (const t of list) for (let k = 0; k < 3; k++) { const vi = idx ? idx.getX(t * 3 + k) : t * 3 + k; if (!map.has(vi)) map.set(vi, map.size); out.push(map.get(vi)); }
+          const geo = new THREE.BufferGeometry();
+          for (const [key, attr] of Object.entries(g.attributes)) {
+            const sz = attr.itemSize, arr = new attr.array.constructor(map.size * sz);
+            for (const [vi, i] of map) for (let c = 0; c < sz; c++) arr[i * sz + c] = attr.array[vi * sz + c];
+            geo.setAttribute(key, new THREE.BufferAttribute(arr, sz, attr.normalized));
+          }
+          geo.setIndex(out); geo.computeBoundingSphere(); geo.computeBoundingBox();
+          const mesh = new THREE.Mesh(geo, m.material); mesh.name = name; mesh.castShadow = m.castShadow; mesh.receiveShadow = m.receiveShadow;
+          m.parent.add(mesh); mesh.position.copy(m.position); mesh.quaternion.copy(m.quaternion); mesh.scale.copy(m.scale); mesh.updateMatrixWorld(true);
+          return mesh;
+        };
+        const guns = sets.map((set, gi) => {
+          // the barrel's own axis: the middle of its innermost island, across and in height
+          const root = runs[gi].list.reduce((b, i) => (i.span.a[0] < b.span.a[0] ? i : b));
+          const y = (root.box.min.y + root.box.max.y) / 2, w = (root.span.w[0] + root.span.w[1]) / 2;
+          // (just behind the face: these barrels are modelled from the face outwards, and one turning further
+          // back would lift its inner end clear of the gun port)
+          const trunnion = new THREE.Vector3(mx + dx * (face - .4) + dz * w, y, mz + dz * (face - .4) - dx * w);
+          const g = new THREE.Group(); g.name = `gun:${id}:${gi}`; g.position.copy(trunnion).sub(pivot); node.add(g); g.updateMatrixWorld(true);
+          for (const [mi, m] of meshes.entries()) {
+            const list = set.filter((q) => q.mi === mi).map((q) => q.t);
+            if (list.length) g.attach(cutOut(m, list, `barrel:${id}:${gi}`));
+          }
+          return { node: g };
+        });
+        // the gunhouses: the meshes without their barrels
+        for (const [mi, m] of meshes.entries()) {
+          const gone = new Set([...barrels].filter((q) => q.mi === mi).map((q) => q.t)), g = m.geometry, idx = g.index;
+          if (!gone.size) { node.attach(m); taken.add(m); continue; }
+          const n = (idx ? idx.count : g.attributes.position.count) / 3, keep = [];
+          for (let t = 0; t < n; t++) if (!gone.has(t)) keep.push(t);
+          const rest = cutOut(m, keep, m.name); m.removeFromParent(); node.attach(rest); taken.add(m);
+        }
+        // fittings standing on the gunhouse
+        for (const { o, b } of boxes) {
+          if (taken.has(o) || d.pattern.test(o.name) || !o.parent || o.parent.name?.startsWith('mount:')) continue;
+          const c = b.getCenter(new THREE.Vector3());
+          if (c.x > house.min.x + .3 && c.x < house.max.x - .3 && c.z > house.min.z + .3 && c.z < house.max.z - .3 && b.min.y > pivot.y + .3 && b.min.y < house.max.y + .5) { node.attach(o); taken.add(o); }
+        }
+        // rest: the bearing of the barrels as modelled (deg clockwise from the bow; +X is port)
+        this.addMount({ id, kind, data: d, node, guns, rest: Math.round(-da / D2R) });
+      }
+    }
+  }
+
   fromSpec(spec, data) {
     const model = this.ship.model, all = [];
     model.traverse((o) => { if (o.name) all.push(o); });
@@ -141,27 +314,62 @@ export class Turrets {
       const pivot = new THREE.Vector3(...sm.pivot);
       const node = group(model, pivot, `mount:${sm.id}`);
       for (const n of [...sm.turret, ...(sm.riders ?? [])]) for (const o of find(n)) node.attach(o);
+      // The source combines the three gun-port covers with the armour. Take complete connected components,
+      // preserving their original material and UVs, so each membrane can follow its own barrel.
+      const extracted=[];
+      for(const source of new Set((sm.maskExtractions??[]).map(e=>e.source))){
+        const o=find(source)[0];if(!o)throw Error('Missing gunhouse cover source '+source);
+        const original=o.geometry,p=original.attributes.position,ix=original.index,N=ix?.count??p.count,taken=new Set();
+        for(const e of sm.maskExtractions.filter(e=>e.source===source)){
+          const ids=e.triangles.flatMap(t=>{taken.add(t);return [0,1,2].map(k=>ix?ix.getX(t*3+k):t*3+k);});
+          const cover=o.clone(false);cover.geometry=compactIndexed(original,ids);cover.name='gun-cover:'+sm.id+':'+e.gun;
+          node.add(cover);extracted.push({cover,gun:e.gun});
+        }
+        const ids=[];for(let t=0;t<N/3;t++)if(!taken.has(t))for(let k=0;k<3;k++)ids.push(ix?ix.getX(t*3+k):t*3+k);
+        o.geometry=compactIndexed(original,ids);
+      }
       // the blast bags (gun masks) ride with their gun
       const guns = sm.guns.map((sg, i) => {
         const g = group(node, new THREE.Vector3(...sg.trunnion).sub(pivot), `gun:${sm.id}:${i}`);
-        for (const n of [sg.cradle, ...sg.barrels, ...(sm.kind==='dp'?sg.masks:[])]) for (const o of find(n)) g.attach(o);
+        for (const n of [...(sg.cradles??[sg.cradle]), ...sg.barrels, ...(sm.kind==='dp'?sg.masks:[])]) for (const o of find(n)) {
+          if(sg.sourceSlice&&(sg.cradles??[sg.cradle]).includes(n)){
+            const {axis,level,side}=sg.sourceSlice,a=o.geometry.attributes.position,ix=o.geometry.index,ids=[],N=ix?.count??a.count;
+            const coord=i=>axis==='x'?a.getX(i):axis==='y'?a.getY(i):a.getZ(i);
+            for(let t=0;t<N;t+=3){const tri=[0,1,2].map(k=>ix?ix.getX(t+k):t+k),d=tri.map(i=>(coord(i)-level)*side);
+              if(d.some(v=>v>1e-5)&&d.some(v=>v< -1e-5))throw Error('Cradle split crossed connected steel '+n);
+              if(d.reduce((s,v)=>s+v,0)>0)ids.push(...tri);
+            }
+            const half=o.clone(false);half.geometry=compactIndexed(o.geometry,ids);half.visible=true;half.name=n+':half:'+i;
+            node.add(half);g.attach(half);o.visible=false;
+          }else g.attach(o);
+        }
         return { node: g };
       });
       const mount = this.addMount({ id: sm.id, kind: sm.kind, data: d, node, guns, rest: sm.rest });
+      for(const {cover,gun} of extracted)this.addBlastBag(mount,cover,gun,{longitudinal:true});
       if(sm.kind==='secondary')for(const n of new Set(sm.guns.flatMap(g=>g.masks)))for(const o of find(n)){
         node.attach(o);this.addBlastBag(mount,o);
       }
       if(sm.kind==='main')sm.guns.forEach((sg,i)=>{for(const n of sg.masks)for(const o of find(n)){node.attach(o);this.addBlastBag(mount,o,i);}});
+      // the canvas blast bags over the three ports, one mesh for the three (Scharnhorst's ex_decor): they train
+      // with the gunhouse and each part follows its own gun (left on the hull they stayed fore and aft)
+      for(const n of sm.bags??[])for(const o of find(n)){node.attach(o);this.addBlastBag(mount,o);}
+      sm.guns.forEach((sg,i)=>{if(sg.initialElevation){const g=mount.guns[i];g.base.multiply(new THREE.Quaternion().setFromAxisAngle(g.axis,-sg.initialElevation*D2R));}});
       if (sm.roof) mount.roof = sm.roof;
       mount.open = sm.kind === 'dp' && !sm.guns.some((g) => g.masks.length);
     }
     // the directors: main battery (15 m rangefinder atop the tower, 01; aft director, 25) and the Type 94
     // high-angle directors of the 12.7 cm guns (13, 14 and 21, 22); the small Type 95 25 mm directors stay
-    const DIRECTORS = { '01': 'main', '25': 'main', '13': 'aa', '14': 'aa', '21': 'aa', '22': 'aa' };
+    const scharnhorst=this.ship.id==='scharnhorst';
+    const DIRECTORS = scharnhorst
+      ? { '01':'main','02':'main','03':'aa','04':'aa','05':'aa','06':'aa','07':'secondary','08':'secondary' }
+      : { '01': 'main', '25': 'main', '13': 'aa', '14': 'aa', '21': 'aa', '22': 'aa' };
     // what rides on a director: the Type 21 radar's two mattress antennas sit on the arms of the 15 m
     // rangefinder (1944-45) and train with it; the Type 22 horns on the tower sides and the Type 13 ladders on
     // the mainmast are fixed
-    const RIDERS = { '01': /antenna_target_location_05_\d+/ };
+    const RIDERS = scharnhorst
+      ? { '01':/antenna_target_location_01_\d+/,'02':/antenna_target_location_02_\d+/ }
+      : { '01': /antenna_target_location_05_\d+/ };
     model.updateMatrixWorld(true);
     for (const [nn, group] of Object.entries(DIRECTORS)) {
       const meshes = all.filter((o) => o.isMesh && new RegExp(`fire_director_${nn}_\\d+`).test(o.name));
@@ -179,7 +387,7 @@ export class Turrets {
   // are one per gun (only). Each cover is laced round its sleeve in front of the face plate and fixed to the
   // plate (and roof) behind: ahead of the plate it turns with its gun, on the plate it stretches, behind it stays.
   // The plate is found in the gunhouse geometry along each gun's axis.
-  addBlastBag(m,mesh,only=null){
+  addBlastBag(m,mesh,only=null,attachment=null){
     const g=mesh.geometry=mesh.geometry.clone(),a=g.attributes.position,frame=mesh.parent;
     mesh.userData.flexibleBlastBag=true;mesh.updateMatrix();frame.updateMatrixWorld(true);
     const rest=new Float32Array(a.count*3),gunIndex=new Uint8Array(a.count),weight=new Float32Array(a.count),p=new THREE.Vector3(),q=new THREE.Vector3();
@@ -260,6 +468,13 @@ export class Turrets {
       const deep=THREE.MathUtils.clamp((f-.45)/1.5,0,1);
       weight[i]=THREE.MathUtils.lerp(near,membrane,deep);
     }
+    if(attachment?.longitudinal){
+      // This export's three covers run from a seam behind the trunnion to a cuff ahead of it.
+      // The generic face-plate fit can mistake the gun-port lip for their front seam and pin the whole cloth.
+      let lo=Infinity,hi=-Infinity;const j=only;
+      for(let i=0;i<a.count;i++){const s=q.fromArray(rest,i*3).sub(pos[j]).dot(along[j]);lo=Math.min(lo,s);hi=Math.max(hi,s);}
+      for(let i=0;i<a.count;i++)weight[i]=S(q.fromArray(rest,i*3).sub(pos[j]).dot(along[j]),lo+.08,hi-.08);
+    }
     // The cover is a coarse mesh: neighbouring points with very different weights would tear it into points.
     // The weights are smoothed over the cloth (points at one position count as one), as cloth would spread it.
     let cloth=null;
@@ -277,7 +492,7 @@ export class Turrets {
     }
     // canvas seen from inside where it folds over
     mesh.material.side=THREE.DoubleSide;
-    (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null,face,along,outline,plane,front,cloth});
+    (m.blastBags??=[]).push({mesh,rest,gunIndex,weight,bind:m.guns.map(g=>g.node.matrix.clone().invert()),toMesh:mesh.matrix.clone().invert(),angles:null,face,along,outline,plane,front,cloth,plateClamp:!attachment?.longitudinal});
   }
 
   updateBlastBags(m){
@@ -300,7 +515,7 @@ export class Turrets {
         }
         p.add(turn.centre);
         // and canvas that hung in front of the plate stays in front of it, never drawn into the gunhouse
-        const pl=bag.plane[j];if(bag.front[i]>=0){const dp=d.copy(p).sub(pl.p0).dot(pl.n);if(dp<.025)p.addScaledVector(pl.n,.025-dp);}
+        const pl=bag.plane[j];if(bag.plateClamp!==false&&bag.front[i]>=0){const dp=d.copy(p).sub(pl.p0).dot(pl.n);if(dp<.025)p.addScaledVector(pl.n,.025-dp);}
         p.applyMatrix4(bag.toMesh);a.setXYZ(i,p.x,p.y,p.z);
       }
       // where the canvas is stretched (neither held by the plate nor by the sleeve) it lies as a taut sheet:

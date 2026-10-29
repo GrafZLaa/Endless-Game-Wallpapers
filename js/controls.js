@@ -292,7 +292,8 @@ export class GunsTool extends Tool {
       b.addEventListener('change', () => { const v = parseFloat(b.value.replace(',', '.')); if (Number.isFinite(v)) t.train(m, v); b.blur(); });
       html('span', 'tool-unit', row, '°');
       const now = html('span', 'gp-now', row);
-      const elev = (m.data.independent ? m.guns.map((_, i) => i) : [null]).map((gi) => {
+      // (a mount that only trains - A-150's open 10 cm mounts - has no barrels of its own to elevate)
+      const elev = (!m.guns.length ? [] : m.data.independent ? m.guns.map((_, i) => i) : [null]).map((gi) => {
         const i = html('input', 'tool-num small', row); i.type = 'text'; i.inputMode = 'decimal';
         i.title = gi === null ? 'Возвышение (стволы в одной люльке)' : `Возвышение ствола ${gi + 1}`; i.setAttribute('aria-label', `${m.name}: ${i.title}`);
         i.addEventListener('change', () => { const v = parseFloat(i.value.replace(',', '.')); if (Number.isFinite(v)) t.elevate(m, v, gi); i.blur(); });

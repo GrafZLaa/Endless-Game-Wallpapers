@@ -5,9 +5,9 @@ body { font-family: "Segoe UI", "Bahnschrift", system-ui, sans-serif; color: #e8
 
 #loader { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 60%, #1a2630 0%, #070b0f 70%); display: flex; align-items: center; justify-content: center; z-index: 10; transition: opacity 1.6s ease; }
 #loader.done { opacity: 0; pointer-events: none; }
-.loader-inner { text-align: center; width: min(420px, 80vw); }
-.loader-title { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-size: 44px; letter-spacing: 18px; font-weight: 300; color: #d9e2e8; margin-left: 18px; }
-.loader-sub { font-size: 13px; letter-spacing: 4px; color: #7f909c; margin: 8px 0 34px; text-transform: uppercase; }
+.loader-inner { text-align: center; width: min(820px, 90vw); }
+.loader-title { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-size: clamp(28px, 5vw, 48px); letter-spacing: .18em; padding-left: .18em; font-weight: 300; color: #d9e2e8; overflow-wrap: anywhere; }
+.loader-sub { font-size: 13px; line-height: 1.8; letter-spacing: .09em; color: #9aaebd; margin: 18px auto 30px; white-space: pre-line; max-width: 760px; }
 .loader-bar { height: 2px; background: #1f2b34; overflow: hidden; }
 #loader-fill { height: 100%; width: 0; background: linear-gradient(90deg, #6f8ea3, #cfe1ec); transition: width .3s ease; }
 #loader-text { margin-top: 12px; font-size: 12px; color: #6d7d88; letter-spacing: 1px; min-height: 16px; }
@@ -28,7 +28,7 @@ body { font-family: "Segoe UI", "Bahnschrift", system-ui, sans-serif; color: #e8
 #hud-left, #hud-right { position: absolute; bottom: 26px; display: flex; gap: 14px; }
 #hud-left { left: 26px; }
 #hud-right { right: 26px; }
-.hud-block { background: linear-gradient(180deg, rgba(8,14,18,.62), rgba(8,14,18,.38)); border: 1px solid rgba(200,220,230,.14); padding: 10px 14px; min-width: 120px; backdrop-filter: blur(6px); }
+.hud-block { background: linear-gradient(180deg, rgba(8,14,18,.62), rgba(8,14,18,.38)); border: 1px solid rgba(200,220,230,.14); padding: 10px 14px; min-width: 120px; }
 .hud-label { font-size: 10px; letter-spacing: 3px; color: #8ea3b0; margin-bottom: 4px; }
 .hud-big { font-size: 26px; font-weight: 300; }
 .hud-big span { font-size: 12px; color: #8ea3b0; }
@@ -45,7 +45,7 @@ body { font-family: "Segoe UI", "Bahnschrift", system-ui, sans-serif; color: #e8
 /* tool buttons: panel, map, telegraph and helm, guns */
 #toolbar { position: fixed; left: 26px; bottom: 132px; display: flex; gap: 6px; z-index: 4; }
 #toolbar button { background: linear-gradient(180deg, rgba(8,14,18,.72), rgba(8,14,18,.5)); color: #d9e4ea; border: 1px solid rgba(200,220,230,.16);
-  padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; backdrop-filter: blur(6px); display: flex; align-items: center; gap: 7px; }
+  padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 7px; }
 #toolbar button:hover { border-color: rgba(200,220,230,.4); }
 #toolbar button.on { background: #d6e6ef; color: #0b1418; border-color: #d6e6ef; }
 #toolbar button:focus-visible { outline: 2px solid #b9d3e2; outline-offset: 2px; }
@@ -55,7 +55,7 @@ body { font-family: "Segoe UI", "Bahnschrift", system-ui, sans-serif; color: #e8
 #scenebar { position: fixed; left: 26px; bottom: 26px; display: flex; gap: 6px; z-index: 4; }
 #toolbar:has(~ #scenebar:not(.hidden)) { bottom: 72px; }
 #scenebar button { background: linear-gradient(180deg, rgba(8,14,18,.72), rgba(8,14,18,.5)); color: #d9e4ea; border: 1px solid rgba(200,220,230,.16);
-  padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; backdrop-filter: blur(6px); min-width: 40px; font-variant-numeric: tabular-nums; }
+  padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; min-width: 40px; font-variant-numeric: tabular-nums; }
 #scenebar button:hover { border-color: rgba(200,220,230,.4); }
 #scenebar button.on { background: #d6e6ef; color: #0b1418; border-color: #d6e6ef; }
 #scenebar button:focus-visible { outline: 2px solid #b9d3e2; outline-offset: 2px; }
@@ -63,7 +63,8 @@ body { font-family: "Segoe UI", "Bahnschrift", system-ui, sans-serif; color: #e8
 
 /* ---------------- control panel ---------------- */
 #panel { position: fixed; top: 16px; left: 16px; width: 336px; max-height: calc(100vh - 190px); overflow-y: auto; z-index: 6;
-  background: rgba(9,15,19,.78); border: 1px solid rgba(200,220,230,.16); backdrop-filter: blur(10px); font-size: 13px; }
+  background: rgba(9,15,19,.9); border: 1px solid rgba(200,220,230,.16); font-size: 13px; }
+/* (no backdrop blur over the 3D view: the browser re-blurs the panel's whole area of the canvas every frame) */
 #panel::-webkit-scrollbar { width: 6px; } #panel::-webkit-scrollbar-thumb { background: #2c3f4b; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; letter-spacing: 5px; font-size: 12px; color: #a9bcc7; border-bottom: 1px solid rgba(200,220,230,.1); position: sticky; top: 0; background: rgba(9,15,19,.95); }
 .panel-head button { background: none; border: 0; color: #a9bcc7; font-size: 18px; cursor: pointer; line-height: 1; }
@@ -111,7 +112,7 @@ body { font-family: "Segoe UI", "Bahnschrift", system-ui, sans-serif; color: #e8
 .p-del { width: 28px; flex: none; }
 
 /* ---------------- ship controls: telegraph and helm, gun plan ---------------- */
-.tool { position: fixed; z-index: 6; background: rgba(9,15,19,.86); border: 1px solid rgba(200,220,230,.16); backdrop-filter: blur(10px); font-size: 12px; color: #d9e4ea; }
+.tool { position: fixed; z-index: 6; background: rgba(9,15,19,.92); border: 1px solid rgba(200,220,230,.16); font-size: 12px; color: #d9e4ea; }
 .tool-head { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; letter-spacing: 4px; font-size: 11px; color: #a9bcc7; border-bottom: 1px solid rgba(200,220,230,.1); }
 .tool-head button { background: none; border: 0; color: #a9bcc7; font-size: 18px; cursor: pointer; line-height: 1; }
 .tool-body { padding: 8px 12px 10px; }
@@ -175,6 +176,48 @@ body { font-family: "Segoe UI", "Bahnschrift", system-ui, sans-serif; color: #e8
 /* chart */
 .tool-map { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(940px, 96vw); }
 .tool-map .tool-grid { grid-template-columns: repeat(3, 1fr); }
+/* the chart's bar: the scene's modes, large, on the left; the seas, small, on the right */
+.map-top { display: flex; justify-content: space-between; align-items: stretch; gap: 10px; margin: 2px 0 6px; }
+.map-seg { display: flex; gap: 3px; }
+.map-seg.main .p-btn { padding: 6px 14px; font-size: 12.5px; }
+.map-seg.seas .p-btn { padding: 4px 9px; font-size: 11px; color: #b3c3cc; }
+.map-seg.seas .p-btn.on { color: #0b1418; }
+.map-ships { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; }
+.map-ships .p-btn { padding: 4px 9px; }
+.map-ships kbd { font: 10px/1 inherit; opacity: .55; margin-right: 2px; }
+.map-km { opacity: .6; font-size: 11px; }
+.map-lbl { color: #8ea3b0; margin-right: 4px; }
+/* the ship's card */
+.tool-card { right: 16px; top: 16px; width: min(560px, 94vw); max-height: calc(100vh - 150px); display: flex; flex-direction: column; }
+.tool-card .tool-body { overflow-y: auto; }
+.card-tabs { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 8px; }
+.card-tabs .p-btn { padding: 4px 9px; }
+.card-body { font-size: 13px; line-height: 1.5; color: #d9e4ea; }
+.card-body h3 { margin: 2px 0 0; font-size: 18px; font-weight: 600; color: #f0f5f8; letter-spacing: .5px; }
+.card-kind { margin: 0 0 8px; color: #9fb3bf; font-size: 12px; }
+.card-now { background: rgba(214,230,239,.07); padding: 6px 8px; border-left: 2px solid #9cc3e6; }
+.card-key span, .card-table th { color: #9fb3bf; font-weight: normal; }
+.card-table { border-collapse: collapse; width: 100%; }
+.card-table th { text-align: left; vertical-align: top; padding: 4px 10px 4px 0; width: 34%; }
+.card-table td { padding: 4px 0; border-bottom: 1px solid rgba(200,220,230,.07); }
+.card-hist th { width: 24%; white-space: nowrap; }
+.card-list { padding-left: 18px; margin: 4px 0; }
+.card-list li { margin: 0 0 6px; }
+.card-list li.on { color: #fff; }
+.tool-card.wide { width: min(1080px, 96vw); }
+.card-body h4 { margin: 14px 0 4px; font-size: 13.5px; color: #e9f0f4; letter-spacing: .3px; }
+.card-body p { margin: 4px 0 8px; }
+.card-skins { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 8px; }
+.card-draw { display: block; width: 100%; margin: 6px 0; cursor: zoom-in; border: 1px solid rgba(200,220,230,.15); }
+.card-views { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+.card-view { margin:0;min-width:0;text-align:center; }
+.card-view-side,.card-view-top { grid-column:1 / -1; }
+.card-view figcaption { color:#aabcc8;font-size:12px;letter-spacing:.08em; }
+.card-draw-front,.card-draw-rear { width:100%;margin-inline:auto; }
+.card-lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(5,9,12,.92); display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+.card-lightbox img { max-width: 98vw; max-height: 96vh; }
 .chart { width: 100%; height: auto; display: block; cursor: crosshair; border: 1px solid #1d2f3b; }
 /* fixed height: a longer hover line must not resize the centred panel and move the chart under the cursor */
-.tool-map .p-hint { height: 5.2em; overflow: hidden; margin-bottom: 0; }
+.tool-map .p-hint { min-height: 1.4em; margin-bottom: 0; }
+
+.card-body h3,.card-kind { text-align:center; }

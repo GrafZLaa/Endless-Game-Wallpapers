@@ -1,0 +1,39 @@
+{
+  "id": "eskimo",
+  "name": "HMS_Eskimo",
+  "kind": "ship",
+  "path": "assets/british/eskimo",
+  "model": "ship.glb",
+  "sourceArchive": "HMS_Eskimo.zip",
+  "sourceSha256": "28f4aaeefda44e273279d76ee6e95bbcf45e1db26e4cb577462125a3a9db5d09",
+  "modelSha256": "e16cbbdd67469169ca7fb8ca9d5630a2bf9e6ad10dddbce61793d95da3aa3e9f",
+  "bounds": {
+    "min": [
+      -5.542789936065674,
+      -4.319770812988281,
+      -57.301788330078125
+    ],
+    "max": [
+      5.542789936065674,
+      31.119733810424805,
+      61.23183059692383
+    ]
+  },
+  "extent": [
+    11.085579872131348,
+    35.43950653076172,
+    118.53361511230469
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 310,
+  "materialCount": 64,
+  "vertices": 317151,
+  "sourceTriangles": 260290,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

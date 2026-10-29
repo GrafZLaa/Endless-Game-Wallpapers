@@ -6,6 +6,8 @@ import { TIME_LABELS } from './settings.js';
 import { ZOOM_MIN, ZOOM_MAX } from './camera.js';
 import { HelmTool, GunsTool } from './controls.js';
 import { MapTool } from './map.js';
+import { CardTool } from './card-tool.js';
+import { WRECKS } from './wreck.js';
 
 const TIME_CYCLE = ['dawn', 'morning', 'noon', 'afternoon', 'golden', 'sunset', 'dusk', 'night'];
 // Beaufort force from the 10 m wind (WMO limits, m/s)
@@ -34,7 +36,7 @@ export class Game {
     window.addEventListener('blur', () => { this.keys.clear(); this.codes.clear(); });
     app.renderer.domElement.addEventListener('pointerdown', () => app.audio.unlock());
     app.rig.dragWithLeft = true;
-    this.tools = { helm: new HelmTool(app), guns: new GunsTool(app), map: new MapTool(app) };
+    this.tools = { helm: new HelmTool(app), guns: new GunsTool(app), map: new MapTool(app), card: new CardTool(app) };
     // the tools live on their own buttons, outside the control panel
     const bar = this.toolbar = document.createElement('div'); bar.id = 'toolbar';
     const tool = (id, label, key, fn) => {
@@ -45,6 +47,7 @@ export class Game {
     };
     tool('panel', 'Пульт', 'Esc', () => this.togglePanel());
     tool('map', 'Карта', 'M', () => this.toggleTool('map'));
+    tool('card', 'Корабль', 'I', () => this.toggleTool('card'));
     tool('helm', 'Телеграф и руль', 'E', () => this.toggleTool('helm'));
     if (app.ship.turrets?.mounts.length) tool('guns', 'Орудия', 'G', () => this.toggleTool('guns'));
     document.body.append(bar);
@@ -61,6 +64,10 @@ export class Game {
     for (const r of [1, 4, 12]) act('rate' + r, `×${r}`, `Затопление: скорость ×${r}`, () => { this.sinkRate = r; app.sinking?.play(r); });
     act('reset', '⟲', 'Затопление: с начала', () => app.sinking?.reset());
     act('down', 'На дно ↓', 'Место гибели на дне: участок 2 × 2 км', () => app.abyss?.enter('now'));
+      act('inspection', 'Свет для осмотра', 'Условный нейтральный свет. Дата, время, место и погода сохраняются.', () => {
+        app.inspectionLight=!app.inspectionLight;app.lightingCut=true;
+        if(app.deep&&!app.inspectionLight)app.abyss.view(app.abyss.viewId==='overview'?'main':app.abyss.viewId);
+      });
     for (const id of ['fresh', 'found', 'now']) act('state-' + id, '', '', () => app.abyss?.enter(id));
     act('water', 'Вода', 'Вода над останками: показать или скрыть', () => { app.waterOff = !app.waterOff; app.lightingCut = true; });
     act('up', '↑ К последнему бою', 'Вернуться на поверхность', () => app.abyss?.exit());
@@ -72,14 +79,16 @@ export class Game {
     const app = this.app, k = app.sinking, deep = !!app.deep, sb = this.scenebar, show = this.hudOn && (deep || !!k);
     sb.classList.toggle('hidden', !show);
     if (!show) return;
-    const years = app.ship.id === 'yamato' ? { fresh: '1945', found: '2016', now: '2026' } : { fresh: '1941', found: '1989', now: '2026' };
-    const titles = { fresh: 'Сразу после гибели', found: app.ship.id === 'yamato' ? 'По обследованию 2016 года' : 'Как нашёл Баллард в 1989 году', now: 'Сегодня: реконструкция старения' };
+    // (the years of the wreck's states from its plan, wreck.js: Taihō and Shinano, never found, have no 'found')
+    const plan = WRECKS[app.ship.id], st = plan?.states ?? {}, years = Object.fromEntries(Object.entries(st).map(([k, v]) => [k, String(v)]));
+    const titles = { fresh: 'Сразу после гибели', found: app.ship.id === 'yamato' ? 'По обследованию 2016 года' : app.ship.id==='scharnhorst'?'По обследованию 2000 года':'Как нашёл Баллард в 1989 году', now: plan?.hint?.startsWith('Гипотеза') ? 'Сегодня: гипотеза, реконструкция старения' : 'Сегодня: реконструкция старения' };
     for (const b of sb.children) {
       const id = b.dataset.id, surface = ['play', 'rate1', 'rate4', 'rate12', 'reset', 'down'].includes(id);
       b.classList.toggle('hidden', deep ? surface : !surface || (id === 'down' && !app.abyss));
+      if(id==='inspection'){b.classList.remove('hidden');b.classList.toggle('on',!!app.inspectionLight);b.setAttribute('aria-pressed',String(!!app.inspectionLight));}
       if (id === 'play') { const on = k?.started && k.rate > 0; b.textContent = on ? '❚❚' : '▶'; b.classList.toggle('on', !!on); }
       if (id.startsWith('rate')) b.classList.toggle('on', this.sinkRate === +id.slice(4));
-      if (id.startsWith('state-')) { const s = id.slice(6); b.textContent = years[s]; b.title = titles[s]; b.classList.toggle('on', !!app.abyss?.active && app.abyss.state === s); }
+      if (id.startsWith('state-')) { const s = id.slice(6); b.textContent = years[s] ?? ''; b.title = titles[s]; b.classList.toggle('on', !!app.abyss?.active && app.abyss.state === s); if (!years[s]) b.classList.add('hidden'); }
       if (id === 'water') b.classList.toggle('on', !app.waterOff);
     }
   }
@@ -113,6 +122,7 @@ export class Game {
       // F in free flight: back to the ship, looking at it
       if (e.code === 'KeyF' && fly) this.app.rig.focusShip(this.app.ship);
       if (e.code === 'KeyM') this.toggleTool('map');
+      if (e.code === 'KeyI') this.toggleTool('card');
       if (e.code === 'Space' && this.app.sinking && !this.app.deep) { e.preventDefault(); this.toggleSinking(); this.updateSceneBar(); }
       if (k === 'c' || k === 'с') change(() => { s.camera = s.camera === 'orbit' || s.camera === 'fly' ? 'director' : 'orbit'; });
       // X: free flight on and off (back to the orbit camera)
@@ -198,7 +208,7 @@ export class Game {
       const a=app.deep, depth=-a.origin.y, y=app.camera.position.y;
       document.getElementById('hud-env').innerHTML=`Участок дна 2 × 2 км<br>Глубина места: ${depth} м<br>`+
         `${y<0?'Глубина камеры':'Высота над водой'}: ${Math.abs(y).toFixed(0)} м<br>`+
-        `${app.waterOff?'Вода скрыта · условный свет для осмотра':'Вода включена · прожекторы в глубине'}<br>`+
+          `${app.waterOff?'Вода скрыта · условный свет для осмотра':app.inspectionLight?'Вода включена · свет для осмотра':'Вода включена · прожекторы в глубине'}<br>`+
         `${a.state==='now'?'2026 · предполагаемое старение':a.state==='fresh'?'Сразу после оседания на дно':'Состояние по экспедициям'}<br>`+
         'Рельеф и мелкие обломки реконструированы';
       return;

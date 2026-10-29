@@ -1,5 +1,12 @@
 [
  {
+  "id": "bismarckBase",
+  "vessel": "bismarck",
+  "name": "Базовая · исходная модель",
+  "note": "Исходные текстуры модели; выбор не привязан к дате боя.",
+  "maps": {}
+ },
+ {
   "id": "dogfights",
   "name": "Dogfights: «Охота на Бисмарк»",
   "note": "по документальному фильму (History Channel)",
@@ -8,7 +15,8 @@
    "hull_c.jpg": "skins/dogfights/hull_c.jpg",
    "turret_380_c.jpg": "skins/dogfights/turret_380_c.jpg",
    "turret_150_c.jpg": "skins/dogfights/turret_150_c.jpg"
-  }
+  },
+  "vessel": "bismarck"
  },
  {
   "id": "baltic",
@@ -19,7 +27,8 @@
    "hull_c.jpg": "skins/baltic/hull_c.jpg",
    "turret_380_c.jpg": "skins/baltic/turret_380_c.jpg",
    "turret_150_c.jpg": "skins/baltic/turret_150_c.jpg"
-  }
+  },
+  "vessel": "bismarck"
  },
  {
   "id": "may21",
@@ -30,7 +39,8 @@
    "hull_c.jpg": "skins/may21/hull_c.jpg",
    "turret_380_c.jpg": "skins/may21/turret_380_c.jpg",
    "turret_150_c.jpg": "skins/may21/turret_150_c.jpg"
-  }
+  },
+  "vessel": "bismarck"
  },
  {
   "id": "may24",
@@ -41,29 +51,32 @@
    "hull_c.jpg": "skins/may24/hull_c.jpg",
    "turret_380_c.jpg": "skins/may24/turret_380_c.jpg",
    "turret_150_c.jpg": "skins/may24/turret_150_c.jpg"
-  }
+  },
+  "vessel": "bismarck"
  },
  {
   "id": "may26",
-  "name": "26–27 мая 1941",
-  "note": "после попадания торпеды «Суордфиша»",
+  "name": "25–26 мая 1941 · жёлтые крыши башен (версия)",
+  "note": "промежуточная версия: крыши башен ГК уже жёлтые, свастик на палубе ещё нет",
   "fictional": false,
   "maps": {
    "hull_c.jpg": "skins/may26/hull_c.jpg",
    "turret_380_c.jpg": "skins/may26/turret_380_c.jpg",
    "turret_150_c.jpg": "skins/may26/turret_150_c.jpg"
-  }
+  },
+  "vessel": "bismarck"
  },
  {
   "id": "may27last",
-  "name": "27 мая 1941 · последний бой",
+  "name": "26–27 мая 1941 · с вечера 26-го до гибели",
   "note": "опознавательные знаки на баке и юте, жёлтые крыши башен ГК (Draminski, 2018)",
   "fictional": false,
   "maps": {
    "hull_c.jpg": "skins/may27last/hull_c.jpg",
    "turret_380_c.jpg": "skins/may26/turret_380_c.jpg",
-   "turret_150_c.jpg": "skins/may26/turret_150_c.jpg"
-  }
+   "turret_150_c.jpg": "skins/may24/turret_150_c.jpg"
+  },
+  "vessel": "bismarck"
  },
  {
   "id": "may27",
@@ -77,7 +90,8 @@
   },
   "normal": {
    "battleship_bismarck_n.jpg": "skins/may27/hull_n.jpg"
-  }
+  },
+  "vessel": "bismarck"
  },
  {
   "id": "alta",
@@ -88,6 +102,92 @@
    "hull_c.jpg": "skins/alta/hull_c.jpg",
    "turret_380_c.jpg": "skins/alta/turret_380_c.jpg",
    "turret_150_c.jpg": "skins/alta/turret_150_c.jpg"
+  },
+  "vessel": "bismarck"
+ },
+ {
+  "id": "scharnhorstBase",
+  "vessel": "scharnhorst",
+  "name": "Базовая · исходная модель",
+  "note": "Исходные текстуры модели; выбор не привязан к дате боя.",
+  "maps": {}
+ },
+ {
+  "id": "scharnhorstNorthCape",
+  "vessel": "scharnhorst",
+  "name": "Нордкап · 26 декабря 1943",
+  "note": "Загруженная пользователем боевая окраска. Авторская реконструкция, не самостоятельный исторический источник.",
+  "maps": {
+   "battleship_scharnhorst_c_camo_deckbasaltgrau.jpg": "scharnhorst/tex/north_cape_battleship_scharnhorst_c.jpg",
+   "battleship_scharnhorst_c_camo_oxidrot.jpg": "scharnhorst/tex/north_cape_battleship_scharnhorst_c.jpg",
+   "battleship_scharnhorst_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_battleship_scharnhorst_c.jpg",
+   "battleship_scharnhorst_c_camo_dark_wood.jpg": "scharnhorst/tex/north_cape_battleship_scharnhorst_c.jpg",
+   "battleship_scharnhorst_c_camo_hellgrau_50.jpg": "scharnhorst/tex/north_cape_battleship_scharnhorst_c.jpg",
+   "rope_c.jpg": "scharnhorst/tex/north_cape_rope_c.jpg",
+   "turret_283mm_skc34_triple_c_camo_deckbasaltgrau.jpg": "scharnhorst/tex/north_cape_turret_283mm_skc34_triple_c.jpg",
+   "turret_283mm_skc34_triple_c_camo_hellgrau_50.jpg": "scharnhorst/tex/north_cape_turret_283mm_skc34_triple_c.jpg",
+   "turret_150mm_l55_skc28_lc34_c_camo_deckbasaltgrau.jpg": "scharnhorst/tex/north_cape_turret_150mm_l55_skc28_lc34_c.jpg",
+   "turret_150mm_l55_skc28_lc34_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_turret_150mm_l55_skc28_lc34_c.jpg",
+   "turret_flak_38_c_camo_deckbasaltgrau.jpg": "scharnhorst/tex/north_cape_turret_flak_38_c.jpg",
+   "turret_150mm_l55_skc28_mpl35_c_camo_deckbasaltgrau.jpg": "scharnhorst/tex/north_cape_turret_150mm_l55_skc28_mpl35_c.jpg",
+   "net_f_c.jpg": "scharnhorst/tex/north_cape_net_f_c.jpg",
+   "net_c_c.jpg": "scharnhorst/tex/north_cape_net_c_c.jpg",
+   "lifeboat_ger_8_5m_wood_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_8_5m_wood_c.jpg",
+   "lifeboat_ger_verkehrsboot_c_camo_oxidrot.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_verkehrsboot_c.jpg",
+   "lifeboat_ger_verkehrsboot_c_camo_hellgrau_50.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_verkehrsboot_c.jpg",
+   "lifeboat_ger_verkehrsboot_c_camo_black.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_verkehrsboot_c.jpg",
+   "lifeboat_ger_verkehrsboot_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_verkehrsboot_c.jpg",
+   "lifeboat_ger_motorboat_c_camo_oxidrot.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_motorboat_c.jpg",
+   "lifeboat_ger_motorboat_c_camo_black.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_motorboat_c.jpg",
+   "lifeboat_ger_motorboat_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_motorboat_c.jpg",
+   "lifeboat_ger_11_5m_motorboat_c_camo_hellgrau_50.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_11_5m_motorboat_c.jpg",
+   "lifeboat_ger_11_5m_motorboat_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_11_5m_motorboat_c.jpg",
+   "lifeboat_ger_11_5m_motorboat_c_camo_oxidrot.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_11_5m_motorboat_c.jpg",
+   "lifeboat_it_4_5m_3_65m_yal_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_lifeboat_it_4_5m_3_65m_yal_c.jpg",
+   "lifeboat_ger_c_c_camo_deckbasaltgrau.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_c_c.jpg",
+   "lifeboat_ger_c_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_c_c.jpg",
+   "lifeboat_ger_6m_jollboot_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_6m_jollboot_c.jpg",
+   "lifeboat_ger_a_c_camo_deckbasaltgrau.jpg": "scharnhorst/tex/north_cape_lifeboat_ger_a_c.jpg",
+   "net_e_c.jpg": "scharnhorst/tex/north_cape_net_e_c.jpg",
+   "tt_533mm_triple_c_camo_deckbasaltgrau.jpg": "scharnhorst/tex/north_cape_tt_533mm_triple_c.jpg",
+   "turret_105mm_l65_skc33_lc31_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_turret_105mm_l65_skc33_lc31_c.jpg",
+   "turret_skc30_lc30_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_turret_skc30_lc30_c.jpg",
+   "turret_sockellafette30_c30_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_turret_sockellafette30_c30_c.jpg",
+   "airplane_ger_ar196_c_camo_glossgreen.jpg": "scharnhorst/tex/north_cape_airplane_ger_ar196_c.jpg",
+   "airplane_ger_ar196_c_camo_flat_darkgrey.jpg": "scharnhorst/tex/north_cape_airplane_ger_ar196_c.jpg",
+   "airplane_ger_ar196_c_camo_hellgrau_50.jpg": "scharnhorst/tex/north_cape_airplane_ger_ar196_c.jpg",
+   "airplane_ger_ar196_c.jpg": "scharnhorst/tex/north_cape_airplane_ger_ar196_c.jpg"
+  }
+ },
+ {
+  "id": "yamatoBase",
+  "vessel": "yamato",
+  "name": "Базовая · исходная модель",
+  "note": "Исходные текстуры модели; выбор не привязан к дате боя.",
+  "maps": {}
+ },
+ {
+  "id": "yamatoTengo",
+  "vessel": "yamato",
+  "name": "Тэн-го · 7 апреля 1945",
+  "note": "Загруженная пользователем боевая окраска. Авторская реконструкция, не самостоятельный исторический источник.",
+  "maps": {
+   "battleship_yamato_c_camo_warshipgray.jpg": "yamato/tex/battleship_yamato_c_historical.jpg",
+   "turret_triplex_25mm_type96_c_camo_warshipgray.jpg": "yamato/tex/turret_triplex_25mm_type96_c_historical.jpg",
+   "battleship_yamato_deckhouse_c_camo_warshipgray.jpg": "yamato/tex/battleship_yamato_deckhouse_c_historical.jpg",
+   "turret_127mm_type89_twin_shield_late_c_camo_warshipgray.jpg": "yamato/tex/turret_127mm_type89_twin_shield_late_c_historical.jpg",
+   "battleship_yamato_c_camo_lower_hull_red.jpg": "yamato/tex/battleship_yamato_c_historical.jpg",
+   "battleship_yamato_deckhouse_c_camo_black_a26f.jpg": "yamato/tex/battleship_yamato_deckhouse_c_historical.jpg",
+   "turret_460mm_type94_triple_c_camo_warshipgray.jpg": "yamato/tex/turret_460mm_type94_triple_c_historical.jpg",
+   "turret_155mm_type3_mod_c_camo_warshipgray.jpg": "yamato/tex/turret_155mm_type3_mod_c_historical.jpg",
+   "turret_triplex_25mm_type96_shield_c_camo_warshipgray.jpg": "yamato/tex/turret_triplex_25mm_type96_shield_c_historical.jpg",
+   "mg_25mm_type96_c_camo_warshipgray.jpg": "yamato/tex/mg_25mm_type96_c_historical.jpg",
+   "turret_127mm_type89_mod1b_twin_c_camo_warshipgray.jpg": "yamato/tex/turret_127mm_type89_mod1b_twin_c_historical.jpg",
+   "turret_twin_13mm_type93_c_camo_warshipgray.jpg": "yamato/tex/turret_twin_13mm_type93_c_historical.jpg",
+   "mg_13mm_type93_c_camo_warshipgray.jpg": "yamato/tex/mg_13mm_type93_c_historical.jpg",
+   "battleship_yamato_c_camo_black_a26f.jpg": "yamato/tex/battleship_yamato_c_historical.jpg",
+   "battleship_yamato_deckhouse_c_camo_decktan.jpg": "yamato/tex/battleship_yamato_deckhouse_c_historical.jpg",
+   "battleship_yamato_c_camo_linoleum_deck.jpg": "yamato/tex/battleship_yamato_c_historical.jpg"
   }
  }
 ]

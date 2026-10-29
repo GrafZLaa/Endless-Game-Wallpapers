@@ -113,7 +113,7 @@ void lastPose(vec3 p,vec3 normalIn,out vec3 result,out vec3 normalOut){
   float variant=floor(fract(iCrew.z+.01)*10.0+.05),phase=iCrew.x,t=uCrewTime+phase*3.7;
   float h1=fract(phase*.618+.13),h2=fract(phase*.414+.71);
   vRigSoot=iCrew.y;
-  vec3 body=variant<.5?vec3(0.0,-.07,-.09):variant<1.5?vec3(0.0,-.3,.16):variant<2.5?vec3(0.0,0.0,0.0):variant<3.5?vec3(0.0,-.44,0.0):vec3(0.0,0.0,0.0);
+  vec3 body=variant<.5?vec3(0.0,-.07,-.09):variant<1.5?vec3(0.0,-.42,.1):variant<2.5?vec3(0.0,0.0,0.0):variant<3.5?vec3(0.0,-.44,0.0):vec3(0.0,0.0,0.0);
   // breathing hard, shaking: a small irregular movement of the whole body
   body+=vec3(.012*sin(t*2.3),.008*sin(t*3.1),.01*sin(t*1.7))*(variant<3.5?1.0:2.0);
   vec3 pd=p+body;result=pd;normalOut=normalIn;float part=aRig.x;
@@ -123,13 +123,15 @@ void lastPose(vec3 p,vec3 normalIn,out vec3 result,out vec3 normalOut){
     vec3 s=uRigJoints[k],e=uRigJoints[k+1],w=uRigJoints[k+2],ns=s+body,ne,nw,target,pole;
     if(leg){
       if(variant<.5){target=vec3(side*.2,w.y,-.04+side*.1);pole=vec3(side*.12,0.0,1.0);}                                  // braced
-      else if(variant<1.5){target=side>0.0?vec3(.13,w.y+.22,.36):vec3(-.13,w.y,-.3);pole=vec3(side*.15,.2,1.0);}           // one foot up the slope
+      // scrambling up on all fours: both knees bent under him, the feet pushing behind, one a little ahead of
+      // the other as he climbs (a lunge with one foot up the slope read as a man going down on one knee)
+      else if(variant<1.5){float step=.08*sin(t*1.3+side*1.6);target=vec3(side*.15,w.y+.05,-.42+step);pole=vec3(side*.15,-.6,1.0);}
       else if(variant<2.5){target=vec3(side*.13,w.y,-.03);pole=vec3(side*.12,0.0,1.0);}
       else if(variant<3.5){target=side>0.0?vec3(.12,w.y,-.36):vec3(-.15,w.y,.32);pole=side>0.0?vec3(0.0,-.3,1.0):vec3(-.1,1.0,1.0);} // a knee on the deck
       else{float kick=sin(t*1.6+side*1.9);target=vec3(side*.16,w.y+.06*kick,.08*kick);pole=vec3(side*.1,0.0,1.0);}            // in the water
     }else{
       if(variant<.5){target=vec3(side*.22,1.03+.012*sin(t*6.0+side),.4);pole=vec3(side,-1.0,-.3);}
-      else if(variant<1.5){float reach=.5+.5*sin(t*1.3+side*1.6);target=vec3(side*.22,.42+.12*reach,.52+.1*reach);pole=vec3(side,-.6,-.4);}
+      else if(variant<1.5){float reach=.5+.5*sin(t*1.3+side*1.6);target=vec3(side*.24,.5+.12*reach,.62+.12*reach);pole=vec3(side,-.6,-.4);}
       else if(variant<2.5){
         if(side>0.0^^h1<.5){float wave=sin(t*4.2);target=vec3(side*(.3+.12*wave),1.9,.12);pole=vec3(side,.0,-.5);}
         else{target=h2<.5?vec3(side*.16,1.45,.2):vec3(side*.25,.84,-.02);pole=vec3(side,-.3,-.5);}                             // the other hand to the mouth, or down
@@ -149,6 +151,12 @@ void lastPose(vec3 p,vec3 normalIn,out vec3 result,out vec3 normalOut){
     mat3 ry=mat3(cos(turn),0.0,-sin(turn),0.0,1.0,0.0,sin(turn),0.0,cos(turn));
     mat3 rx=mat3(1.0,0.0,0.0,0.0,cos(nod),sin(nod),0.0,-sin(nod),cos(nod));
     result=mix(pd,rx*ry*(p-origin)+origin+body,aRig.z);normalOut=normalize(mix(normalIn,rx*ry*normalIn,aRig.z));
+  }
+  // the climber leans into the slope from the hips, about 50 deg: his hands come down onto the deck ahead of him
+  if(variant>.5&&variant<1.5&&!(part>2.5&&part<4.5)){
+    float a=.85,ca=cos(a),sa=sin(a);vec3 pv=vec3(0.0,.95,0.0)+body,q=result-pv;
+    result=pv+vec3(q.x,q.y*ca-q.z*sa,q.y*sa+q.z*ca);
+    normalOut=normalize(vec3(normalOut.x,normalOut.y*ca-normalOut.z*sa,normalOut.y*sa+normalOut.z*ca));
   }
 }
 // iCrew: x = phase (+ the distance walked, in stride cycles), y = walking (0..1), z = pose (the integer part:

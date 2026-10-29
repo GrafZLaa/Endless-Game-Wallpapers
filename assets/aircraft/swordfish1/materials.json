@@ -1,0 +1,152 @@
+{
+  "3b6a0bcc-4191-438b-8f0b-ada2f0e24131": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "swordfish_mk1_c_.jpg",
+    "spec": "swordfish_mk1_n_s.jpg",
+    "normal": "swordfish_mk1_n_n.jpg",
+    "ao": "swordfish_mk1_n_ao.jpg"
+  },
+  "87f5152c-fa3c-4a76-8ac2-e30d8fcef555": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "swordfish_mk1_add_c_.jpg",
+    "spec": "swordfish_mk1_add_n_s.jpg",
+    "normal": "swordfish_mk1_add_n_n.jpg",
+    "ao": "swordfish_mk1_add_n_ao.jpg"
+  },
+  "2375d1e3-1ed8-4ae0-8395-8669009ee79a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "vickers77_c_.jpg",
+    "spec": "vickers77_n_s.jpg",
+    "normal": "vickers77_n_n.jpg",
+    "ao": "vickers77_n_ao.jpg"
+  },
+  "8265eb70-5019-4f47-b23e-3c85a0e38895": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "aircraft_inside5_a_.jpg",
+    "spec": "aircraft_inside5_n_s.jpg",
+    "normal": "aircraft_inside5_n_n.jpg",
+    "ao": "aircraft_inside5_n_ao.jpg"
+  },
+  "93012a75-cdd2-41aa-99ae-31f7ec461cd6": {
+    "color": [
+      0.498,
+      0.498,
+      0.498
+    ],
+    "opacity": 0.17
+  },
+  "d20e49b6-866c-4c7d-83fe-916c4738a9b4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "vickers_class_k_c_.jpg",
+    "spec": "vickers_class_k_n_s.jpg",
+    "normal": "vickers_class_k_n_n.jpg",
+    "ao": "vickers_class_k_n_ao.jpg"
+  },
+  "8a1218c7-3640-4ace-a6ac-f2cc947b0a9b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "alfa_romeo_125_rc35_c_.jpg",
+    "spec": "alfa_romeo_125_rc35_n_s.jpg",
+    "normal": "alfa_romeo_125_rc35_n_n.jpg",
+    "ao": "alfa_romeo_125_rc35_n_ao.jpg"
+  },
+  "1cb3e702-9156-4b26-a12b-549179d2aec5": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "vickers_class_k_c_.jpg",
+    "spec": "vickers_class_k_n_s.jpg",
+    "normal": "vickers_class_k_n_n.jpg",
+    "ao": "vickers_class_k_n_ao.jpg"
+  },
+  "9b19a53b-01a1-484f-b225-0a6602d49a95": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "uk_250lbs_gp_mk4_c_.jpg",
+    "spec": "uk_250lbs_gp_mk4_n_s.jpg",
+    "normal": "uk_250lbs_gp_mk4_n_n.jpg",
+    "ao": "uk_250lbs_gp_mk4_n_ao.jpg"
+  },
+  "455ca97c-5cfe-4170-a9b8-2acf30da9e10": {
+    "color": [
+      0.118,
+      1.0,
+      0.0
+    ],
+    "opacity": 0.5
+  },
+  "fa947ce5-2082-4bce-b54e-566b4061596c": {
+    "color": [
+      0.949,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.5
+  },
+  "3d46fc46-ce85-46ba-8d2e-9c5014d45e2f": {
+    "color": [
+      0.784,
+      0.784,
+      0.784
+    ],
+    "opacity": 0.5
+  },
+  "97dff641-8a31-487a-80d6-4378f44efb37": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "swordfish_mk1_second_c.jpg",
+    "alpha": "swordfish_mk1_second_c_a.png"
+  },
+  "6bd175c4-4dfd-4756-b30d-05dce043caa6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "swordfish_pylon_c_.jpg",
+    "spec": "swordfish_pylon_n_s.jpg",
+    "normal": "swordfish_pylon_n_n.jpg",
+    "ao": "swordfish_pylon_n_ao.jpg"
+  }
+}

@@ -7,6 +7,11 @@ import { ParticleLayer } from './particle-layer.js';
 
 const FUNNEL = new THREE.Vector3(0, 26.6, 8.4);   // model space, under the funnel cap
 
+// Radius of a magazine explosion's blast front t s after it (m): faster than sound in its first few hundred metres
+// (a few hundred tonnes going up: the shock is strong out to ~100-200 m), then at the speed of sound. scale 1 =
+// a battleship's forward magazines. The sound is heard when this front reaches the camera (ambience.js).
+export function shockRadius(t, scale = 1) { return 343 * t + 120 * Math.cbrt(scale) * (1 - Math.exp(-t / .25)); }
+
 const P_VERT = /* glsl */`
 in vec3 iPos;
 in vec4 iData;   // x size, y rotation, z alpha, w atlas cell
@@ -81,10 +86,20 @@ in float vGlow;
 in float vFade;
 out vec4 fragColor;
 void main() {
+  // Soft particles: a puff is a volume, not a flat card. Where the sea or the hull comes up through it, it
+  // thins out instead of being cut off - a hard cut along every wave crest left the far sea showing through
+  // low smoke in bright lines. The puff is a Gaussian ball (sigma ~0.18 of the card's width, as its sprite):
+  // of its column the part in front of a surface d metres behind its centre is Phi(d/sigma) - half where the
+  // surface passes through the centre, not none. (The earlier linear fade from zero at the surface left smoke
+  // born at the hull - all of a burning ship's - transparent there: her outlines showed sharp through it.)
+  float soft=1.0;
   if(uParticleDepthOn>.5){
     float z=gl_FragCoord.z*2.0-1.0,n=uParticleNearFar.x,f=uParticleNearFar.y;
-    float d=2.0*n*f/(f+n-z*(f-n));
-    if(d>texture(tParticleDepth,gl_FragCoord.xy/uParticleSize).r+.02)discard;
+    // (w: the ball is a ragged billow, its depth uncertain by a good part of its size - a wider blend keeps the
+    // density step at a silhouette inside the smoke from drawing the outline)
+    float d=2.0*n*f/(f+n-z*(f-n)),w=max(.5,vData.x*.5);
+    soft=smoothstep(-w,w,texture(tParticleDepth,gl_FragCoord.xy/uParticleSize).r-d);
+    if(soft<=0.0)discard;
   }
   float cell = mod(vData.w, 4.0);
   vec2 uv = (vUv + vec2(mod(cell, 2.0), floor(cell / 2.0))) * 0.5;
@@ -101,9 +116,13 @@ void main() {
     float occ = clamp(body * vData.z * 0.3, 0.0, 1.0);
     vec3 col = aerialPerspective(e, vWorld, cameraPosition) - (1.0 - occ) * aerialPerspective(vec3(0.0), vWorld, cameraPosition);
     // never a NaN or an overflow into the half-float target (they come out as black or white specks)
-    col = clamp(col, vec3(0.0), vec3(60.0));
+    // The safety limit lives in pre-exposed HDR units too. A fixed 60 clipped a 100000x-scaled night flame
+    // before eye adaptation could see it. Limit magnitude while preserving its orange/yellow chromaticity.
+    col=max(col,vec3(0.0));
+    float peak=max(max(col.r,col.g),col.b),limit=min(30000.0,60.0*uPreExposure);
+    col*=min(1.0,limit/max(peak,1e-8));
     if (any(isnan(col)) || isnan(occ)) discard;
-    fragColor = vec4(col, occ);
+    fragColor = vec4(col, occ) * soft;
     return;
   }
   if (uAdditive > 0.5) {
@@ -111,11 +130,11 @@ void main() {
     float glow = exp(-r * r * 3.5) * (0.6 + 0.4 * t.a);
     // Emission is dimmed by the same air as the hull, without adding the inscatter twice.
     vec3 e = vColor * glow * vData.z * vFade;
-    fragColor = vec4(max(vec3(0.0), aerialPerspective(e, vWorld, cameraPosition) - aerialPerspective(vec3(0.0), vWorld, cameraPosition)), 0.0);
+    fragColor = vec4(max(vec3(0.0), aerialPerspective(e, vWorld, cameraPosition) - aerialPerspective(vec3(0.0), vWorld, cameraPosition)), 0.0) * soft;
     return;
   }
   // a puff thins out as the camera enters it: inside a plume one sees wisps, not a flat grey wall
-  float a = t.a * vData.z * smoothstep(0.15, 0.6, distance(cameraPosition, vWorld) / max(vData.x, 1.0));
+  float a = t.a * vData.z * smoothstep(0.15, 0.6, distance(cameraPosition, vWorld) / max(vData.x, 1.0)) * soft;
   if (a < 0.004) discard;
   vec3 V = normalize(cameraPosition - vWorld);
   vec3 n = normalize(vRight * (t.r * 2.0 - 1.0) + vUp * (t.g * 2.0 - 1.0) + V * (t.b * 2.0 - 1.0));
@@ -375,9 +394,59 @@ export class Effects {
   // light is made once, beforehand: a light added or removed later makes every material recompile (a freeze).
   prepareBlast() {
     if (!this.flash) { this.flash = new THREE.PointLight(0xffc27a, 0, 0, 2); this.flash.name = 'blast-flash'; this.group.add(this.flash); }
+    if (!this.shockRing) {
+      // The front of the blast wave, seen: on the sea a band of darker, ruffled water racing outward (the shock
+      // roughens the surface, and rough water gives back less of the bright overcast sky), at first faster than
+      // sound and then at it; close in, in the humid air over the sea, a white shell of condensation flashing
+      // out behind the front for a fraction of a second (a Wilson cloud, as over the large blasts at sea that
+      // were filmed). The sound and the jolt come when the front reaches the camera (ambience.js, jolt()).
+      const ring = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false,
+        uniforms: { uR: { value: 0 }, uW: { value: 20 }, uA: { value: 0 } },
+        vertexShader: 'varying vec2 vP;varying float vD;void main(){vP=position.xz;vec4 w=modelMatrix*vec4(position,1.0);vD=distance(w.xyz,cameraPosition);gl_Position=projectionMatrix*viewMatrix*w;}',
+        // (a sharp front, the ruffled water close behind it settling over a few widths; lost in the haze far off)
+        // (the ruffling is uneven: patches and streaks along the front, from world-space noise)
+        fragmentShader: 'uniform float uR,uW,uA;varying vec2 vP;varying float vD;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}void main(){float r=length(vP);vec2 q=vP/max(r,1e-4);'
+          + 'float wob=(n3(vec3(q*9.0,uR*3.0))-0.5)*0.9;float d=(r-uR)/uW+wob;'
+          + 'float a=d>0.0?exp(-d*d*6.0):exp(d*0.45);a*=0.45+0.9*n3(vec3(vP*(260.0+uR*900.0)*0.004,1.7));'
+          + 'gl_FragColor=vec4(0.0,0.0,0.0,clamp(a*uA*exp(-vD/7000.0),0.0,0.5));}',
+      });
+      this.shockRing = new THREE.Mesh(new THREE.CircleGeometry(1, 192).rotateX(-Math.PI / 2), ring);
+      this.shockRing.name = 'blast-shock-front'; this.shockRing.visible = false; this.shockRing.renderOrder = 2; this.shockRing.frustumCulled = false;
+      const dome = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, side: THREE.DoubleSide,
+        uniforms: { uA: { value: 0 }, uLight: { value: new THREE.Vector3() } },
+        vertexShader: 'varying vec3 vN,vV;void main(){vec4 w=modelMatrix*vec4(position,1.0);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',
+        // (mottled, torn: a condensation shell is never a smooth bubble)
+        fragmentShader: 'uniform float uA;uniform vec3 uLight;varying vec3 vN,vV;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}void main(){float f=1.0-abs(dot(vN,vV));'
+          + 'float m=n3(vN*7.0)*0.6+n3(vN*19.0)*0.4;float a=uA*(0.45+0.55*f)*smoothstep(0.45,0.8,m*(0.7+0.3*f))*smoothstep(0.0,0.25,vN.y+0.05);gl_FragColor=vec4(uLight*a,a);}',
+        blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      });
+      this.shockDome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), dome);
+      this.shockDome.name = 'blast-condensation'; this.shockDome.visible = false; this.shockDome.renderOrder = 3; this.shockDome.frustumCulled = false;
+      this.group.add(this.shockRing, this.shockDome);
+    }
     return this.flash;
   }
-  explode(at, scale = 1) {
+  // a camera's small jolt as the blast front passes it (main.js after the camera is placed)
+  jolt(camera) {
+    let a = 0;
+    for (const b of this.blasts ?? []) {
+      const d = camera.position.distanceTo(b.at);
+      if (b.joltAt === undefined && shockRadius(b.age, b.scale) >= d) b.joltAt = b.age;
+      if (b.joltAt === undefined) continue;
+      const u = b.age - b.joltAt; if (u > 2) continue;
+      a += .02 * b.scale * Math.min(1, 500 / Math.max(d, 1)) * Math.exp(-u / .35) * Math.sin(u * 2 * Math.PI * 7);
+    }
+    if (a) { camera.rotateX(a); camera.rotateZ(.6 * a); }
+  }
+  // opts.water === false: a blast inside the hull above the waterline (Taihō's hangar) - no column of sea thrown
+  // up and no base surge, only the fireball, the wreckage and the smoke
+  explode(at, scale = 1, opts = {}) {
+    const water = opts.water !== false;
+    // opts.fireball: the size of the fireball where it differs from the blast's (Taihō's avgas vapour: a huge
+    // flame over little charge); opts.column: the height the smoke column reaches (Yamato's ~6 km by default)
+    const fb = opts.fireball ?? scale, column = opts.column ?? 6000;
     const K = this.app.preExposure ?? 1, R = Math.random, V = (x, y, z) => new THREE.Vector3(x, y, z);
     this.blasts ??= [];
     this.prepareBlast().position.copy(at).add(V(0, 60, 0));
@@ -387,11 +456,14 @@ export class Effects {
       const a = R() * Math.PI * 2, el = .5 + .9 * R(), v = (45 + 95 * R()) * Math.sqrt(scale);
       chunks.push({ pos: at.clone().add(V(0, 6, 0)), vel: V(Math.cos(a) * Math.cos(el) * v, Math.sin(el) * v, Math.sin(a) * Math.cos(el) * v), acc: R() });
     }
-    this.blasts.push({ at: at.clone(), age: 0, scale, capAcc: 0, stemAcc: 0, foamAcc: 0, chunks });
+    this.blasts.push({ at: at.clone(), age: 0, scale, capAcc: 0, stemAcc: 0, foamAcc: 0, chunks, water, column });
+    this.shockRing.position.set(at.x, 1.2, at.z); this.shockDome.position.set(at.x, 0, at.z);
     // the fireball: flame tongues bursting out and up
-    for (let i = 0; i < 28 * scale; i++) {
-      const dir = V(R() - .5, .4 + R(), R() - .5).normalize(), v = (30 + 60 * R()) * scale, L = .55 * K, hot = .8 + .2 * R();
-      this.smoke.add(particle({ pos: at.clone().addScaledVector(dir, 12 * R()), vel: dir.multiplyScalar(v), life: 2.5 + 3 * R(), size0: 60 * scale, size1: (200 + 160 * R()) * scale,
+    for (let i = 0; i < 28 * fb; i++) {
+      // (a burning fireball outshines sunlit cloud: at the old .55 it vanished in daylight; much brighter and the
+      // tone mapping turns its orange to white)
+      const dir = V(R() - .5, .4 + R(), R() - .5).normalize(), v = (30 + 60 * R()) * fb, L = .95 * K, hot = .8 + .2 * R();
+      this.smoke.add(particle({ pos: at.clone().addScaledVector(dir, 12 * R()), vel: dir.multiplyScalar(v), life: 2.5 + 3 * R(), size0: 60 * fb, size1: (200 + 160 * R()) * fb,
         alpha: .9, fadeIn: .05, fadePow: 1.4, color: [1.0 * hot * L, .55 * hot * L, .16 * L], colorEnd: [.25 * L, .06 * L, .01 * L], drag: 3, rise: 30, riseT: 4, flame: true, glow: .05 * K, glowT: 2 }));
     }
     // the shock: a thin white shell of condensation and spray flashing out low over the water in a second
@@ -401,13 +473,13 @@ export class Effects {
         life: 1.1 + .5 * R(), size0: 20 * scale, size1: 90 * scale, alpha: .22, fadeIn: .02, fadePow: 1.2, color: [.95, .96, .97], drag: .9 }));
     }
     // the water thrown up, falling back
-    for (let i = 0; i < 220 * scale; i++) {
+    for (let i = 0; water && i < 220 * scale; i++) {
       const a = R() * Math.PI * 2, r = R() * 60 * scale, up = (40 + 130 * R() ** 1.5) * scale;
       this.spray.add(particle({ pos: at.clone().add(V(Math.cos(a) * r, 2, Math.sin(a) * r)), vel: V(Math.cos(a) * (8 + 25 * R()), up, Math.sin(a) * (8 + 25 * R())),
         life: 7 + 8 * R(), size0: 10 + 12 * R(), size1: 40 + 50 * R(), alpha: .4 + .25 * R(), fadeIn: .05, fadePow: 1.3, color: [.86, .88, .9], drag: 6, gravity: 9.81, spin: .6, floor: -1 }));
     }
     // the base surge: a low ring of spray and steam rolling out over the sea, slowing, settling
-    for (let i = 0; i < 64 * scale; i++) {
+    for (let i = 0; water && i < 64 * scale; i++) {
       const a = R() * Math.PI * 2, v = 45 * (.7 + .6 * R()) * Math.sqrt(scale);
       this.spray.add(particle({ pos: at.clone().add(V(Math.cos(a) * 30, 3, Math.sin(a) * 30)), vel: V(Math.cos(a) * v, 6 + 6 * R(), Math.sin(a) * v),
         life: 18 + 10 * R(), size0: 25 * scale, size1: (70 + 50 * R()) * scale, alpha: .5, fadeIn: .3, fadePow: 2, color: [.9, .91, .93], colorEnd: [.74, .76, .79], drag: 6, rise: 2, riseT: 5 }));
@@ -461,7 +533,7 @@ export class Effects {
       // the head: rolling out at the top of the column as it reaches its height, lit white and grey
       if (b.age > 10 && b.age < 75) {
         b.capAcc += dt * 2.5 * s;
-        const top = Math.min(6000, 160 * 36 * (1 - Math.exp(-b.age / 36)));
+        const top = Math.min(b.column ?? 6000, 160 * 36 * (1 - Math.exp(-b.age / 36)));
         while (b.capAcc > 1) {
           b.capAcc -= 1;
           // (a cauliflower of grey cloud, its tops lit, its flanks and underside in shadow - the photograph)
@@ -472,7 +544,7 @@ export class Effects {
         }
       }
       // the sea: a ring of foam spreading from the blast as the surge rolls out
-      if (b.age < 30 && wake) {
+      if (b.age < 30 && wake && b.water !== false) {
         const r = (40 + 380 * (1 - Math.exp(-b.age / 10))) * s;
         b.foamAcc += dt * 4;
         while (b.foamAcc > 1) {
@@ -482,9 +554,28 @@ export class Effects {
       }
     }
     if (this.flash) this.flash.intensity = flash > 1e-3 * K ? flash : 0;
+    // the front of the largest blast still running out (prepareBlast)
+    const front = this.blasts.filter((b) => b.age < 14).sort((a, b) => b.scale - a.scale)[0];
+    this.shockRing.visible = this.shockDome.visible = false;
+    if (front) {
+      const r = shockRadius(front.age, front.scale), u = this.shockRing.material.uniforms;
+      this.shockRing.position.set(front.at.x, 1.2, front.at.z); this.shockRing.scale.setScalar(r + 200);
+      u.uR.value = r / (r + 200); u.uW.value = (14 + .02 * r) / (r + 200);
+      // the front weakens as it spreads (overpressure ~ 1/r beyond the first few hundred metres)
+      u.uA.value = .5 * Math.min(1, front.age / .05) * Math.min(1, 350 * Math.cbrt(front.scale) / Math.max(r, 1)); this.shockRing.visible = true;
+      // (it forms behind the front out to a few hundred metres and is gone within half a second)
+      const cloud = front.age > .06 && front.age < .6 && r < 330 * Math.cbrt(front.scale) ? Math.sin(Math.PI * (front.age - .06) / .54) ** 2 : 0;
+      if (cloud > .01) {
+        // lit as the smoke is: a white cloud under the scene's sun and sky
+        const su = this.smoke.mesh.material.uniforms, du = this.shockDome.material.uniforms;
+        const key = su.uKeyColor.value, amb = su.uAmbient.value, c3 = (v) => [v.x ?? v.r, v.y ?? v.g, v.z ?? v.b];
+        du.uLight.value.fromArray(c3(key)).multiplyScalar(.5).add(new THREE.Vector3().fromArray(c3(amb)).multiplyScalar(1.3)).multiplyScalar(.9 / Math.PI);
+        this.shockDome.position.set(front.at.x, 0, front.at.z); this.shockDome.scale.setScalar(r * .96); du.uA.value = .3 * cloud * Math.min(1, front.scale * 1.5); this.shockDome.visible = true;
+      }
+    }
     this.blasts = this.blasts.filter((b) => b.age < 600);
   }
-  clearBlasts() { this.blasts = []; if (this.flash) this.flash.intensity = 0; }
+  clearBlasts() { this.blasts = []; if (this.flash) this.flash.intensity = 0; if (this.shockRing) this.shockRing.visible = this.shockDome.visible = false; }
 
   // A torpedo against the side: the charge goes off under water, so no flame - the sea thrown up alongside in a
   // white wall some 20-50 m high and 20-30 m long against the plating (photographs of torpedo hits in the war:
@@ -543,7 +634,10 @@ export class Effects {
       const pulse = .92+.08*Math.sin(this.smokePhase*.29+ship.length)*Math.sin(this.smokePhase*.13+1.3);
       const load=ship.engineLoad??.2, width=ship.definition.exhaustWidth;
       // fewer, smaller puffs from a destroyer's narrow funnels than from a capital ship's
-      const rate = (8+19*Math.sqrt(load)) * this.smokeAmount * pulse * (ship.definition.escort ? Math.min(1, Math.sqrt(width / 6)) : 1);
+      // a ship lying stopped in a final scene (her boilers out or shut down: Taiho after the 14:32 explosion,
+      // Bismarck after the scuttling order) has only a thin wisp of the last warmth from her funnel
+      const dead = ship === app.ship && app.scenario?.motion === 'disabled' ? .08 : 1;
+      const rate = (8+19*Math.sqrt(load)) * this.smokeAmount * pulse * dead * (ship.definition.escort ? Math.min(1, Math.sqrt(width / 6)) : 1);
       ship.smokeAcc = (ship.smokeAcc??0)+dt*rate;
       const funnel=ship.definition.funnels;
       while (ship.smokeAcc > 1) {

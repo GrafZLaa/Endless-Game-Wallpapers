@@ -18,16 +18,51 @@ export const AIR_PLANS = {
     { type:'f6f5', radius:3100, height:520, speed:85, bearing:120, turn:1, wingmen:1, centre:[-200,-350] },
     { type:'f4u1d', radius:3400, height:500, speed:88, bearing:330, turn:-1, wingmen:1, centre:[400,-150] },
   ],
+  // Bismarck, 27 May 1941, ~10:36: Ark Royal's Swordfish strike reached the battle but could not attack in the
+  // fury of the gunfire and stayed above it; Sub-Lt John Moffat watched her go down and the men in the water
+  // (his account in "Dogfights", Hunt for the Bismarck; Moffat, I Sank the Bismarck). Two flights of three in
+  // vics, under the ~610 m cloud base, at a cruising 90 kn, torpedoes still slung. Numbers and orbits
+  // illustrative.
+  bismarckLast: [
+    { type:'swordfish1', radius:1900, height:330, speed:46, bearing:150, turn:1, wingmen:2, centre:[300,250] },
+    { type:'swordfish1', radius:2700, height:430, speed:46, bearing:20, turn:1, wingmen:2, centre:[-450,-300] },
+  ],
+  // 26 May 1941, ~21:30: the strike has gone home to Ark Royal, some 70 nm to the north; her shadowing Swordfish
+  // stayed ("shadowing aircraft reported frequent alterations of course and that she was making smoke", Somerville
+  // para. 40), under the 700 ft cloud base and out of the guns' reach. Two, no torpedo; orbits illustrative.
+  may26: [
+    { type:'swordfish1', radius:9000, height:170, speed:44, bearing:300, turn:-1, wingmen:0, centre:[0,0], noTorpedo:true },
+    { type:'swordfish1', radius:11500, height:190, speed:44, bearing:80, turn:1, wingmen:0, centre:[0,0], noTorpedo:true },
+  ],
 };
 
 const D2R = Math.PI / 180, G = 9.80665;
-// retracted in flight; the rockets had been fired at the ships
+// retracted in flight; the rockets had been fired at the ships. The Swordfish's undercarriage is fixed; her
+// model hangs four 250 lb bombs under the wings, where on 27 May she carried an 18 in torpedo under the fuselage.
 const HIDDEN = /^vehicle#(?:gear|wheel|hook)|hvar/i;
+const HIDDEN_BY_TYPE = { swordfish1: /^uk_250lbs|bomb_pylon|^vehicle#hook/i };
 
-function prepare(scene, shared, full = false) {
+// The 18 in Mk XII aerial torpedo (4.95 m, 457 mm) on its crutches under the Swordfish's fuselage, nose forward
+function torpedo() {
+  // (+Y of each piece turned to +Z, the nose: body 3.75 m, nose 0.37 m, tail cone 0.85 m)
+  const r = .2285, body = new THREE.CylinderGeometry(r, r, 3.75, 16, 1, true);
+  const nose = new THREE.SphereGeometry(r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+  const tail = new THREE.CylinderGeometry(r, .07, .85, 16, 1, true);
+  body.rotateX(Math.PI / 2); nose.rotateX(Math.PI / 2); nose.scale(1, 1, 1.6); nose.translate(0, 0, 1.875);
+  tail.rotateX(Math.PI / 2); tail.translate(0, 0, -2.3);
+  const fin = new THREE.BoxGeometry(.012, .42, .3); fin.translate(0, 0, -2.55);
+  const fin2 = fin.clone().rotateZ(Math.PI / 2);
+  const g = new THREE.Group(); g.name = 'swordfish-torpedo';
+  const m = new THREE.MeshStandardMaterial({ color: 0x3b3e40, metalness: .35, roughness: .55 });
+  for (const geo of [body, nose, tail, fin, fin2]) g.add(new THREE.Mesh(geo, m));
+  g.position.set(0, -1.02, -.6);
+  return g;
+}
+
+function prepare(scene, shared, full = false, hidden = HIDDEN) {
   const textures = new Set();
   scene.traverse((o) => {
-    if (HIDDEN.test(o.name)) { o.visible = false; return; }
+    if (hidden.test(o.name)) { o.visible = false; return; }
     if (!o.isMesh) return;
     o.castShadow = false; o.receiveShadow = false;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
@@ -75,7 +110,8 @@ export class Aircraft {
         const manager = new THREE.LoadingManager();
         manager.setURLModifier((url) => url.replace(/tbf_1c_c\.jpg$/, 'tbf_1c_c_1945.jpg'));
         const gltf = await new GLTFLoader(manager).loadAsync(`assets/aircraft/${type}/aircraft.glb`);
-        prepare(gltf.scene, this.shared, this.full);
+        if (type === 'swordfish1') gltf.scene.add(torpedo());
+        prepare(gltf.scene, this.shared, this.full, HIDDEN_BY_TYPE[type] ?? HIDDEN);
         templates[type] = gltf.scene;
       } catch (e) { console.warn('aircraft failed', type, e); }
     }));
@@ -83,6 +119,7 @@ export class Aircraft {
       if (!templates[p.type]) continue;
       for (let w = 0; w <= (p.wingmen ?? 0); w++) {
         const node = templates[p.type].clone(true);
+        if (p.noTorpedo) node.getObjectByName('swordfish-torpedo')?.removeFromParent();
         node.matrixAutoUpdate = false;
         this.group.add(node);
         this.planes.push({ node, plan: p, wing: w, prop: node.getObjectByName('prop-pivot'), phase: k * 1.7 + w * .4,
@@ -115,13 +152,15 @@ export class Aircraft {
         if (a.prop) { a.spin += dt * 2 * Math.PI * 21.7; a.prop.rotation.z = a.spin; }
         continue;
       }
-      // the section leader sets the bearing; the wingman flies his own copy of it, 45 m astern
+      // the section leader sets the bearing; a wingman flies his own copy of it, 45 m astern; in a vic of three the
+      // second on the outside of the turn, the third on the inside
+      const rank = Math.ceil(a.wing / 2);
       if (a.wing === 0) a.bearing -= p.turn * v / R * dt;
-      else a.bearing = this.planes.find((b) => b.plan === p && b.wing === 0).bearing + p.turn * 45 / R;
+      else a.bearing = this.planes.find((b) => b.plan === p && b.wing === 0).bearing + p.turn * 45 * rank / R;
       // a level, coordinated turn: bank tan(phi) = v^2 / (g R); small slow changes of height
       const bank = Math.atan(v * v / (G * R)), b = a.bearing;
       const cx = f.x + p.centre[0], cz = f.z + p.centre[1];
-      const out = a.wing ? 30 : 0, r = R + out;
+      const out = a.wing ? (a.wing % 2 ? 30 : -30) * rank : 0, r = R + out;
       let y = p.height + (a.wing ? 8 : 0) + 18 * Math.sin(this.time / 47 + a.phase) + 7 * Math.sin(this.time / 13 + a.phase * 2.3);
       const x = cx + Math.sin(b) * r, z = cz - Math.cos(b) * r;
       // as the ships and the sea: Earth curvature with standard refraction

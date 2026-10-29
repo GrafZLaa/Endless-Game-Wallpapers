@@ -14,6 +14,8 @@ import { generateTextures } from './textures.js';
 import { FSPass, shaderPass, makeRT, GLSL_COMMON } from './gpu.js';
 import { readAsync, pollReadbacks } from './readback.js';
 import { Wake } from './wake.js';
+import { crewLod } from './crew-lod.js';
+import { SmokeShadow } from './smoke-shadow.js';
 import { Effects } from './effects.js';
 import { Settings, QUALITY } from './settings.js';
 import { Game } from './game.js';
@@ -24,10 +26,15 @@ import { vantage } from './deck-views.js';
 import { Underwater } from './underwater.js';
 import { Sinking, SINKINGS } from './sinking.js';
 import { Abyss, WRECKS } from './wreck.js';
+import { InspectionLight } from './inspection-light.js';
 import { Aircraft, AIR_PLANS } from './aircraft.js';
 import { prepareCompanion, freezeCompanion, trainSnapshotTorpedoes } from './final-tableau.js';
 import { Stars } from './stars.js';
 import { REGIONS, regionFor } from './regions.js';
+import { Pacing } from './pacing.js';
+import { Starshell } from './starshell.js';
+import { loaderSubtitle } from './load-presentation.js';
+import { resolveSkin } from './ship-skins.js';
 
 const SUN_E = 4.0;
 // Anti-submarine zigzag of the Ten-Go force before the air attacks: legs of a few minutes on alternating sides
@@ -41,14 +48,6 @@ const IS_GAME = params.get('mode') === 'game';
 
 const $ = (id) => document.getElementById(id);
 // loading screen subtitle: the historical moment, or in the free mode the sea the ship is placed in
-function loaderSubtitle(s) {
-  if (s.scenario === 'yamato45') return 'Ten-Go · 7 апреля 1945';
-  if (s.scenario === 'may24') return 'Датский пролив · 24 мая 1941';
-  if (s.scenario === 'may24after') return 'После боя в Датском проливе · 24 мая 1941';
-  if (s.scenario === 'may27') return 'Северная Атлантика · 27 мая 1941';
-  if (s.customPosition) return `${Math.abs(s.latitude).toFixed(1)}° ${s.latitude >= 0 ? 'с. ш.' : 'ю. ш.'} · ${Math.abs(s.longitude).toFixed(1)}° ${s.longitude >= 0 ? 'в. д.' : 'з. д.'}`;
-  return REGIONS[regionFor({ ...s, vessel: sceneVessel(s) })]?.name ?? '';
-}
 function setLoad(p, text) {
   $('loader-fill').style.width = `${Math.round(p * 100)}%`;
   if (text) $('loader-text').textContent = text;
@@ -76,6 +75,22 @@ function whiteBalanceGains(illum, degree) {
   const n = (0.2126 * g.x * illum.x + 0.7152 * g.y * illum.y + 0.0722 * g.z * illum.z) / Y;
   return g.divideScalar(n);
 }
+
+// The cloud panorama is laid out in this project's own equirectangular convention (gpu.js: v = 0 straight up,
+// u from -Z); three.js's PMREM reads its input in its own (equirectUv: v = 1 straight up, u from +X towards +Z).
+// Handed the panorama as it was, the hulls' image-based light stood on its head: the dark sea above them, the
+// bright sky and clouds below - shaded sides and decks almost black, the bottoms lit up. Resampled first.
+const ENV_FRAG = /* glsl */`
+${GLSL_COMMON}
+uniform sampler2D tPano;
+in vec2 vUv;
+out vec4 fragColor;
+void main() {
+  float phi = (vUv.x - 0.5) * 2.0 * PI, lat = (vUv.y - 0.5) * PI;
+  vec3 d = vec3(cos(phi) * cos(lat), sin(lat), sin(phi) * cos(lat));
+  fragColor = vec4(textureLod(tPano, dirToEquirectUV(d).xy, 0.0).rgb, 1.0);
+}
+`;
 
 const PROBE_FRAG = /* glsl */`
 ${GLSL_COMMON}
@@ -124,6 +139,7 @@ class App {
     const canvas = $('view');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: true, stencil: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(1);
+    this.pacing = new Pacing(renderer);
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -163,11 +179,14 @@ class App {
       tCloudShadow: { value: whiteTex }, uCloudShadowRect: { value: new THREE.Vector4(0, 0, 1, 1) },
       uLightning: { value: 0 }, uWetness: { value: 0 }, uTime: { value: 0 }, uFlagWind: { value: 10 },
       uPreExposure: { value: 1 },   // scale applied to every light source; post divides it back out
+      uHazeScale: { value: 1 },     // the air's path scaled by 1/zoom when the zoom is to act as coming closer
     };
 
     // ---------------------------------------------------------------- ocean
     setLoad(0.14, 'Океан…');
     this.ocean = new OceanFFT(renderer, { size: q.fft });
+    // the shadow of the smoke plumes (smoke-shadow.js): its uniforms join U before the materials take it
+    this.smokeShadow = new SmokeShadow(renderer, U);
     const oceanU = this.oceanU = {
       ...U,
       tDisp0: { value: null }, tDisp1: { value: null }, tDisp2: { value: null },
@@ -185,7 +204,7 @@ class App {
       tWake: { value: blackTex }, tWakeWaves: { value: blackTex }, uWakeRect: { value: new THREE.Vector4(0, 0, 1, 1) },
       uReflMatrix: { value: new THREE.Matrix4() }, tReflection: { value: blackTex }, uReflOn: { value: 0 },
       uShadowMatrix: { value: new THREE.Matrix4() }, tShadowMap: { value: whiteTex }, uShadowMapSize: { value: new THREE.Vector2(2048, 2048) }, uShadowOn: { value: 0 },
-      uKeyDir: { value: new THREE.Vector3(0, 1, 0) }, uKeyColor: { value: new THREE.Vector3() }, uAmbient: { value: new THREE.Vector3() },
+      uKeyDir: { value: new THREE.Vector3(0, 1, 0) }, uKeyColor: { value: new THREE.Vector3() }, uAmbient: { value: new THREE.Vector3() }, uKeyLocal: { value: 0 },
       tEnv: { value: null }, uEnvMaxLod: { value: 7 },
       tFoamTex: { value: this.tex.foam },
       // North Atlantic: deep blue with a green cast, not tropical turquoise
@@ -195,7 +214,7 @@ class App {
       uWakeWorldOffset:{value:new THREE.Vector2()},
       uRoughBase: { value: 0.06 }, uRain: { value: 0 }, uWindStreak: { value: new THREE.Vector3(1, 0, 0) },
       uFoamCover: { value: 0 },   // expected whitecap coverage (Monahan), shown as a mean tint where caps are unresolved
-      uTorp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uTorpCount: { value: 0 },
+      uTorp: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uTorpK: { value: new THREE.Vector4(1, 1, 1, 1) }, uTorpCount: { value: 0 },
     };
     oceanU.uShipInvF = oceanU.uShipInv;   // same uniform objects, fragment-side names
     this.oceanMesh = new THREE.Mesh(makeOceanGeometry(q.grid), makeOceanMaterial(oceanU));
@@ -236,6 +255,7 @@ class App {
     key.shadow.normalBias = 0.04;
     key.layers.enable(1);
     scene.add(key, key.target);
+    this.inspectionLighting=new InspectionLight(this);
     oceanU.uShadowMatrix.value = key.shadow.matrix;
     oceanU.uShadowMapSize.value.set(q.shadow, q.shadow);
 
@@ -266,10 +286,27 @@ class App {
     this.ship.heading = 2.2;
     this.fleet=[this.ship];
     this.layout=sceneLayout(this.settings);
+    // ships of the scene on the horizon (FINAL_FLEETS: Hood and Prince of Wales at 05:45 on 24 May, King George V,
+    // Rodney and Norfolk at 08:43 on 27 May), loaded after the escort so that the formation code keeps finding her
+    // at fleet[1]
+    const loadFar=async()=>{
+      const far=FINAL_FLEETS[this.settings.scenario]??[];
+      if(!far.length)return;
+      setLoad(.84,`На горизонте: ${far.map(st=>st.name).join(', ')}…`);
+      const others=far.map(st=>{const other=new Ship(U,st.model,{lightweight:true,textureSize:512});other.callsign=st.name;other.finalStation=st;other.stationTime=0;return other;});
+      await Promise.all(others.map(o=>o.load()));
+      for(const other of others){prepareCompanion(other,this.settings.scenario);scene.add(other.root);other.root.traverse(o=>o.layers.enable(1));this.fleet.push(other);}
+    };
     if(this.layout==='pair') {
       const escort=new Ship(U,focus==='eugen'?'bismarck':'eugen');
       setLoad(.8,`Загрузка ${escort.definition.name}…`);await escort.load();
       scene.add(escort.root);escort.root.traverse(o=>o.layers.enable(1));this.fleet.push(escort);
+      await loadFar();
+    } else if(this.layout==='solo'&&!this.flying&&SCENARIOS[this.settings.scenario]&&!SCENARIOS[this.settings.scenario].damage){
+      await loadFar();
+      // aircraft of a scene that is not a final one (26 May: Ark Royal's shadowing Swordfish)
+      const plan=AIR_PLANS[this.settings.scenario];
+      if(plan){const air=new Aircraft(U,plan);await air.load();this.aircraft=air;scene.add(air.group);}
     } else if(this.layout==='compare'){
       for(const id of comparisonIds(this.settings)){
         const other=new Ship(U,id,{lightweight:true});
@@ -292,7 +329,14 @@ class App {
       const others=list.map(st=>{const other=new Ship(U,st.model,{lightweight:true,textureSize:512});other.callsign=st.name;other.finalStation=st;other.stationTime=0;return other;});
       const air=AIR_PLANS[this.settings.scenario]?new Aircraft(U,AIR_PLANS[this.settings.scenario]):null;
       await Promise.all([...others.map(o=>o.load()),air?.load()]);
-      for(const other of others){prepareCompanion(other);scene.add(other.root);other.root.traverse(o=>o.layers.enable(1));this.fleet.push(other);}
+      // (a ship tens of kilometres off - Akagi from Kaga's waters - is hull down, a silhouette: no shadow of her or
+      // on her, no reflection of her in the sea at her feet, and none of her fittings under a few metres, which at
+      // that range are under a pixel; only her outline and her smoke matter)
+      for(const other of others){prepareCompanion(other,this.settings.scenario);scene.add(other.root);
+        if(other.finalStation.range>10000)other.root.traverse(o=>{o.castShadow=o.receiveShadow=false;
+          if(o.isMesh){const g=o.geometry;g.boundingSphere??g.computeBoundingSphere();if(g.boundingSphere.radius*o.getWorldScale(new THREE.Vector3()).x<3)o.visible=false;}});
+        else other.root.traverse(o=>o.layers.enable(1));
+        this.fleet.push(other);}
       if(air){this.aircraft=air;scene.add(air.group);}
     }
     // All waterplanes in one atlas (one row per hull) keep the ocean's fragment sampler count unchanged.
@@ -359,6 +403,7 @@ class App {
     this.scenario = undefined;
     if (IS_GAME) this.game = new Game(this);
     this.settings.attach(this);
+    await this.skinReady;
 
     window.addEventListener('resize', () => this.resize());
     this.resize();
@@ -368,8 +413,7 @@ class App {
     // (a program depends on the target it draws into: compile into the same HDR and reflection targets)
     // The environment map changes every material's program (envmap defines): give the scene one of the right
     // size now, or the first frame compiles every ship material a second time (~10 s with the final scenes).
-    this.envRT = this.pmrem.fromEquirectangular(this.clouds.pano.texture, this.envRT);
-    this.scene.environment = this.envRT.texture;
+    this.buildEnv();
     try {
       renderer.setRenderTarget(this.hdr);
       await renderer.compileAsync(this.scene, this.camera);
@@ -389,7 +433,7 @@ class App {
 
   resize() {
     const q = QUALITY[this.settings.quality];
-    const scale = this.settings.renderScale;
+    const scale = this.settings.renderScale * (this.pacing?.scale ?? 1);
     const w = Math.max(64, Math.round(window.innerWidth * (window.devicePixelRatio || 1) * scale));
     const h = Math.max(64, Math.round(window.innerHeight * (window.devicePixelRatio || 1) * scale));
     this.renderer.setSize(w, h, false);
@@ -456,20 +500,28 @@ class App {
     moonGround.multiplyScalar(THREE.MathUtils.smoothstep(moonEl, -0.02, 0.05));
     const useSun = sunGround.length() > moonGround.length();
     this.keyIsSun = useSun;
-    const keyDir = useSun ? env.sunDir : env.moonDir;
-    const keyCol = useSun ? sunGround : moonGround;
+    const skyDir = useSun ? env.sunDir : env.moonDir;
+    let keyDir = skyDir;
+    let keyCol = useSun ? sunGround : moonGround;
     const airExtinction = 13.558e-6*.92 + 8.396e-6*w.haze;
     const fogBoost = Math.max(0,-Math.log(.05)/env.visibilityMetres-airExtinction);
     const fogHeight=fogBoost>.001?220:600;
     U.uFogParams.value.set(fogBoost,fogHeight,w.haze,env.rain);
     keyCol.multiplyScalar(Math.exp(-fogBoost*fogHeight/Math.max(keyDir.y,.04)));
+    const skyKeyCol = keyCol.clone();
     // direct light reaching the air near the sea (for fog/haze inscatter): blocked by an overcast deck
     const overcast = THREE.MathUtils.smoothstep(env.cloudCoverage, 0.55, 1.0);
-    const sunVis = 1 - 0.92 * overcast;
-    U.uSunColorGround.value.copy(keyCol).multiplyScalar(sunVis);
+    let sunVis = 1 - 0.92 * overcast;
+    const lumOf = (v) => 0.2126 * v.x + 0.7152 * v.y + 0.0722 * v.z;
+    // Star shell burning under the cloud deck (starshell.js) outshines a moonless overcast night: the flares take
+    // the key light, unshaded by the clouds above them. Their glow in the haze is drawn about each flare, so the
+    // air at large takes only a share of their light.
+    const flare = this.starshell?.light(this.ship.root.position.clone().setY(10), K);
+    const flareKey = this.keyBelowClouds = !!flare && lumOf(flare.col) > lumOf(keyCol);
+    if (flareKey) { keyDir = flare.dir; keyCol = flare.col; sunVis = 1; }
+    U.uSunColorGround.value.copy(keyCol).multiplyScalar(flareKey ? .06 : sunVis);
     U.uFogLightDir.value.copy(keyDir);
     // horizontal illuminance at sea level (lux): diffuse sky + direct sun/moon (HUD)
-    const lumOf = (v) => 0.2126 * v.x + 0.7152 * v.y + 0.0722 * v.z;
     this.illuminanceLux = (lumOf(this.probe.sky) + lumOf(keyCol) * Math.max(keyDir.y, 0) * sunVis) / K * 31650;
     U.uOvercast.value = overcast;
 
@@ -488,6 +540,8 @@ class App {
     oU.uKeyDir.value.copy(keyDir);
     oU.uKeyColor.value.copy(keyCol);
     oU.uAmbient.value.copy(this.probe.sky);
+    oU.uKeyLocal.value = flareKey ? 1 : 0;
+    if (flareKey) oU.uAmbient.value.addScaledVector(flare.col, .1);
     oU.uShadowOn.value = k.castShadow && k.shadow.map ? 1 : 0;
     if (k.shadow.map) oU.tShadowMap.value = k.shadow.map.texture;
     oU.uRain.value = env.rain;
@@ -499,18 +553,24 @@ class App {
 
     // clouds lighting at altitude
     const cu = this.clouds.u;
-    const tTop = cpuTransmittance(keyDir.y, w.haze, 2.0);
+    const tTop = cpuTransmittance(skyDir.y, w.haze, 2.0);
     const keyTop = (useSun ? SUN_E : moonI) * K;
     const lightTint = useSun ? [1, 1, 1] : this.moonTint;
-    const horizonFade = THREE.MathUtils.smoothstep(keyDir.y, -0.06, 0.02);
+    const horizonFade = THREE.MathUtils.smoothstep(skyDir.y, -0.06, 0.02);
     cu.uKeyColorTop.value.set(keyTop * tTop[0] * lightTint[0], keyTop * tTop[1] * lightTint[1], keyTop * tTop[2] * lightTint[2]).multiplyScalar(horizonFade);
-    cu.uKeyDirC.value.copy(keyDir);
+    cu.uKeyDirC.value.copy(skyDir);
     // ambient for clouds from the clear-sky part (probe includes clouds, use zenith radiance)
     // ambient for clouds: sky light, desaturated (clouds are also lit by other clouds and the sea)
     const sky = this.probe.incidentSky;
     const amb = new THREE.Vector3(sky.x, sky.y, sky.z).multiplyScalar(1 / Math.PI);
     const ambL = (amb.x + amb.y + amb.z) / 3;
     amb.lerp(new THREE.Vector3(ambL, ambL, ambL), 0.55).multiplyScalar(1.15);
+    // The tops of a cloud deck are lit from above by the clear sky over it, which is blue, not by the cloud
+    // panorama the probe sees from below. Taking that panorama's colour fed the clouds' own tint back into
+    // them: under a closed deck at a low sun (24 May, 08:00) the low orange sun reddened the clouds, the clouds
+    // the probe, the probe the clouds, and the whole scene went sepia. The brightness is kept; under cloud the
+    // hue moves to the clear sky's, so the deck below is near grey as a thick water cloud makes it.
+    if (useSun) { const blue = new THREE.Vector3(.62, .78, 1).multiplyScalar(ambL * 3 / 2.4); amb.lerp(blue.multiplyScalar(1.15), .65 * overcast); }
     cu.uAmbTop.value.copy(amb);
     cu.uAmbBottom.value.copy(amb).multiplyScalar(0.62);
     cu.uCoverage.value = env.cloudCoverage;
@@ -529,6 +589,8 @@ class App {
     // haze & fog
     // MOR uses 5% transmission. Remove air extinction already applied in aerialPerspective.
     U.uFogColor.value.copy(this.probe.incidentSky).multiplyScalar(.8/Math.PI).addScaledVector(this.probe.incidentHorizon,.2);
+    // (under a closed deck the low air is lit by the cloud base alone: spectrally near neutral)
+    {const f=U.uFogColor.value,l=(f.x+f.y+f.z)/3,k=.6*THREE.MathUtils.smoothstep(env.cloudCoverage,.55,1);f.lerp(new THREE.Vector3(l,l,l),k);}
     // Rain, and from about Beaufort 6 spray blown over the ship (in a gale green water as well), keep the decks
     // wet. A scene opens in its weather as it has been for hours: the first frames take the settled value.
     const wetTarget=THREE.MathUtils.clamp(Math.max(env.rainMmHour*.28,THREE.MathUtils.smoothstep(env.wind,11,20)*.7),0,.85);
@@ -537,7 +599,7 @@ class App {
     U.uFlagWind.value = env.wind + this.ship.speed;
     this.skyU.uStars.value = 1 - w.coverage * 0.9;
     // sea upwelling for lower hemisphere/far sea
-    const up = oU.uWaterColor.value.clone().multiply(this.probe.sky.clone().add(keyCol.clone().multiplyScalar(Math.max(keyDir.y, 0)))).multiplyScalar(1 / Math.PI);
+    const up = oU.uWaterColor.value.clone().multiply(this.probe.sky.clone().add(skyKeyCol.clone().multiplyScalar(Math.max(skyDir.y, 0)))).multiplyScalar(1 / Math.PI);
     this.skyU.uWaterUpSky.value.copy(up);
     this.clouds.panoPass.uniforms.uWaterUp.value.copy(up);
 
@@ -616,8 +678,32 @@ class App {
     // readable horizon; an overcast moonless night (~1e-5 cd/m2) stays black.
     const dark = THREE.MathUtils.smoothstep(sunEl, -.2, .05);
     this.post.adaptPass.uniforms.uMaxExp.value = Math.exp(THREE.MathUtils.lerp(Math.log(5e5), Math.log(600), dark)) / K;
+    // A polar-night fire scene cannot retain full dark adaptation while looking at bright flames.
+    // The logarithmic sky meter alone gives almost black pixels too much weight. Cap camera gain while
+    // an above-water fire is visible; this changes exposure, never the historical sun or ambient light.
+    const fireCap=this.scenario?.fireExposureMax;
+    if(fireCap&&env.sunDir.y<-.18&&this.effects?.battle?.enabled&&this.ship.battleFireSites?.some(s=>s.pulse>0))
+      this.post.adaptPass.uniforms.uMaxExp.value=Math.min(this.post.adaptPass.uniforms.uMaxExp.value,fireCap/K);
     this.post.adaptPass.uniforms.uMinExp.value = 0.05 / K;
     fu.uCdPerUnit.value = 31650 / K;
+    this.inspectionLighting.update();
+  }
+
+  // The hulls' image-based light from the cloud panorama, turned into three.js's equirectangular layout (ENV_FRAG)
+  buildEnv() {
+    const pano = this.clouds.pano;
+    if (!this.envEq || this.envEq.width !== pano.width) {
+      this.envEq?.dispose();
+      this.envEq = makeRT(pano.width, pano.height, { wrap: THREE.RepeatWrapping });
+      this.envEq.texture.wrapT = THREE.ClampToEdgeWrapping;
+      this.envPass ??= new FSPass(shaderPass(ENV_FRAG, { tPano: { value: null } }));
+    }
+    const old = this.renderer.getRenderTarget();
+    this.envPass.uniforms.tPano.value = pano.texture;
+    this.envPass.render(this.renderer, this.envEq);
+    this.renderer.setRenderTarget(old);
+    this.envRT = this.pmrem.fromEquirectangular(this.envEq.texture, this.envRT);
+    this.scene.environment = this.envRT.texture;
   }
 
   readProbe() {
@@ -652,6 +738,7 @@ class App {
     this.env.windOffset.x += dx; this.env.windOffset.y += dz;
     this.wake.shift(dx, dz);
     this.effects.shift(dx, dz);
+    this.ship.crew?.swimmers?.shift?.(dx, dz);
     this.rig.orbit.target.x -= dx; this.rig.orbit.target.z -= dz;
     this.rig.shift(dx, dz);
     this.clouds.resetHistory = true;
@@ -701,17 +788,14 @@ class App {
 
   loop(now) {
     requestAnimationFrame(this.loop);
+    this.pacing.tick(now);
     if (this.paused) { this.audio.setPaused(true); this.last = now; return; }
     this.audio.setPaused(!!this.deep);
     // Frame cap (60 by default): a 144 Hz laptop panel would otherwise draw 144 frames a second, more than twice
-    // the work for no visible gain at sea. The next frame is due one interval after the previous one was due, so
-    // the average holds even when the display's ticks don't divide it (144 Hz -> 60, not 48).
-    const cap = this.settings.frameCap;
-    if (cap > 0) {
-      const interval = 1000 / cap;
-      if (now - this.due < interval - 2) return;
-      this.due = now - this.due > 2 * interval ? now : this.due + interval;
-    }
+    // the work for no visible gain at sea. The cap is kept as a whole number of the display's refreshes, the one
+    // nearest the chosen rate (144 Hz: 60 -> every 2nd refresh, 72 a second): frames shown for 2 and 3 refreshes
+    // in turn made the sea and a turning camera judder (pacing.js).
+    if (!this.pacing.due(now, this.settings.frameCap)) return;
     const frameMs=now-this.last;
     this.fpsWindowMs=(this.fpsWindowMs??0)+frameMs;this.fpsWindowFrames=(this.fpsWindowFrames??0)+1;
     if(this.fpsWindowMs>=500){this.measuredFps=1000*this.fpsWindowFrames/this.fpsWindowMs;this.measuredFrameMs=this.fpsWindowMs/this.fpsWindowFrames;this.fpsWindowMs=this.fpsWindowFrames=0;}
@@ -719,7 +803,11 @@ class App {
     this.last = now;
     if (dt <= 0) dt = 1 / 60;
     if (this.frame === 0) mark('frame0start');
+    this.pacing.begin();
     try { this.step(dt); } catch (e) { this.paused = true; showError(e); }
+    this.pacing.end();
+    // the picture drawn at a lower resolution while the frames do not fit their interval (pacing.js)
+    if (this.frame > 120 && this.pacing.adapt(now, dt, this.settings.dynamicResolution !== false)) this.resize();
     if (this.frame <= 3) mark('frame' + this.frame);
   }
 
@@ -768,10 +856,13 @@ class App {
     if(!this.deep)this.sinking?.update(dt);
     // a man on deck goes into the sea with the others: past 50 degrees the onboard views give way to the overview
     if(this.sinking?.active&&(this.ship.sinkingList??0)>50&&SHOTS.find(x=>x.id===this.settings.camera)?.onboard){this.settings.camera='finalOverview';this.settings.applyAll();}
+    // Scharnhorst at 19:40: almost stopped, her screws still turning as she went; still on the seabed
+    this.ship.heldShaftRpm=this.deep?(this.scenario?.shaftRpm!=null?0:null):this.scenario?.shaftRpm??null;
     this.updateFleet(dt,this.frame>10?heights:null,this.frame>10?pressure:null);
     swimmers?.update(dt, this.frame > 10 ? heights.slice(swimFrom) : null, this.ship.crew.enabled && !this.deep);
-    // (the final scenes: the aircraft hang where they are in the held moment, propellers still)
-    this.aircraft?.update(this.layout==='final'?0:dt,this.ship,this.camera);
+    // (the final scenes: the aircraft hang where they are in the held moment, propellers still; where the ship is
+    // still under way - Yamato at 14:20 - the moment is not held and they fly on, circling her)
+    this.aircraft?.update(this.layout==='final'&&!this.scenario?.coast?0:dt,this.ship,this.camera);
     this.planeAir?.update(dt,this.ship,this.camera);
     if(this.flying){
       const p=this.planeAir.plan[0];p.turb=THREE.MathUtils.clamp(.25+this.env.wind/14,.25,2.5);
@@ -793,7 +884,11 @@ class App {
 
     // camera
     this.rig.update(dt, this.ship, this.time);
-    if (this.rig.cut) { this.clouds.resetHistory = true; this.effects.onCut?.(); }
+    // "zoom as if closer" (settings): the air's path divided by the magnification (the free flight's lens included)
+    { const r = this.rig, z = r.zoom * (r.flyMode ? Math.tan(25 * Math.PI / 180) / Math.tan(Math.max(.5, r.freeFov) * Math.PI / 360) : 1);
+      this.U.uHazeScale.value = this.settings.clearZoom ? 1 / Math.max(1, z) : 1; }
+    this.effects.jolt?.(this.camera);
+    if (this.rig.cut) { this.clouds.resetHistory = true; this.effects.onCut?.(); this.pacing?.quiet(performance.now(), 3000); }
     this.post.finalPass.uniforms.uFade.value = this.rig.fade;
     this.post.finalPass.uniforms.uLetterbox.value = this.settings.letterbox && !this.game ? 0.06 : 0;
 
@@ -814,16 +909,21 @@ class App {
     // an approaching weapon and a timed impact. The sinking has its own timeline: Dorsetshire's last torpedo
     // running in from 10:33:40 and striking at 10:36 (sinking.js).
     oU.uTorpCount.value=(!this.deep&&this.sinking?.torpedoTrack(oU))||0;
+    // The sea's grid (0.35 m at the camera, 45 km out) is spread wider as the camera climbs: from a few
+    // kilometres up the horizon is 200-300 km away, and past the grid's edge the sky shader's plain sea showed as a
+    // square. Same number of vertices: low down nothing changes.
+    { const k = THREE.MathUtils.clamp(Math.max(0, this.camera.position.y) / 400, 1, 40); oU.uS0.value = .35 * k; oU.uMaxR.value = 45000 * k; }
     const s0 = oU.uS0.value * 2;
     oU.uGridOrigin.value.set(Math.floor(this.camera.position.x / s0) * s0, Math.floor(this.camera.position.z / s0) * s0);
 
+    this.starshell?.update(dt);
     this.updateLighting(dt);
     for(const s of this.fleet)s.lights.update(this.env,this.camera,this.scenario,this.preExposure);
     this.atmo.update(this.env.sunDir, this.env.moonDir, this.env.cur.haze);
 
     // wake & particles
     // Bismarck after the Denmark Strait: fuel oil from the holed forward compartments XX-XXI
-    const leak = this.scenario?.oilSlick && ['bismarck', 'taiho'].includes(this.ship.id) ? 1 : 0;
+    const leak = this.scenario?.oilSlick && ['bismarck', 'taiho', 'scharnhorst'].includes(this.ship.id) ? 1 : 0;
     // Bismarck and Yamato in their last minutes: survivors of both swam in thick fuel oil
     const seep = !!this.ship.battleDamage, slick = seep ? 1 : leak;
     if (slick !== this.wake.oilLeak || seep !== !!this.wake.oilSeep) this.wake.setOil(slick, undefined, seep);
@@ -831,11 +931,15 @@ class App {
     oU.tWake.value = this.wake.texture;
 
     this.effects.update(dt);
-    if(!this.deep)this.audio.update(dt, this);
+    this.smokeShadow.update([this.effects.battle?.smoke, this.effects.smoke], this.ship.root.position, this.env.sunDir);
+    if(!this.deep||this.deep.surfaceLive)this.audio.update(dt, this);
 
     // clouds
     this.clouds.renderShadow(this.camera.position);
+    this.smokeShadow.stampClouds(this.clouds);
     U.uCloudShadowRect.value.copy(this.clouds.shadowRect);
+    // (a key light below the deck - star shell - is not shaded by it: the map is moved out of reach)
+    if (this.keyBelowClouds) U.uCloudShadowRect.value.set(1e9, 1e9, 1, 1);
     if (this.frame % 2 === 0 || this.frame < 5 || this.lightSettle>0 || Math.abs(Math.log(this.preExposure/(this.clouds.panoK??1)))>.01) this.clouds.renderPano();
     this.clouds.render(this.camera);
     this.skyU.tClouds.value = this.clouds.output;
@@ -848,11 +952,13 @@ class App {
     this.envTimer -= dt;
     if (this.envTimer <= 0 || this.frame < 4 || this.lightSettle>0) {
       this.envTimer = 1.0;
-      this.envRT = this.pmrem.fromEquirectangular(this.clouds.pano.texture, this.envRT);
-      this.scene.environment = this.envRT.texture;
+      this.buildEnv();
       this.iblK=this.clouds.panoK;
     }
     this.scene.environmentIntensity=this.preExposure/(this.iblK??this.preExposure);
+
+    // the men drawn by the model their size on the screen needs (crew-lod.js), once the camera has moved
+    crewLod.update(this.scene,this.camera,this.hdr.height,this.time);
 
     // reflection of the ship
     // the bottom (wreck.js): lamps or survey light instead of the sky; no sea surface (or none wanted)
@@ -861,7 +967,7 @@ class App {
     const q = QUALITY[this.settings.quality];
     const seeSurface=!this.deep||this.camera.position.y>-180;
     if (q.reflection&&!this.deep&&seeSurface&&this.camera.position.y>0&&!this.waterOff) { this.renderReflection(); oU.uReflOn.value = 1; } else oU.uReflOn.value = 0;
-    this.oceanMesh.visible=(!!this.deep||seeSurface)&&!this.waterOff;this.sky.visible=seeSurface&&!this.deep;
+    this.oceanMesh.visible=(!!this.deep||seeSurface)&&!this.waterOff;this.sky.visible=seeSurface&&(!this.deep||(!this.waterOff&&this.camera.position.y>this.rig.waterHeight));
 
     // main pass
     r.shadowMap.needsUpdate = true;
@@ -872,6 +978,8 @@ class App {
     try { r.render(this.scene, this.camera); }
     finally { this.effects.restoreOverlay(); }
     this.effects.renderOverlay(this.hdr);
+    // seen from inside or above the cloud layer: the deck between the eye and the sea (clouds.js)
+    if (!this.deep) this.clouds.renderOver(this.hdr, this.camera);
 
     // post
     this.post.render(this.underwater.render(this), dt, this.time);
@@ -885,10 +993,14 @@ class App {
     if(!cap||cap.classList.contains('hidden'))return;
     if(this.deep){
       const a=this.deep,plan=WRECKS[this.ship.id],year=plan.years?.[a.state]??'';
-      cap.innerHTML=`<div class="cap-1">${plan.title??''} · ${year}</div><div class="cap-2">Участок 2 × 2 км · глубина ${plan.depth} м · камера: ${Math.max(0,-this.camera.position.y).toFixed(0)} м · ${this.waterOff?'вода скрыта · свет для осмотра':'вода включена · прожекторы в глубине'} · рельеф и места обломков приблизительны</div>`;return;
+      cap.innerHTML=`<div class="cap-1">${plan.title??''} · ${year}</div><div class="cap-2">Участок 2 × 2 км · глубина ${plan.depth} м · камера: ${Math.max(0,-this.camera.position.y).toFixed(0)} м · ${this.waterOff?'вода скрыта · свет для осмотра':this.inspectionLight?'вода включена · условный свет':'вода включена · прожекторы в глубине'} · рельеф и места обломков приблизительны</div>`;return;
     }
-    if(!k?.active)return;
-    const text=`<div class="cap-1">${k.plan.date??''} · ${k.clock()}</div><div class="cap-2">${k.phase()}</div>`;
+    if(!k)return;
+    if(!k.active){
+      const c=this.scenario?.caption;if(c)cap.innerHTML=`<div class="cap-1">${c[0]}</div><div class="cap-2">${c[1]}${this.inspectionLight?' · УСЛОВНЫЙ СВЕТ ДЛЯ ОСМОТРА':''}</div>`;
+      return;
+    }
+    const text=`<div class="cap-1">${k.plan.date??''} · ${k.clock()}</div><div class="cap-2">${k.phase()}${this.inspectionLight?' · УСЛОВНЫЙ СВЕТ ДЛЯ ОСМОТРА':''}</div>`;
     if(cap.innerHTML!==text)cap.innerHTML=text;
   }
 
@@ -908,7 +1020,16 @@ class App {
         if(s.tableauFrozen){
           // Consume the matching wave samples without advancing this ship's pose.
           // The surrounding action is a held instant, including heave and roll.
-          sampleOffset+=s.waterplane.length;s.root.updateMatrixWorld(true);return;
+          // (still lowered by the Earth's curvature as the camera moves: Akagi 28 km off Kaga is hull down)
+          sampleOffset+=s.waterplane.length;s.root.position.y=s.frozenY-(s.curveDrop??0);s.root.updateMatrixWorld(true);return;
+        }
+        // A ship steaming in a held moment (`live`: Hood and Prince of Wales at 05:45 on 24 May) keeps her bearing
+        // and range from the focus ship while she steams on her own course and speed (her bow wave, wake and
+        // smoke): the scene holds 05:45 as its clock does, the two forces never close and never fight.
+        if(s.finalStation.live&&!this.scenario?.coast){
+          move(s);const st=s.finalStation,b=THREE.MathUtils.degToRad(st.bearing),f=this.ship.root.position;
+          s.root.position.x=f.x+Math.sin(b)*st.range;s.root.position.z=f.z-Math.cos(b)*st.range;s.root.updateMatrixWorld(true);
+          return;
         }
         // a ship of the final scenes keeps her own course and speed; one steaming away is put back on her
         // place while the screen is dark between two shots (or, with no cuts, after four times as long)
@@ -936,8 +1057,11 @@ class App {
     other.heading=Math.PI-THREE.MathUtils.degToRad(course);
     // The final scenes hold one moment: the ships about the sinking one stay where they were, on the heading of
     // their course or circle, and only rise and roll with the sea (their way through the water is not shown).
-    other.speed=other.targetSpeed=0;
-    other.steeringYaw=other.yawRate=0;other.rudder=0;
+    // Where the sinking ship is herself still under way (Yamato, env.js coast) nothing is held: the destroyers
+    // steam on at their speeds, those standing by circling her at their range (+1 turning to port).
+    const live=!!this.scenario?.coast||!!st.live,v=live?(st.speed??0)*KNOT:0;
+    other.speed=other.targetSpeed=v;
+    other.steeringYaw=live&&st.circle?st.circle*v/st.range:0;other.yawRate=other.steeringYaw;other.rudder=0;
     other.damageList=-THREE.MathUtils.degToRad(st.list??0);other.damageImmersion=st.immersion??0;
     other.stationTime=0;other.root.updateMatrixWorld(true);
   }
@@ -955,7 +1079,7 @@ class App {
     }
     if (kind === 'air') {
       const a = this.aircraft?.planes[i]; if (!a?.frame || !this.aircraft.group.visible) return null;
-      const label = { tbf1c: 'Avenger', sb2c4: 'Helldiver', f6f5: 'Hellcat', f4u1d: 'Corsair' }[a.plan.type] ?? a.plan.type;
+      const label = { tbf1c: 'Avenger', sb2c4: 'Helldiver', f6f5: 'Hellcat', f4u1d: 'Corsair', swordfish1: 'Swordfish' }[a.plan.type] ?? a.plan.type;
       // a little above and behind the aircraft, off to one side of the line to the ship: the aircraft in a corner
       // of the view, the ship clear of it
       return { id, kind, name: `${label} ${i + 1}`, object: a,
@@ -972,26 +1096,28 @@ class App {
   // away) and Norfolk (7 km) saw no more of Bismarck than a low smudge under her smoke, often lost in the rain:
   // no view is offered from a ship more than 6 km off. Aircraft circle close enough.
   seenFrom(t) {
-    return t.kind !== 'ship' || t.object.root.position.distanceTo(this.ship.root.position) < 6000;
+    // (the ships on the horizon of 24 and 27 May: their bridges see her at 23-27 km, as they did, in 7x glasses)
+    return t.kind !== 'ship' || t.object.root.position.distanceTo(this.ship.root.position) < (t.object.finalStation?.live ? 30000 : 6000);
   }
 
-  // Bismarck user skins (assets/skins). 'auto' follows the scene: the paint Bismarck actually wore that day.
+  // Per-ship paint overrides are independent of the scene's damage and lighting.
   applySkin(choice, scenario) {
-    // 27 May: air recognition swastikas fore and aft and yellow tops of the main turrets (Draminski 2018, Primary Views).
-    const id = choice === 'auto' ? ({ may24: 'may24', may24after: 'may24', may27: 'may27last',bismarckLast:'may27last' }[scenario] ?? 'may24') : choice;
-    const entry = this.skinList?.find((x) => x.id === id) ?? null;
-    this.skinId = entry?.id ?? null;
-    // the model ships with the Dogfights atlases already: no need to load them a second time
-    const use = entry?.id === 'dogfights' ? { id: 'dogfights' } : entry;
-    for (const s of this.fleet) if (s.id === 'bismarck') s.setSkin(use);
+    const pending=[];
+    for(const s of this.fleet){
+      const entry=resolveSkin(this.skinList??[],s.id,s===this.ship?choice:this.settings.skinChoice(s.id),scenario);
+      if(s===this.ship)this.skinId=entry?.id??null;
+      if(entry)pending.push(s.setSkin(entry));
+    }
+    this.skinReady=Promise.all(pending);
     // Draminski (2018): the bower anchors had been jettisoned before the last battle
-    for (const s of this.fleet) if (s.bowAnchors) s.bowAnchors.visible = !['may27', 'bismarckLast'].includes(scenario);
+    for (const s of this.fleet) if (s.bowAnchors) s.bowAnchors.visible = !['may26', 'may27', 'bismarckLast'].includes(scenario);
   }
 
   // Switch between the free mode and a historical scenario (fixed course, place and time).
   arrangeComparison() {
     if(this.layout!=='compare'||this.scenario)return;
     const ordered=comparisonOrder(this.settings).map(id=>this.fleet.find(s=>s.id===id)).filter(Boolean);
+    if(!ordered.length)return;
     const key=ordered.map(s=>`${s.id}:${comparisonGap(this.settings,s.id)}`).join('/');
     if(this.comparisonArrangement===key)return;
     this.comparisonArrangement=key;
@@ -1015,6 +1141,8 @@ class App {
 
   setScenario(sc) {
     this.scenario = sc;
+    this.starshell?.dispose();
+    this.starshell = sc?.starshell ? new Starshell(this, sc.starshell) : null;
     this.scenarioElapsed = 0;
     const s = this.ship;
     if (sc) {
@@ -1026,10 +1154,10 @@ class App {
     this.comparisonArrangement=null;
     this.arrangeComparison();
     for(const other of this.fleet.slice(1)) {
-      if(other.finalStation){this.placeOnStation(other);freezeCompanion(other,this.env);trainSnapshotTorpedoes(other,s);continue;}
+      if(other.finalStation){this.placeOnStation(other);if(!sc?.coast&&!other.finalStation.live)freezeCompanion(other,this.env);trainSnapshotTorpedoes(other,s);continue;}
       other.heading=s.heading;other.speed=other.targetSpeed=s.speed;
       if(this.layout==='compare'){
-        const z=other.comparisonOffset.z;
+        const z=other.comparisonOffset?.z??0;
         other.root.position.set(s.root.position.x+Math.sin(s.heading)*z,0,s.root.position.z+Math.cos(s.heading)*z);
         continue;
       }
@@ -1093,6 +1221,11 @@ class App {
           s.speed=s.targetSpeed=c.speedKnots*KNOT*way;s.steeringYaw=s.speed/c.radius;s.rudder=0;return;
         }
         s.speed=0;s.targetSpeed=0;s.steeringYaw=0;s.rudder=0;return;
+      }
+      if(this.scenario.motion==='circle'){
+        // rudders jammed (env.js may26): a steady turn of the scene's radius, the rudder blades held over
+        const c=this.scenario.circle;
+        s.steeringYaw=c.turn*s.speed/c.radius;s.rudder=c.turn*c.rudderDeg/(s.definition.rudderMax??35);return;
       }
       if (movement === 'port' || movement === 'starboard') {
         // A user-selected model of circulation, not a claimed historical track or measured radius.

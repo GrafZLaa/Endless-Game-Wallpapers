@@ -10,7 +10,12 @@
 //   - the dead and the badly wounded on the open decks lie until the slope beats the friction (some 25-40 degrees),
 //     then slide down the deck to the low side, against the first bulkhead or the bulwark, and over it with the
 //     sea; those on the upper decks are thrown out as she goes past the vertical;
-//   - officers who stayed on the bridges (Yamato: Aruga lashed to the binnacle, Ito in his cabin) go down with her.
+//   - officers who stayed on the bridges (Yamato: Aruga lashed to the binnacle, Ito in his cabin) go down with her;
+//   - nobody stands square to a canted deck: a man on his feet keeps his body upright against gravity while the
+//     slope lets him (shoes on wet teak or steel hold to some 25-30 degrees); past that he can no longer stand
+//     free and hangs on to whatever is at hand, crouched and leaning back against the slope. The way up to the
+//     high side is a climb on hands and feet that few finish once the deck passes ~30 degrees: most lose their
+//     hold, slide back down to where they started and hang on there until the sea takes them.
 // Each man who reaches the water appears among the men in the water (survivors.js) where he went in: alive, or
 // for the dead, a body afloat or none (many sank). Who does what, and at what list, is drawn per man from a seeded
 // draw; the angles and speeds are reconstructions. The ways over the deck and the hull's girth are cast against
@@ -25,6 +30,16 @@ export class CrewSinking {
     this.crew = crew; this.ship = crew.ship;
     const men = crew.casualties ?? [], sec = crew.section;
     this.sec = sec;
+    // the high side: starboard (-x, -1) for a ship listing to port, port (+1) for one listing to starboard
+    // (Shinano); the girth is cast on the high side (crew.js) and kept as if on the starboard side, mirrored here
+    // for the port
+    this.hs = (this.ship.battlePose?.listDegrees ?? 0) < 0 ? 1 : -1;
+    this.base = this.ship.battlePose?.listDegrees ?? 0;
+    // A scene that opens far over (Shinano at 37 deg) has the first of the abandoning behind it: whoever could not
+    // hold on is in the water, and the men still aboard are those holding on there. The angles drawn below for the
+    // start of a sinking (when a man goes, when a climber loses his hold, when a body starts to slide) are then
+    // counted from the list she has, so that nobody goes the moment the sinking is played.
+    const b0 = Math.abs(this.base), late = b0 > 20;
     // the instanced figures of each rank (one mesh per body part) and the men in their instance order
     this.ranks = ['sailor', 'officer'].map((rank) => ({ rank, men: men.filter((m) => m.rank === rank), meshes: [] }));
     crew.group.traverse((o) => { const r = /^fallen_(\w+)/.exec(o.name)?.[1]; if (o.isInstancedMesh && r) this.ranks.find((x) => x.rank === r)?.meshes.push(o); });
@@ -53,14 +68,17 @@ export class CrewSinking {
         // elsewhere up to the high side
         if (high && m.rank === 'officer' && rand(id, 1) < .6) st.plan = 'stay';
         else if (high) { st.plan = 'hold'; st.go = 80 + 30 * rand(id, 4); }
-        else st.plan = p.x > .3 * this.half(p.z) && rand(id, 2) < .8 ? 'jump' : 'climb';
-        st.go ??= st.plan === 'jump' ? 22 + 16 * rand(id, 3) : 21 + 12 * rand(id, 4);
+        // (on the low half of the deck, where the water already comes over, nearly all go over the side; from the
+        // middle and the high side some make for the rail)
+        else st.plan = -this.hs * p.x > -.25 * this.half(p.z) ? (rand(id, 2) < .85 ? 'jump' : 'climb') : rand(id, 2) < .35 ? 'jump' : 'climb';
+        st.go ??= st.plan === 'jump' ? (late ? b0 + 1 + 18 * rand(id, 3) : 22 + 16 * rand(id, 3)) : late ? b0 + 1 + 8 * rand(id, 4) : 21 + 12 * rand(id, 4);
+        st.stand = 24 + 6 * rand(id, 30); st.slip = (late ? b0 + 6 : 26) + 10 * rand(id, 31);
         // from the rail onto the side plating once the side is walkable (list 55-70); thrown off a fitting he
         // was holding on to past 85-110
         st.over = 55 + 15 * rand(id, 18); st.letGo = 85 + 25 * rand(id, 19);
       } else {
         st.plan = Math.abs(p.y - T) < 1.8 && Math.abs(p.x) < this.half(p.z) + .2 && m.pose < 5.95 ? 'slide' : 'stuck';
-        st.mu = Math.tan((25 + 15 * rand(id, 5)) * D);       // bodies on wet teak and steel: they go at 25-40 degrees
+        st.mu = Math.tan(((late ? b0 + 3 : 25) + 15 * rand(id, 5)) * D);       // bodies on wet teak and steel: they go at 25-40 degrees
         st.afloat = rand(id, 6) < (m.kind === 'wounded' ? .5 : .35);
         st.letGo = 95 + 25 * rand(id, 7);
       }
@@ -85,10 +103,11 @@ export class CrewSinking {
     const s = this.sec, [i, f] = this.index(z), M = s.M, k = Math.min(M - 1.001, Math.max(0, u * (M - 1))), j = Math.floor(k), g = k - j;
     const A = s.G[i], B = s.G[i + 1], at = (a, c) => (A[a * 2 + c] * (1 - f) + B[a * 2 + c] * f);
     const x0 = at(j, 0), y0 = at(j, 1), x1 = at(j + 1, 0), y1 = at(j + 1, 1);
-    out.set(x0 + (x1 - x0) * g, y0 + (y1 - y0) * g, z);
+    const m = -this.hs;   // (+1 for the starboard girth as cast, -1 mirrored to port)
+    out.set(m * (x0 + (x1 - x0) * g), y0 + (y1 - y0) * g, z);
     // (the tangent over a wider span: the cast girth has small steps at the belt and the bilge keel)
     const ja = Math.max(0, j - 1), jb = Math.min(M - 1, j + 2), tx = at(jb, 0) - at(ja, 0), ty = at(jb, 1) - at(ja, 1), l = Math.hypot(tx, ty) || 1;
-    normal?.set(ty / l, -tx / l, 0);
+    normal?.set(m * ty / l, -tx / l, 0);
     return out;
   }
   span(z) { const [i, f] = this.index(z); return this.sec.S[i] * (1 - f) + this.sec.S[i + 1] * f; }
@@ -121,10 +140,19 @@ export class CrewSinking {
     st.p.x = P[i * 2] + (P[i * 2 + 2] - P[i * 2]) * f; st.p.y = P[i * 2 + 1] + (P[i * 2 + 3] - P[i * 2 + 1]) * f;
     return st.k < last;
   }
+  // back down the lane (a climber who has lost his hold): false once at its start
+  slideBack(st, d) {
+    const P = st.lane.pts, last = P.length / 2 - 1;
+    st.k = Math.max(0, st.k - d / .5);
+    if (last < 1) return false;
+    const i = Math.min(last - 1, Math.floor(st.k)), f = st.k - i;
+    st.p.x = P[i * 2] + (P[i * 2 + 2] - P[i * 2]) * f; st.p.y = P[i * 2 + 1] + (P[i * 2 + 3] - P[i * 2 + 1]) * f;
+    return st.k > 0;
+  }
   // off the ship into the air: with a push out over the low side (m/s), tumbling
   throwOut(st, wp, W, alive, push = 0) {
     st.mode = 'fall'; st.wp = wp.clone(); st.alive = alive;
-    st.wv = new THREE.Vector3(1, 0, 0).applyQuaternion(W.q).setY(0).normalize().multiplyScalar(push);
+    st.wv = new THREE.Vector3(-this.hs, 0, 0).applyQuaternion(W.q).setY(0).normalize().multiplyScalar(push);
     st.wq = st.q.clone().premultiply(W.q);
     st.spin = new THREE.Vector3(rand(st.id, 11) - .5, rand(st.id, 12) - .5, rand(st.id, 13) - .5).multiplyScalar(2);
   }
@@ -167,12 +195,13 @@ export class CrewSinking {
         // the sea reaches whoever is still aboard where he is
         if (st.mode !== 'fall' && wp.y < .12) { enter(st, wp, m.kind === 'living' && st.plan !== 'stay'); continue; }
         if (st.mode === 'still') {
+          if (m.kind === 'living' && !st.braced && list > st.stand) { st.braced = true; st.pose = 4.0; }
           if (st.plan === 'slide') { if (gt > st.mu * gn) { st.mode = 'slide'; st.v = 0; } }
           else if (st.plan === 'stuck' && list > st.letGo) this.throwOut(st, wp, W, false);
           else if (st.plan === 'hold' && list > st.go) this.throwOut(st, wp, W, true);
           else if (st.plan === 'jump' && list > st.go) {
             // over the low side: out and down, arms up
-            const out = new THREE.Vector3(1, 0, 0).applyQuaternion(W.q).setY(0).normalize();
+            const out = new THREE.Vector3(-this.hs, 0, 0).applyQuaternion(W.q).setY(0).normalize();
             st.mode = 'fall'; st.wp = wp.clone(); st.wv = out.multiplyScalar(2.5 + 2 * rand(st.id, 14)).setY(1.2 + 1.5 * rand(st.id, 15));
             st.wq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(st.wv.x, st.wv.z)); st.spin = new THREE.Vector3(); st.pose = 4.2; st.alive = true;
           } else if (st.plan === 'climb' && list > st.go) { st.mode = 'climb'; st.pose = 4.1; }
@@ -188,9 +217,15 @@ export class CrewSinking {
         // come to rest against a bulkhead or the bulwark: over it as she goes on over
         if (st.mode === 'rest' && list > Math.min(st.letGo, 75 + 20 * rand(st.id, 20))) this.throwOut(st, wp, W, false);
         if (st.mode === 'climb') {
-          // up the deck to the high side (-x) on hands and feet, leaning into the slope
-          const speed = (.5 + .4 * rand(st.id, 16)) * Math.min(1, (list - st.go) / 6 + .25);
-          if (!this.walk(st, speed * dt)) { st.mode = st.lane.end === 'block' ? 'cling' : 'rail'; st.pose = st.mode === 'rail' && st.wave ? 4.2 : 4.0; }
+          // up the deck to the high side on hands and feet, leaning into the slope, slower as it steepens
+          const speed = (.35 + .3 * rand(st.id, 16)) * Math.min(1, (list - st.go) / 6 + .25) * Math.max(.3, 1 - (list - 20) / 25);
+          if (list > st.slip) { st.mode = 'slip'; st.v = 0; st.pose = 4.0; }
+          else if (!this.walk(st, speed * dt)) { st.mode = st.lane.end === 'block' ? 'cling' : 'rail'; st.pose = st.mode === 'rail' && st.wave ? 4.2 : 4.0; }
+        }
+        if (st.mode === 'slip') {
+          // lost his hold: back down the wet deck, on his back, to where he began; there he hangs on
+          st.v = Math.min(4, st.v + G * Math.max(.05, gt - .5 * gn) * dt * .5);
+          if (!this.slideBack(st, st.v * dt)) { st.mode = 'cling'; st.pose = 4.0; st.letGo = Math.min(st.letGo, 60 + 25 * rand(st.id, 32)); }
         }
         // at a fitting partway up: held on until the list throws him off; at the rail: over it onto the plating
         if (st.mode === 'cling' && list > st.letGo) this.throwOut(st, wp, W, true);
@@ -214,6 +249,26 @@ export class CrewSinking {
           st.wv.y -= G * dt; st.wp.addScaledVector(st.wv, dt);
           if (st.spin.lengthSq()) st.wq.premultiply(new THREE.Quaternion().setFromAxisAngle(st.spin.clone().normalize(), st.spin.length() * dt));
           if (st.wp.y < .05) { enter(st, st.wp, !!st.alive); continue; }
+          // A man falling does not pass through the ship: where his fall meets her hull or deck (her section along
+          // her length, Crew.section: from the keel to the deck edge, the half-breadth) he strikes it. From a few
+          // metres up that breaks bones; from much higher it kills: his chance of living falls with the speed he
+          // strikes at (over ~7 m/s, a fall of 2.5 m). He then rolls and slides off her over the low side.
+          if (this.sec) {
+            p.copy(st.wp).applyMatrix4(W.inv);
+            const sz = p.z, inLen = sz > this.sec.z0 && sz < this.sec.z0 + this.sec.dz * (this.sec.T.length - 1);
+            if (inLen && Math.abs(p.x) < this.half(sz) && p.y < this.deck(sz) && p.y > this.sample('K', sz)) {
+              const v = st.wv.length();
+              if (v > 7 && st.alive && rand(st.id, 40 + (st.hits ?? 0)) < Math.min(.85, (v - 7) / 9)) st.alive = false;
+              st.hits = (st.hits ?? 0) + 1;
+              // out onto her surface: over the deck if he came down on it, else against the side
+              const toDeck = this.deck(sz) - p.y, toSide = this.half(sz) - Math.abs(p.x);
+              if (toDeck < toSide) p.y = this.deck(sz) + .05; else p.x = Math.sign(p.x || -this.hs) * (this.half(sz) + .05);
+              st.wp.copy(p).applyMatrix4(W.mat);
+              const off = new THREE.Vector3(-this.hs, 0, 0).applyQuaternion(W.q).setY(0).normalize();
+              st.wv.multiplyScalar(.2).addScaledVector(off, 1.5 + rand(st.id, 41)); st.wv.y = Math.max(st.wv.y, .5);
+              st.spin.multiplyScalar(.5);
+            }
+          }
         }
       }
     }
@@ -221,14 +276,21 @@ export class CrewSinking {
     for (const r of this.ranks) {
       r.state.forEach((st, i) => {
         if (st.mode === 'gone') { for (const mesh of r.meshes) mesh.setMatrixAt(i, zero); return; }
-        if (st.mode === 'still') { r.meshes.forEach((mesh, k) => mesh.instanceMatrix.array.set(r.saved[k].subarray(i * 16, i * 16 + 16), i * 16)); return; }
+        if (st.mode === 'still' && st.m.kind === 'living' && !st.braced) {
+          // turned about his feet by as much as she has gone over since the held moment: still upright
+          q.setFromAxisAngle(this.tmp.n.set(0, 0, 1), ((this.ship.sinkingSide ?? 1) * list - this.base) * D).multiply(st.q0);
+          m4.compose(st.p0, q, one);
+          for (const mesh of r.meshes) mesh.setMatrixAt(i, m4);
+          return;
+        }
+        if (st.mode === 'still' && !st.braced) { r.meshes.forEach((mesh, k) => mesh.instanceMatrix.array.set(r.saved[k].subarray(i * 16, i * 16 + 16), i * 16)); return; }
         if (st.mode === 'fall') m4.compose(st.wp, st.wq, one).premultiply(W.inv);
         else if (st.mode === 'slide' || st.mode === 'rest') m4.compose(st.p, st.q0, one);
         else {
           // upright against the world's up, half-way from the deck's (or the plating's) normal: braced, leaning in
           const up = st.mode === 'hull' ? (this.girth(st.p.z, st.u, p, n), n.clone().add(W.up).normalize()) : new THREE.Vector3(0, 1, 0).add(W.up).normalize();
           // facing up the slope: the way he is going, or the fitting he holds on to
-          const face = new THREE.Vector3(-1, 0, 0);
+          const face = new THREE.Vector3(this.hs, 0, 0);
           if (st.mode === 'hull') face.copy(W.up).addScaledVector(up, -W.up.dot(up));
           if (face.lengthSq() < 1e-4) face.set(0, 0, rand(st.id, 17) < .5 ? 1 : -1);
           face.normalize();

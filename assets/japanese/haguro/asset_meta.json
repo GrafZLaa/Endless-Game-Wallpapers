@@ -1,0 +1,39 @@
+{
+  "id": "haguro",
+  "name": "IJN_Haguro",
+  "kind": "ship",
+  "path": "assets/japanese/haguro",
+  "model": "ship.glb",
+  "sourceArchive": "IJN_Haguro.zip",
+  "sourceSha256": "eaab3db2f3c0ff3e2798fc98e0a6ef353721381834605fbe0af1b3a8c99fac44",
+  "modelSha256": "1f88c6eeda0bc382b08515046f4aa68c04b8c5a83b38f7ef8b833a015a587502",
+  "bounds": {
+    "min": [
+      -17.78209114074707,
+      -7.011497974395752,
+      -103.73307037353516
+    ],
+    "max": [
+      17.777751922607422,
+      35.24530029296875,
+      102.47299194335938
+    ]
+  },
+  "extent": [
+    35.559844970703125,
+    42.256797790527344,
+    206.2060546875
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 572,
+  "materialCount": 46,
+  "vertices": 495447,
+  "sourceTriangles": 396729,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

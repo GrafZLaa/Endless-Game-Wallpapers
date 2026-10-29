@@ -1,0 +1,151 @@
+{
+  "e692c163-8cd5-44ca-88b7-48d58dbc1a47": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "d3a1_interior_c.jpg",
+    "spec": "d3a1_interior_n_s.jpg",
+    "normal": "d3a1_interior_n_n.jpg",
+    "ao": "d3a1_interior_n_ao.jpg",
+    "alpha": "d3a1_interior_c_a.png"
+  },
+  "1ce54954-af16-43a1-88dc-ddca9465c6fb": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1
+  },
+  "8b4bdd15-f3a7-4280-a54a-56a162de74ea": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "d3a1_c.jpg",
+    "spec": "d3a1_n_s.jpg",
+    "normal": "d3a1_n_n.jpg",
+    "ao": "d3a1_n_ao.jpg",
+    "alpha": "d3a1_c_a.png"
+  },
+  "53e05885-8414-465f-b33b-b6f0db34c06a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "d3a1_inside_c.jpg",
+    "spec": "d3a1_inside_n_s.jpg",
+    "normal": "d3a1_inside_n_n.jpg",
+    "ao": "d3a1_inside_n_ao.jpg",
+    "alpha": "d3a1_inside_c_a.png"
+  },
+  "c9de62fb-4a89-4bb4-be90-3420c04dcdc5": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "jp_kinsei43_engine_c.jpg",
+    "spec": "jp_kinsei43_engine_n_s.jpg",
+    "normal": "jp_kinsei43_engine_n_n.jpg",
+    "ao": "jp_kinsei43_engine_n_ao.jpg"
+  },
+  "64c3e4b4-76b5-4687-9cb5-0a12d1724bcf": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "type_92_main_tex_d.jpg",
+    "spec": "type_92_main_tex_n_s.jpg",
+    "normal": "type_92_main_tex_n_n.jpg",
+    "ao": "type_92_main_tex_n_ao.jpg"
+  },
+  "ef21147b-7a7f-42d8-a9f7-bd54812d3943": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "type_92_ammo_tex_d.jpg",
+    "spec": "type_92_ammo_tex_n_s.jpg",
+    "normal": "type_92_ammo_tex_n_n.jpg",
+    "ao": "type_92_ammo_tex_n_ao.jpg"
+  },
+  "a1ccda76-77cc-430c-b201-07ecc28d3e9c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "type_92_sight_tex_d.jpg",
+    "spec": "type_92_sight_tex_n_s.jpg",
+    "normal": "type_92_sight_tex_n_n.jpg",
+    "ao": "type_92_sight_tex_n_ao.jpg"
+  },
+  "b03a566e-40ec-4bb3-b553-6e4ba1d5beb6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "d3a1_pylon1_c.jpg",
+    "spec": "d3a1_pylon1_n_s.jpg",
+    "normal": "d3a1_pylon1_n_n.jpg",
+    "ao": "d3a1_pylon1_n_ao.jpg"
+  },
+  "67cddbc1-67e5-4a81-a48e-9a0bfec2fbb5": {
+    "color": [
+      0.776,
+      0.784,
+      0.659
+    ],
+    "opacity": 0.5
+  },
+  "d41ef089-9c85-4a49-975c-a32ae9c9bbe7": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "barrage_balloon_rope.jpg",
+    "alpha": "barrage_balloon_rope_a.png"
+  },
+  "b89ac141-5849-4fa7-8c8e-99195c874112": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.4
+  },
+  "231d48e0-80c7-41a9-b2ed-747bd0a8ea10": {
+    "color": [
+      0.427,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.6
+  },
+  "47bff19a-5df0-4422-924d-70cbd05befd3": {
+    "color": [
+      0.027,
+      0.408,
+      0.0
+    ],
+    "opacity": 0.6
+  }
+}

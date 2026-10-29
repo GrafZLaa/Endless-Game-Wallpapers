@@ -15,11 +15,14 @@
 // The rate of each phase between these times, the angles at which the turrets dropped and the plunge's attitude
 // are reconstructions; under water she righted herself on the way down (she lies upright, Ballard 1989).
 import * as T from 'three';
+import { prepareTear, releaseTear, updateTear, disposeTear } from './blast-tear.js';
 import { splitWreckPlane } from './wreck-cut.js';
 
+import { SCHARNHORST_SINKING } from './scharnhorst-data.js';
 const D = Math.PI / 180;
 
 export const SINKINGS = {
+  scharnhorst:SCHARNHORST_SINKING,
   // Taihō, 19 June 1944 (JST): dead in the water since the 14:32 vapour explosion, burning from the island forward,
   // listing to port and settling. 16:28 a second explosion "tore" her (WarHistory) / "broke her hull" (Naval
   // Encyclopedia) and she went down: "stern first" (Wikipedia, WarHistory), "upright leaning to port" (Pacific
@@ -27,24 +30,149 @@ export const SINKINGS = {
   // level plunge, the stern a little first (up to ~8 deg), leaning to port. Where the second explosion was and how
   // fast she went are not recorded: aft and some two minutes are reconstructions. Some 1,650 of 2,150 lost by
   // Wikipedia; 28 officers and 632 men by Japanese records (Naval Encyclopedia); Pacific Wrecks about a third.
-  taiho: {
-    clock: [16, 25, 0], date: '19 июня 1944', reset: '⟲ С 16:25', start: 0,
-    hint: 'С 16:25 «Тайхо» без хода, горит от острова к носу, крен на левый борт растёт. Около 16:28 второй взрыв, и корабль уходит под воду кормой вперёд с креном влево. Эсминцы «Вакацуки», «Хацудзуки» и «Исокадзэ» снимают людей: спасено больше тысячи. По Pacific Wrecks и Wikipedia; место второго взрыва и темп погружения — реконструкция.',
-    // [s after 16:25:00, list to port (deg), trim by the stern (deg), immersion (m)]; the first row is the scene's
+  // Shinano, 29 November 1944 (combinedfleet TROM; Wikipedia after Enright & Ryan; Hamakaze's report): 10:25 a list
+  // of 35 degrees to starboard; "1057 SHINANO, with many officers and men still aboard scrambling to escape, rolled
+  // over to starboard completely bottom up. After a few minutes of the huge upturned hull see-sawing in the sea, the
+  // bow rose and SHINANO 'rushed under' stern first" ("At 1057 she assumed a terrific list, turned over and sank").
+  // The water poured in through the open No.2 lift well and an exhaust vent as she went over, drawing men in.
+  // The list is negative here: to starboard. Its growth from ~40 deg at 10:50, the speed of the roll and the plunge
+  // are reconstructions between those statements.
+  shinano: {
+    clock: [10, 50, 0], date: '29 ноября 1944', reset: '⟲ С 10:50', start: 0,
+    hint: 'С 10:50 «Синано» без хода, крен на правый борт около 37° и растёт; у высокого левого борта «Юкикадзэ» снимает людей, «Хамакадзэ» и «Исокадзэ» подбирают людей из воды. В 10:57 корабль опрокидывается на правый борт вверх килем, несколько минут качается перевёрнутым, затем нос поднимается и он уходит под воду кормой (combinedfleet по японским документам; донесение «Хамакадзэ»). Погибли 1 435 из 2 515, спасены 1 080. Скорость крена между 10:25 и 10:57 и угол погружения — реконструкция.',
+    // [s after 10:50:00, list (deg, + to port: here negative, to starboard), trim by the stern (deg), immersion (m)]
     keys: [
-      [0, null, null, null], [60, 8.5, .4, 2.7], [150, 9.5, .5, 2.9], [180, 10, .6, 3.1], [190, 11.5, 1.2, 4.2],
-      [200, 13, 2, 6], [210, 14.5, 3, 8.5], [220, 16, 4, 11.5], [230, 17, 5, 15], [240, 18, 6, 19], [250, 18.5, 7, 24],
-      [260, 19, 8, 30], [272, 19, 8.5, 38], [290, 18, 8, 55], [320, 15, 7, 110], [380, 10, 5, 300], [440, 6, 3, 600],
+      [0, null, null, null], [120, -38.5, 1.4, 2.8], [240, -41, 1.5, 3.1], [330, -48, 1.6, 3.6], [380, -62, 1.7, 4.3],
+      [405, -82, 1.8, 5.2], [420, -110, 2.0, 6.2], [432, -146, 2.2, 7.2], [442, -170, 2.4, 8.0], [455, -178, 2.5, 8.6],
+      // keel up, see-sawing in the swell for a few minutes
+      [540, -179, 2.6, 9.0], [600, -179, 3.5, 10.3], [630, -179, 7, 14],
+      // the bow rises; stern first
+      [650, -178, 18, 26], [665, -177, 32, 48], [690, -175, 40, 110], [740, -170, 42, 260], [820, -160, 38, 600],
     ],
     turrets: {},
-    // a fuel-vapour blast inside the hull, not a magazine: a fraction of Yamato's (effects.js, scale 1)
-    explosions: [{ t: 180, at: [0, 4, -60], scale: .28 }],
-    gone: 292, end: 340,
+    gone: 690, end: 760,
     phases: [
-      [0, 'Без хода · горит от острова к носу · эсминцы снимают людей'],
-      [180, 'Около 16:28 · второй взрыв'],
-      [192, 'Уходит под воду почти на ровном киле, корма чуть раньше, крен на левый борт'],
-      [292, 'Скрылся под водой · 12°05′ с. ш. 138°12′ в. д.'],
+      [0, 'Без хода · крен на правый борт ~37° · «Юкикадзэ» у левого борта снимает людей'],
+      [330, 'Крен быстро растёт · люди срываются с полётной палубы'],
+      [420, 'Около 10:57 · опрокидывается на правый борт · вода через шахту подъёмника № 2'],
+      [455, 'Вверх килем · перевёрнутый корпус качается на зыби · люди на днище'],
+      [630, 'Нос поднимается · уходит кормой'],
+      [690, 'Около 11:01 · скрылся под водой · 33°07′ с. ш. 137°04′ в. д.'],
+    ],
+  },
+  taiho: {
+    clock: [16, 25, 0], date: '19 июня 1944', reset: '⟲ С 16:25', start: 0,
+    hint: 'С 16:25 «Тайхо» без хода, горит от острова к носу, оседает с небольшим креном на левый борт; эсминец «Исокадзэ» у кормы снимает людей. Около 16:28 второй взрыв: корабль резко валится на левый борт, ложится на борт и уходит под воду почти на ровном киле, корма чуть раньше (combinedfleet по японским документам: «на ровном киле»; Wikipedia, DANFS: «кормой вперёд»). Спасено больше тысячи человек. Место второго взрыва и сорванные им листы — реконструкция.',
+    // [s after 16:25:00, list to port (deg), trim by the stern (deg), immersion (m)]; the first row is the scene's.
+    // 15:30-16:20 she "settled faster, with a modest list" to port; at 16:28 "after another strong detonation,
+    // she lurched sharply to port, turned onto her beam ends" and sank "horizontally", "bodily" on a semi-even
+    // keel (Hackett & Kingsepp, combinedfleet TROM, from the Japanese records); "stern first" (Wikipedia after
+    // DANFS, Ahlberg & Lengerer). Both: on her side, nearly level, the stern a little ahead. Rates between are
+    // reconstructed.
+    keys: [
+      [0, null, null, null], [60, 8.5, .4, 2.7], [150, 9.5, .5, 2.9], [180, 10, .6, 3.1], [184, 15, .9, 3.6],
+      [188, 24, 1.3, 4.4], [192, 36, 1.8, 5.6], [197, 50, 2.3, 7.2], [203, 64, 2.8, 9.6], [210, 77, 3.3, 12.8],
+      [218, 86, 3.7, 17], [226, 90, 4, 22.5], [236, 92, 4.4, 30], [246, 93, 4.8, 40], [258, 93, 5.2, 54],
+      [275, 93, 5.5, 80], [300, 92, 5.5, 130], [360, 90, 5, 330], [420, 88, 4, 620],
+    ],
+    turrets: {},
+    // The second detonation: its place is not recorded. Put in the hangar abreast the island, a little to port,
+    // in the burning part of the ship (fire "forward from the island"): blowing out the port hangar side there is
+    // what would lay her on her port side at once. A fuel-vapour (and ammunition) blast inside the hull above the
+    // waterline: a fraction of Yamato's magazines (effects.js, scale 1), no column of sea. It tears off sheets of
+    // the port hangar side and of the flight deck over it, and some of the starboard side under the island
+    // (blast-tear.js; which sheets, illustrative).
+    // Each tear is a rupture (blast-tear.js): a ragged opening (radius along its two axes; rough: how ragged),
+    // its plating thrown (lost: the part simply gone), a ring of petals (petal: their size) bent back by bend
+    // degrees about their own outer edges, a few torn away (petalFly). The port side most, where the blast is: the
+    // light hangar wall and shell plating blown out ("blew out the light hangar walls and part of the ship's side
+    // hull plating" at 14:32, armouredcarriers.com); the armoured deck over it split and heaved in heavy plates
+    // ("the flight deck armour was split"); the starboard hangar side under the island a little.
+    // The fireball as large as the painting of her end shows it (research/user-refs/Taiho.jpg: orange flame
+    // rolling over the whole forward deck): vapour and fuel burning, far more flame than charge; the smoke column
+    // to about 2 km (no height is recorded; Yamato's magazines threw theirs to 6 km).
+    explosions: [{ t: 180, at: [3, 7, 18], scale: .36, fireball: 1.1, column: 2000, water: false, tear: [
+      { box: [[13.4, 3, -6], [17.4, 12, 42]], centre: [15.2, 7.6, 18], radius: [3.4, 13], rough: .28, petal: 2.6, bend: [45, 120], petalFly: .25, lost: .3, edge: .35, speed: [18, 48] },
+      // the 95 mm armoured deck: split and heaved up in heavy plates tilted 10-40 deg, not peeled back like foil
+      { box: [[-8, 12.1, 4], [12, 13.6, 32]], centre: [3, 12.47, 18], radius: [5.5, 8], rough: .3, petal: 3.6, bend: [10, 40], petalFly: .06, lost: .1, edge: .35, speed: [6, 16] },
+      { box: [[-18, 4, 8], [-14.6, 11.5, 24]], centre: [-16, 7.6, 16], radius: [2.4, 6], rough: .3, petal: 2, bend: [30, 80], petalFly: .15, lost: .2, edge: .35, speed: [8, 20] },
+    ] }],
+    gone: 250, end: 310,
+    phases: [
+      [0, 'Без хода · горит от острова к носу · «Исокадзэ» у кормы снимает людей'],
+      [180, 'Около 16:28 · второй взрыв · сорваны листы борта ангара и полётной палубы'],
+      [184, 'Резко валится на левый борт, ложится на борт'],
+      [218, 'Лёжа на борту, уходит под воду почти горизонтально, корма чуть раньше'],
+      [250, 'Около 16:29 · скрылся под водой · 12°05′ с. ш. 138°12′ в. д.'],
+    ],
+  },
+  // Kaga, 4 June 1942 (Midway time, UTC-12; combinedfleet TROM): dead in the water from 13:00, abandoned by 17:15,
+  // sunset 18:56; at 19:25 "destroyer HAGIKAZE fires two torpedoes into her starboard side amidships aft", and she
+  // "begins to settle by the stern, yet remains on an even keel until she slides from sight" (30°23.3'N 179°17.2'W;
+  // 814 lost). The TROM gives 19:25 for the sinking too: the torpedoes finished a hull long flooded and burnt. Type
+  // 93, 48 kn setting, from ~1.4 km; their places along the starboard side apart from "amidships aft" illustrative,
+  // and so the rate of settling and the trim she slid under at.
+  kaga: {
+    clock: [19, 20, 0], date: '4 июня 1942', reset: '⟲ С 19:20', start: 0,
+    torpedoes: [
+      { from: 'Hagikaze', fireAt: 300, hit: 357, knots: 48, depth: 4, at: [0, -4, -18], wake: .25 },
+      { from: 'Hagikaze', fireAt: 304, hit: 361, knots: 48, depth: 4, at: [0, -4, -42], wake: .25 },
+    ],
+    hint: 'Около 19:20 по времени Мидуэя, через полчаса после заката: «Кага» горит девятый час, без хода с 13:00, людей сняли к 17:15. «Хагикадзэ» и «Майкадзэ» стоят рядом. Около 19:25 «Хагикадзэ» выпускает две торпеды в правый борт, в середину корпуса ближе к корме. Кислородная Type 93 почти не оставляла следа. Корабль оседает кормой, оставаясь на ровном киле, и уходит под воду (combinedfleet по японским документам). Погибли 814 человек. Точки попадания вдоль борта, скорость погружения и дифферент в последние секунды — реконструкция.',
+    // [s after 19:20:00, list (+ to port), trim by the stern (deg), immersion (m)]; the first row is the scene's
+    keys: [
+      [0, null, null, null], [300, 0, .6, 1.7], [357, 0, .7, 1.8], [380, -.4, 1.2, 2.4], [420, -.5, 2.5, 4],
+      [460, -.3, 4.5, 6.5], [490, 0, 7, 10], [515, 0, 10, 16], [540, 0, 13, 28], [570, 0, 15, 60],
+      [620, 0, 14, 140], [700, 0, 10, 300],
+    ],
+    turrets: {},
+    gone: 545, end: 620,
+    phases: [
+      [0, 'Около 19:20 · горит девятый час · без хода · людей сняли · «Хагикадзэ» и «Майкадзэ» рядом'],
+      [300, 'Около 19:25 · «Хагикадзэ» выпускает две торпеды · следа почти не видно'],
+      [357, 'Две торпеды в правый борт, в середину ближе к корме'],
+      [380, 'Оседает кормой, на ровном киле'],
+      [490, 'Корма под водой · нос поднимается'],
+      [545, 'Скрылся под водой · 30°23′ с. ш. 179°17′ з. д. · погибли 814'],
+    ],
+  },
+  // Akagi, 5 June 1942 (Midway time; combinedfleet TROM): she burned "through the evening and next night, but
+  // remains afloat"; 04:50 "directed to be scuttled by direct order of CinC-Combined Fleet"; Arashi, Hagikaze,
+  // Maikaze and Nowaki one torpedo each, "two or three torpedo hits out of four fired into her starboard side"; at
+  // 05:20 she "lay over to starboard and sank tail first", her bow the last to go (TROM note 3; Wikipedia has bow
+  // first), 30°30'N 178°40'W; 263 lost. The order of firing and which one missed are not recorded: here the third,
+  // Hagikaze's, runs past her stern. Times of firing, the places of the hits and the growth of the list are
+  // reconstructions between 04:50 and 05:20.
+  akagi: {
+    clock: [5, 0, 0], date: '5 июня 1942', reset: '⟲ С 05:00', start: 0,
+    torpedoes: [
+      { from: 'Arashi', fireAt: 60, hit: 113, knots: 48, depth: 4, at: [0, -4, -20], wake: .25 },
+      { from: 'Nowaki', fireAt: 150, hit: 220, knots: 48, depth: 4, at: [0, -4, 30], wake: .25 },
+      { from: 'Hagikaze', fireAt: 240, hit: 320, knots: 48, depth: 4, at: [0, -4, -160], wake: .25, miss: true },
+      { from: 'Maikaze', fireAt: 330, hit: 425, knots: 48, depth: 4, at: [0, -4, -55], wake: .25 },
+    ],
+    hint: 'Около 05:00 по времени Мидуэя, восход: «Акаги» горит с 10:26 предыдущего дня, без хода с 13:50, людей сняли вечером. В 04:50 Ямамото приказал его затопить. «Араси», «Новаки», «Хагикадзэ» и «Майкадзэ» выпускают по одной торпеде в правый борт, попадают две или три из четырёх. Кислородная Type 93 почти не оставляла следа. Корабль ложится на правый борт и около 05:20 уходит кормой, нос последним (combinedfleet по японским документам). Погибли 263 человека. Порядок пусков, какая торпеда прошла мимо, точки попаданий и рост крена — реконструкция.',
+    // [s after 05:00:00, list (+ to port: negative, to starboard), trim by the stern (deg), immersion (m)]
+    keys: [
+      [0, null, null, null], [100, -2.4, .3, 1.6], [140, -4, .4, 1.9], [230, -5.5, .5, 2.2], [330, -7.5, .7, 2.7],
+      [440, -10, .9, 3.1], [520, -12.5, 1.2, 3.6], [660, -16, 1.6, 4.3], [800, -20, 2.2, 5.2], [920, -25, 3, 6.4],
+      [1020, -31, 4.5, 8], [1090, -38, 7, 10.5], [1140, -45, 10, 14], [1175, -50, 14, 22], [1200, -52, 17, 34],
+      [1230, -50, 20, 70], [1280, -40, 18, 150], [1360, -25, 12, 320],
+    ],
+    turrets: {},
+    gone: 1205, end: 1290,
+    phases: [
+      [0, 'Около 05:00 · восход · горит вторые сутки · приказ Ямамото затопить'],
+      [60, '«Араси» выпускает торпеду · следа почти не видно'],
+      [113, 'Попадание в правый борт'],
+      [150, '«Новаки» выпускает торпеду'],
+      [220, 'Второе попадание в правый борт'],
+      [240, 'Торпеда «Хагикадзэ» проходит за кормой (какая из четырёх промахнулась, неизвестно)'],
+      [330, '«Майкадзэ» выпускает торпеду'],
+      [425, 'Третье попадание · крен на правый борт растёт'],
+      [920, 'Ложится на правый борт · корма уходит'],
+      [1140, 'Около 05:20 · уходит кормой, нос последним'],
+      [1205, 'Скрылся под водой · 30°30′ с. ш. 178°40′ з. д. · погибли 263'],
     ],
   },
   bismarck: {
@@ -53,13 +181,18 @@ export const SINKINGS = {
     // on the rolled hull at the torpedo's world-space depth, not at this local Y.
     approximateClock: true,
     torpedo: { from: 'Dorsetshire', hit: 132, knots: 35, depth: 16*.3048, at: [1, -4, -25] },
-    hint: 'Около 10:36: финальный пуск Dorsetshire с левого борта. В модели Mk VII идёт 35 узлами на установленной глубине 16 футов; время хода рассчитано по дистанции. Опрокидывание около 10:39 и погружение около 10:40 — выбранная хронология; донесение Тови указывает 10:37. Промежуточные углы, точка попадания и точный пеленг крейсера неизвестны. Движение корпуса — иллюстрация последовательности, не расчёт затопления отсеков. Спаслось 115 человек.',
+    hint: 'Около 10:36: финальный пуск Dorsetshire с левого борта. В модели Mk VII идёт 35 узлами на установленной глубине 16 футов; время хода рассчитано по дистанции. Торпеда приходит около 10:38 при крене около 30°, и за минуту Бисмарк переворачивается («последний удар… быстро повалился на левый борт» — по Dorsetshire; Мирнс: перевернулся вместе с её ударом). Вверх килем около 10:39, погружение около 10:40 — выбранная хронология; донесение Тови указывает 10:37. Промежуточные углы, точка попадания и точный пеленг крейсера неизвестны. Движение корпуса — иллюстрация последовательности, не расчёт затопления отсеков. Спаслось 115 человек.',
     // [s after 10:36:00, list to port (deg), trim by the stern (deg), immersion (m)]; the first row is the scene's
     keys: [
-      // Only event order and approximate minute anchors constrain this curve.
-      // There is no measured roll-rate record, nor proof of a torpedo-triggered instability.
-      [0, null, null, null], [30, 24, 3.5, 3.4], [65, 31, 4.0, 3.9], [95, 40, 4.4, 4.5], [125, 55, 4.8, 5.1],
-      [145, 88, 5.2, 5.9], [165, 147, 5.6, 6.8], [180, 177, 6, 7.4], [195, 177, 6.6, 7.8], [205, 177, 7, 8.6],
+      // Event order and minute anchors: 10:30 ~15 deg (Statz), 10:35 "a large list to port" with the sea at the
+      // upper deck, the last torpedo arriving ~10:38 (fired 10:36 from 2,600 yd, 35 kn), she "heeled over quickly
+      // to port" after it, "the final blow" (uboat.net, from the Dorsetshire account), and "rolled over ... in
+      // conjunction with the impact of Dorsetshire's last torpedo" (Mearns 2001); keel up about 10:39, gone 10:40.
+      // So the list creeps on from 20 deg (about a degree a minute, as from 10:30) until the hit at ~132 s, ~29 deg,
+      // and she goes over within the next minute. No roll-rate record survives; the shape between is reconstructed.
+      [0, null, null, null], [30, 21.5, 3.5, 3.4], [65, 23.5, 3.8, 3.7], [95, 25.5, 4.1, 4.0], [120, 27.5, 4.4, 4.3],
+      [132, 29, 4.6, 4.5], [140, 34, 4.8, 4.8], [148, 47, 5.0, 5.2], [156, 70, 5.2, 5.7], [164, 104, 5.5, 6.2],
+      [172, 145, 5.8, 6.8], [180, 172, 6, 7.4], [186, 177, 6.3, 7.6], [195, 177, 6.6, 7.8], [205, 177, 7, 8.6],
       [216, 177, 8, 13], [228, 177, 16, 30], [237, 176, 26, 70], [246, 172, 32, 130], [275, 150, 33, 340],
       [320, 100, 25, 780], [380, 40, 15, 1380], [440, 8, 8, 1980],
     ],
@@ -70,8 +203,8 @@ export const SINKINGS = {
     phases: [
       [0, 'Dorsetshire по левому борту · финальный пуск около 10:36'],
       [5, 'Торпеда идёт к цели · за ней пузырьковый след · крен растёт'],
-      [132, 'Реконструкция попадания · крен уже нарастает от затопления'],
-      [150, 'Башни выпадают при опрокидывании · точные углы неизвестны'],
+      [132, 'Около 10:38 · торпеда попадает в левый борт · «последний удар»: корабль быстро валится на левый борт'],
+      [160, 'Башни выпадают при опрокидывании · точные углы неизвестны'],
       [180, 'Вверх килем · по свидетельствам люди остаются на корпусе'],
       [216, 'Уходит под воду кормой'],
       [244, 'Около 10:40 · погружение завершено · координаты военных донесений неточны'],
@@ -165,12 +298,24 @@ export class Sinking {
   }
   phase() { let p = ''; for (const [t, text] of this.plan.phases) if (this.t >= t) p = text; return p; }
 
-  play(rate) { this.rate = rate; if (rate > 0) { this.started = true; this.prepareBreak(); } }
+  play(rate) { this.rate = rate; if (rate > 0) { this.started = true; this.prepareBreak(); this.prepareTears(); } }
+  // plating to be torn off by an explosion (blast-tear.js), cut beforehand like the break
+  prepareTears() {
+    const list = this.plan.explosions ?? [];
+    if (this.tears || !list.some((e) => e.tear)) return;
+    this.keep ??= { geometry: new Map(), fractureEdges: false };
+    let a = 0x9e3779b9 ^ list.length;
+    const rng = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    this.tears = list.map((e) => e.tear ? prepareTear(this.ship, e.at, e.tear, rng, this.keep.geometry) : null);
+  }
   reset() {
-    this.t = this.plan.start ?? 0; this.rate = 0; this.started = false; this.boil = 0; this.exploded = 0; this.torp = null;
+    this.t = this.plan.start ?? 0; this.rate = 0; this.started = false; this.boil = 0; this.exploded = 0; this.torp = null; this.torps = null;
+    this.lastList = this.lastSink = this.nextGroan = undefined; this.underwaterEventsDone=0; this.boiled = false;
     // the hull put back together: its own geometry, the fore part's pieces dropped
     if (this.keep) for (const [o, g] of this.keep.geometry) if (o.geometry !== g) { o.geometry.dispose(); o.geometry = g; }
     this.dropBreak();
+    for (const tear of this.tears ?? []) if (tear) disposeTear(tear);
+    this.tears = null;
     if (this.fore) { this.fore.removeFromParent(); this.fore.traverse((o) => o.geometry?.dispose()); this.fore = null; }
     this.app.effects.clearBlasts?.();
     for (const f of this.falling) f.node.removeFromParent();
@@ -226,57 +371,77 @@ export class Sinking {
     s.damageTrim = -this.trim(t) * D;
     s.damageImmersion = sink;
     // keel up she still rides the swell, a little; going under, not at all
-    s.waveScale = (1 - .65 * T.MathUtils.smoothstep(list, 25, 95)) * (1 - T.MathUtils.smoothstep(sink, 12, 40));
-    s.sinkingList = list;
+    // (a ship rolling to starboard - Shinano - has her keys' list negative: from here on the angle is how far
+    // over she is, the side apart: sinkingSide +1 to port, -1 to starboard)
+    const over = Math.abs(list);
+    s.waveScale = (1 - .65 * T.MathUtils.smoothstep(over, 25, 95)) * (1 - T.MathUtils.smoothstep(sink, 12, 40));
+    s.sinkingList = over; s.sinkingSide = list < 0 ? -1 : 1;
     s.sinkDrop = Math.max(0, sink - this.sink(0));
-    return { list, sink };
+    return { list: over, sink };
   }
 
   // A submerged run, from the facing tube bank to the predicted moving hull.
   // The reported 16 ft is a depth setting, NOT a hole 4.88 m below the ship's
   // design waterline after she has rolled. Wake lag/lifetime are visual estimates.
+  // (plan.torpedoes: several runs, each from its own ship - the four destroyers' at Akagi; plan.torpedo: one)
   torpedo() {
-    const tp = this.plan.torpedo, app = this.app, s = this.ship;
-    if (!tp) return;
-    if (!this.torp) {
-      const from = app.fleet.find((o) => o.callsign === tp.from); if (!from) return;
-      from.root.updateMatrixWorld(true); s.root.updateMatrixWorld(true);
-      const tubes = from.model.getObjectByName('snapshot-torpedo-bank');
-      const a = (tubes ?? from.root).getWorldPosition(new T.Vector3());a.y=-(tp.depth??4.8768);
-      const saved={p:s.root.position.clone(),q:s.root.quaternion.clone()},meshes=[];
-      s.model.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.material?.transparent)return;for(let p=o;p;p=p.parent)if(!p.visible||/crew|flag/i.test(p.name))return;meshes.push(o);});
-      const v=tp.knots*1852/3600,ray=new T.Raycaster();let hit=null,localHit=null,flight=tp.hit;
-      // Refine flight time against the target's predicted roll, twice. No
-      // surface-waterline shortcut: the ray must actually strike the model.
-      for(let i=0;i<3;i++){
-        s.root.position.copy(saved.p).setY(-this.sink(flight));
-        s.root.quaternion.setFromEuler(new T.Euler(-this.trim(flight)*D,s.heading,-this.list(flight)*D,'YXZ'));
-        s.root.updateMatrixWorld(true);
-        const aim=s.model.localToWorld(new T.Vector3(0,0,tp.at[2]));aim.y=a.y;
-        ray.set(a,aim.clone().sub(a).normalize());ray.far=a.distanceTo(aim)+60;
-        hit=ray.intersectObjects(meshes,false)[0]?.point.clone()??null;
-        if(!hit)break;
-        localHit=s.model.worldToLocal(hit.clone());flight=a.distanceTo(hit)/v;
-      }
-      s.root.position.copy(saved.p);s.root.quaternion.copy(saved.q);s.root.updateMatrixWorld(true);
-      if(!hit){this.torp={miss:true,fired:0};return;}
-      const dir=hit.clone().sub(a).normalize(),o=new T.Vector3(s.root.position.x,0,s.root.position.z);
-      this.torp = { a:a.sub(o),hit:hit.sub(o),localHit,depth:tp.depth,hitAt:flight,dir,v,fired:0,out:dir.clone().negate(),launched:false,struck:false };
-    }
-    const q = this.torp, o = new T.Vector3(s.root.position.x,0,s.root.position.z);
-    if(q.miss)return;
-    if (!q.launched && this.t >= q.fired) { q.launched = true; app.effects.burst?.(q.a.clone().add(o).setY(.3), { n: 70, up: 5, spread: 3, size: 2 }); }
-    if (!q.struck && this.t >= q.hitAt) { q.struck = true; app.effects.torpedoHit?.(q.hit.clone().add(o).setY(.5), q.out, new T.Vector3(Math.sin(s.heading), 0, Math.cos(s.heading))); }
+    const list = this.plan.torpedoes ?? (this.plan.torpedo ? [this.plan.torpedo] : []);
+    if (!list.length) return;
+    this.torps ??= list.map(() => null);
+    list.forEach((tp, i) => { this.torps[i] ??= this.aimTorpedo(tp); this.runTorpedo(this.torps[i]); });
+    this.torp = this.torps[0];
   }
-  // the track for the sea (main.js), or 0 when there is none to be seen
+  aimTorpedo(tp) {
+    const app = this.app, s = this.ship;
+    const from = app.fleet.find((o) => o.callsign === tp.from); if (!from) return null;   // (not yet loaded: tried again)
+    from.root.updateMatrixWorld(true); s.root.updateMatrixWorld(true);
+    const tubes = from.model.getObjectByName('snapshot-torpedo-bank');
+    const a = (tubes ?? from.root).getWorldPosition(new T.Vector3());a.y=-(tp.depth??4.8768);
+    const saved={p:s.root.position.clone(),q:s.root.quaternion.clone()},meshes=[];
+    s.model.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.material?.transparent)return;for(let p=o;p;p=p.parent)if(!p.visible||/crew|flag|interior:/i.test(p.name))return;meshes.push(o);});
+    // (fireAt: seconds into the play when the shot is fired - Hagikaze's at Kaga is not the scene's first second)
+    const v=tp.knots*1852/3600,ray=new T.Raycaster(),fire=tp.fireAt??0;let hit=null,localHit=null,flight=tp.hit-fire,aim=null;
+    // Refine flight time against the target's predicted roll, twice. No
+    // surface-waterline shortcut: the ray must actually strike the model.
+    for(let i=0;i<3;i++){
+      s.root.position.copy(saved.p).setY(-this.sink(fire+flight));
+      s.root.quaternion.setFromEuler(new T.Euler(-this.trim(fire+flight)*D,s.heading,-this.list(fire+flight)*D,'YXZ'));
+      s.root.updateMatrixWorld(true);
+      aim=s.model.localToWorld(new T.Vector3(0,0,tp.at[2]));aim.y=a.y;
+      ray.set(a,aim.clone().sub(a).normalize());ray.far=a.distanceTo(aim)+60;
+      hit=tp.miss?null:ray.intersectObjects(meshes,false)[0]?.point.clone()??null;
+      if(!hit)break;
+      localHit=s.model.worldToLocal(hit.clone());flight=a.distanceTo(hit)/v;
+    }
+    s.root.position.copy(saved.p);s.root.quaternion.copy(saved.q);s.root.updateMatrixWorld(true);
+    const o=new T.Vector3(s.root.position.x,0,s.root.position.z);
+    // a miss (tp.miss: aimed past her bow or stern) runs on out of sight, some 3 km, and nothing strikes
+    if(!hit){if(!tp.miss)return{miss:true,gone:true,fired:0};const dir=aim.clone().sub(a).normalize(),end=a.clone().addScaledVector(dir,3000);
+      return{a:a.sub(o),hit:end.sub(o),depth:tp.depth,hitAt:Infinity,dir,v,fired:fire,miss:true,launched:false,struck:true,wake:tp.wake??1};}
+    const dir=hit.clone().sub(a).normalize();
+    return { a:a.sub(o),hit:hit.sub(o),localHit,depth:tp.depth,hitAt:fire+flight,dir,v,fired:fire,out:dir.clone().negate(),launched:false,struck:false,wake:tp.wake??1 };
+  }
+  runTorpedo(q) {
+    const app = this.app, s = this.ship, o = new T.Vector3(s.root.position.x,0,s.root.position.z);
+    if(!q||q.gone)return;
+    if (!q.launched && this.t >= q.fired) { q.launched = true; app.effects.burst?.(q.a.clone().add(o).setY(.3), { n: 70, up: 5, spread: 3, size: 2 }); }
+    if (!q.struck && this.t >= q.hitAt) { q.struck = true; app.effects.torpedoHit?.(q.hit.clone().add(o).setY(.5), q.out, new T.Vector3(Math.sin(s.heading), 0, Math.cos(s.heading))); app.audio?.event?.('torpedo', q.hit.clone().add(o).setY(-2)); }
+  }
+  // the tracks for the sea (main.js): how many are to be seen (up to four), 0 when there is none
+  // (wake: how much of a track there is - a Type 93 burned oxygen, its exhaust dissolved: a faint one)
   torpedoTrack(oU) {
-    const q = this.torp; if (!q || q.miss || !this.started || this.t < q.fired) return 0;
-    const o = this.ship.root.position, run = q.hit.distanceTo(q.a), ran = Math.min(run, (this.t - q.fired) * q.v);
-    const head = Math.max(0, ran - 30), tail = Math.max(0, (this.t - q.fired - 90) * q.v);
-    if (tail >= head) return 0;
-    const A = q.a.clone().addScaledVector(q.dir, tail).add(o), B = q.a.clone().addScaledVector(q.dir, head).add(o);
-    oU.uTorp.value[0].set(A.x, A.z, B.x, B.z);
-    return 1;
+    if (!this.torps || !this.started) return 0;
+    let n = 0;
+    for (const q of this.torps) {
+      if (!q || q.gone || this.t < q.fired || n >= oU.uTorp.value.length) continue;
+      const o = this.ship.root.position, run = q.hit.distanceTo(q.a), ran = Math.min(run, (this.t - q.fired) * q.v);
+      const head = Math.max(0, ran - 30), tail = Math.max(0, (this.t - q.fired - 90) * q.v);
+      if (tail >= head) continue;
+      const A = q.a.clone().addScaledVector(q.dir, tail).add(o), B = q.a.clone().addScaledVector(q.dir, head).add(o);
+      oU.uTorp.value[n].set(A.x, A.z, B.x, B.z); if (oU.uTorpK) oU.uTorpK.value.setComponent(n, q.wake);
+      n++;
+    }
+    return n;
   }
 
   update(dt) {
@@ -291,13 +456,15 @@ export class Sinking {
     for (const x of this.turrets) {
       if (x.out || list < x.drop) continue;
       x.out = true; app.scene.attach(x.node);
+      // (some 1,000 t of gunhouse tearing out of its barbette and roller path: ambience.js)
+      app.audio?.event?.('crash', x.node.getWorldPosition(new T.Vector3()), 1.8);
       const spin = new T.Vector3((Math.random() - .5) * .3, (Math.random() - .5) * .2, (Math.random() - .5) * .5);
       this.falling.push({ node: x.node, v: new T.Vector3(0, -1.5, 0), spin, wet: x.node.position.y < 0 });
     }
     const step = dt * this.rate;
     for (const f of this.falling) {
       const p = f.node.position;
-      if (!f.wet && p.y < 0.5) { f.wet = true; app.effects.burst?.(p.clone().setY(0.3), { n: 220, up: 16, spread: 8, size: 3 }); app.wake?.addFoam(p.x, p.z, 16, 1.6); }
+      if (!f.wet && p.y < 0.5) { f.wet = true; app.effects.burst?.(p.clone().setY(0.3), { n: 220, up: 16, spread: 8, size: 3 }); app.wake?.addFoam(p.x, p.z, 16, 1.6); app.audio?.event?.('splash', p.clone().setY(0), 2); }
       // in air under gravity; in water at the terminal speed of some 1,000 t of armour (~8 m/s)
       if (f.wet) { f.v.y += (-8 - f.v.y) * (1 - Math.exp(-step * 1.5)); f.v.x *= Math.exp(-step); f.v.z *= Math.exp(-step); }
       else f.v.y -= 9.81 * step;
@@ -305,16 +472,28 @@ export class Sinking {
       f.node.rotateX(f.spin.x * step); f.node.rotateY(f.spin.y * step); f.node.rotateZ(f.spin.z * step);
       if (p.y < -200) f.node.visible = false;
     }
+    // North Cape: a blast HEARD underwater, with no witnessed surface magazine fireball.
+    this.underwaterEventsDone??=0;
+    const wetEvents=this.plan.underwaterEvents??[];
+    while(this.underwaterEventsDone<wetEvents.length&&this.t>=wetEvents[this.underwaterEventsDone].t){
+      const e=wetEvents[this.underwaterEventsDone++],at=s.model.localToWorld(new T.Vector3(0,-2,e.along??0));
+      at.y=Math.min(-6,at.y);app.audio?.event?.('explosion',at,.8);
+      const surface=at.clone().setY(.15);
+      app.effects.burst?.(surface,{n:100,up:7,spread:10,size:2.5});app.wake?.addFoam(at.x,at.z,35,1.3);
+    }
     // the magazines go up as she rolls over and goes under, and the hull breaks in two (Yamato)
     this.exploded ??= 0;
     const blasts = this.plan.explosions ?? [];
     while (this.exploded < blasts.length && this.t >= blasts[this.exploded].t) {
       const e = blasts[this.exploded++], at = s.model.localToWorld(new T.Vector3(...e.at)); at.y = Math.max(at.y, 2);
-      app.effects.explode?.(at, e.scale ?? 1);
+      app.effects.explode?.(at, e.scale ?? 1, e);
+      const tear = this.tears?.[this.exploded - 1]; if (tear) releaseTear(tear, s, app.scene);
+      app.audio?.event?.('explosion', at, e.scale ?? 1);
       // (the men on the hull over the magazine thrown off, and off the fore part as it breaks away: crew-sinking.js)
       s.crew?.leaving?.blast?.(e.at[2], e.break ? this.plan.break : null);
       if (e.break && this.plan.break) { this.breakHull(at); this.brokeAt = this.t; }
     }
+    for (const tear of this.tears ?? []) if (tear) updateTear(tear, step, app.effects);
     if (this.fore) {
       // the fore part on its own: thrown a little clear, then going down faster, bow first
       const f = this.fore, age = this.t - this.brokeAt;
@@ -325,11 +504,29 @@ export class Sinking {
     }
     // the men: the living let go and jump or slide off, the dead roll off; those in the water drift away
     s.crew?.sinkUpdate?.(list, step);
-    // the sea closing over the hull as it goes: white water along her length while she is awash
+    // What she sounds like going over (ambience.js event): the hull groaning and working as the roll quickens,
+    // everything loose inside crashing to the low side; the rush of her air when she goes under. Rarer at x4 and
+    // x12, so that the minute does not become a din.
+    if (step > 0) {
+      const rate = Math.abs(list - (this.lastList ?? list)) / step; this.lastList = list;
+      this.nextGroan ??= this.t;
+      if (rate > .6 && list < 178 && this.t >= this.nextGroan) {
+        const along = s.zMin + Math.random() * (s.zMax - s.zMin), at = s.model.localToWorld(new T.Vector3(0, -2, along));
+        app.audio?.event?.(Math.random() < .3 ? 'crash' : 'groan', at, Math.min(1.6, .5 + rate / 6));
+        this.nextGroan = this.t + (1.2 + 2.5 * Math.random()) / Math.min(3, 1 + rate / 8) * Math.max(1, this.rate);
+      }
+      if (!this.boiled && this.t >= this.plan.gone - 6) { this.boiled = true; app.audio?.event?.('boil', s.root.position.clone().setY(0), 1.3); }
+    }
+    // the sea closing over the hull as it goes: white water along her length while she is awash, as much as she is
+    // going down (Shinano lay keel up and awash for a minute and more, settling a few centimetres a second: the white
+    // water of a hull going under at a metre a second, piled up there, whitened the sea all round her)
+    const fall = step > 0 ? (sink - (this.lastSink ?? sink)) / step : 0; if (step > 0) this.lastSink = sink;
     if (sink > 9 && sink < 120 && app.wake) {
+      // (the stamps whiten the sea to their strength, however many fall on it)
+      const white = Math.min(1, Math.max(.15, fall / .4));
       this.foam = (this.foam ?? 0) + step * 3;
       while (this.foam > 1) { this.foam -= 1; const h = s.heading, along = s.zMin + Math.random() * (s.zMax - s.zMin);
-        app.wake.addFoam(s.root.position.x + Math.sin(h) * along, s.root.position.z + Math.cos(h) * along, 14 + 10 * Math.random(), 1.2); }
+        app.wake.addFoam(s.root.position.x + Math.sin(h) * along, s.root.position.z + Math.cos(h) * along, 14 + 10 * Math.random(), 1.2 * white); }
     }
     // where she went down: air and oil boiling up for a minute or two, in bursts over the length of the hull
     if (this.t > this.plan.gone - 15 && this.t < this.plan.gone + 150 && app.effects.burst) {
