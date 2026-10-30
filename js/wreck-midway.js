@@ -25,6 +25,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { bed, lay, plate, girder, aircraftWreck, toSite } from './wreck-carriers.js';
+import { wreckGrowth } from './wreck-life.js';
 
 const D = Math.PI / 180, UP = new T.Vector3(0, 1, 0);
 const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -109,6 +110,10 @@ function buildMidway(abyss, ship, plan, keep) {
   const mat = new T.MeshStandardMaterial({ color: plan.debrisColor ?? 0x5d605e, roughness: .82, metalness: .35 });
   (keep.ownedMaterials ??= []).push(mat);
   scatter(abyss, keep, plan, mat);
+  // white anemones on the steel ("metal, anemone habitat, metridiums", the Akagi log; white spots in both videos),
+  // sparser than on Yamato at 345 m (wreck-life.js; counts and places illustrative)
+  abyss.colonies = wreckGrowth(abyss, keep, { density: .9, size: [.03, .09], corals: 0, color: [.92, .9, .86] });
+  abyss.colonies.visible = abyss.state !== 'fresh';
   model.updateMatrixWorld(true);
 }
 
