@@ -681,6 +681,8 @@ class App {
     // A polar-night fire scene cannot retain full dark adaptation while looking at bright flames.
     // The logarithmic sky meter alone gives almost black pixels too much weight. Cap camera gain while
     // an above-water fire is visible; this changes exposure, never the historical sun or ambient light.
+    // (Every night scene besides: the gain comes down while fire blows out part of the frame - post.js ADAPT_FRAG.)
+    this.post.adaptPass.uniforms.uHotGate.value = 1 - dark;
     const fireCap=this.scenario?.fireExposureMax;
     if(fireCap&&env.sunDir.y<-.18&&this.effects?.battle?.enabled&&this.ship.battleFireSites?.some(s=>s.pulse>0))
       this.post.adaptPass.uniforms.uMaxExp.value=Math.min(this.post.adaptPass.uniforms.uMaxExp.value,fireCap/K);

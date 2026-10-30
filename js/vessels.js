@@ -413,6 +413,37 @@ export const FINAL_FLEETS = {
     // (Leander class) have no model and are not shown. Bearing and range illustrative.
     { name:'Cumberland', model:'norfolk', bearing:120, range:17000, course:250, speed:10 },
   ],
+  shokakuLast: [
+    // the ships that picked up her survivors (Wikipedia): Yahagi, Urakaze (Kagero class), Wakatsuki and Hatsuzuki
+    // (Akizuki class, drawn by the Hatsuzuki model). Places illustrative.
+    { name:'Yahagi', model:'yahagi', bearing:80, range:1800, course:60, speed:4 },
+    { name:'Urakaze', model:'kagero45', bearing:150, range:900, course:30, speed:3 },
+    { name:'Wakatsuki', model:'akizuki', bearing:250, range:2400, course:60, speed:4 },
+    { name:'Hatsuzuki', model:'akizuki', bearing:320, range:3200, course:60, speed:4 },
+  ],
+  fusoLast: [
+    // Yamashiro, her sister (drawn by the Fuso model), going on north towards Oldendorf's line (place illustrative)
+    { name:'Yamashiro', model:'fuso', bearing:20, range:9000, course:20, speed:12 },
+  ],
+  kongoLast: [
+    // her escorts Hamakaze and Isokaze (Kagero class), standing by; Yamato and the rest of the force gone on north
+    // (Wikipedia). Places illustrative; Nagato has no model.
+    { name:'Hamakaze', model:'kagero45', bearing:270, range:900, course:30, speed:3 },
+    { name:'Isokaze', model:'kagero45', bearing:200, range:1400, course:30, speed:3 },
+    { name:'Yamato', model:'yamato', bearing:15, range:16000, course:30, speed:16 },
+  ],
+  shimakazeLast: [
+    // Asashimo (Yugumo class, drawn by the Kiyoshimo model), the convoy's one surviving escort, leaving with survivors
+    // (illustrative)
+    { name:'Asashimo', model:'kiyoshimo', bearing:330, range:5000, course:330, speed:18 },
+  ],
+  akizuki44Last: [
+    // Zuikaku (drawn by the Shokaku model, her sister) and a sister destroyer of the screen; places illustrative
+    { name:'Zuikaku', model:'shokaku', bearing:300, range:3500, course:20, speed:20 },
+    { name:'Wakatsuki', model:'akizuki', bearing:150, range:2200, course:20, speed:22 },
+  ],
+  // Hiryu at 09:02 on 5 June 1942: alone, her destroyers gone since 05:10 (Wikipedia)
+  hiryuLast: [],
   shinanoLast: [
     // (110 deg to port of Shinano's bow, 33 m from her centre: clear of the port bilge lifted out by the list)
     { name:'Yukikaze', model:'kagero45', bearing:181, range:33, course:291, speed:0 },
@@ -471,15 +502,21 @@ export function sceneVessel(settings) {
   if(settings.scenario==='zaraLast')return 'zara';
   if(settings.scenario==='polaLast')return 'pola';
   if(settings.scenario==='grafspeeLast')return 'grafspee';
+  if(settings.scenario==='shokakuLast')return 'shokaku';
+  if(settings.scenario==='hiryuLast')return 'hiryu';
+  if(settings.scenario==='fusoLast')return 'fuso';
+  if(settings.scenario==='kongoLast')return 'kongo';
+  if(settings.scenario==='shimakazeLast')return 'shimakaze';
+  if(settings.scenario==='akizuki44Last')return 'akizuki44';
   if(settings.scenario==='yamato45') return 'yamato';
   if(settings.scenario==='may27'||settings.scenario==='may26'||settings.scenario==='may24'||settings.scenario==='may24after') return 'bismarck';
   return FOCUS_VESSELS.includes(settings.vessel) ? settings.vessel : 'bismarck';
 }
 // historical scenes available for a focus ship
-export const VESSEL_SCENARIOS = { scharnhorst:['scharnhorstLast'], bismarck:['may24','may24after','may26','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], shinano:['shinanoLast'], akagi:['akagiLast'], kaga:['kagaLast'], hannover:['hannoverLast'], satsuma:['satsumaLast'], re2005:[], roma:['romaLast'], zara:['zaraLast'], pola:['polaLast'], grafspee:['grafspeeLast'] };
+export const VESSEL_SCENARIOS = { scharnhorst:['scharnhorstLast'], bismarck:['may24','may24after','may26','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], shinano:['shinanoLast'], akagi:['akagiLast'], kaga:['kagaLast'], hannover:['hannoverLast'], satsuma:['satsumaLast'], re2005:[], roma:['romaLast'], zara:['zaraLast'], pola:['polaLast'], grafspee:['grafspeeLast'], shokaku:['shokakuLast'], hiryu:['hiryuLast'], fuso:['fusoLast'], kongo:['kongoLast'], shimakaze:['shimakazeLast'], akizuki44:['akizuki44Last'] };
 export function sceneLayout(settings) {
   if(VESSELS[sceneVessel(settings)]?.aircraft)return 'solo';
-  if(['bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast','grafspeeLast','polaLast','zaraLast','romaLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
+  if(['bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast','akizuki44Last','shimakazeLast','kongoLast','fusoLast','hiryuLast','shokakuLast','grafspeeLast','polaLast','zaraLast','romaLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
   if(settings.scenario==='may24'||settings.scenario==='may24after')return 'pair';if(settings.scenario==='yamato45')return 'ring';
   if(settings.freeFormation==='ring'&&settings.vessel==='yamato')return 'ring';
   if(settings.freeFormation==='pair'&&settings.vessel==='bismarck')return 'pair';
@@ -493,4 +530,4 @@ export const COMPARISON_ORDER = ['hannover','satsuma','yamato','bismarck','schar
 export function comparisonOrder(settings){const selected=new Set([sceneVessel(settings),...comparisonIds(settings)]);
   return [...COMPARISON_ORDER.filter(id=>selected.has(id)),...FOCUS_VESSELS.filter(id=>selected.has(id)&&!COMPARISON_ORDER.includes(id))];}
 export function comparisonGap(settings,id){const value=Number(settings.comparisonGaps?.[id]);return Number.isFinite(value)?Math.max(50,Math.min(10000,value)):200;}
-export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24','may24after','may26','may27','bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast','grafspeeLast','polaLast','zaraLast','romaLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }
+export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24','may24after','may26','may27','bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast','akizuki44Last','shimakazeLast','kongoLast','fusoLast','hiryuLast','shokakuLast','grafspeeLast','polaLast','zaraLast','romaLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }

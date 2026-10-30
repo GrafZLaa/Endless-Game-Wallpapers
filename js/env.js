@@ -74,6 +74,18 @@ export const WEATHER = {
   // north-west of Okinawa before dawn in April: the north-east monsoon dying away, broken cumulus, a moderate sea
   // from the north-east (climatology; no log)
   okinawaNight: { name:'Восточно-Китайское море · ночь, разорванные облака, умеренный ветер',coverage:.42,type:.5,density:.9,base:1100,thick:1700,cirrus:.15,wind:8,haze:1.8,fog:0,rain:0,lightning:0,swell:.9,foam:.9,swellPeriod:8 },
+  // 25 October 1944, the morning off Cape Engano: fair, scattered cumulus, a moderate trade wind (the strike photographs;
+  // climatology)
+  enganoMorning: { name:'Мыс Энганьо · утро, кучевые облака, умеренный ветер',coverage:.35,type:.6,density:.9,base:800,thick:1800,cirrus:.2,wind:7,haze:1.8,fog:0,rain:0,lightning:0,swell:.7,foam:.8,swellPeriod:7 },
+  // 11 November 1944, the afternoon in Ormoc Bay: fair with scattered cumulus (climatology; the strikes were flown in
+  // good weather)
+  ormocAfternoon: { name:'Бухта Ормок · кучевые облака, слабый ветер',coverage:.4,type:.6,density:.9,base:900,thick:2000,cirrus:.25,wind:4,haze:2.2,fog:0,rain:0,lightning:0,swell:.2,foam:.6,swellPeriod:5 },
+  // 21 November 1944 before dawn in the Formosa Strait: the north-east monsoon, overcast, a rough sea (Sealion attacked
+  // in heavy weather; climatology for the rest)
+  formosaNight: { name:'Формозский пролив · ночь, северо-восточный муссон, волнение',coverage:.85,type:.55,density:1,base:600,thick:2200,cirrus:.1,wind:13,haze:2.2,fog:0,rain:.2,lightning:0,swell:1.6,foam:1.2,swellPeriod:8 },
+  // the night of 24-25 October 1944 in Surigao Strait: dark, overcast with rain squalls about, a calm sea (the accounts
+  // of the battle; climatology)
+  surigaoNight: { name:'Пролив Суригао · ночь, облачно, шквалы вокруг',coverage:.75,type:.55,density:1,base:700,thick:2400,cirrus:.1,wind:3,haze:2,fog:0,rain:.15,lightning:0,swell:.25,foam:.6,swellPeriod:5 },
   // 17 December 1939, a summer evening on the River Plate: fair, a light breeze, the haze of the estuary (photographs
   // of the scuttling show a calm sea and a clear sky with low sun)
   plataEvening: { name:'Ла-Плата · летний вечер, слабый ветер, дымка',coverage:.25,type:.4,density:.8,base:1200,thick:900,cirrus:.3,wind:4,haze:2.4,fog:0,rain:0,lightning:0,swell:.25,foam:.6,swellPeriod:5 },
@@ -95,11 +107,11 @@ export const WEATHER_ORDER = ['clear', 'fair', 'cloudy', 'overcast', 'rain', 'ga
 // Only the May 27 clear-sector value has a historical distance anchor (Tovey: 12–13 miles).
 // These are rendering inputs, not reconstructed instrument readings; see HISTORICAL_NOTES.
 const VISIBILITY = {clear:[60,60],fair:[45,45],cloudy:[32,32],overcast:[25,25],
-  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[15,5],kii:[40,40],midway:[35,35],coldFront:[18,5],sibuyan:[40,40],norwegianSpring:[22,6],balticDawn:[14,14],okinawaNight:[30,30],asinaraClear:[60,60],matapanNight:[20,20],plataEvening:[25,25]};
+  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[15,5],kii:[40,40],midway:[35,35],coldFront:[18,5],sibuyan:[40,40],norwegianSpring:[22,6],balticDawn:[14,14],okinawaNight:[30,30],asinaraClear:[60,60],matapanNight:[20,20],plataEvening:[25,25],surigaoNight:[16,6],formosaNight:[14,6],ormocAfternoon:[30,30],enganoMorning:[40,40]};
 for (const [key, [visibilityKm, rainVisibilityKm]] of Object.entries(VISIBILITY))
   Object.assign(WEATHER[key], {visibilityKm, rainVisibilityKm});
 // Effective fetch estimates keep the spectrum within a plausible sea-state range; not measured tracks.
-const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:110,denmark:120,tengo:120,tengoFinal:120,philippineSea:400,kii:150,midway:300,coldFront:260,sibuyan:60,norwegianSpring:300,balticDawn:90,okinawaNight:350,asinaraClear:160,matapanNight:200,plataEvening:60};
+const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:110,denmark:120,tengo:120,tengoFinal:120,philippineSea:400,kii:150,midway:300,coldFront:260,sibuyan:60,norwegianSpring:300,balticDawn:90,okinawaNight:350,asinaraClear:160,matapanNight:200,plataEvening:60,surigaoNight:60,formosaNight:400,ormocAfternoon:30,enganoMorning:300};
 for(const [key,fetchKm] of Object.entries(FETCH_KM))WEATHER[key].fetchKm=fetchKm;
 
 function weatherNoise(t, seed) {
@@ -324,6 +336,70 @@ export const SCENARIOS = {
       caption:['17 декабря 1939 · около 20:52','Внешний рейд Монтевидео · экипаж снят, заряды заложены · затопление в 20:55 · реконструкция'],
     year:1939,latitude:-(34+58/60),longitude:-(56+18/60),timezone:-2.5,dayOfYear:351,hours:20+52/60,
     weather:'plataEvening',windDir:90*Math.PI/180,swellDir:100*Math.PI/180,heading:Math.PI-225*Math.PI/180,
+    speedKnots:0,listDegrees:0,trimMetres:0,immersionMetres:0,motion:'disabled',oilSlick:false},
+  // Shokaku, 19 June 1944, 12:05 JST, the Philippine Sea (11 deg 40'N 137 deg 40'E). Refuelling and rearming her aircraft,
+  // she was hit at 11:22 by three (possibly four) torpedoes from Cavalla (Kossler); fires in the hangars, fuel vapour
+  // spreading through the ship. "At 12:10, an aerial bomb exploded and ignited aviation fuel vapors"; taking water
+  // forward she "sank quickly bow-first"; 1,272 died; Yahagi, Urakaze, Wakatsuki and Hatsuzuki picked up Captain
+  // Matsubara and 570 men (Wikipedia; other sources give later times). The side the torpedoes struck (starboard, as
+  // usually told), her list and trim at 12:05 are a reconstruction.
+  shokakuLast:{name:'19 июня 1944 · Сёкаку перед гибелью',vessel:'shokaku',region:'philippineSea',damage:'shokakuLast',hudDate:'19 июня 1944 · JST',
+      caption:['19 июня 1944 · около 12:05 JST','Три торпеды «Кавалла» в 11:22 · пожар в ангарах, пары бензина расходятся по кораблю · реконструкция'],
+    year:1944,latitude:11+40/60,longitude:137+40/60,timezone:9,dayOfYear:171,hours:12+5/60,
+    weather:'philippineSea',windDir:120*Math.PI/180,swellDir:110*Math.PI/180,heading:Math.PI-60*Math.PI/180,
+    speedKnots:0,listDegrees:-5,trimMetres:2.5,immersionMetres:2.4,motion:'disabled',oilSlick:true},
+  // Hiryu, 5 June 1942, 09:02 Midway time (UTC-12; the Midway scenes' clock). Four bombs from Enterprise's and Yorktown's
+  // dive bombers on the evening of the 4th - three on the forward flight deck, one on the forward lift, which was thrown
+  // up against the island; fires and explosions all night; 03:15 abandon ship; 05:10 Makigumo torpedoed her (one hit
+  // near the bow). At ~07:00 a B4Y from Hosho found her still afloat and photographed men on her deck (NH 73064/73065);
+  // at ~09:00 the men left below, the engineers, got away in a cutter (39 reached it); at ~09:12 she sank. 389 died,
+  // Yamaguchi and Kaku with her (Wikipedia; Parshall & Tully). Her place and her attitude as she went down are not
+  // recorded here: both a reconstruction.
+  hiryuLast:{name:'5 июня 1942 · Хирю перед гибелью',vessel:'hiryu',region:'midway',damage:'hiryuLast',hudDate:'5 июня 1942 · время Мидуэя (UTC−12)',
+      caption:['5 июня 1942 · около 09:02 по времени Мидуэя','Выгорел с вечера 4 июня · торпеда «Макигумо» в 05:10 · механики уходят на катере · реконструкция'],
+    year:1942,latitude:31+27/60,longitude:-(179+23/60),timezone:-12,dayOfYear:156,hours:9+2/60,
+    weather:'midway',windDir:-135*Math.PI/180,swellDir:-135*Math.PI/180,heading:Math.PI-300*Math.PI/180,
+    speedKnots:0,listDegrees:1,trimMetres:1.5,immersionMetres:2.2,motion:'disabled',oilSlick:true},
+  // Fuso, 25 October 1944, 03:38 (as the US accounts' times run), Surigao Strait. At 03:09 one or two torpedoes, probably
+  // from the destroyer Melvin, struck her amidships to starboard; she listed to starboard and fell out of the column
+  // as Yamashiro went on north. The old account has her magazine blow up at 03:38 and her two halves burn for an hour;
+  // the survivors and Tully (2009) have her capsize after some forty minutes of flooding, burning fuel oil round her.
+  // The scene follows the second; Petrel's survey (2017) found her upside down at 185 m, one piece, the hull broken
+  // amidships. Of ~1,620 men, ten got back to Japan (Wikipedia). List and trim at 03:38 are a reconstruction.
+  fusoLast:{name:'25 октября 1944 · Фусо перед гибелью',vessel:'fuso',region:'surigao',damage:'fusoLast',hudDate:'25 октября 1944 · пролив Суригао',
+      caption:['25 октября 1944 · около 03:38','Пролив Суригао · торпеды эсминцев в 03:09 в правый борт · вышел из строя с креном, горит · реконструкция'],
+    year:1944,latitude:10.4,longitude:125.38,timezone:9,dayOfYear:299,hours:3+38/60,
+    weather:'surigaoNight',windDir:200*Math.PI/180,swellDir:190*Math.PI/180,heading:Math.PI-20*Math.PI/180,
+    speedKnots:0,listDegrees:-18,trimMetres:.8,immersionMetres:3.6,motion:'disabled',oilSlick:true,
+    // star shell over the strait from Oldendorf's cruisers and destroyers (representative values: starshell.js)
+    starshell:{interval:[8,16],burn:[32,42],candela:[2.5e5,4.5e5],height:[350,550],range:[1200,3500],descent:4.5,drift:.5,tof:[9,16],max:4,smoke:.4}},
+  // Kongo, 21 November 1944, 05:18 JST, the Formosa Strait. At about 02:45 Sealion fired six bow torpedoes; a minute later
+  // two hit her port side, flooding two boiler rooms; she still made 16 kn, then 11 with Hamakaze and Isokaze when she
+  // left the fleet, and listed 45 degrees within a quarter of an hour. "At 05:18 she lost all power and abandon-ship was
+  // ordered"; at 05:24 her forward 14-inch magazine exploded and "the broken ship sank quickly". Over 1,200 died; her
+  // wreck has not been found (Wikipedia). Her heading and how far over she was at 05:18 are a reconstruction.
+  kongoLast:{name:'21 ноября 1944 · Конго перед гибелью',vessel:'kongo',region:'formosa',damage:'kongoLast',hudDate:'21 ноября 1944 · JST',
+      caption:['21 ноября 1944 · около 05:18 JST','Две торпеды «Силайона» в левый борт около 02:46 · крен до 45°, ход потерян · приказ оставить корабль · реконструкция'],
+    year:1944,latitude:26+9/60,longitude:121+23/60,timezone:9,dayOfYear:326,hours:5+18/60,
+    weather:'formosaNight',windDir:45*Math.PI/180,swellDir:40*Math.PI/180,heading:Math.PI-30*Math.PI/180,
+    speedKnots:0,listDegrees:40,trimMetres:1,immersionMetres:3.4,motion:'disabled',oilSlick:true},
+  // Shimakaze, 11 November 1944, Ormoc Bay. Flagship of Destroyer Squadron 2 escorting convoy TA No.3; the aircraft of
+  // TF 38 disabled her "by strafing and near misses early in the attack"; "she drifted and burned for several hours
+  // before exploding and sinking" (Wikipedia). Rear Admiral Hayakawa died. The hour is not recorded here: the scene is
+  // set late in the afternoon, a reconstruction, as is the way she blew up (her torpedoes or a magazine).
+  shimakazeLast:{name:'11 ноября 1944 · Симакадзэ перед гибелью',vessel:'shimakaze',region:'ormoc',damage:'shimakazeLast',hudDate:'11 ноября 1944 · JST · время условно',
+      caption:['11 ноября 1944 · после полудня (время условно)','Бухта Ормок · выведен из строя обстрелом и близкими разрывами · несколько часов дрейфует и горит · реконструкция'],
+    year:1944,latitude:10+50/60,longitude:124+35/60,timezone:9,dayOfYear:316,hours:16+30/60,
+    weather:'ormocAfternoon',windDir:60*Math.PI/180,swellDir:60*Math.PI/180,heading:Math.PI-150*Math.PI/180,
+    speedKnots:0,listDegrees:6,trimMetres:.6,immersionMetres:1.2,motion:'disabled',oilSlick:true},
+  // Akizuki, 25 October 1944, the battle off Cape Engano: screening Ozawa's decoy carriers, she was sunk "probably by
+  // torpedo" in the first American air strike - most sources credit TF 38's aircraft, some the submarine Halibut - and
+  // blew up (the photograph of her explosion, Wikipedia). The hour of the first strike's attack on her is not given
+  // here exactly: the scene is set at about 08:45 JST, a reconstruction.
+  akizuki44Last:{name:'25 октября 1944 · Акидзуки у мыса Энганьо',vessel:'akizuki44',region:'engano',damage:'akizuki44Last',hudDate:'25 октября 1944 · JST · время условно',
+      caption:['25 октября 1944 · утро (время условно)','Мыс Энганьо · первый удар самолётов TF 38 по авианосцам Одзавы · реконструкция'],
+    year:1944,latitude:20+29/60,longitude:126+30/60,timezone:9,dayOfYear:299,hours:8+45/60,
+    weather:'enganoMorning',windDir:70*Math.PI/180,swellDir:65*Math.PI/180,heading:Math.PI-0*Math.PI/180,
     speedKnots:0,listDegrees:0,trimMetres:0,immersionMetres:0,motion:'disabled',oilSlick:false},
 };
 export const TIMES = {

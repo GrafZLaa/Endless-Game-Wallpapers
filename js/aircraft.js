@@ -11,6 +11,14 @@ import { repairNormals } from './geometry-compact.js';
 // type, orbit radius (m), height (m), true airspeed (m/s), true bearing from the ship at the start (deg),
 // turn (+1 left-handed, -1 right), wingmen in the section; the centre of the orbit is offset from the ship
 export const AIR_PLANS = {
+  // Akizuki off Cape Engano, 25 October 1944: TF 38's first strike over Ozawa's force - Helldivers, Avengers and
+  // Hellcats (types as in the strike; numbers, orbits and heights illustrative)
+  akizuki44Last: [
+    { type:'sb2c4', radius:2400, height:1800, speed:74, bearing:40, turn:1, wingmen:2, centre:[600,-300] },
+    { type:'tbf1c', radius:1800, height:220, speed:70, bearing:120, turn:-1, wingmen:1, centre:[-300,400] },
+    { type:'f6f5', radius:2800, height:900, speed:85, bearing:250, turn:1, wingmen:1, centre:[200,200] },
+    { type:'f6f5', radius:3300, height:600, speed:88, bearing:320, turn:-1, wingmen:1, centre:[-400,-200] },
+  ],
   yamatoLast: [
     // an Avenger low on the far side, the photographer's height (the NH 62579-62584 series)
     { type:'tbf1c', radius:1700, height:300, speed:70, bearing:200, turn:1, wingmen:0, centre:[150,-200] },

@@ -62,6 +62,16 @@ export const REGIONS = {
   // Sea over the Okinawa Trough north-west of Okinawa (Kuroshio water, ~22 deg C in April). Seasonal estimates.
   gdansk: region({ name: 'Гданьский залив · у Хеля', latitude: 54.82, longitude: 19.07, timezone: 2, temperature: 4, chl: 2.5 }),
   okinawaTrough: region({ name: 'Восточно-Китайское море · северо-западнее Окинавы', latitude: 27.1, longitude: 126.4, timezone: 9, temperature: 22, chl: 0.12 }),
+  // the open sea east-north-east of Cape Engano, Luzon, where Akizuki sank (20 deg 29'N 126 deg 30'E, Wikipedia)
+  engano: region({ name: 'Филиппинское море · у мыса Энганьо', latitude: 20.48, longitude: 126.5, timezone: 9, temperature: 28, chl: 0.06 }),
+  // Ormoc Bay, Leyte (Shimakaze's place: 10 deg 50'N 124 deg 35'E, Wikipedia); warm, sheltered water (estimates)
+  ormoc: region({ name: 'Бухта Ормок · Лейте', latitude: 10.83, longitude: 124.58, timezone: 9, temperature: 29, chl: 0.4 }),
+  // the Formosa Strait north-west of Taiwan, where Kongo sank (26 deg 09'N 121 deg 23'E, Wikipedia); November, the
+  // north-east monsoon, ~22 deg C (seasonal estimates)
+  formosa: region({ name: 'Формозский (Тайваньский) пролив', latitude: 26.15, longitude: 121.38, timezone: 9, temperature: 22, chl: 0.3 }),
+  // Surigao Strait, the night of 24-25 October 1944 (Fuso's wreck: Petrel 2017, 185 m; the place here approximate);
+  // warm tropical water (seasonal estimates)
+  surigao: region({ name: 'Пролив Суригао · Филиппины', latitude: 10.4, longitude: 125.38, timezone: 9, temperature: 29, chl: 0.3 }),
   // the outer roads of Montevideo in the estuary of the River Plate, where Admiral Graf Spee was scuttled (her wreck,
   // 11 m down: 34 deg 58'S 56 deg 18'W); brown, silty estuary water, ~21 deg C in December. The clock is set so that
   // 20:55 falls at sunset, as the eye-witnesses describe it (Uruguay's wartime time zone not checked here).

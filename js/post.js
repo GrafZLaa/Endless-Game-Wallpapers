@@ -4,6 +4,7 @@ import { FSPass, shaderPass, makeRT, GLSL_COMMON } from './gpu.js';
 
 const LUM_FRAG = /* glsl */`
 uniform sampler2D tScene;
+uniform sampler2D tExposure;
 in vec2 vUv;
 out vec4 fragColor;
 void main() {
@@ -13,7 +14,9 @@ void main() {
   // centre weighted metering, ignore the very top of the frame (sun) a bit
   vec2 d = vUv - vec2(0.5, 0.45);
   float w = exp(-dot(d, d) * 3.0);
-  fragColor = vec4(log(max(l, 1e-6)) * w, w, 0.0, 1.0);
+  // (b: the share of the frame the last exposure blows out - over ~3, where AgX reaches white: ADAPT_FRAG)
+  float e = texture(tExposure, vec2(0.5)).r;
+  fragColor = vec4(log(max(l, 1e-6)) * w, w, step(3.0, l * e) * w, 1.0);
 }
 `;
 
@@ -22,13 +25,23 @@ uniform sampler2D tLum;
 uniform sampler2D tPrev;
 uniform float uMaxLod, uDt, uKey, uMinExp, uMaxExp, uSpeed, uReset;
 uniform float uPreviousExposureScale;
+uniform float uHotGate, uHotShare;
 in vec2 vUv;
 out vec4 fragColor;
 void main() {
-  vec2 s = textureLod(tLum, vec2(0.5), uMaxLod).rg;
+  vec3 s = textureLod(tLum, vec2(0.5), uMaxLod).rgb;
   float avg = exp(s.x / max(s.y, 1e-4));
-  float target = clamp(uKey / max(avg, 1e-6), uMinExp, uMaxExp);
+  // At night the log-average of a nearly black frame would set the gain so high that a fire in view sits ~13 EV over
+  // the key and clips to white. An eye looking at flames adapts partly to them: while more than uHotShare of the
+  // frame is blown out, the gain comes down (the flames yellow-orange, the dark round them darker). A fire hidden
+  // behind the hull blows nothing out and changes nothing. (uHotGate: night only; by day the sun's disc would do it.)
+  // (an integrator on the last gain: it steps down while too much is blown out and back up, at most 15 % a frame,
+  // to the meter's value once the fire is out of the frame - so it settles where ~uHotShare is white)
+  float hot = s.z / max(s.y, 1e-4);
   float prev = texture(tPrev, vec2(0.5)).r * uPreviousExposureScale;
+  float meter = clamp(uKey / max(avg, 1e-6), uMinExp, uMaxExp);
+  float capped = prev * clamp(uHotShare / max(hot, 1e-7), 0.7, 1.15);
+  float target = uReset > 0.5 ? meter : mix(meter, clamp(min(meter, capped), uMinExp, uMaxExp), uHotGate);
   float e = uReset > 0.5 ? target : exp(mix(log(max(prev, 1e-6)), log(target), 1.0 - exp(-uDt * uSpeed)));
   fragColor = vec4(e, avg, 0.0, 1.0);
 }
@@ -178,11 +191,11 @@ export class Post {
     this.lumRT = makeRT(128, 128, { mipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, type: THREE.HalfFloatType });
     this.expA = makeRT(1, 1, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     this.expB = makeRT(1, 1, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-    this.lumPass = new FSPass(shaderPass(LUM_FRAG, { tScene: { value: null } }));
+    this.lumPass = new FSPass(shaderPass(LUM_FRAG, { tScene: { value: null }, tExposure: { value: null } }));
     this.adaptPass = new FSPass(shaderPass(ADAPT_FRAG, {
       tLum: { value: this.lumRT.texture }, tPrev: { value: null }, uMaxLod: { value: 7 }, uDt: { value: 0.016 },
       uKey: { value: 0.16 }, uMinExp: { value: 0.05 }, uMaxExp: { value: 400 }, uSpeed: { value: 1.2 }, uReset: { value: 1 },
-      uPreviousExposureScale:{value:1},
+      uPreviousExposureScale:{value:1}, uHotGate:{value:0}, uHotShare:{value:.0015},
     }));
     this.downPass = new FSPass(shaderPass(DOWN_FRAG, { tSrc: { value: null }, tExposure:{value:null}, uTexel: { value: new THREE.Vector2() }, uKaris: { value: 0 } }));
     this.upPass = new FSPass(shaderPass(UP_FRAG, { tSrc: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uRadius: { value: 1 } }));
@@ -215,6 +228,7 @@ export class Post {
     const r = this.renderer;
     // exposure
     this.lumPass.uniforms.tScene.value = sceneTex;
+    this.lumPass.uniforms.tExposure.value = this.expB.texture;
     this.lumPass.render(r, this.lumRT);
     const au = this.adaptPass.uniforms;
     au.tPrev.value = this.expB.texture;

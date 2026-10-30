@@ -120,7 +120,8 @@ export class BattleFire {
       // kilometres the same smoke, for the particles of a near fire)
       const rate=site.smokeRate*strength*(small?3:1.3)/L,base0=(small?Math.max(3,site.width*1.8):site.width*1.25)*L;
       const need=Math.max(1,2*Math.max(ws,1.5)/base0/Math.max(rate,.01)),dense=Math.min(2.5,need),size0=base0*Math.sqrt(need/dense);
-      // A small fire gives a thin, continuous wisp: many faint, soft puffs, never single dark blobs.
+      // A small fire gives a thin, continuous wisp: many faint, soft puffs, never single dark blobs. The smoke just over
+      // the flames glows dull orange (glow): seen at night it is a red-brown underlit cloud, not a white one.
       if(this.smokeOn)emit('smoke',rate*dense,lag=>{
         const pl=site.plume,tone=SMOKE[site.smoke??'black'],v=.6+.8*Math.random(),warm=1+(Math.random()-.5)*.12;
         const tint=c=>[c[0]*v*warm,c[1]*v,c[2]*v/warm];
@@ -130,7 +131,7 @@ export class BattleFire {
           // so that in the gale of 27 May the smoke is a widening smudge, not a narrow ribbon a kilometre long)
           life:((small?6:42)+Math.random()*(small?4:16))*L,size0,size1:small?Math.min(70,site.width*1.5+pl.rise*.6):Math.min(220*Math.sqrt(L),Math.max(site.width*1.5+pl.rise*.9,.16*Math.max(ws,1.5)*50*L)),
           riseK:pl.k*(.8+.4*Math.random()),riseTf:pl.tf,alpha:(small?.22+Math.random()*.28:4.5+Math.random()*4)/need,fadeIn:small?1.2:.4,fadePow:small?1.5:3,color:tint(tone.color),colorEnd:tint(tone.end),
-          drag:1.8,turbulence:1.5,spin:.08,glow:.018*K*strength,glowT:.35}),lag));
+          drag:1.8,turbulence:1.5,spin:.08,glow:.009*K*strength,glowT:.35}),lag));
       });
       emit('flame',(8+7*site.width)*strength/L,lag=>{
         const a=axis.clone().add(new T.Vector3((Math.random()-.5)*.35,0,(Math.random()-.5)*.35)).normalize(),w=site.width;

@@ -235,3 +235,80 @@ CHARTS.grafspeeLast = {
   ],
   arrows: [],
 };
+
+// The Philippine Sea, 19 June 1944: where Shokaku sank (Wikipedia's position) and, for the same morning, Taiho.
+CHARTS.shokakuLast = {
+  name: 'Филиппинское море · 19 июня 1944',
+  view: { lat: [10.4, 13.4], lon: [136.2, 139.6] },
+  places: [
+    { lat: 11 + 40 / 60, lon: 137 + 40 / 60, kind: 'sink', label: 'Shōkaku · около 12:10', note: '11°40′ с. ш. 137°40′ в. д.' },
+    { lat: 12 + 5 / 60, lon: 138 + 12 / 60, kind: 'sink', label: 'Taihō · 16:28', note: '12°05′ с. ш. 138°12′ в. д.' },
+  ],
+  tracks: [],
+  arrows: [],
+};
+
+// Midway, 4-5 June 1942: where Hiryu sank (approximate) and Midway atoll.
+CHARTS.hiryuLast = {
+  name: 'Мидуэй · 4–5 июня 1942',
+  view: { lat: [27.4, 33], lon: [-180, -175.6] },
+  places: [
+    { lat: 31 + 27 / 60, lon: -(179 + 23 / 60), kind: 'sink', label: 'Hiryū · около 09:12, 5 июня', note: 'место приблизительно' },
+    { lat: 28.21, lon: -177.37, kind: 'port', label: 'атолл Мидуэй' },
+  ],
+  tracks: [],
+  arrows: [],
+};
+
+// Surigao Strait, 24-25 October 1944: the Southern Force's column from the south, the American destroyers' attacks,
+// Oldendorf's line across the northern end (schematic, after the usual battle plans); Fuso's place approximate.
+CHARTS.fusoLast = {
+  name: 'Пролив Суригао · 24–25 октября 1944',
+  view: { lat: [9.6, 11.1], lon: [124.8, 126.0] },
+  places: [
+    { lat: 10.4, lon: 125.38, kind: 'sink', label: 'Fusō · около 03:50', note: 'место приблизительно · останки на 185 м (Petrel, 2017)' },
+    { lat: 10.75, lon: 125.43, kind: 'point', label: 'линия Олдендорфа (схема)' },
+  ],
+  tracks: [
+    { name: 'Южное соединение Нисимуры', color: '#ff8f80', dashed: true, pts: [[9.85, 125.35], [10.1, 125.4], [10.4, 125.38], [10.6, 125.42]] },
+  ],
+  arrows: [{ from: [10.55, 125.6], to: [10.42, 125.42], color: '#8fc4ff', label: 'эсминцы Кауарда (схема)' }],
+};
+
+// The Formosa Strait, 21 November 1944: where Kongo sank (Wikipedia) and the course of the force for Kure.
+CHARTS.kongoLast = {
+  name: 'Формозский пролив · 21 ноября 1944',
+  view: { lat: [24.6, 27.6], lon: [119.8, 123.2] },
+  places: [
+    { lat: 26 + 9 / 60, lon: 121 + 23 / 60, kind: 'sink', label: 'Kongō · 05:24', note: '26°09′ с. ш. 121°23′ в. д. · останки не найдены' },
+    { lat: 25.03, lon: 121.56, kind: 'port', label: 'Тайбэй' },
+  ],
+  tracks: [
+    { name: 'Соединение Курита (Ямато, Нагато, Конго)', color: '#ff8f80', dashed: true, pts: [[25.2, 121.9], [25.8, 121.6], [26.15, 121.4], [26.9, 121.9]] },
+  ],
+  arrows: [],
+};
+
+// Ormoc Bay, 11 November 1944: convoy TA No.3 and where Shimakaze sank (Wikipedia).
+CHARTS.shimakazeLast = {
+  name: 'Бухта Ормок · 11 ноября 1944',
+  view: { lat: [10.3, 11.4], lon: [124.0, 125.0] },
+  places: [
+    { lat: 10 + 50 / 60, lon: 124 + 35 / 60, kind: 'sink', label: 'Shimakaze', note: '10°50′ с. ш. 124°35′ в. д. · останки на 218 м (Petrel, 2017)' },
+    { lat: 11.01, lon: 124.61, kind: 'port', label: 'Ормок' },
+  ],
+  tracks: [],
+  arrows: [{ from: [10.9, 125.6], to: [10.85, 124.65], color: '#8fc4ff', label: 'самолёты TF 38' }],
+};
+
+// Cape Engano, 25 October 1944: Ozawa's Northern Force and where Akizuki sank (Wikipedia).
+CHARTS.akizuki44Last = {
+  name: 'Мыс Энганьо · 25 октября 1944',
+  view: { lat: [18.0, 22.0], lon: [122.0, 128.6] },
+  places: [
+    { lat: 20 + 29 / 60, lon: 126 + 30 / 60, kind: 'sink', label: 'Akizuki', note: '20°29′ с. ш. 126°30′ в. д.' },
+    { lat: 18.5, lon: 122.13, kind: 'point', label: 'мыс Энганьо' },
+  ],
+  tracks: [],
+  arrows: [{ from: [18.8, 127.8], to: [20.4, 126.6], color: '#8fc4ff', label: 'удары TF 38' }],
+};
