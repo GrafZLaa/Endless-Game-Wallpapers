@@ -27,6 +27,7 @@ import { cleanWreck } from './wreck-clean.js';
 import { darkenInteriors } from './wreck-hull.js';
 import { rebuildAfterbody, rebuildBow, detachedBowSide } from './wreck-yamato-damage.js';
 import { tear, shatter, crush, blastHole, crumple } from './wreck-tear.js';
+import { plate, girder } from './wreck-carriers.js';
 
 const D = Math.PI / 180, UP = new T.Vector3(0, 1, 0);
 const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -492,6 +493,23 @@ function wreckage(abyss, keep, ship, gone, upper, foreHolder) {
     if (!at) { p.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); continue; }
     lay(abyss, keep, g, [at[0], at[1], lie, heading], false, false, (flat ? .2 : .4) + .7 * R(i, 70), pre);
   }
+  // the small wreckage all over the site: in the museum's diorama of the 2016 survey hundreds of pieces a few
+  // metres across lie everywhere within ~200 m, thickest about the two parts and to the south (count, sizes and
+  // places ILLUSTRATIVE): bent sheets of plating and lengths of frame
+  const mat = new T.MeshStandardMaterial({ color: 0x5b5249, roughness: .9, metalness: .3 });
+  (keep.ownedMaterials ??= []).push(mat);
+  const near = [[-30, -40], [-60, -60], [0, 0], [-40, -140], [40, -60]];
+  for (let i = 0, placed = 0; i < 700 && placed < 320; i++) {
+    const a = near[Math.floor(R(i, 101) * near.length)], rad = 15 + 110 * Math.sqrt(R(i, 102)), ang = 2 * Math.PI * R(i, 103);
+    const w = abyss.siteToWorld(a[0] + Math.cos(ang) * rad, a[1] + Math.sin(ang) * rad * .8);
+    const big = R(i, 104) < .15, isGirder = R(i, 105) < .25;
+    if (!clear(w, big ? 3 : 1.5)) continue;
+    const m = new T.Mesh(isGirder ? girder(2 + 6 * R(i, 106)) : plate((big ? 3 : .8) + (big ? 4 : 2.2) * R(i, 107), (big ? 4 : 1) + (big ? 6 : 3) * R(i, 108), i), mat);
+    m.name = 'wreck-field'; m.castShadow = m.receiveShadow = true;
+    const g = new T.Group(); g.name = 'debris:small-' + placed++; g.add(m);
+    const at = toSite(w);
+    lay(abyss, keep, g, [at[0], at[1], (R(i, 109) - .5) * 30, 360 * R(i, 110)], false, true, .15 + .3 * R(i, 111));
+  }
 }
 
 // Fragments of the main mast "stayed on the No.1 barbette" of the fore part (1999 expedition: the two parts of the
@@ -506,8 +524,9 @@ function restOnBarbette(abyss, keep, parts, foreHolder, ship) {
   for (const ch of holder.children) { ch.position.sub(c); ch.updateMatrix(); }
   foreHolder.updateMatrixWorld(true);
   const deck = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(foreHolder.matrixWorld)), normal = UP.clone().applyQuaternion(deck);
-  // fallen over (its height along the deck), turned across the barbette
-  holder.quaternion.copy(deck).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), .6)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2 + .12));
+  // fallen over (its height along the deck), lying along the bow part: on a deck heeled ~48 deg, a mast turned
+  // across it would stand up out of the wreck like a pole; along her length it lies level on the barbette
+  holder.quaternion.copy(deck).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2 + .12));
   const mount = ship.turrets?.mounts?.find((m) => m.id === 'main0'), z = mount?.pivot?.z ?? 52.6;
   const top = foreHolder.localToWorld(new T.Vector3(1.5, 8, z)), meshes = [];
   foreHolder.traverse((o) => { if (o.isMesh) meshes.push(o); });
