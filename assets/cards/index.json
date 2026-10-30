@@ -1,11 +1,6 @@
 {
  "bismarck": [
   {
-   "view": "side",
-   "skin": "bismarckBase",
-   "file": "assets/cards/bismarck/side-bismarckBase.jpg"
-  },
-  {
    "view": "top",
    "skin": "bismarckBase",
    "file": "assets/cards/bismarck/top-bismarckBase.jpg"
@@ -19,11 +14,6 @@
    "view": "rear",
    "skin": "bismarckBase",
    "file": "assets/cards/bismarck/rear-bismarckBase.jpg"
-  },
-  {
-   "view": "side",
-   "skin": "baltic",
-   "file": "assets/cards/bismarck/side-baltic.jpg"
   },
   {
    "view": "top",
@@ -41,11 +31,6 @@
    "file": "assets/cards/bismarck/rear-baltic.jpg"
   },
   {
-   "view": "side",
-   "skin": "may24",
-   "file": "assets/cards/bismarck/side-may24.jpg"
-  },
-  {
    "view": "top",
    "skin": "may24",
    "file": "assets/cards/bismarck/top-may24.jpg"
@@ -61,11 +46,6 @@
    "file": "assets/cards/bismarck/rear-may24.jpg"
   },
   {
-   "view": "side",
-   "skin": "may27last",
-   "file": "assets/cards/bismarck/side-may27last.jpg"
-  },
-  {
    "view": "top",
    "skin": "may27last",
    "file": "assets/cards/bismarck/top-may27last.jpg"
@@ -79,14 +59,29 @@
    "view": "rear",
    "skin": "may27last",
    "file": "assets/cards/bismarck/rear-may27last.jpg"
+  },
+  {
+   "view": "side",
+   "skin": "bismarckBase",
+   "file": "assets/cards/bismarck/side-bismarckBase.jpg"
+  },
+  {
+   "view": "side",
+   "skin": "baltic",
+   "file": "assets/cards/bismarck/side-baltic.jpg"
+  },
+  {
+   "view": "side",
+   "skin": "may24",
+   "file": "assets/cards/bismarck/side-may24.jpg"
+  },
+  {
+   "view": "side",
+   "skin": "may27last",
+   "file": "assets/cards/bismarck/side-may27last.jpg"
   }
  ],
  "taiho": [
-  {
-   "view": "side",
-   "skin": null,
-   "file": "assets/cards/taiho/side.jpg"
-  },
   {
    "view": "top",
    "skin": null,
@@ -101,14 +96,14 @@
    "view": "rear",
    "skin": null,
    "file": "assets/cards/taiho/rear.jpg"
+  },
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/taiho/side.jpg"
   }
  ],
  "yamato": [
-  {
-   "view": "side",
-   "skin": "yamatoBase",
-   "file": "assets/cards/yamato/side-yamatoBase.jpg"
-  },
   {
    "view": "top",
    "skin": "yamatoBase",
@@ -125,11 +120,6 @@
    "file": "assets/cards/yamato/rear-yamatoBase.jpg"
   },
   {
-   "view": "side",
-   "skin": "yamatoTengo",
-   "file": "assets/cards/yamato/side-yamatoTengo.jpg"
-  },
-  {
    "view": "top",
    "skin": "yamatoTengo",
    "file": "assets/cards/yamato/top-yamatoTengo.jpg"
@@ -143,14 +133,19 @@
    "view": "rear",
    "skin": "yamatoTengo",
    "file": "assets/cards/yamato/rear-yamatoTengo.jpg"
+  },
+  {
+   "view": "side",
+   "skin": "yamatoBase",
+   "file": "assets/cards/yamato/side-yamatoBase.jpg"
+  },
+  {
+   "view": "side",
+   "skin": "yamatoTengo",
+   "file": "assets/cards/yamato/side-yamatoTengo.jpg"
   }
  ],
  "shinano": [
-  {
-   "view": "side",
-   "skin": null,
-   "file": "assets/cards/shinano/side.jpg"
-  },
   {
    "view": "top",
    "skin": null,
@@ -165,14 +160,14 @@
    "view": "rear",
    "skin": null,
    "file": "assets/cards/shinano/rear.jpg"
-  }
- ],
- "hannover": [
+  },
   {
    "view": "side",
    "skin": null,
-   "file": "assets/cards/hannover/side.jpg"
-  },
+   "file": "assets/cards/shinano/side.jpg"
+  }
+ ],
+ "hannover": [
   {
    "view": "top",
    "skin": null,
@@ -187,14 +182,14 @@
    "view": "rear",
    "skin": null,
    "file": "assets/cards/hannover/rear.jpg"
-  }
- ],
- "satsuma": [
+  },
   {
    "view": "side",
    "skin": null,
-   "file": "assets/cards/satsuma/side.jpg"
-  },
+   "file": "assets/cards/hannover/side.jpg"
+  }
+ ],
+ "satsuma": [
   {
    "view": "top",
    "skin": null,
@@ -209,14 +204,14 @@
    "view": "rear",
    "skin": null,
    "file": "assets/cards/satsuma/rear.jpg"
+  },
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/satsuma/side.jpg"
   }
  ],
  "scharnhorst": [
-  {
-   "view": "side",
-   "skin": "scharnhorstBase",
-   "file": "assets/cards/scharnhorst/side-scharnhorstBase.jpg"
-  },
   {
    "view": "top",
    "skin": "scharnhorstBase",
@@ -233,11 +228,6 @@
    "file": "assets/cards/scharnhorst/rear-scharnhorstBase.jpg"
   },
   {
-   "view": "side",
-   "skin": "scharnhorstNorthCape",
-   "file": "assets/cards/scharnhorst/side-scharnhorstNorthCape.jpg"
-  },
-  {
    "view": "top",
    "skin": "scharnhorstNorthCape",
    "file": "assets/cards/scharnhorst/top-scharnhorstNorthCape.jpg"
@@ -251,6 +241,60 @@
    "view": "rear",
    "skin": "scharnhorstNorthCape",
    "file": "assets/cards/scharnhorst/rear-scharnhorstNorthCape.jpg"
+  },
+  {
+   "view": "side",
+   "skin": "scharnhorstBase",
+   "file": "assets/cards/scharnhorst/side-scharnhorstBase.jpg"
+  },
+  {
+   "view": "side",
+   "skin": "scharnhorstNorthCape",
+   "file": "assets/cards/scharnhorst/side-scharnhorstNorthCape.jpg"
+  }
+ ],
+ "akagi": [
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/akagi/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/akagi/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/akagi/rear.jpg"
+  },
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/akagi/side.jpg"
+  }
+ ],
+ "kaga": [
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/kaga/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/kaga/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/kaga/rear.jpg"
+  },
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/kaga/side.jpg"
   }
  ]
 }
