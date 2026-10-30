@@ -18,6 +18,7 @@
 // illustration. The hull remnants use the source geometry; the collapsed afterbody, torn side sheet and
 // internal structure are rebuilt in wreck-yamato-damage.js. These are interpreted surfaces, not a survey scan.
 import * as T from 'three';
+import { wreckGrowth } from './wreck-life.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { splitWreckPlane } from './wreck-cut.js';
 import { detachParts } from './detach-parts.js';
@@ -100,9 +101,11 @@ export const YAMATO_WRECK = {
   // +X is port: positive Z rotation lowers the starboard (-X) deck edge. The after part's broken end to the west.
   depth: 345, slope: 1.2, downslope: 120, heading: 270, roll: 180, rise: 6.6, foreHeel: 48, hullEnd: SPLAY.z0,
   title: 'Ямато', lampView: 'no1',
+  // the bottom in the survey's video: dark olive-grey mud of the East China Sea's shelf edge, not pale ooze
+  floor: { base: [.40, .41, .37], churned: [.34, .35, .31] },
   states: { fresh: 1945, found: 2016, now: 2026 },
   years: { fresh: '7 апреля 1945 · после оседания на дно', found: '2016 · по обследованию', now: '2026 · реконструкция старения' },
-  hint: 'Останки на глубине около 345 м по обследованию 2016 года (ROV «Хакуё», г. Курэ) и модели 1/350 музея «Ямато». Кормовая часть лежит вверх дном, корма на восток; носовая (~90 м) — в ~70 м южнее, носом на запад, с креном около 45° на правый борт; барбет № 1 цел. Верх башни № 2 к северу, её нижняя часть у излома носовой части, башня № 1 далеко на юго-востоке. Разрушения носа и распластанной кормовой части построены отдельной геометрией по общим формам этих материалов; детали изгибов приблизительны. Положения прочитаны по фотографиям модели.',
+  hint: 'Останки на глубине около 345 м по обследованию 2016 года (ROV «Хакуё», г. Курэ) и модели 1/350 музея «Ямато». Кормовая часть лежит вверх дном, корма на восток; носовая (~90 м) — в ~70 м южнее, носом на запад, с креном около 45° на правый борт; барбет № 1 цел. Верх башни № 2 к северу, её нижняя часть у излома носовой части, башня № 1 далеко на юго-востоке. Разрушения носа и распластанной кормовой части построены отдельной геометрией по общим формам этих материалов; детали изгибов приблизительны. Положения прочитаны по фотографиям модели. По видео обследования 2016 года (Музей «Ямато», части 1 и 2): обшивка ржаво-бурая под зернистой коркой, густо усеяна мелкими белыми актиниями и губками, на торчащих обломках — перистые мягкие кораллы, дно — тёмный оливково-серый ил; их число и места — иллюстрация.',
 
   preload() { if (STEPS.baked) BAKED.loading ??= new GLTFLoader().loadAsync(BAKED.url).then((g) => { BAKED.scene = g.scene; }, (e) => console.warn('wreck-bow.glb:', e?.message ?? e)); },
   build(abyss, ship, plan, keep) {
@@ -232,6 +235,11 @@ export const YAMATO_WRECK = {
     mark('wreckage');
     // nothing left in the water unsupported
     abyss.cleanReport = cleanWreck(ship, abyss, keep, { specific: false });
+    // what lives on her: the Kure survey's video (2016, Yamato Museum, parts 1 and 2) shows the plating rust-brown
+    // under a granular crust, dotted thick with small white anemones and sponges, feathery soft corals on the
+    // wreckage that stands up (wreck-life.js; counts and places illustrative)
+    abyss.colonies = wreckGrowth(abyss, keep, { density: 3.5, size: [.03, .1], corals: 220, color: [.9, .88, .82] });
+    abyss.colonies.visible = abyss.state !== 'fresh';
     mark('clean');
   },
 
