@@ -691,8 +691,8 @@ export class Settings {
       id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&isC());
     // (Akagi and Kaga: found in 2019, surveyed in 2023, wreck-midway.js)
     const isM=()=>app.ship.id==='akagi'||app.ship.id==='kaga',isA=()=>app.ship.id==='akagi',isK=()=>app.ship.id==='kaga';
-    buttons(bottom,[['overview','Общий вид'],['bow','Нос'],['stern','Корма'],['middle','Разрушенная середина',isA],['middle','Открытый корпус',isK],
-      ['island','Остров',isA],['exhaust','Борт у дымохода',isA],['hole','Пробоина у кормы',isK],['casemates','Казематы',isK],
+    buttons(bottom,[['overview','Общий вид'],['bow','Нос'],['stern','Корма'],['middle','Смятые ангары в корме',isA],['middle','Открытый корпус',isK],
+      ['island','Остров',isA],['exhaust','Борт у дымохода',isA],['fold','Вывернутая палуба',isA],['hole','Пробоина у кормы',isK],['casemates','Казематы',isK],
       ['deck','Сверху'],['debris','Лист палубы у левого борта',isA],['debris','Длинный обломок палубы',isK]],
       id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&isM());
     buttons(bottom,[['site','Весь участок'],['top','Над местом гибели'],['surface','У поверхности']],id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep);

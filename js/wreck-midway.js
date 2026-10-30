@@ -16,6 +16,9 @@
 //          the bow and to starboard. 2023: "intact, but disarticulated, and embedded"; "extensive damage" on the
 //          remaining deck levels; stern damage on the starboard side; off the starboard side a debris field with
 //          "possible remnants" of the flight deck.
+// The ROV's own record: the dive logs of T1002 (Akagi, 10-11 Sept. 2023, 131 annotations) and T1003 (Kaga, 12-13 Sept.,
+// 124), written live by NOAA's archaeologists and kept with the full dive videos on Ocean Networks Canada's SeaTube
+// (data.oceannetworks.ca/app/dive-logs/8600 and /8700). Where a placement below quotes "the log", it is from there.
 // The bottom: GEBCO 2020 (opentopodata.org) about the TROM positions of the sinking (the wrecks' own positions are
 // not published): Kaga 30 deg 23.3'N 179 deg 17.2'W, 5,437 m, level within 10 m over 7 km; Akagi 30 deg 30'N 178 deg 40'W,
 // 5,323 m, falling ~1.2 deg to the east. The surveyed depths are used; the slopes are the grid's, near enough.
@@ -23,7 +26,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { bed, lay, plate, girder, aircraftWreck, toSite } from './wreck-carriers.js';
 
-const D = Math.PI / 180;
+const D = Math.PI / 180, UP = new T.Vector3(0, 1, 0);
 const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
 const R = (i, k = 0) => hash(i * 1.37 + k * 3.1 + .9, i * 2.71 - k * 1.3 + .4);
 
@@ -122,13 +125,37 @@ function midwayViews(abyss) {
   return v;
 }
 
+// the mud line along her (plan.mud: [station z, height on the model], from what the ROV saw above and below it): the
+// bottom against her sides raised to it, sloping away over a few metres to the bottom round her (bed); the general
+// bottom is the plane she lies in (rise and trim)
+function mudAt(knots, z) {
+  if (z <= knots[0][0]) return knots[0][1];
+  for (let i = 1; i < knots.length; i++) if (z <= knots[i][0]) { const [a, y0] = knots[i - 1], [b, y1] = knots[i]; return y0 + (y1 - y0) * (z - a) / (b - a); }
+  return knots[knots.length - 1][1];
+}
+function midwayHeight(abyss, x, z) {
+  const y = bed(abyss, x, z), p = abyss.plan;
+  if (!p?.mud) return y;
+  const s = abyss.app.ship, o = abyss.origin, r = new T.Vector3(x - o.x, 0, z - o.z), hl = r.clone().applyAxisAngle(UP, -abyss.heading);
+  const zz = hl.z, L = s.zMax - s.zMin, zc = (s.zMax + s.zMin) / 2, t = (zz - zc) / (L / 2);
+  const half = s.halfBeam * Math.sqrt(Math.max(0, 1 - Math.min(1, Math.abs(t)) ** 3)), out = Math.abs(hl.x) - half;
+  const ahead = Math.max(0, zz - s.zMax, s.zMin - zz);
+  const m = mudAt(p.mud, T.MathUtils.clamp(zz, s.zMin, s.zMax));
+  const wl = (p.rise ?? 0) - zz * Math.tan((p.trim ?? 0) * D), plane = -abyss.tanS * r.dot(abyss.down);
+  const target = o.y + plane + wl + m + .25 * (Math.sin(x * .7) * Math.sin(z * .9));
+  // (a heap of mud slopes away at ~20-25 deg: the higher it stands over the bottom, the farther it reaches)
+  const spread = 4 + 2.4 * Math.max(0, target - y);
+  const w = (1 - T.MathUtils.smoothstep(out, .5, .5 + spread)) * (1 - T.MathUtils.smoothstep(ahead, 0, spread));
+  return Math.max(y, y + (target - y) * w);
+}
+
 const common = {
   states: { fresh: 1942, found: 2023, now: 2026 },
   // pelagic clay of the North Pacific abyssal plain, below the carbonate compensation depth: brown, fine
   floor: { base: [.46, .40, .34], churned: [.37, .32, .27] },
   // pale growth photographed on both in 2023 (sponges and anemones on the plating), sparser than on Yamato
   marine: .55,
-  height: (abyss, x, z) => bed(abyss, x, z),
+  height: (abyss, x, z) => midwayHeight(abyss, x, z),
   preload() { preload(this.id); },
   build: buildMidway,
   views: midwayViews,
@@ -137,59 +164,69 @@ const common = {
 export const AKAGI_WRECK = {
   ...common, id: 'akagi', title: 'Акаги', depth: 5490, slope: 1, downslope: 95,
   // Bow to 035: INFERRED from the 2019 sonar picture (Papahānaumokuākea, if north is up in it: the hull lies NE-SW)
-  // with the debris field NOAA saw off the port side lying to the NW of it. Upright, as Kraft saw her; the keel some
-  // 4.2 m in the clay (the waterline 4.4 m over the bottom; "embedded": how deep, INFERRED); down 0.5 deg by the stern,
-  // which struck first (TROM: she sank stern first).
-  heading: 35, roll: 0, trim: -.5, rise: 4.4,
+  // with debris off the port side to the NW of it. Upright, as Kraft saw her. Deep in the clay by the stern, which
+  // struck first (TROM): the log has the "mudline almost to stern deck level", the two after 20 cm casemates "just
+  // above the mudline", the stern name boards just over it in the video, while forward the ROV passed over the
+  // forecastle with its anchors and crest clear: down 2.5 deg by the stern, the waterline 0.7 m over the bottom
+  // amidships (INFERRED from those heights).
+  heading: 35, roll: 0, trim: -2.5, rise: .7,
+  // the mud line on her sides: [station z, height over her waterline] (the log and its frames; between them, INFERRED)
+  mud: [[-132, 7.6], [-112, 6.6], [-82, 4.0], [-40, 1.4], [0, .3], [60, -1.6], [100, -3.4], [133, -4.8]],
   years: { fresh: '5 июня 1942 · после оседания на дно', found: '2019–2023 · по обследованиям Petrel и Nautilus', now: '2026 · реконструкция старения' },
   foundTitle: 'По обследованиям 2019 и 2023 годов',
-  impact: { end: 'stern', depth: 3, rim: 1.8, heap: 2.1 },
-  // the plates of the flight deck from over the wrecked middle, off the port side (NOAA 2023: "Debris Field off the
-  // Site's Port Side"); places and lie INFERRED: [x across (+port), z along, lie, turn from her heading, sink]
-  pieces: { 'deck-0p': [58, -64, 6, 28, .5], 'deck-0s': [40, -104, -8, -38, .5], 'deck-2p': [74, -14, 9, 74, .5] },
-  focusPiece: 'deck-2p', pieceDist: 60,
-  // "a pile of debris" round her, heaviest off the port side amidships and aft; ~20 burnt aircraft of the 30-odd
-  // in her hangars (counts INFERRED)
+  impact: { end: 'stern', depth: 1.5, rim: 1.4, heap: .6 },
+  // places and lie INFERRED: [x across (+port), z along, lie, turn from her heading, sink]. Off the starboard side
+  // "a larger piece ... 85 meters from the starboard side" (the log); off the port bow the fallen flight deck supports
+  // ("flight deck supports off port bow"); the bow end of the flight deck by them
+  pieces: { 'deck-elev-s': [-85, -18, -6, 62, .5], 'deck-elev-p': [56, -30, 7, 24, .5], 'deck-bow': [38, 126, 9, 18, .5], 'bow-supports': [26, 108, 80, 75, .4] },
+  focusPiece: 'deck-elev-s', pieceDist: 60,
+  // "a pile of debris" round her (Kraft); off the port side (NOAA's model) and "60-70 meters directly outboard" of the
+  // starboard side (the log: plating, frame fragments, a lattice support, a "weapons dolly", a ladder, wire rope);
+  // ~20 burnt aircraft of the 30-odd in her hangars (counts INFERRED)
   field: [
-    { at: [70, -40], r: [60, 110], plates: 34, girders: 18, aircraft: 9 },
-    { at: [-34, -30], r: [22, 120], plates: 14, girders: 8, aircraft: 4 },
-    { at: [0, 0], r: [70, 190], plates: 16, girders: 10, aircraft: 7 },
+    { at: [-68, -10], r: [22, 90], plates: 26, girders: 16, aircraft: 7 },
+    { at: [64, -40], r: [40, 100], plates: 24, girders: 12, aircraft: 7 },
+    { at: [0, 0], r: [60, 180], plates: 12, girders: 8, aircraft: 5 },
   ],
   viewPoints: {
-    middle: [[0, 10, -36], 70, .62, 2.2],        // the wrecked middle and the two plates fallen into it
-    island: [[17, 22, 6], 60, .3, 1.9],           // the island on the port side (NOAA: "Island Visible")
+    middle: [[0, 9, -52], 80, .55, 2.25],         // the hangars pancaked aft, Best's hole at the middle lift
+    island: [[17, 22, 6], 60, .3, 1.9],           // the island's remnants on the port side
     exhaust: [[-16, 12, 14], 70, .12, -1.25],     // the starboard deck sloping down at the exhaust
-    deck: [[0, 20, 70], 80, .9, 1.6],             // the forward flight deck, holed
+    fold: [[-2, 20, 66], 55, .7, -1.0],           // the flight deck folded back along the starboard side forward
+    deck: [[0, 20, 50], 95, .95, 1.6],
   },
-  hint: 'Останки «Акаги» нашёл R/V Petrel 20 октября 2019 года на глубине около 5490 м; 10 сентября 2023 года их впервые осмотрел ROV Atalanta с E/V Nautilus (NOAA, фотограмметрическая модель). Корабль стоит на киле (Р. Крафт, 2019), нос и корма целы, часть полётной палубы сорвана; по NOAA — «цел, но сильно разрушен» и ушёл в осадок, большой участок в корму от середины разбит, палуба по правому борту опущена там, где был дымоход, остров на месте, поле обломков с левого борта. Модель повторяет эти слова на геометрии самой игровой модели. Предположения: курс носа 35° (по сонарному снимку 2019 года, если север на нём сверху), глубина погружения в ил ~4 м, границы разрушенной середины, провал правого борта у дымохода, дыры в передней палубе, сорванный свес палубы над кормой, два листа палубы, упавшие в ангар, и места обломков. Уклон дна ~1° — по GEBCO у места гибели по TROM: точные координаты останков не опубликованы.',
+  hint: 'Останки «Акаги» нашёл R/V Petrel 20 октября 2019 года на глубине около 5490 м; 10–11 сентября 2023 года их осмотрел ROV Atalanta с E/V Nautilus. Корпус и раскладка повреждений — по журналу погружения NOAA (131 запись, Ocean Networks Canada SeaTube) и кадрам видео. Корабль стоит на киле, глубоко в иле кормой: ил почти до кормовой палубы, кормовые 20-см казематы «чуть выше линии ила». Полётная палуба на месте, но «смята»; в корме ангары «сплющены» под ней; у кормового края среднего подъёмника — пробоина от бомбы Беста; впереди ангара край палубы смят, её опоры лежат у левой скулы, бак открыт и цел. Полоса палубы по правому борту в носу вывернута изнанкой вверх, кусок палубы свисает с левого борта, от острова остались обломки, передняя стенка мостика вдавлена внутрь. Палуба над дымоходом по правому борту опущена (NOAA). Обломки — с обоих бортов, большой кусок в 85 м от правого борта. Предположения: курс носа 35° (по сонарному снимку 2019 года, если север на нём сверху), дифферент 2,5° на корму, насколько осела палуба, форма сложенных кусков и места обломков. Уклон дна ~1° — по GEBCO у места гибели по TROM.',
 };
 
 export const KAGA_WRECK = {
   ...common, id: 'kaga', title: 'Кага', depth: 5400, slope: .2, downslope: 270,
-  // Bow to 301 (the 2019 sonar mosaic's north arrow). Upright: assumed (she sank on an even keel, TROM; nobody says
-  // otherwise; the 2023 model shows her sides and stern standing). Bow down 1.5 deg, the prow "buried fairly deep",
-  // the keel ~4 m in the clay amidships (a caption of the 2019 video: "3.5 m"; INFERRED).
-  heading: 301, roll: 0, trim: 1.5, rise: 5.4,
+  // Bow to 301 (the 2019 sonar mosaic's north arrow). Upright: the log walks her decks and both sides. Both ends deep
+  // in the clay: "Kaga likely plowed into bottom bow first, massive mud pile up"; "stern embedded completely";
+  // amidships the "portholes on armor belt" stand clear under the "deck on top of port holes". Level, the waterline
+  // 1.5 m under the bottom amidships (INFERRED from those).
+  heading: 301, roll: 0, trim: 0, rise: -1.5,
+  mud: [[-126, 8.6], [-110, 7.6], [-90, 5.0], [-50, 2.6], [0, 2.0], [60, 2.6], [100, 5.2], [118, 8.2], [128, 10.0]],
   years: { fresh: '4 июня 1942 · после оседания на дно', found: '2019–2023 · по обследованиям Petrel и Nautilus', now: '2026 · реконструкция старения' },
   foundTitle: 'По обследованиям 2019 и 2023 годов',
-  impact: { end: 'bow', depth: 4.2, rim: 2.6, heap: 2.3 },
-  // the long piece of the sonar mosaic, ~100 m off the starboard side, nearly parallel to her, as a length of the
-  // flight deck (NOAA 2023: "possible remnants" of it off the starboard side); the other lengths in the field ahead of
-  // the bow to starboard. Which length lies where, INFERRED.
-  pieces: { 'deck-long': [-100, 8, 3, 4, .6], 'deck-fwd': [-95, 300, -6, 128, .5], 'deck-aft-0': [-175, 420, 8, 212, .5], 'deck-aft-1': [-55, 470, -10, 300, .5] },
+  impact: { end: 'bow', depth: 2.5, rim: 2.2, heap: .6 },
+  // the long piece of the sonar mosaic off the starboard side: "likely a piece of forward hanger deck upper level
+  // (according to Jon Parshall), between 80-90 meters in length" (the log); the other lengths in the main field ahead
+  // of the bow to starboard; the aftmost Type 89 "guntub upside down" by the port quarter. Which length lies where and
+  // the gun's place, INFERRED.
+  pieces: { 'deck-long': [-100, 30, 3, 4, .6], 'deck-fwd': [-95, 300, -6, 128, .5], 'deck-aft-0': [-175, 420, 8, 212, .5], 'deck-aft-1': [-55, 470, -10, 300, .5], gun8: [23, -42, 180, 20, .9] },
   focusPiece: 'deck-long', pieceDist: 110,
-  // the sonar mosaic: the main field ~250-450 m ahead of the bow and to starboard, wreckage scattered all round her;
-  // what fell from the hangars: ~30 aircraft were aboard at 10:22 (counts INFERRED)
+  // the sonar mosaic: the main field ~250-450 m ahead of the bow and to starboard; "endless small material on the
+  // seafloor" (the log) all round her; ~30 aircraft were aboard at 10:22 (counts INFERRED)
   field: [
     { at: [-130, 380], r: [160, 210], plates: 60, girders: 30, aircraft: 14 },
     { at: [-60, 60], r: [70, 150], plates: 22, girders: 12, aircraft: 6 },
     { at: [20, 0], r: [80, 200], plates: 12, girders: 8, aircraft: 4 },
   ],
   viewPoints: {
-    middle: [[0, 10, 10], 85, .75, 2.0],          // the hull opened to the lower hangar deck
-    hole: [[-15, 5, -76], 45, .15, -1.25],        // the starboard side holed aft, a casemate blown out
+    middle: [[0, 8, 10], 85, .75, 2.0],           // the hull opened to her old cruiser deck
+    hole: [[-15, 5, -67], 45, .15, -1.25],        // the starboard side holed aft, a casemate gone
     casemates: [[14, 6, -55], 50, .2, 1.9],       // the 20 cm casemate guns aft, port side
     deck: [[0, 10, 60], 120, 1.0, 1.6],
   },
-  hint: 'Останки «Кага» нашёл R/V Petrel 16 октября 2019 года на глубине около 5400 м; 12 сентября 2023 года их осмотрел ROV Atalanta с E/V Nautilus (NOAA, фотограмметрическая модель). По сонару 2019 года нос ударился о дно на большой скорости, вокруг воронка и обломки, корпус в основном цел; нос глубоко в иле. На видео 2019 года от ангаров и полётной палубы на корпусе почти ничего не осталось, 20-см казематные орудия в корме на месте, один каземат правого борта вырван; по NOAA — «цел, но разрушен», «сильно повреждены оставшиеся палубы», повреждения кормы с правого борта, обломки (возможно, полётной палубы) с правого борта. Курс носа 301° и длинный обломок ~110 м в ~100 м от правого борта — по сонарной мозаике Petrel со стрелкой севера. Предположения: высота уцелевших бортов, какой каземат вырван, какие куски палубы где лежат, глубина в иле ~4 м и дифферент на нос 1,5°. Дно почти ровное — по GEBCO у места гибели по TROM.',
+  hint: 'Останки «Кага» нашёл R/V Petrel 16 октября 2019 года на глубине около 5400 м; 12–13 сентября 2023 года их осмотрел ROV Atalanta с E/V Nautilus. Состояние — по журналу погружения NOAA (124 записи, Ocean Networks Canada SeaTube) и кадрам видео. Нос «врезался в дно, огромный вал ила», корма «полностью ушла в ил»; посередине над илом видны иллюминаторы над броневым поясом. Ангары и полётная палуба сорваны до старой «крейсерской» палубы, сквозь неё видны машинные отделения. 20-см казематы в корме на месте, второй от кормы по правому борту вырван — остался только барбет; самая кормовая 12,7-см установка лежит вверх дном. Длинный обломок в ~100 м от правого борта — по Дж. Паршаллу верхний ярус носового ангара, 80–90 м. Курс носа 301° — по сонарной мозаике Petrel со стрелкой севера; поле обломков впереди носа и правее. Предположения: высота уцелевших бортов, места кусков палубы и установки, крен и высота ила между точками, где его отметили. Дно почти ровное — по GEBCO у места гибели по TROM.',
 };
