@@ -1,0 +1,39 @@
+{
+  "id": "akizuki",
+  "name": "IJN_Akizuki",
+  "kind": "ship",
+  "path": "assets/japanese/akizuki",
+  "model": "ship.glb",
+  "sourceArchive": "IJN_Akizuki.zip",
+  "sourceSha256": "361ac4d67e4605de8093c0aec244a53eddffab6b9081cdb133a5dd1a7cb90d2d",
+  "modelSha256": "66eef3d287197dd7690724f4d386065a23b936dc35f614e9bf5b506b727cba84",
+  "bounds": {
+    "min": [
+      -6.178738117218018,
+      -5.243831157684326,
+      -66.95506286621094
+    ],
+    "max": [
+      6.2287068367004395,
+      23.884023666381836,
+      66.95594024658203
+    ]
+  },
+  "extent": [
+    12.407444953918457,
+    29.12785530090332,
+    133.9110107421875
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 563,
+  "materialCount": 47,
+  "vertices": 347963,
+  "sourceTriangles": 299765,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "roma",
+  "name": "RN_Roma",
+  "kind": "ship",
+  "path": "assets/italian/roma",
+  "model": "ship.glb",
+  "sourceArchive": "RN_Roma.zip",
+  "sourceSha256": "745a2b0d2aacee38ec01d31c07c9366e9857ab7ae7c11e1d9af2395fe6ba3d11",
+  "modelSha256": "a4e549da9deb11385b2a69215b16404da56ba63ac171f58f824537eadd33e5cf",
+  "bounds": {
+    "min": [
+      -19.175426483154297,
+      -8.968810081481934,
+      -123.56890106201172
+    ],
+    "max": [
+      19.175357818603516,
+      48.03432083129883,
+      119.54924774169922
+    ]
+  },
+  "extent": [
+    38.35078430175781,
+    57.00313186645508,
+    243.11814880371094
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 578,
+  "materialCount": 61,
+  "vertices": 617080,
+  "sourceTriangles": 523664,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

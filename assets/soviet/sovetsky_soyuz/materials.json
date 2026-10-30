@@ -1,0 +1,506 @@
+{
+  "089d2de9-0553-4477-a035-d10a0c995f18": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_pr23_sovetskij_soyuz_c_camo_bluegray.jpg",
+    "spec": "battleship_pr23_sovetskij_soyuz_n_s.jpg",
+    "normal": "battleship_pr23_sovetskij_soyuz_n.jpg",
+    "ao": "battleship_pr23_sovetskij_soyuz_ao.jpg"
+  },
+  "33aabccc-bccc-4d1f-94e7-d578e7f700b7": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_pr23_sovetskij_soyuz_c_camo_bottom_red.jpg",
+    "spec": "battleship_pr23_sovetskij_soyuz_n_s.jpg",
+    "normal": "battleship_pr23_sovetskij_soyuz_n.jpg",
+    "ao": "battleship_pr23_sovetskij_soyuz_ao.jpg"
+  },
+  "aaca88be-91a7-410a-a5b5-6eb19f006630": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_pr23_sovetskij_soyuz_c_camo_brown_wood.jpg",
+    "spec": "battleship_pr23_sovetskij_soyuz_n_s.jpg",
+    "normal": "battleship_pr23_sovetskij_soyuz_n.jpg",
+    "ao": "battleship_pr23_sovetskij_soyuz_ao.jpg"
+  },
+  "896e09dc-6f72-4ade-8b1c-f5c08146c828": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_pr23_sovetskij_soyuz_c_camo_bluegray.jpg",
+    "spec": "battleship_pr23_sovetskij_soyuz_n_s.jpg",
+    "normal": "battleship_pr23_sovetskij_soyuz_n.jpg",
+    "ao": "battleship_pr23_sovetskij_soyuz_ao.jpg"
+  },
+  "b23c314a-82d2-4e2f-8f85-d14b481d9262": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "rope_c.jpg",
+    "alpha": "rope_c_a.png"
+  },
+  "438a2c90-f3ab-4f77-9a03-eb94794afa17": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1,
+    "map": "porthole_glass_c.jpg",
+    "spec": "porthole_glass_n_s.jpg",
+    "normal": "porthole_glass_n.jpg",
+    "alpha": "porthole_glass_c_a.png"
+  },
+  "fc6c7bbe-8502-48e7-816c-34acb8f2e209": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_pr23_sovetskij_soyuz_c_camo_brown_wood.jpg",
+    "spec": "battleship_pr23_sovetskij_soyuz_n_s.jpg",
+    "normal": "battleship_pr23_sovetskij_soyuz_n.jpg",
+    "ao": "battleship_pr23_sovetskij_soyuz_ao.jpg"
+  },
+  "11cbbcea-0db6-4f20-adfb-62ecefe08375": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_8m_motorboat_a_c_camo_bluegray.jpg",
+    "spec": "lifeboat_ussr_8m_motorboat_a_n_s.jpg",
+    "normal": "lifeboat_ussr_8m_motorboat_a_n.jpg",
+    "ao": "lifeboat_ussr_8m_motorboat_a_ao.jpg"
+  },
+  "9ae664c8-d04e-4fe0-9c17-084a30999ad0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_8m_motorboat_a_c_camo_bottom_red.jpg",
+    "spec": "lifeboat_ussr_8m_motorboat_a_n_s.jpg",
+    "normal": "lifeboat_ussr_8m_motorboat_a_n.jpg",
+    "ao": "lifeboat_ussr_8m_motorboat_a_ao.jpg"
+  },
+  "160bb270-e21f-4e26-a992-cb4195212b2e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_8m_motorboat_a_c_camo_bluegray.jpg",
+    "spec": "lifeboat_ussr_8m_motorboat_a_n_s.jpg",
+    "normal": "lifeboat_ussr_8m_motorboat_a_n.jpg",
+    "ao": "lifeboat_ussr_8m_motorboat_a_ao.jpg"
+  },
+  "2ae4e63e-8987-4ec7-b149-6fa3c7282891": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_8m_motorboat_a_c_camo_bottom_red.jpg",
+    "spec": "lifeboat_ussr_8m_motorboat_a_n_s.jpg",
+    "normal": "lifeboat_ussr_8m_motorboat_a_n.jpg",
+    "ao": "lifeboat_ussr_8m_motorboat_a_ao.jpg"
+  },
+  "a626caf3-7e75-48d6-b747-983117d21a18": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_8m_motorboat_a_c_camo_bluegray.jpg",
+    "spec": "lifeboat_ussr_8m_motorboat_a_n_s.jpg",
+    "normal": "lifeboat_ussr_8m_motorboat_a_n.jpg",
+    "ao": "lifeboat_ussr_8m_motorboat_a_ao.jpg"
+  },
+  "9bbb525e-9bb8-4d27-a513-c99b3ad871de": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_37mm_46k_quadruple_c_camo_bluegray.jpg",
+    "spec": "turret_37mm_46k_quadruple_n_s.jpg",
+    "normal": "turret_37mm_46k_quadruple_n.jpg",
+    "ao": "turret_37mm_46k_quadruple_ao.jpg"
+  },
+  "d9bf2d74-8560-4b8f-b6df-1508e2e4cd35": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_pr23_sovetskij_soyuz_c_camo_black.jpg",
+    "spec": "battleship_pr23_sovetskij_soyuz_n_s.jpg",
+    "normal": "battleship_pr23_sovetskij_soyuz_n.jpg",
+    "ao": "battleship_pr23_sovetskij_soyuz_ao.jpg"
+  },
+  "d45b3702-2077-46e4-9265-fe2e326c5fdb": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "paravane_ussr_7y_c_camo_bluegray.jpg",
+    "spec": "paravane_ussr_7y_n_s.jpg",
+    "normal": "paravane_ussr_7y_n.jpg",
+    "ao": "paravane_ussr_7y_ao.jpg"
+  },
+  "179caffc-eb0e-4090-ac75-7967ec846954": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_pr23_sovetskij_soyuz_c_camo_ironoxide.jpg",
+    "spec": "battleship_pr23_sovetskij_soyuz_n_s.jpg",
+    "normal": "battleship_pr23_sovetskij_soyuz_n.jpg",
+    "ao": "battleship_pr23_sovetskij_soyuz_ao.jpg"
+  },
+  "1b8e8d07-3227-437e-a7f3-6e63993aed83": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "headlight_glass_c.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n_n.jpg",
+    "ao": "headlight_glass_n_ao.jpg"
+  },
+  "1b72c561-229c-447a-8317-44068410a455": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1,
+    "map": "headlight_glass_c.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n.jpg",
+    "alpha": "headlight_glass_c_a.png"
+  },
+  "6bbd4652-1f29-4001-b8cd-9c65a26404b4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_pr23_sovetskij_soyuz_c_camo_bluegray.jpg",
+    "spec": "battleship_pr23_sovetskij_soyuz_n_s.jpg",
+    "normal": "battleship_pr23_sovetskij_soyuz_n.jpg",
+    "ao": "battleship_pr23_sovetskij_soyuz_ao.jpg"
+  },
+  "7c3eb1dc-72b0-4022-9b11-8a06f5cfc0ad": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "airplane_ussr_kor2_c_camo_hazegray.jpg",
+    "spec": "airplane_ussr_kor2_n_s.jpg",
+    "normal": "airplane_ussr_kor2_n.jpg",
+    "ao": "airplane_ussr_kor2_ao.jpg"
+  },
+  "b00291dc-0f24-4b7c-9722-d1368782e322": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_pr371_admiral_c_camo_bluegray.jpg",
+    "spec": "lifeboat_ussr_pr371_admiral_n_s.jpg",
+    "normal": "lifeboat_ussr_pr371_admiral_n.jpg",
+    "ao": "lifeboat_ussr_pr371_admiral_ao.jpg"
+  },
+  "c8938e71-ce89-40d4-be6e-cfc66697bbd9": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_pr371_admiral_c_camo_bluegray.jpg",
+    "spec": "lifeboat_ussr_pr371_admiral_n_s.jpg",
+    "normal": "lifeboat_ussr_pr371_admiral_n.jpg",
+    "ao": "lifeboat_ussr_pr371_admiral_ao.jpg"
+  },
+  "4d488533-d430-4d4d-8d04-0e6119221967": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_pr371_admiral_c_camo_ironoxide.jpg",
+    "spec": "lifeboat_ussr_pr371_admiral_n_s.jpg",
+    "normal": "lifeboat_ussr_pr371_admiral_n.jpg",
+    "ao": "lifeboat_ussr_pr371_admiral_ao.jpg"
+  },
+  "26761643-f2c0-4b8a-a7bc-5a4cf7a11527": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_pr371_admiral_c_camo_bluegray.jpg",
+    "spec": "lifeboat_ussr_pr371_admiral_n_s.jpg",
+    "normal": "lifeboat_ussr_pr371_admiral_n.jpg",
+    "ao": "lifeboat_ussr_pr371_admiral_ao.jpg"
+  },
+  "88970267-3485-4734-95b3-75911294aea3": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_pr371_admiral_c_camo_bottom_red.jpg",
+    "spec": "lifeboat_ussr_pr371_admiral_n_s.jpg",
+    "normal": "lifeboat_ussr_pr371_admiral_n.jpg",
+    "ao": "lifeboat_ussr_pr371_admiral_ao.jpg"
+  },
+  "c936706b-993b-4d63-a1e2-bf5bb285fec2": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_11m_barkas_c_camo_bluegray.jpg",
+    "spec": "lifeboat_ussr_11m_barkas_n_s.jpg",
+    "normal": "lifeboat_ussr_11m_barkas_n.jpg",
+    "ao": "lifeboat_ussr_11m_barkas_ao.jpg"
+  },
+  "e7c6f8a9-fa99-4617-8bf6-3011c71e3bff": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_11m_barkas_c_camo_brown_wood.jpg",
+    "spec": "lifeboat_ussr_11m_barkas_n_s.jpg",
+    "normal": "lifeboat_ussr_11m_barkas_n.jpg",
+    "ao": "lifeboat_ussr_11m_barkas_ao.jpg"
+  },
+  "7224fe4d-3730-4a49-9f2d-8f42905dcf54": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_11m_barkas_c_camo_brown_wood.jpg",
+    "spec": "lifeboat_ussr_11m_barkas_n_s.jpg",
+    "normal": "lifeboat_ussr_11m_barkas_n.jpg",
+    "ao": "lifeboat_ussr_11m_barkas_ao.jpg"
+  },
+  "0abd835a-9875-4e46-b928-766f2e56477d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_whaleboat_6_c_camo_bluegray.jpg",
+    "spec": "lifeboat_ussr_whaleboat_6_n_s.jpg",
+    "normal": "lifeboat_ussr_whaleboat_6_n.jpg",
+    "ao": "lifeboat_ussr_whaleboat_6_ao.jpg"
+  },
+  "554259af-805f-422d-9e90-e9ace493cc3f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_whaleboat_6_c_camo_bluegray.jpg",
+    "spec": "lifeboat_ussr_whaleboat_6_n_s.jpg",
+    "normal": "lifeboat_ussr_whaleboat_6_n.jpg",
+    "ao": "lifeboat_ussr_whaleboat_6_ao.jpg"
+  },
+  "c6254b83-1245-4d39-85d1-3fd29a61f211": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_ussr_whaleboat_6_c_camo_bluegray.jpg",
+    "spec": "lifeboat_ussr_whaleboat_6_n_s.jpg",
+    "normal": "lifeboat_ussr_whaleboat_6_n.jpg",
+    "ao": "lifeboat_ussr_whaleboat_6_ao.jpg"
+  },
+  "68c6279d-4c7c-4b51-9242-ea68a5777fcd": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "net_e_c.jpg",
+    "spec": "net_e_n_s.jpg",
+    "normal": "net_e_n_n.jpg",
+    "ao": "net_e_n_ao.jpg",
+    "alpha": "net_e_c_a.png"
+  },
+  "de4aa7a7-8857-45a1-a438-f7463ff203f1": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "flag_c.jpg",
+    "spec": "flag_n_s.jpg",
+    "normal": "flag_n_n.jpg",
+    "ao": "flag_n_ao.jpg",
+    "alpha": "flag_c_a.png"
+  },
+  "e53380cc-1f87-47a7-9861-4ea81fba1190": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_152mm_mk4_c_camo_bluegray.jpg",
+    "spec": "turret_152mm_mk4_n_s.jpg",
+    "normal": "turret_152mm_mk4_n.jpg",
+    "ao": "turret_152mm_mk4_ao.jpg"
+  },
+  "cecccb55-0871-43f5-835e-06454fac1ed4": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1,
+    "map": "porthole_glass_c.jpg",
+    "spec": "porthole_glass_n_s.jpg",
+    "normal": "porthole_glass_n.jpg",
+    "alpha": "porthole_glass_c_a.png"
+  },
+  "cbfeccf6-8e71-45f6-84fe-ca89ad61a29a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rifled_barrel_c_c.jpg",
+    "spec": "rifled_barrel_c_n_s.jpg",
+    "normal": "rifled_barrel_c_n_n.jpg",
+    "ao": "rifled_barrel_c_n_ao.jpg"
+  },
+  "017c051b-9fb7-4490-899f-4a771c42e535": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_152mm_mk4_c_camo_bluegray.jpg",
+    "spec": "turret_152mm_mk4_n_s.jpg",
+    "normal": "turret_152mm_mk4_n.jpg",
+    "ao": "turret_152mm_mk4_ao.jpg"
+  },
+  "b8b98d91-ffbd-4b71-aa81-1dc44a42f051": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_152mm_mk4_c_camo_bluegray.jpg",
+    "spec": "turret_152mm_mk4_n_s.jpg",
+    "normal": "turret_152mm_mk4_n.jpg",
+    "ao": "turret_152mm_mk4_ao.jpg"
+  },
+  "21aeba8d-538e-4cb6-9fe3-e7971f5e85a7": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_406mm_mk1_triple_c_camo_bluegray.jpg",
+    "spec": "turret_406mm_mk1_triple_n_s.jpg",
+    "normal": "turret_406mm_mk1_triple_n.jpg",
+    "ao": "turret_406mm_mk1_triple_ao.jpg"
+  },
+  "72cb6504-a8b3-4b93-a043-2fb69061c35d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_406mm_mk1_triple_c_camo_bluegray.jpg",
+    "spec": "turret_406mm_mk1_triple_n_s.jpg",
+    "normal": "turret_406mm_mk1_triple_n.jpg",
+    "ao": "turret_406mm_mk1_triple_ao.jpg"
+  },
+  "1db94c58-a1bd-4d02-9c0f-6719f0e04a06": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_406mm_mk1_triple_c_camo_bluegray.jpg",
+    "spec": "turret_406mm_mk1_triple_n_s.jpg",
+    "normal": "turret_406mm_mk1_triple_n.jpg",
+    "ao": "turret_406mm_mk1_triple_ao.jpg"
+  },
+  "12534de4-3994-4ec8-afa3-956a7eb030bf": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_100mm_mz14_c_camo_bluegray.jpg",
+    "spec": "turret_100mm_mz14_n_s.jpg",
+    "normal": "turret_100mm_mz14_n.jpg",
+    "ao": "turret_100mm_mz14_ao.jpg"
+  }
+}

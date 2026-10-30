@@ -1,0 +1,39 @@
+{
+  "id": "shokaku",
+  "name": "IJN_Shokaku",
+  "kind": "ship",
+  "path": "assets/japanese/shokaku",
+  "model": "ship.glb",
+  "sourceArchive": "IJN_Shokaku.zip",
+  "sourceSha256": "7eee0010018642f150e44de943a11d62ac3686011b8cb4ce72d2ae2f6bd3dd64",
+  "modelSha256": "c19f2e6adb5997114e066d38e3982e7b7dfa4654ca86057c0c9d2a57c6557d24",
+  "bounds": {
+    "min": [
+      -29.557899475097656,
+      -9.087129592895508,
+      -129.1315155029297
+    ],
+    "max": [
+      28.808509826660156,
+      33.21018981933594,
+      128.92489624023438
+    ]
+  },
+  "extent": [
+    58.36640930175781,
+    42.29731750488281,
+    258.056396484375
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 347,
+  "materialCount": 34,
+  "vertices": 738925,
+  "sourceTriangles": 555803,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

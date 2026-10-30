@@ -1,0 +1,39 @@
+{
+  "id": "zara",
+  "name": "RN_Zara",
+  "kind": "ship",
+  "path": "assets/italian/zara",
+  "model": "ship.glb",
+  "sourceArchive": "RN_Zara.zip",
+  "sourceSha256": "7bb85098347d1c39df56394d098da2e783a089c35bc1166df56f285e09f1e9eb",
+  "modelSha256": "4a11213eba0e83445da7eca87072155896b6ad9243dbe6fe9a98796accee9d5e",
+  "bounds": {
+    "min": [
+      -11.468170166015625,
+      -8.220380783081055,
+      -93.43710327148438
+    ],
+    "max": [
+      11.468079566955566,
+      47.78288650512695,
+      91.87418365478516
+    ]
+  },
+  "extent": [
+    22.936248779296875,
+    56.003265380859375,
+    185.311279296875
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 354,
+  "materialCount": 48,
+  "vertices": 439838,
+  "sourceTriangles": 386666,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

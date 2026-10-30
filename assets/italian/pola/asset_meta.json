@@ -1,0 +1,39 @@
+{
+  "id": "pola",
+  "name": "RN_Pola",
+  "kind": "ship",
+  "path": "assets/italian/pola",
+  "model": "ship.glb",
+  "sourceArchive": "RN_Pola.zip",
+  "sourceSha256": "6ee7cc5ec84bc42e95008e5cf3dc9eae2f50d27f8d9690174554270a09a8b661",
+  "modelSha256": "5ea707018558e7f489bd1c76fc8683a59ee9f787bdd042c2f0e48d9ebd126ba4",
+  "bounds": {
+    "min": [
+      -11.418049812316895,
+      -8.748189926147461,
+      -93.43710327148438
+    ],
+    "max": [
+      11.418049812316895,
+      47.12702178955078,
+      91.89431762695312
+    ]
+  },
+  "extent": [
+    22.83609962463379,
+    55.875213623046875,
+    185.3314208984375
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 392,
+  "materialCount": 54,
+  "vertices": 450945,
+  "sourceTriangles": 395426,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

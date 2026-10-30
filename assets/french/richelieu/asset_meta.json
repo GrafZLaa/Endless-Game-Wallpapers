@@ -1,0 +1,39 @@
+{
+  "id": "richelieu",
+  "name": "Richelieu",
+  "kind": "ship",
+  "path": "assets/french/richelieu",
+  "model": "ship.glb",
+  "sourceArchive": "Richelieu.zip",
+  "sourceSha256": "a010fb3882cff1f4285ebce1d12b01b4686f5c0c19b1b71fa590d4f2d349e56b",
+  "modelSha256": "3580b2b8fcbe9582fe65c4727ded9f8db3ae0feed431cc31ea06539a3e746a79",
+  "bounds": {
+    "min": [
+      -17.724666595458984,
+      -9.272839546203613,
+      -129.95726013183594
+    ],
+    "max": [
+      17.7289981842041,
+      39.65057373046875,
+      124.41995239257812
+    ]
+  },
+  "extent": [
+    35.45366668701172,
+    48.92341232299805,
+    254.37721252441406
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 664,
+  "materialCount": 42,
+  "vertices": 538163,
+  "sourceTriangles": 432696,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

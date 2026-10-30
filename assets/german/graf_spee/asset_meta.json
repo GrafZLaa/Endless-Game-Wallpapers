@@ -1,0 +1,39 @@
+{
+  "id": "graf_spee",
+  "name": "Admiral_Graf_Spee",
+  "kind": "ship",
+  "path": "assets/german/graf_spee",
+  "model": "ship.glb",
+  "sourceArchive": "Admiral_Graf_Spee.zip",
+  "sourceSha256": "df22e9830873ad36fec8db163463054babaac7493f3ed012f6d04b6e43ff3dd5",
+  "modelSha256": "535225c8c28abb0025e5d2de5e2abf0a6785878566e113f5b5a9992b5fe3e7a2",
+  "bounds": {
+    "min": [
+      -12.000320434570312,
+      -6.65363883972168,
+      -97.82209014892578
+    ],
+    "max": [
+      11.997940063476562,
+      35.442909240722656,
+      92.24706268310547
+    ]
+  },
+  "extent": [
+    23.998260498046875,
+    42.09654998779297,
+    190.06915283203125
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 496,
+  "materialCount": 48,
+  "vertices": 484940,
+  "sourceTriangles": 391068,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

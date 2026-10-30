@@ -1,0 +1,39 @@
+{
+  "id": "shimakaze",
+  "name": "IJN_Shimakaze",
+  "kind": "ship",
+  "path": "assets/japanese/shimakaze",
+  "model": "ship.glb",
+  "sourceArchive": "IJN_Shimakaze.zip",
+  "sourceSha256": "1c9762c29ef3a5b691366a6ff85da1f084cc1bf056b91e7a2da950212bbcb517",
+  "modelSha256": "c7dd7f214558d366ab602ebc5382612b7bc89813b40e5692f29fbb570f51edb6",
+  "bounds": {
+    "min": [
+      -5.75462007522583,
+      -4.385239124298096,
+      -62.98632049560547
+    ],
+    "max": [
+      5.993801116943359,
+      24.14134979248047,
+      63.098880767822266
+    ]
+  },
+  "extent": [
+    11.748420715332031,
+    28.526588439941406,
+    126.085205078125
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 364,
+  "materialCount": 49,
+  "vertices": 347765,
+  "sourceTriangles": 303018,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

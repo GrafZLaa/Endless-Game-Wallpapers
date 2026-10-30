@@ -1,0 +1,39 @@
+{
+  "id": "lion",
+  "name": "HMS_Lion",
+  "kind": "ship",
+  "path": "assets/british/lion",
+  "model": "ship.glb",
+  "sourceArchive": "HMS_Lion.zip",
+  "sourceSha256": "b99f8f7caad90de33cd3598d884e1c8a4983280a1d8b8bbf485a759aa96aac93",
+  "modelSha256": "f6941adecbdfe9feee6248f1bae20fdbaba32f0e69da29b6e9a7811949e53548",
+  "bounds": {
+    "min": [
+      -16.959609985351562,
+      -9.157188415527344,
+      -123.00804901123047
+    ],
+    "max": [
+      16.958919525146484,
+      52.4483528137207,
+      119.76358032226562
+    ]
+  },
+  "extent": [
+    33.91852951049805,
+    61.60554122924805,
+    242.77163696289062
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 517,
+  "materialCount": 77,
+  "vertices": 598211,
+  "sourceTriangles": 475991,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

@@ -1,0 +1,602 @@
+{
+  "7946d194-9cb9-4321-802b-59db499e9d03": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_406mm_mk7_triple_c_camo_hazegray.jpg",
+    "spec": "turret_406mm_mk7_triple_n_s.jpg",
+    "normal": "turret_406mm_mk7_triple_n.jpg",
+    "ao": "turret_406mm_mk7_triple_ao.jpg"
+  },
+  "3edef87a-8f7b-4f59-8ef8-39fe40fc48dd": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_406mm_mk7_triple_c_camo_royal_blue.jpg",
+    "spec": "turret_406mm_mk7_triple_n_s.jpg",
+    "normal": "turret_406mm_mk7_triple_n.jpg",
+    "ao": "turret_406mm_mk7_triple_ao.jpg"
+  },
+  "88abbdb6-0a83-4ee2-943f-9926887b02f2": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_usa_rubber_c_camo_hazegray.jpg",
+    "spec": "lifeboat_usa_rubber_n_s.jpg",
+    "normal": "lifeboat_usa_rubber_n.jpg",
+    "ao": "lifeboat_usa_rubber_ao.jpg"
+  },
+  "de01a6d8-9625-4d60-b9e7-09578c147d39": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_usa_rubber_c_camo_hazegray.jpg",
+    "spec": "lifeboat_usa_rubber_n_s.jpg",
+    "normal": "lifeboat_usa_rubber_n.jpg",
+    "ao": "lifeboat_usa_rubber_ao.jpg"
+  },
+  "4e9560a0-91e1-4f5e-aca5-d2d459b3c4be": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_hazegray.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "ee2f4a4c-b004-487b-bba1-5936f52c4c13": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_royal_blue.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "b97d86ee-fde4-49ef-9c94-55c38889bc54": {
+    "color": [
+      0.196,
+      0.749,
+      0.769
+    ],
+    "opacity": 1.0,
+    "map": "us_net_tile_c.jpg",
+    "alpha": "us_net_tile_c_a.png"
+  },
+  "87134ee4-bb70-4b3f-930d-6a17b13cfc35": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "rope_c.jpg",
+    "alpha": "rope_c_a.png"
+  },
+  "3e342f4c-8f41-4261-9844-e734b8738e8b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_406mm_mk7_triple_c_camo_hazegray.jpg",
+    "spec": "turret_406mm_mk7_triple_n_s.jpg",
+    "normal": "turret_406mm_mk7_triple_n.jpg",
+    "ao": "turret_406mm_mk7_triple_ao.jpg"
+  },
+  "a9fc3ac3-47bb-4ae4-b95d-13d447750714": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_406mm_mk7_triple_c_camo_hazegray.jpg",
+    "spec": "turret_406mm_mk7_triple_n_s.jpg",
+    "normal": "turret_406mm_mk7_triple_n.jpg",
+    "ao": "turret_406mm_mk7_triple_ao.jpg"
+  },
+  "c66756d6-f1c4-41c7-a8d3-6f8d181c7f6e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rifled_barrel_a_c.jpg",
+    "spec": "rifled_barrel_a_n_s.jpg",
+    "normal": "rifled_barrel_a_n_n.jpg",
+    "ao": "rifled_barrel_a_n_ao.jpg"
+  },
+  "80f0d979-5418-4637-8b55-98fd6e21aa9f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_mk14_oerlikon_c_camo_hazegray.jpg",
+    "spec": "turret_mk14_oerlikon_n_s.jpg",
+    "normal": "turret_mk14_oerlikon_n.jpg",
+    "ao": "turret_mk14_oerlikon_ao.jpg"
+  },
+  "b762d642-a977-4f8a-a052-b8eb69ba52dc": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_mk14_oerlikon_c_camo_hazegray.jpg",
+    "spec": "turret_mk14_oerlikon_n_s.jpg",
+    "normal": "turret_mk14_oerlikon_n.jpg",
+    "ao": "turret_mk14_oerlikon_ao.jpg"
+  },
+  "d340b266-41ac-479f-8d6c-4f8d056843af": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "gun_oerlikon_mk4_c_camo_hazegray.jpg",
+    "spec": "gun_oerlikon_mk4_n_s.jpg",
+    "normal": "gun_oerlikon_mk4_n.jpg",
+    "ao": "gun_oerlikon_mk4_ao.jpg"
+  },
+  "69251b60-91cc-4b54-8eab-85a86631bf9c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "sight_navy_04_c.jpg",
+    "spec": "sight_navy_04_n_s.jpg",
+    "normal": "sight_navy_04_n_n.jpg",
+    "ao": "sight_navy_04_n_ao.jpg",
+    "alpha": "sight_navy_04_c_a.png"
+  },
+  "d97f3a83-7ee8-457b-87c2-e8dc890f1d22": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_40mm_bofors_mk2_quadruple_c_camo_hazegray.jpg",
+    "spec": "turret_40mm_bofors_mk2_quadruple_n_s.jpg",
+    "normal": "turret_40mm_bofors_mk2_quadruple_n.jpg",
+    "ao": "turret_40mm_bofors_mk2_quadruple_ao.jpg"
+  },
+  "952d5e6f-4c90-4c07-9d2b-dcdcf14834ef": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_40mm_bofors_mk2_quadruple_c_camo_hazegray.jpg",
+    "spec": "turret_40mm_bofors_mk2_quadruple_n_s.jpg",
+    "normal": "turret_40mm_bofors_mk2_quadruple_n.jpg",
+    "ao": "turret_40mm_bofors_mk2_quadruple_ao.jpg"
+  },
+  "c6719dda-a130-48c3-9ad7-a67c0ff7266a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_40mm_bofors_mk2_quadruple_shield_c_camo_hazegray.jpg",
+    "spec": "turret_40mm_bofors_mk2_quadruple_shield_n_s.jpg",
+    "normal": "turret_40mm_bofors_mk2_quadruple_shield_n.jpg",
+    "ao": "turret_40mm_bofors_mk2_quadruple_shield_ao.jpg"
+  },
+  "19839a40-c3e4-42da-94e7-14e7d75d52f6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "gun_40mm_bofors_mk1mk2_twin_c_camo_hazegray.jpg",
+    "spec": "gun_40mm_bofors_mk1mk2_twin_n_s.jpg",
+    "normal": "gun_40mm_bofors_mk1mk2_twin_n.jpg",
+    "ao": "gun_40mm_bofors_mk1mk2_twin_ao.jpg"
+  },
+  "5923c42d-189e-42e8-aa1b-d94b0b35384e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_hazegray.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "6d8d9d0f-9804-475b-8901-4d84ab1ff1e4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_coperoyd.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "8226d58e-ec33-4d1c-991a-de4b22919531": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_royal_blue.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "af6d328e-c74e-469d-9e9c-23b7a6b7ea3d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_royal_blue.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "9e4752b8-9b46-4646-ad71-2d3d41f61f24": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_royal_blue.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "f794f29d-d7ee-4299-ad0f-3f6dc38f3550": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_royal_blue.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "e6c957e1-4c61-46fb-8a86-920d2d9bab74": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_hazegray.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "3b85516a-0449-498d-9ddb-c0401f907026": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_hazegray.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "d18b476a-b432-414e-8c37-dad5b9d8c1eb": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "net_f_c.jpg",
+    "spec": "net_f_n_s.jpg",
+    "normal": "net_f_n_n.jpg",
+    "ao": "net_f_n_ao.jpg",
+    "alpha": "net_f_c_a.png"
+  },
+  "9ed9e874-2283-4d5e-a077-15997d06eba8": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_hazegray.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "bff9a3b2-ba93-401b-acba-2748e529b3bd": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "paravane_uk_a_c_camo_hazegray.jpg",
+    "spec": "paravane_uk_a_n_s.jpg",
+    "normal": "paravane_uk_a_n.jpg",
+    "ao": "paravane_uk_a_ao.jpg"
+  },
+  "59bc8c87-cf78-453c-a226-ac0205ad0a5e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_hazegray.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "f82adb19-a766-45bf-b81f-ee29106befb5": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "us_net_tile_roll_c.jpg",
+    "spec": "us_net_tile_roll_n_s.jpg",
+    "normal": "us_net_tile_roll_n_n.jpg",
+    "ao": "us_net_tile_roll_n_ao.jpg"
+  },
+  "e9bbb434-40f2-4c7c-8e47-7653277009f0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "headlight_glass_c.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n_n.jpg",
+    "ao": "headlight_glass_n_ao.jpg"
+  },
+  "15eb1f96-4b6c-45b3-8630-32a8237f2d7f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "net_c_c.jpg",
+    "spec": "net_c_n_s.jpg",
+    "normal": "net_c_n_n.jpg",
+    "ao": "net_c_n_ao.jpg",
+    "alpha": "net_c_c_a.png"
+  },
+  "9a9fac36-b3b2-41fe-b349-43f5f9cf04d2": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1,
+    "map": "headlight_glass_c.jpg",
+    "spec": "headlight_glass_c_s.jpg",
+    "normal": "headlight_glass_c.jpg",
+    "alpha": "headlight_glass_c_a.png"
+  },
+  "eea3a97c-3be2-41e5-b633-7c688bbad324": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1,
+    "map": "porthole_glass_c.jpg",
+    "spec": "porthole_glass_n_s.jpg",
+    "normal": "porthole_glass_n.jpg",
+    "alpha": "porthole_glass_c_a.png"
+  },
+  "c9c32c77-7cea-45df-91df-b883ba638264": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_royal_blue.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "a04ad5b1-299c-4283-92e3-338246d068ed": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_syntheticblackpaint.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "f17855a7-46b7-4641-9a9e-3a1bd3c045fd": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_hazegray.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "02abb014-b889-4871-9c3f-acd932c9e247": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_brown_wood.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "8666b7b2-8e8b-4c55-b3ea-10d679ce6349": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_usa_wood_a_c_camo_syntheticblackpaint.jpg",
+    "spec": "lifeboat_usa_wood_a_n_s.jpg",
+    "normal": "lifeboat_usa_wood_a_n.jpg",
+    "ao": "lifeboat_usa_wood_a_ao.jpg"
+  },
+  "3e8b5143-917d-4eb5-93c9-4b1099ce1d92": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_usa_wood_a_c_camo_hazegray.jpg",
+    "spec": "lifeboat_usa_wood_a_n_s.jpg",
+    "normal": "lifeboat_usa_wood_a_n.jpg",
+    "ao": "lifeboat_usa_wood_a_ao.jpg"
+  },
+  "90674130-eeb2-49d7-b4f3-ceee4edc507f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_usa_wood_a_c_camo_syntheticblackpaint.jpg",
+    "spec": "lifeboat_usa_wood_a_n_s.jpg",
+    "normal": "lifeboat_usa_wood_a_n.jpg",
+    "ao": "lifeboat_usa_wood_a_ao.jpg"
+  },
+  "348b5364-7080-4620-84fa-c662f882ed09": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_127mm_mk28_c_camo_hazegray.jpg",
+    "spec": "turret_127mm_mk28_n_s.jpg",
+    "normal": "turret_127mm_mk28_n.jpg",
+    "ao": "turret_127mm_mk28_ao.jpg"
+  },
+  "b178ec05-38c1-4b92-85ff-fbe48f16e2af": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_127mm_mk28_c_camo_royal_blue.jpg",
+    "spec": "turret_127mm_mk28_n_s.jpg",
+    "normal": "turret_127mm_mk28_n.jpg",
+    "ao": "turret_127mm_mk28_ao.jpg"
+  },
+  "96c6548d-8006-441d-9308-bc5be544ea7d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rifled_barrel_c_c.jpg",
+    "spec": "rifled_barrel_c_n_s.jpg",
+    "normal": "rifled_barrel_c_n_n.jpg",
+    "ao": "rifled_barrel_c_n_ao.jpg"
+  },
+  "b21ded66-2b20-41d1-8c5f-d54f883a5888": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "flag_c.jpg",
+    "spec": "flag_n_s.jpg",
+    "normal": "flag_n_n.jpg",
+    "ao": "flag_n_ao.jpg",
+    "alpha": "flag_c_a.png"
+  },
+  "c492299b-866c-4680-95b8-a981c5406cb6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battleship_iowa_class_iowa_c_camo_royal_blue.jpg",
+    "spec": "battleship_iowa_class_iowa_n_s.jpg",
+    "normal": "battleship_iowa_class_iowa_n.jpg",
+    "ao": "battleship_iowa_class_iowa_ao.jpg"
+  },
+  "3372014c-70d3-4642-9c14-f1cc74c67952": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "airplane_usa_curtiss_sc_seahawk_c_camo_royal_blue.jpg",
+    "spec": "airplane_usa_curtiss_sc_seahawk_n_s.jpg",
+    "normal": "airplane_usa_curtiss_sc_seahawk_n.jpg",
+    "ao": "airplane_usa_curtiss_sc_seahawk_ao.jpg"
+  },
+  "775e6234-2ae6-4079-9f14-82f9eb4e1a59": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "airplane_usa_curtiss_sc_seahawk_c_camo_oceangray.jpg",
+    "spec": "airplane_usa_curtiss_sc_seahawk_n_s.jpg",
+    "normal": "airplane_usa_curtiss_sc_seahawk_n.jpg",
+    "ao": "airplane_usa_curtiss_sc_seahawk_ao.jpg"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "iowa",
+  "name": "USS_Iowa",
+  "kind": "ship",
+  "path": "assets/american/iowa",
+  "model": "ship.glb",
+  "sourceArchive": "USS_Iowa.zip",
+  "sourceSha256": "340d9faada8725519dab7f21733c5d3de1f42bef6c555cd7e32a64b2404cd5d7",
+  "modelSha256": "bf71e024e2caa9a34624066ddfaaad15fd58305bb8e0400c1b9ac8d6c272f982",
+  "bounds": {
+    "min": [
+      -16.57863998413086,
+      -11.048279762268066,
+      -133.102294921875
+    ],
+    "max": [
+      16.578439712524414,
+      46.437538146972656,
+      137.52491760253906
+    ]
+  },
+  "extent": [
+    33.157081604003906,
+    57.485816955566406,
+    270.627197265625
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 1194,
+  "materialCount": 50,
+  "vertices": 608672,
+  "sourceTriangles": 463871,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

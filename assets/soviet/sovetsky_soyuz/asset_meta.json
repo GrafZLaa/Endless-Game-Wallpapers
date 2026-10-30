@@ -1,0 +1,39 @@
+{
+  "id": "sovetsky_soyuz",
+  "name": "Sovetskij_Soyuz",
+  "kind": "ship",
+  "path": "assets/soviet/sovetsky_soyuz",
+  "model": "ship.glb",
+  "sourceArchive": "Sovetskij_Soyuz.zip",
+  "sourceSha256": "72680e4c82e464cb469da4eaf97065d9a07bff5b041e4c50e667f64a35b98cfa",
+  "modelSha256": "04f8ee0a379cd0b2266d354855a5e4f640c85123fb1c92f7b20b74cacaf27211",
+  "bounds": {
+    "min": [
+      -19.552900314331055,
+      -11.942476272583008,
+      -135.90675354003906
+    ],
+    "max": [
+      19.552900314331055,
+      43.08818435668945,
+      135.85958862304688
+    ]
+  },
+  "extent": [
+    39.10580062866211,
+    55.030662536621094,
+    271.766357421875
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 388,
+  "materialCount": 42,
+  "vertices": 501552,
+  "sourceTriangles": 449792,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

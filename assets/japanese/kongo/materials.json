@@ -1,0 +1,625 @@
+{
+  "6ac9abb4-9ab5-4a74-8bda-abf5b17aefae": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_darkbluebottom.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "ad28182d-e8af-4fc5-be39-36ef89a75715": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_black_a26f.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "47f6dc4f-8d00-48a7-8e3a-c763e9646575": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_darkbluebottom.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "e0dbf886-79c1-44d6-8725-afc01f5c49ad": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_darkbluebottom.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "65ec4774-5c67-4594-b491-e9d4338c28da": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_neutralgrey.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "4292a32d-de38-4d20-bb39-801291168a5f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_darkbluebottom.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "de6aa2cb-3ad9-434a-99db-55aee0b89a03": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_decktan.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "9b1a1580-4df7-4adc-b4a9-402e4b75a0f6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rifled_barrel_a_c__white_ao.jpg",
+    "spec": "rifled_barrel_a_n_s.jpg",
+    "normal": "rifled_barrel_a_n_n.jpg",
+    "ao": "rifled_barrel_a_n_ao.jpg"
+  },
+  "95501623-de4a-4eda-b704-66fc2cb8f4b1": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_rot_5.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "dfe417c8-6ffc-45cd-b604-b275e4340d7f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_wood.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "41be7be4-48ea-4831-a60c-daac475e0917": {
+    "color": [
+      0.38,
+      0.216,
+      0.0
+    ],
+    "opacity": 1.0,
+    "map": "rope_c.jpg",
+    "alpha": "rope_c_a.png"
+  },
+  "5f721600-04bc-46bd-9723-4a0d40f88552": {
+    "color": [
+      0.745,
+      0.82,
+      0.882
+    ],
+    "opacity": 0.1,
+    "map": "porthole_glass_c.jpg",
+    "spec": "porthole_glass_n_s.jpg",
+    "normal": "porthole_glass_n.jpg",
+    "alpha": "porthole_glass_c_a.png"
+  },
+  "2d81e696-9e63-4901-aa4c-46d176b1409f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_linoleum.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "d364852a-f38c-478f-a660-835eec97165a": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "net_b_c.jpg",
+    "spec": "net_b_n_s.jpg",
+    "normal": "net_b_n_n.jpg",
+    "ao": "net_b_n_ao.jpg",
+    "alpha": "net_b_c_a.png"
+  },
+  "7528d6c8-5d7f-4a8b-ae6c-bb97e0ae363d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_darkbluebottom.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "241a6e52-ddd2-4d4a-82b8-64e98aab0a6e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_decktan.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  },
+  "a739009d-6cd9-45cc-a2b0-0e54f6d65e40": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "airplane_japan_e13a1_c_camo_hullgreen.jpg",
+    "spec": "airplane_japan_e13a1_n_s.jpg",
+    "normal": "airplane_japan_e13a1_n.jpg",
+    "ao": "airplane_japan_e13a1_ao.jpg"
+  },
+  "8b5ff558-db6d-4a2c-a0f1-d317534ae950": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "airplane_japan_e13a1_c_camo_white.jpg",
+    "spec": "airplane_japan_e13a1_n_s.jpg",
+    "normal": "airplane_japan_e13a1_n.jpg",
+    "ao": "airplane_japan_e13a1_ao.jpg"
+  },
+  "260dd904-b7ad-4d43-b78a-edb0d96ff539": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "headlight_glass_c__white_ao.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n_n.jpg",
+    "ao": "headlight_glass_n_ao.jpg"
+  },
+  "9df0a16a-8cbb-4875-b8d3-039ac225dfed": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_15m_motorboat_c_camo_darkbluebottom.jpg",
+    "spec": "lifeboat_japan_15m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_15m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_15m_motorboat_ao.jpg"
+  },
+  "b096e2b8-a9af-4712-8c4b-dcb1ed82adb2": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_15m_motorboat_c_camo_rot_5.jpg",
+    "spec": "lifeboat_japan_15m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_15m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_15m_motorboat_ao.jpg"
+  },
+  "8cf8005f-9d10-4a65-8942-34bcd00923a9": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_15m_motorboat_c_camo_dark_wood.jpg",
+    "spec": "lifeboat_japan_15m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_15m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_15m_motorboat_ao.jpg"
+  },
+  "7604cd77-4a5c-4a0c-ab50-4292917f396d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_15m_motorboat_c_camo_darkbluebottom.jpg",
+    "spec": "lifeboat_japan_15m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_15m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_15m_motorboat_ao.jpg"
+  },
+  "4a39afac-45e5-4407-a025-a7c550a9d822": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_15m_motorboat_c_camo_rot_5.jpg",
+    "spec": "lifeboat_japan_15m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_15m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_15m_motorboat_ao.jpg"
+  },
+  "f85aab0e-4203-4893-acf3-b5f0aca0e0bf": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_15m_motorboat_c_camo_darkbluebottom.jpg",
+    "spec": "lifeboat_japan_15m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_15m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_15m_motorboat_ao.jpg"
+  },
+  "4dfa1e63-2d2b-4f29-b793-00dfde493edb": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_12m_motortboat_c_camo_darkbluebottom.jpg",
+    "spec": "lifeboat_japan_12m_motortboat_n_s.jpg",
+    "normal": "lifeboat_japan_12m_motortboat_n.jpg",
+    "ao": "lifeboat_japan_12m_motortboat_ao.jpg"
+  },
+  "77b12b14-25d2-449e-aafa-364e60481db9": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_12m_motortboat_c_camo_darkbluebottom.jpg",
+    "spec": "lifeboat_japan_12m_motortboat_n_s.jpg",
+    "normal": "lifeboat_japan_12m_motortboat_n.jpg",
+    "ao": "lifeboat_japan_12m_motortboat_ao.jpg"
+  },
+  "fd33723f-5fe3-4f56-b341-ed1453714f70": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_12m_motortboat_c_camo_decktan.jpg",
+    "spec": "lifeboat_japan_12m_motortboat_n_s.jpg",
+    "normal": "lifeboat_japan_12m_motortboat_n.jpg",
+    "ao": "lifeboat_japan_12m_motortboat_ao.jpg"
+  },
+  "06443378-abbd-4f91-84cf-b92ed25c8883": {
+    "color": [
+      0.42,
+      0.808,
+      0.812
+    ],
+    "opacity": 1.0,
+    "map": "lifeboat_japan_15m_motorboat_c.jpg",
+    "alpha": "lifeboat_japan_15m_motorboat_c_a.png"
+  },
+  "e43a9393-2c67-4f68-84e2-fb6100007ab2": {
+    "color": [
+      0.439,
+      0.584,
+      0.71
+    ],
+    "opacity": 0.1,
+    "map": "headlight_glass_c.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n.jpg",
+    "alpha": "headlight_glass_c_a.png"
+  },
+  "32e377cc-f51f-4158-86fe-a271400b9b1c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_127mm_type89_mod1b_twin_c_camo_darkbluebottom.jpg",
+    "spec": "turret_127mm_type89_mod1b_twin_n_s.jpg",
+    "normal": "turret_127mm_type89_mod1b_twin_n.jpg",
+    "ao": "turret_127mm_type89_mod1b_twin_ao.jpg"
+  },
+  "8d7e05b1-615c-46a6-8a87-7a9cd45b4507": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_356mm_45cal_type41_twin_early_c_camo_darkbluebottom.jpg",
+    "spec": "turret_356mm_45cal_type41_twin_early_n_s.jpg",
+    "normal": "turret_356mm_45cal_type41_twin_early_n.jpg",
+    "ao": "turret_356mm_45cal_type41_twin_early_ao.jpg"
+  },
+  "46a3ca80-e539-4525-9073-bdb808bb02b0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_356mm_45cal_type41_twin_early_c_camo_darkbluebottom.jpg",
+    "spec": "turret_356mm_45cal_type41_twin_early_n_s.jpg",
+    "normal": "turret_356mm_45cal_type41_twin_early_n.jpg",
+    "ao": "turret_356mm_45cal_type41_twin_early_ao.jpg"
+  },
+  "a4ca386a-e2e2-48f9-84f0-15dd5b7de478": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_356mm_45cal_type41_twin_early_c_camo_decktan.jpg",
+    "spec": "turret_356mm_45cal_type41_twin_early_n_s.jpg",
+    "normal": "turret_356mm_45cal_type41_twin_early_n.jpg",
+    "ao": "turret_356mm_45cal_type41_twin_early_ao.jpg"
+  },
+  "8d6f79ce-72f7-4083-a0b8-6ff321fd21ba": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_356mm_45cal_type41_twin_early_c_camo_decktan.jpg",
+    "spec": "turret_356mm_45cal_type41_twin_early_n_s.jpg",
+    "normal": "turret_356mm_45cal_type41_twin_early_n.jpg",
+    "ao": "turret_356mm_45cal_type41_twin_early_ao.jpg"
+  },
+  "5da1fc94-2795-4aae-9d6a-3bcaea3711b0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_triplex_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "turret_triplex_25mm_type96_n_s.jpg",
+    "normal": "turret_triplex_25mm_type96_n.jpg",
+    "ao": "turret_triplex_25mm_type96_ao.jpg"
+  },
+  "3fd4d4b9-45a4-466a-a2b8-51d0452a21c4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "sight_navy_01_c.jpg",
+    "spec": "sight_navy_01_n_s.jpg",
+    "normal": "sight_navy_01_n_n.jpg",
+    "ao": "sight_navy_01_n_ao.jpg",
+    "alpha": "sight_navy_01_c_a.png"
+  },
+  "b0eb7a3a-9b86-4f5e-b5ca-1686a1e2bab4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "mg_25mm_type96_n_s.jpg",
+    "normal": "mg_25mm_type96_n.jpg",
+    "ao": "mg_25mm_type96_ao.jpg"
+  },
+  "5358a581-6557-443b-b78b-3e089d1e1e07": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "turret_25mm_type96_n_s.jpg",
+    "normal": "turret_25mm_type96_n.jpg",
+    "ao": "turret_25mm_type96_ao.jpg"
+  },
+  "d2165ea4-6005-45ce-aaf3-719fe0355e1f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "turret_25mm_type96_n_s.jpg",
+    "normal": "turret_25mm_type96_n.jpg",
+    "ao": "turret_25mm_type96_ao.jpg"
+  },
+  "5ee2088f-6133-42b6-a6b9-2707c9b2c9a1": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_twin_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "turret_twin_25mm_type96_n_s.jpg",
+    "normal": "turret_twin_25mm_type96_n.jpg",
+    "ao": "turret_twin_25mm_type96_ao.jpg"
+  },
+  "df496e66-8288-4fcb-a6e8-a0f43977ffe5": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_twin_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "turret_twin_25mm_type96_n_s.jpg",
+    "normal": "turret_twin_25mm_type96_n.jpg",
+    "ao": "turret_twin_25mm_type96_ao.jpg"
+  },
+  "3b23cc8d-5da3-4ac6-84d0-5c171029ad7f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_twin_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "turret_twin_25mm_type96_n_s.jpg",
+    "normal": "turret_twin_25mm_type96_n.jpg",
+    "ao": "turret_twin_25mm_type96_ao.jpg"
+  },
+  "66a1c608-2005-4b1c-8917-bca0368099f4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "mg_25mm_type96_n_s.jpg",
+    "normal": "mg_25mm_type96_n.jpg",
+    "ao": "mg_25mm_type96_ao.jpg"
+  },
+  "783f28ba-8e50-4739-b4f7-31338697ba20": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "mg_25mm_type96_n_s.jpg",
+    "normal": "mg_25mm_type96_n.jpg",
+    "ao": "mg_25mm_type96_ao.jpg"
+  },
+  "d478f8eb-2337-4edc-ae77-7fbafcf92d44": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "mg_25mm_type96_n_s.jpg",
+    "normal": "mg_25mm_type96_n.jpg",
+    "ao": "mg_25mm_type96_ao.jpg"
+  },
+  "7bf70323-092b-4c2c-a3de-7dc315802cf9": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "mg_25mm_type96_n_s.jpg",
+    "normal": "mg_25mm_type96_n.jpg",
+    "ao": "mg_25mm_type96_ao.jpg"
+  },
+  "b2d8b6c7-ee68-47d2-b0cf-c35050c4cde5": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_25mm_type96_c_camo_darkbluebottom.jpg",
+    "spec": "mg_25mm_type96_n_s.jpg",
+    "normal": "mg_25mm_type96_n.jpg",
+    "ao": "mg_25mm_type96_ao.jpg"
+  },
+  "5bb7ed3a-e3d1-468f-936d-ac8689394106": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "flag_c.jpg",
+    "spec": "flag_n_s.jpg",
+    "normal": "flag_n_n.jpg",
+    "ao": "flag_n_ao.jpg",
+    "alpha": "flag_c_a.png"
+  },
+  "78a555d4-70d5-484c-b7a2-9a348e7ae596": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_wood_9m_c_camo_darkbluebottom.jpg",
+    "spec": "lifeboat_japan_wood_9m_n_s.jpg",
+    "normal": "lifeboat_japan_wood_9m_n.jpg",
+    "ao": "lifeboat_japan_wood_9m_ao.jpg"
+  },
+  "cae9276b-aa0b-4d3d-9c4a-677654c50d57": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_wood_9m_c_camo_dark_wood.jpg",
+    "spec": "lifeboat_japan_wood_9m_n_s.jpg",
+    "normal": "lifeboat_japan_wood_9m_n.jpg",
+    "ao": "lifeboat_japan_wood_9m_ao.jpg"
+  },
+  "e9e8b67a-5e06-4776-b7d2-0b9531eca0ce": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "battlecruiser_kongo_c_camo_black_a26f.jpg",
+    "spec": "battlecruiser_kongo_n_s.jpg",
+    "normal": "battlecruiser_kongo_n.jpg",
+    "ao": "battlecruiser_kongo_ao.jpg"
+  }
+}

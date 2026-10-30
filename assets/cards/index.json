@@ -296,5 +296,335 @@
    "skin": null,
    "file": "assets/cards/kaga/side.jpg"
   }
+ ],
+ "shokaku": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/shokaku/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/shokaku/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/shokaku/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/shokaku/rear.jpg"
+  }
+ ],
+ "hiryu": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/hiryu/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/hiryu/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/hiryu/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/hiryu/rear.jpg"
+  }
+ ],
+ "sekiryu": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/sekiryu/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/sekiryu/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/sekiryu/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/sekiryu/rear.jpg"
+  }
+ ],
+ "fuso": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/fuso/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/fuso/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/fuso/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/fuso/rear.jpg"
+  }
+ ],
+ "kongo": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/kongo/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/kongo/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/kongo/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/kongo/rear.jpg"
+  }
+ ],
+ "shimakaze": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/shimakaze/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/shimakaze/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/shimakaze/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/shimakaze/rear.jpg"
+  }
+ ],
+ "akizuki44": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/akizuki44/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/akizuki44/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/akizuki44/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/akizuki44/rear.jpg"
+  }
+ ],
+ "iowa": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/iowa/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/iowa/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/iowa/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/iowa/rear.jpg"
+  }
+ ],
+ "roma": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/roma/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/roma/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/roma/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/roma/rear.jpg"
+  }
+ ],
+ "zara": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/zara/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/zara/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/zara/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/zara/rear.jpg"
+  }
+ ],
+ "pola": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/pola/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/pola/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/pola/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/pola/rear.jpg"
+  }
+ ],
+ "grafspee": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/grafspee/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/grafspee/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/grafspee/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/grafspee/rear.jpg"
+  }
+ ],
+ "richelieu": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/richelieu/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/richelieu/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/richelieu/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/richelieu/rear.jpg"
+  }
+ ],
+ "sovsoyuz": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/sovsoyuz/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/sovsoyuz/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/sovsoyuz/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/sovsoyuz/rear.jpg"
+  }
+ ],
+ "lion": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/lion/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/lion/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/lion/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/lion/rear.jpg"
+  }
  ]
 }

@@ -1,0 +1,39 @@
+{
+  "id": "fuso",
+  "name": "IJN_Fuso",
+  "kind": "ship",
+  "path": "assets/japanese/fuso",
+  "model": "ship.glb",
+  "sourceArchive": "IJN_Fuso.zip",
+  "sourceSha256": "47205ea73821715dad8006de65dce13bb6beee6505abdd80424b2d3a5eef557e",
+  "modelSha256": "14734dd26a0d18a0bbdd1c66415a0dd7daecd5c2ac22088b16843ed6188c1d03",
+  "bounds": {
+    "min": [
+      -18.159345626831055,
+      -9.640761375427246,
+      -109.7065200805664
+    ],
+    "max": [
+      18.159175872802734,
+      44.453948974609375,
+      106.42424011230469
+    ]
+  },
+  "extent": [
+    36.318519592285156,
+    54.09471130371094,
+    216.13076782226562
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 996,
+  "materialCount": 59,
+  "vertices": 590552,
+  "sourceTriangles": 454361,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

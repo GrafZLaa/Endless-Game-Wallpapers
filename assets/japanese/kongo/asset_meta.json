@@ -1,0 +1,39 @@
+{
+  "id": "kongo",
+  "name": "IJN_Kongo",
+  "kind": "ship",
+  "path": "assets/japanese/kongo",
+  "model": "ship.glb",
+  "sourceArchive": "IJN_Kongo.zip",
+  "sourceSha256": "81f896db94429ff727681154166c82ed5894333d1c74f5c6a3c135a4cc9fd1d0",
+  "modelSha256": "06eadedf209220f70be03621e3c45b0fe0acec824570cf3828da52d55985f8bb",
+  "bounds": {
+    "min": [
+      -17.544395446777344,
+      -9.038450241088867,
+      -111.41770935058594
+    ],
+    "max": [
+      17.544376373291016,
+      40.142791748046875,
+      110.86566162109375
+    ]
+  },
+  "extent": [
+    35.08877182006836,
+    49.181243896484375,
+    222.2833709716797
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 1114,
+  "materialCount": 52,
+  "vertices": 654158,
+  "sourceTriangles": 528011,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Prepared library asset; not registered in vessel roster or battle scenes.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}
