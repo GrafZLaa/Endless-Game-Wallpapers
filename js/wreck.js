@@ -157,6 +157,12 @@ const WRECK_FRAG = /* glsl */`
   grad -= wN * dot(grad, wN);
   normal = normalize(normal - (viewMatrix * vec4(grad, 0.)).xyz * uWreckAge * .9);
   roughnessFactor = mix(roughnessFactor, .97, max(uWreckAge * .85, silt));
+#ifdef WRECK_BACKDARK
+  // the inner face of one-sided plating (a baked wreck drawn from both faces): the dark of the flooded hull
+  if (!gl_FrontFacing) { diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.05, .045, .04), vec3(.2, .11, .06), smoothstep(.35, .75, mid * .6 + fine * .4)), .92); roughnessFactor = 1.0; }
+  // and the undersides (the flight deck's, the galleries'): no silt, rust, in shadow - not the deck's paint
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.17, .1, .065) * (.8 + .4 * mid), smoothstep(.3, .8, -wN.y) * .75 * uWreckAge);
+#endif
 }`;
 
 export class Abyss {
@@ -546,7 +552,7 @@ export class Abyss {
     for (const m of mats) {
       if (on) {
         this.keep.materials.set(m, [m.onBeforeCompile, m.customProgramCacheKey]);
-        const base = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m), interior = !!m.userData?.wreckInterior;
+        const base = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m), interior = !!m.userData?.wreckInterior, backDark = !!m.userData?.wreckBackDark;
         m.onBeforeCompile = (sh, r) => {
           base?.call(m, sh, r);
           Object.assign(sh.uniforms, u);
@@ -556,10 +562,10 @@ export class Abyss {
             .replace('float wetZone = (1.0 - smoothstep(0.3, 2.5, vShipWorld.y)) * step(-2.0, vShipWorld.y);','float wetZone = 0.0;');
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWreckW;')
             .replace('#include <project_vertex>', '#include <project_vertex>\nvWreckW=(modelMatrix*vec4(transformed,1.0)).xyz;');
-          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (interior ? '#define WRECK_INTERIOR\n' : '') + WRECK_DECL)
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (interior ? '#define WRECK_INTERIOR\n' : '') + (backDark ? '#define WRECK_BACKDARK\n' : '') + WRECK_DECL)
             .replace('#include <lights_physical_fragment>', WRECK_FRAG+'\n#include <lights_physical_fragment>');
         };
-        m.customProgramCacheKey = () => key() + '|wreck-v6' + (interior ? 'i' : '');
+        m.customProgramCacheKey = () => key() + '|wreck-v6' + (interior ? 'i' : '') + (backDark ? 'b' : '');
       } else {
         const k = this.keep.materials.get(m); if (!k) continue;
         m.onBeforeCompile = k[0]; m.customProgramCacheKey = k[1];

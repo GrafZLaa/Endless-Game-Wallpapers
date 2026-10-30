@@ -23,9 +23,10 @@
 // not published): Kaga 30 deg 23.3'N 179 deg 17.2'W, 5,437 m, level within 10 m over 7 km; Akagi 30 deg 30'N 178 deg 40'W,
 // 5,323 m, falling ~1.2 deg to the east. The surveyed depths are used; the slopes are the grid's, near enough.
 import * as T from 'three';
+import { copyMaterial } from './material-copy.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { bed, lay, plate, girder, aircraftWreck, toSite } from './wreck-carriers.js';
-import { wreckGrowth } from './wreck-life.js';
+import { wreckGrowth, wreckRusticles } from './wreck-life.js';
 
 const D = Math.PI / 180, UP = new T.Vector3(0, 1, 0);
 const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -44,14 +45,23 @@ function bakedParts(id, model, keep) {
   const mats = new Map();
   model.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) if (m?.name && !mats.has(m.name)) mats.set(m.name, m); });
   const dark = Object.assign(new T.MeshStandardMaterial({ color: 0x1d1a16, roughness: 1, metalness: .15 }), { userData: { wreckInterior: true } });
-  const floor = new T.MeshStandardMaterial({ color: 0x5a5650, roughness: .92, metalness: .25 });
+  const floor = new T.MeshStandardMaterial({ color: 0x5a5650, roughness: .92, metalness: .25, side: T.DoubleSide });
   (keep.ownedMaterials ??= []).push(dark, floor);
   let missing = 0;
-  const pick = (m) => m.name === 'wreck-interior' ? dark : m.name === 'wreck-floor' ? floor : mats.get(m.name) ?? (missing++, floor);
+  // The model's plating is one-sided: through every hole, the open hangar front and the torn deck the far side of
+  // the hull was invisible and the water behind it showed through. On the wreck the hull's own materials are drawn
+  // from both faces, the inner face dark (wreck.js: WRECK_BACKDARK).
+  const twoSided = new Map(), inner = (m) => {
+    if (!twoSided.has(m)) { const c = copyMaterial(m); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.side = T.DoubleSide; c.userData.wreckBackDark = true; twoSided.set(m, c); keep.ownedMaterials.push(c); }
+    return twoSided.get(m);
+  };
+  const base = (m) => m.name === 'wreck-interior' ? dark : m.name === 'wreck-floor' ? floor : mats.get(m.name) ?? (missing++, floor);
+  let hull = false;
+  const pick = (m) => { const b = base(m); return hull && b !== dark && b !== floor ? inner(b) : b; };
   const out = new Map(), scene = BAKED[id].scene;
   scene.updateMatrixWorld(true);
   for (const top of scene.children) {
-    const list = [];
+    const list = []; hull = !top.name.startsWith('debris-');
     top.traverse((o) => {
       if (!o.isMesh) return;
       const mesh = new T.Mesh(o.geometry, Array.isArray(o.material) ? o.material.map(pick) : pick(o.material));
@@ -114,6 +124,9 @@ function buildMidway(abyss, ship, plan, keep) {
   // sparser than on Yamato at 345 m (wreck-life.js; counts and places illustrative)
   abyss.colonies = wreckGrowth(abyss, keep, { density: .9, size: [.03, .09], corals: 0, color: [.92, .9, .86] });
   abyss.colonies.visible = abyss.state !== 'fresh';
+  // rusticles under the flight deck, the galleries and sponsons ("orange rusticles" hang thick from the overheads in
+  // the 2023 video); only on the wreck as it is now, not the day she sank
+  abyss.colonies.add(wreckRusticles(abyss, keep, { tries: plan.rusticles ?? 4000, skip: (m) => !/^wreck-baked/.test(m.name) }));
   model.updateMatrixWorld(true);
 }
 

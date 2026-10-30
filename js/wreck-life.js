@@ -66,3 +66,54 @@ export function wreckGrowth(abyss, keep, opts = {}) {
   abyss.app.scene.add(g); keep.added.push(g);
   return g;
 }
+
+// Rusticles: curtains under the overhangs (the underside of a flight deck, galleries, sponsons), where open water
+// hangs below the face - not under decks inside the hull. Sampled by area on faces turned down; gravity is world
+// down. Counts and places ILLUSTRATIVE.
+export function wreckRusticles(abyss, keep, opts = {}) {
+  const { tries = 6000, minY = -Infinity, length = [.15, 1.1], skip = () => false } = opts;
+  const roots = [abyss.app.ship.model, ...keep.added], cand = [], solids = [];
+  const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), n = new T.Vector3();
+  let sum = 0;
+  for (const root of roots) {
+    root.updateMatrixWorld(true);
+    root.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || !visible(m) || skip(m)) return;
+      solids.push(m);
+      const pos = m.geometry.attributes.position, idx = m.geometry.index, tris = (idx ? idx.count : pos.count) / 3, at = (i) => (idx ? idx.getX(i) : i);
+      for (let t = 0; t < tris; t++) {
+        a.fromBufferAttribute(pos, at(3 * t)).applyMatrix4(m.matrixWorld); b.fromBufferAttribute(pos, at(3 * t + 1)).applyMatrix4(m.matrixWorld); c.fromBufferAttribute(pos, at(3 * t + 2)).applyMatrix4(m.matrixWorld);
+        n.copy(b).sub(a).cross(c.clone().sub(a)); const ar = n.length() / 2; if (ar < .02) continue; n.normalize();
+        if (Math.abs(n.y) < .75) continue;           // (either winding: the plating is drawn from both faces)
+        if ((a.y + b.y + c.y) / 3 < minY) continue;
+        sum += ar; cand.push([sum, a.clone(), b.clone(), c.clone()]);
+      }
+    });
+  }
+  const pts = [], probe = new T.Raycaster(), down = new T.Vector3(0, -1, 0), p = new T.Vector3(), e1 = new T.Vector3(), e2 = new T.Vector3();
+  for (let i = 0; i < tries && cand.length; i++) {
+    const r = R(i + 1200) * sum; let lo = 0, hi = cand.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (cand[mid][0] < r) lo = mid + 1; else hi = mid; }
+    const [, A, B, C] = cand[lo]; let u = R(i + 1300), v = R(i + 1400); if (u + v > 1) { u = 1 - u; v = 1 - v; }
+    p.copy(A).addScaledVector(e1.copy(B).sub(A), u).addScaledVector(e2.copy(C).sub(A), v);
+    if (Math.sin(p.x * .9 + p.z * .23) * Math.sin(p.z * .41 - p.y * .7) < -.15) continue;
+    // open water below (not a floor inside), and the face is the underside (the ray up from just below meets it)
+    probe.set(p.clone().addScaledVector(down, .06), down); probe.far = 1.8;
+    if (probe.intersectObjects(solids, false).length) continue;
+    if (p.y - abyss.height(p.x, p.z) < 1.2) continue;
+    for (let k = 0, m = 2 + Math.floor(R(i + 1600) * 4); k < m; k++) pts.push([p.x + (R(i * 7 + k) - .5) * .9, p.y - .02, p.z + (R(i * 11 + k) - .5) * .9, R(i * 13 + k)]);
+  }
+  const geo = new T.ConeGeometry(1, 1, 6, 2).rotateX(Math.PI);    // point down
+  const mesh = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), pts.length);
+  const M = new T.Matrix4(), q = new T.Quaternion(), col = new T.Color();
+  pts.forEach(([x, y, z, r], i) => {
+    const len = length[0] + (length[1] - length[0]) * r * r, w = .04 + .08 * R(i + 901);
+    M.compose(new T.Vector3(x, y - len / 2, z), q, new T.Vector3(w, len, w * .8)); mesh.setMatrixAt(i, M);
+    if (R(i + 11) < .35) col.setRGB(.7 + .2 * R(i + 1), .52 + .15 * R(i + 3), .2 + .1 * R(i + 7));   // orange-ochre, as filmed
+    else col.setRGB(.42 + .2 * R(i + 1), .26 + .1 * R(i + 3), .14 + .08 * R(i + 7));
+    mesh.setColorAt(i, col);
+  });
+  mesh.name = 'wreck-rusticles'; mesh.castShadow = mesh.receiveShadow = true;
+  abyss.app.scene.add(mesh); keep.added.push(mesh);
+  return mesh;
+}
