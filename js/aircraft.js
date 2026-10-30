@@ -19,6 +19,14 @@ export const AIR_PLANS = {
     { type:'f6f5', radius:3100, height:520, speed:85, bearing:120, turn:1, wingmen:1, centre:[-200,-350] },
     { type:'f4u1d', radius:3400, height:500, speed:88, bearing:330, turn:-1, wingmen:1, centre:[400,-150] },
   ],
+  // H-44 off Norway (hypothesis, env.js hannoverLast): the strike's aircraft staying over her, under the ~850 m
+  // cloud base - Fleet Air Arm and US Navy types of 1945: Avengers, Corsairs, Hellcats. All illustrative.
+  // (A-150 in Musashi's place gets none: the last of TF 38's five strikes had left her by mid-afternoon.)
+  hannoverLast: [
+    { type:'tbf1c', radius:2200, height:380, speed:70, bearing:120, turn:1, wingmen:1, centre:[200,-250] },
+    { type:'f4u1d', radius:3200, height:600, speed:88, bearing:300, turn:-1, wingmen:1, centre:[-350,150] },
+    { type:'f6f5', radius:2800, height:520, speed:85, bearing:30, turn:1, wingmen:0, centre:[300,300] },
+  ],
   // Bismarck, 27 May 1941, ~10:36: Ark Royal's Swordfish strike reached the battle but could not attack in the
   // fury of the gunfire and stayed above it; Sub-Lt John Moffat watched her go down and the men in the water
   // (his account in "Dogfights", Hunt for the Bismarck; Moffat, I Sank the Bismarck). Two flights of three in

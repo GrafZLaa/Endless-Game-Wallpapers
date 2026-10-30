@@ -312,6 +312,16 @@ export const FINAL_FLEETS = {
   // quarter, parallel, bows the same way; Hamakaze and Isokaze, whose tow by the bow had parted, stand off ahead
   // and on the low starboard bow picking men out of the water. Ranges and bearings apart from Yukikaze's are
   // illustrative. All three by the Kagerō-class 1945 model (Yukikaze herself; the 1944 fits differed in light AA).
+  // The hypothetical scenes (env.js). A-150 as Musashi at ~19:25: Kiyoshimo and Hamakaze stood by her to the end
+  // and took off her men (combinedfleet TROM); here off her high starboard side. H-44 with Prinz Eugen standing
+  // by (there is no German destroyer model to hand). Bearings and ranges illustrative.
+  satsumaLast: [
+    { name:'Kiyoshimo', model:'kiyoshimo', bearing:250, range:650, course:120, speed:0 },
+    { name:'Hamakaze', model:'kagero45', bearing:330, range:1300, course:80, speed:2 },
+  ],
+  hannoverLast: [
+    { name:'Prinz Eugen', model:'eugen', bearing:250, range:3600, course:190, speed:6 },
+  ],
   shinanoLast: [
     // (110 deg to port of Shinano's bow, 33 m from her centre: clear of the port bilge lifted out by the list)
     { name:'Yukikaze', model:'kagero45', bearing:181, range:33, course:291, speed:0 },
@@ -365,15 +375,16 @@ export function sceneVessel(settings) {
   if(settings.scenario==='bismarckLast')return 'bismarck';if(settings.scenario==='yamatoLast')return 'yamato';if(settings.scenario==='taihoLast')return 'taiho';if(settings.scenario==='shinanoLast')return 'shinano';
   if(settings.scenario==='akagiLast')return 'akagi';if(settings.scenario==='kagaLast')return 'kaga';
   if(settings.scenario==='scharnhorstLast')return 'scharnhorst';
+  if(settings.scenario==='hannoverLast')return 'hannover';if(settings.scenario==='satsumaLast')return 'satsuma';
   if(settings.scenario==='yamato45') return 'yamato';
   if(settings.scenario==='may27'||settings.scenario==='may26'||settings.scenario==='may24'||settings.scenario==='may24after') return 'bismarck';
   return FOCUS_VESSELS.includes(settings.vessel) ? settings.vessel : 'bismarck';
 }
 // historical scenes available for a focus ship
-export const VESSEL_SCENARIOS = { scharnhorst:['scharnhorstLast'], bismarck:['may24','may24after','may26','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], shinano:['shinanoLast'], akagi:['akagiLast'], kaga:['kagaLast'], re2005:[] };
+export const VESSEL_SCENARIOS = { scharnhorst:['scharnhorstLast'], bismarck:['may24','may24after','may26','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], shinano:['shinanoLast'], akagi:['akagiLast'], kaga:['kagaLast'], hannover:['hannoverLast'], satsuma:['satsumaLast'], re2005:[] };
 export function sceneLayout(settings) {
   if(VESSELS[sceneVessel(settings)]?.aircraft)return 'solo';
-  if(['bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
+  if(['bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
   if(settings.scenario==='may24'||settings.scenario==='may24after')return 'pair';if(settings.scenario==='yamato45')return 'ring';
   if(settings.freeFormation==='ring'&&settings.vessel==='yamato')return 'ring';
   if(settings.freeFormation==='pair'&&settings.vessel==='bismarck')return 'pair';
@@ -387,4 +398,4 @@ export const COMPARISON_ORDER = ['hannover','satsuma','yamato','bismarck','schar
 export function comparisonOrder(settings){const selected=new Set([sceneVessel(settings),...comparisonIds(settings)]);
   return [...COMPARISON_ORDER.filter(id=>selected.has(id)),...FOCUS_VESSELS.filter(id=>selected.has(id)&&!COMPARISON_ORDER.includes(id))];}
 export function comparisonGap(settings,id){const value=Number(settings.comparisonGaps?.[id]);return Number.isFinite(value)?Math.max(50,Math.min(10000,value)):200;}
-export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24','may24after','may26','may27','bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }
+export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24','may24after','may26','may27','bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }

@@ -65,6 +65,11 @@ export const WEATHER = {
   // 1.25-4 m). Hence the default for the last minutes (Tovey's force 8 is the morning's, ~08:00-09:00): 13 m/s
   // over a young, short sea (fetch 110 km) and the older 1.2 m swell of the night's gale; the simulation then
   // measures Hs ~3 m at the ship, "rough" (Douglas 5).
+  // 24 October 1944 in the Sibuyan Sea, where Musashi went down: the American pilots attacked in fair weather and
+  // good visibility; by evening a light wind, scattered cumulus, a low sea (estimates, no log to hand)
+  sibuyan: { name:'Море Сибуян · ясно, редкие кучевые, слабый ветер',coverage:.32,type:.5,density:.9,base:900,thick:1800,cirrus:.25,wind:4,haze:1.8,fog:0,rain:0,lightning:0,swell:.35,foam:.8,swellPeriod:6 },
+  // the Norwegian Sea in March: broken to overcast low cloud, a fresh south-westerly, squalls (climatology)
+  norwegianSpring: { name:'Норвежское море · низкая облачность, свежий ветер, шквалы',coverage:.82,type:.4,density:1.2,base:850,thick:2600,cirrus:0,wind:12,haze:2.6,fog:.00008,rain:.18,lightning:0,swell:1.5,foam:1.1,swellPeriod:10 },
   atlanticFinalModerate: {name:'Атлантика · 6–7 баллов',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:13,haze:2.3,fog:.00008,rain:.3,lightning:0,swell:1.2,foam:1.25,swellPeriod:11},
 };
 for (const w of Object.values(WEATHER)) w.swellPeriod ??= 12;
@@ -74,11 +79,11 @@ export const WEATHER_ORDER = ['clear', 'fair', 'cloudy', 'overcast', 'rain', 'ga
 // Only the May 27 clear-sector value has a historical distance anchor (Tovey: 12–13 miles).
 // These are rendering inputs, not reconstructed instrument readings; see HISTORICAL_NOTES.
 const VISIBILITY = {clear:[60,60],fair:[45,45],cloudy:[32,32],overcast:[25,25],
-  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[15,5],kii:[40,40],midway:[35,35],coldFront:[18,5]};
+  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[15,5],kii:[40,40],midway:[35,35],coldFront:[18,5],sibuyan:[40,40],norwegianSpring:[22,6]};
 for (const [key, [visibilityKm, rainVisibilityKm]] of Object.entries(VISIBILITY))
   Object.assign(WEATHER[key], {visibilityKm, rainVisibilityKm});
 // Effective fetch estimates keep the spectrum within a plausible sea-state range; not measured tracks.
-const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:110,denmark:120,tengo:120,tengoFinal:120,philippineSea:400,kii:150,midway:300,coldFront:260};
+const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:110,denmark:120,tengo:120,tengoFinal:120,philippineSea:400,kii:150,midway:300,coldFront:260,sibuyan:60,norwegianSpring:300};
 for(const [key,fetchKm] of Object.entries(FETCH_KM))WEATHER[key].fetchKm=fetchKm;
 
 function weatherNoise(t, seed) {
@@ -227,6 +232,27 @@ export const SCENARIOS = {
     year:1944,latitude:12+5/60,longitude:138+12/60,timezone:9,dayOfYear:171,hours:16+25/60,
     weather:'philippineSea',windDir:225*Math.PI/180,swellDir:225*Math.PI/180,heading:Math.PI-45*Math.PI/180,
     speedKnots:0,listDegrees:8,trimMetres:-3,immersionMetres:2.6,motion:'disabled',oilSlick:true},
+  // HYPOTHESES: the two designs were never built (H-44: German studies of 1941-44; A-150: the Japanese design of
+  // 1941, abandoned in 1942). Each is put where a ship of her kind met her end, and drawn after that ship.
+  // A-150 in Musashi's place, Sibuyan Sea, 24 October 1944: Musashi, hit by some 19 torpedoes and 17 bombs (the
+  // count varies by source) in five attacks of TF 38, stopped, down by the bow with the forecastle awash to No.1
+  // turret; 19:15 a list to port of about 12 deg, then rising; ~19:30 "capsized to port and sank bow first" at
+  // ~19:36 (combinedfleet TROM, JST); Kiyoshimo and Hamakaze stood by. The pose and timing follow her; the
+  // greater beam and displacement of A-150 would have changed both - not reckoned.
+  satsumaLast:{name:'24 октября 1944 · A-150 перед гибелью (гипотеза)',vessel:'satsuma',region:'sibuyan',damage:'satsumaLast',hudDate:'24 октября 1944 · JST · гипотеза',
+      caption:['24 октября 1944 · около 19:25 JST · гипотеза','A-150 на месте «Мусаси» · море Сибуян · ~19 торпед и 17 бомб · крен на левый борт, нос уходит под воду'],
+    year:1944,latitude:13+7/60,longitude:122+32/60,timezone:9,dayOfYear:298,hours:19+25/60,
+    weather:'sibuyan',windDir:20*Math.PI/180,swellDir:40*Math.PI/180,heading:Math.PI-55*Math.PI/180,
+    speedKnots:0,listDegrees:20,trimMetres:16,immersionMetres:2.6,motion:'disabled',oilSlick:true},
+  // H-44 off Norway, 15 March 1945 (date, place and attack invented): a strike of British and American carrier
+  // aircraft such as Tirpitz and Yamato drew - torpedoes in numbers into one side (here starboard: Yamato's
+  // attackers chose port), bombs wrecking the superstructure and the AA positions. Prinz Eugen stands by. She
+  // capsizes to starboard and goes down by the stern; no magazine explosion. All of it a reconstruction by analogy.
+  hannoverLast:{name:'15 марта 1945 · H-44 перед гибелью (гипотеза)',vessel:'hannover',region:'norwegianSea',damage:'hannoverLast',hudDate:'15 марта 1945 · UTC+1 · гипотеза',
+      caption:['15 марта 1945 · около 14:30 · гипотеза','H-44 у берегов Норвегии · удар британских и американских авианосцев · 12 торпед в правый борт · крен растёт'],
+    year:1945,latitude:65+24/60,longitude:6+12/60,timezone:1,dayOfYear:74,hours:14+30/60,
+    weather:'norwegianSpring',windDir:45*Math.PI/180,swellDir:40*Math.PI/180,heading:Math.PI-20*Math.PI/180,
+    speedKnots:0,listDegrees:-18,trimMetres:-10,immersionMetres:3.2,motion:'disabled',oilSlick:true},
 };
 export const TIMES = {
   dawn: 5.3, morning: 8.0, noon: 12.5, afternoon: 15.5, golden: 18.4, sunset: 19.6, dusk: 20.6, night: 23.5,

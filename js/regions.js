@@ -57,5 +57,9 @@ export const REGIONS = {
   // ~22 deg C at the surface, clear blue water -> ~0.07 mg/m3 (seasonal estimates, not 1942 measurements)
   midway: region({ name: 'Тихий океан · северо-западнее Мидуэя', latitude: 30.4, longitude: -179.3, timezone: -12, temperature: 22, chl: 0.07 }),
   kii: region({ name: 'Тихий океан · у полуострова Кии', latitude: 33.12, longitude: 137.07, timezone: 9, temperature: 21, chl: 0.15 }),
+  // the hypothetical last scenes of the two unbuilt designs: the Sibuyan Sea, an inland sea of the Philippines
+  // (warm, greener water than the open Pacific), and the Norwegian Sea off Trøndelag in March (seasonal estimates)
+  sibuyan: region({ name: 'Море Сибуян · Филиппины', latitude: 13.12, longitude: 122.53, timezone: 9, temperature: 29, chl: 0.2 }),
+  norwegianSea: region({ name: 'Норвежское море', latitude: 65.4, longitude: 6.2, timezone: 1, temperature: 6, chl: 0.4 }),
 };
 export function regionFor(settings) { return settings.region === 'auto' ? (['yamato','satsuma'].includes(settings.vessel) ? 'eastChina' : settings.vessel === 'scharnhorst' ? 'barents' : settings.vessel === 'taiho' ? 'philippineSea' : settings.vessel === 'shinano' ? 'kii' : ['akagi','kaga'].includes(settings.vessel) ? 'midway' : 'atlantic') : settings.region in REGIONS ? settings.region : 'atlantic'; }
