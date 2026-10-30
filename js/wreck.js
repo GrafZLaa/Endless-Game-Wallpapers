@@ -7,6 +7,7 @@
 // Paint and teak survive between damaged areas. Corrosion is patchy, not a uniform layer of seaweed.
 import * as T from 'three';
 import { compactIndexed } from './geometry-compact.js';
+import { blastHole } from './wreck-tear.js';
 import { detachParts } from './detach-parts.js';
 import { BARBETTES, BRUNO_GAP, buildWreckDetail, buildRusticles, buildColonies } from './wreck-detail.js';
 import { splitWreckPlane } from './wreck-cut.js';
@@ -416,6 +417,24 @@ export class Abyss {
       // Admiral's Bridge, Upper Mast Deck).
       foremast: splitWreckPlane(ship,'y',16.8,c=>Math.abs(c.x)<10&&c.z>16&&c.z<32.5,skip,keep),
     };
+    // The bridge as Magellan filmed it in 2024-25 (Etim2mVyKW8, with Drachinifel and J. Lavender's commentary): a big
+    // shell hole on the centreline high in the front of the enclosed command bridge (Schutzstand) over the open
+    // bridge; a hit that nicked the coaming and went into the conning tower; the tower's port door blown off its
+    // hinges; a 16-in shell from Rodney that ploughed a trench through the deck to starboard. Heights from the
+    // model's own forward superstructure (measured in game: the forward face at z ~42 for y 18-20, the conning
+    // tower behind it, z 37-41, to y ~20.5); sizes and the trench's line INFERRED from the frames.
+    {
+      const holes=[
+        {centre:new T.Vector3(0,19.2,42.0),radii:new T.Vector3(1.4,1.0,1.0),seed:3.1,petal:1.2,n:[0,0,1]},   // Schutzstand front
+        {centre:new T.Vector3(-.4,20.2,40.9),radii:new T.Vector3(.8,.7,.8),seed:5.7,petal:.8,n:[0,0,1]},     // into the conning tower
+        {centre:new T.Vector3(2.9,19.3,36.5),radii:new T.Vector3(.6,.9,.7),seed:7.3,petal:.4,n:[1,0,0]},     // its port door
+        {centre:new T.Vector3(-4.2,16.9,38.5),radii:new T.Vector3(3.0,.6,1.0),seed:9.9,petal:1.8,n:[0,1,0]}, // the trench, starboard
+      ];
+      model.updateMatrixWorld(true);
+      const inv=model.matrixWorld.clone().invert(),meshes=[];
+      model.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||skip(o))return;for(let a=o;a;a=a.parent)if(!a.visible)return;meshes.push(o);});
+      for(const o of meshes){const g=blastHole(o.geometry,inv.clone().multiply(o.matrixWorld),{holes});if(!g)continue;if(keep.geometry.get(o)!==o.geometry)o.geometry.dispose();o.geometry=g;}
+    }
     // Directors (Mearns 2001): the conning tower's director and 7 m rangefinder are missing; the four AA
     // directors' SL-8 sights and domes are missing (their cylindrical bases are part of the hull); the after
     // gunnery control station is intact but for its 10.5 m rangefinder; the foretop station went with the
