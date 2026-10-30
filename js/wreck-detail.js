@@ -2,6 +2,10 @@
 // Internal fittings, the fracture edge and individual rusticles are interpretive, not a scan.
 import * as T from 'three';
 
+// Bruno's rim torn open over a length of its ring above the deck: Magellan's 2024-25 footage ('B' turret, the bow
+// section). Where on the ring the gap is, INFERRED (the frames do not show its bearing): forward to port.
+// (az: the bearing on the ring in the model's frame, the point (cos az, -sin az) in x (port), z (bow))
+export const BRUNO_GAP = { id:'MT2', az:-45, width:38 };
 export const BARBETTES = [
   { id:'MT1', x:-.019, z:80.374, r:5.25, y:6.74 },
   { id:'MT2', x:.004, z:62.027, r:5.18, y:10.17 },
@@ -20,7 +24,10 @@ export function buildWreckDetail(ship, zCut, fractureEdges=[]) {
     // Open well: preserved external armour, exposed inner wall and a recessed machinery floor.
     add(new T.CylinderGeometry(r,r,depth,72,1,true),steel,[b.x,b.y-depth/2-.05,b.z],`barbette-well:${b.id}`);
     const floor=add(new T.CircleGeometry(r,72),dark,[b.x,b.y-depth-.06,b.z],`barbette-floor:${b.id}`);floor.rotation.x=-Math.PI/2;
-    const lip=add(new T.RingGeometry(r,b.r,72),steel,[b.x,b.y+.015,b.z],`barbette-lip:${b.id}`);lip.rotation.x=-Math.PI/2;
+    // (the lip follows the ring: where Bruno's rim is torn away there is none; RingGeometry turns about +z, the
+    // lip is laid flat by -90 deg about x, so its angle a sits at (cos a, -sin a) in x,z)
+    const gap=b.id===BRUNO_GAP.id?BRUNO_GAP:null, g0=gap?(gap.az+gap.width/2)*Math.PI/180:0;
+    const lip=add(gap?new T.RingGeometry(r,b.r,72,1,g0,2*Math.PI-gap.width*Math.PI/180):new T.RingGeometry(r,b.r,72),steel,[b.x,b.y+.015,b.z],`barbette-lip:${b.id}`);lip.rotation.x=-Math.PI/2;
     // Concentric internal tiers visible in Mearns' Anton photograph; open centres, not solid discs.
     for(const [drop,inner,outer] of [[1.7,r-.28,r],[4.2,r-1.1,r]]){
       const shelf=add(new T.RingGeometry(inner,outer,72),steel,[b.x,b.y-drop,b.z],'well-tier');shelf.rotation.x=-Math.PI/2;
@@ -67,6 +74,35 @@ export function buildRusticles(ship) {
     const hit=ray.intersectObjects(meshes,false)[0];if(!hit)continue;
     const p=hit.point.clone().applyMatrix4(inv);points.push([p.x+side*.025,p.y,p.z,random(i+900)]);
   }
+  // Magellan's 2024-25 footage of the superstructure: curtains of rusticles under every overhang - platform edges,
+  // galleries, the bridge wings, gun shields - heaviest where shells struck. Sampled by area on the downward faces of
+  // what stands above the upper deck; in patches (where exactly, ILLUSTRATIVE).
+  {
+    const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),wa=new T.Vector3(),wb=new T.Vector3(),wc=new T.Vector3();
+    const cand=[];let sum=0;
+    ship.model.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible||/^wreck-|^HULL/.test(o.name))return;
+      for(let p=o;p;p=p.parent)if(!p.visible)return;
+      const pos=o.geometry.attributes.position,idx=o.geometry.index,tris=(idx?idx.count:pos.count)/3,at=i=>idx?idx.getX(i):i;
+      const M=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+      for(let t=0;t<tris;t++){a.fromBufferAttribute(pos,at(3*t)).applyMatrix4(M);b.fromBufferAttribute(pos,at(3*t+1)).applyMatrix4(M);c.fromBufferAttribute(pos,at(3*t+2)).applyMatrix4(M);
+        if((a.y+b.y+c.y)/3<9||Math.abs((a.z+b.z+c.z)/3)>75)continue;
+        n.copy(wb.copy(b).sub(a)).cross(wc.copy(c).sub(a));const ar=n.length()/2;if(ar<.02)continue;n.normalize();
+        if(n.y>-.75)continue;sum+=ar;cand.push([sum,a.clone(),b.clone(),c.clone()]);}
+    });
+    // (only where open water hangs below the face: an overhang seen from outside, not a deckhead inside)
+    const solids=[];ship.model.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.visible&&!/^wreck-/.test(o.name))solids.push(o);});
+    const probe=new T.Raycaster(),dn=new T.Vector3(0,-1,0).applyQuaternion(q),eps=new T.Vector3();
+    for(let i=0;i<9000&&cand.length;i++){
+      const r=random(i+1200)*sum;let lo=0,hi=cand.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cand[m][0]<r)lo=m+1;else hi=m;}
+      const [,A,B,C]=cand[lo];let u=random(i+1300),v=random(i+1400);if(u+v>1){u=1-u;v=1-v;}
+      wa.copy(A).addScaledVector(wb.copy(B).sub(A),u).addScaledVector(wc.copy(C).sub(A),v);
+      if(Math.sin(wa.x*.9+wa.z*.23)*Math.sin(wa.z*.41-wa.y*.7)<-.15)continue;
+      eps.copy(wa).applyMatrix4(ship.model.matrixWorld).addScaledVector(dn,.05);probe.set(eps,dn);probe.far=1.6;
+      if(probe.intersectObjects(solids,false).length)continue;
+      // (a curtain: several side by side along the edge, not a single spike)
+      for(let k=0,n=2+Math.floor(random(i+1600)*4);k<n;k++)points.push([wa.x+(random(i*7+k)-.5)*.9,wa.y-.02,wa.z+(random(i*11+k)-.5)*.9,.35+.65*random(i*13+k+1500),true]);
+    }
+  }
   const geometry=new T.ConeGeometry(1,1,7,3);
   const attr=geometry.attributes.position;
   for(let i=0;i<attr.count;i++){const y=attr.getY(i),j=1+.15*Math.sin(i*7.9);attr.setXYZ(i,attr.getX(i)*j,y,attr.getZ(i)*j);}geometry.computeVertexNormals();
@@ -75,10 +111,11 @@ export function buildRusticles(ship) {
   const down=new T.Vector3(0,-1,0).applyQuaternion(q.clone().invert());
   const rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),down), matrix=new T.Matrix4(),color=new T.Color();
   for(let i=0;i<points.length;i++){
-    const [x,y,z,r]=points[i],len=.12+r*r*1.15,width=.018+random(i+901)*.055;
+    const [x,y,z,r,curtain]=points[i],len=.12+r*r*(curtain?1.4:1.15),width=(curtain?.045:.018)+random(i+901)*(curtain?.08:.055);
     const p=new T.Vector3(x,y,z).addScaledVector(down,len/2-.025);
     matrix.compose(p,rotation,new T.Vector3(width,len,width*.8));mesh.setMatrixAt(i,matrix);
-    color.setRGB(.5+random(i+1)*.45,.42+random(i+3)*.28,.3+random(i+7)*.25);mesh.setColorAt(i,color);
+    if(random(i+11)<.3)color.setRGB(.62+random(i+1)*.25,.5+random(i+3)*.2,.18+random(i+7)*.12);   // ochre, as filmed
+    else color.setRGB(.5+random(i+1)*.45,.42+random(i+3)*.28,.3+random(i+7)*.25);mesh.setColorAt(i,color);
   }
   mesh.castShadow=mesh.receiveShadow=true;ship.model.add(mesh);return mesh;
 }

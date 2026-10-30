@@ -8,7 +8,7 @@
 import * as T from 'three';
 import { compactIndexed } from './geometry-compact.js';
 import { detachParts } from './detach-parts.js';
-import { BARBETTES, buildWreckDetail, buildRusticles, buildColonies } from './wreck-detail.js';
+import { BARBETTES, BRUNO_GAP, buildWreckDetail, buildRusticles, buildColonies } from './wreck-detail.js';
 import { splitWreckPlane } from './wreck-cut.js';
 import { shapeSternBreak, sternLip, sternBreakStation } from './wreck-bismarck-stern.js';
 import { TAIHO_WRECK, SHINANO_WRECK } from './wreck-carriers.js';
@@ -375,6 +375,12 @@ export class Abyss {
     // the stern aft of frame 10.5: gone, never found
     const zCut = this.sternCut = sternBreakStation(ship,plan.sternFrame);
     for(const part of cutOut(ship,c=>BARBETTES.some(b=>Math.hypot(c.x-b.x,c.z-b.z)<b.r-.36&&c.y>b.y-6.55&&c.y<b.y+.12),skip))part.geometry.dispose();
+    // Bruno's rim torn open (wreck-detail.js BRUNO_GAP: Magellan 2024-25; the bearing inferred): the ring above the
+    // deck gone over the gap, its ends ragged (the ring's armour stands out to ~2 m beyond the well's radius)
+    {const b=BARBETTES.find(x=>x.id===BRUNO_GAP.id),a0=BRUNO_GAP.az*D,half=BRUNO_GAP.width*D/2;
+     for(const part of cutOut(ship,c=>{const dx=c.x-b.x,dz=c.z-b.z,rr=Math.hypot(dx,dz);if(rr<b.r-.6||rr>b.r+2.3||c.y<b.y-3.6)return false;
+       const d=Math.abs(((Math.atan2(-dz,dx)-a0)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);
+       return d<half*(.75+.25*Math.sin(c.y*4.1+rr))&&c.y>b.y-3.4*(1-(d/half)**2)+.3*Math.sin(d*23);},skip))part.geometry.dispose();}
     for (const part of splitWreckPlane(ship,'z',zCut,()=>true,(o)=>/crew|fallen|torn_limb|blood/i.test(o.name),keep))part.geometry.dispose();
     // Mearns' stern photo: broad transverse deck edge. It was a structural failure,
     // not an explosion chewing seven metres of shell plating into a flared cone.
