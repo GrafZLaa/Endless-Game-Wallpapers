@@ -183,3 +183,55 @@ export function dm(v, pos, neg) {
   const a = Math.abs(v), d = Math.floor(a + 1e-9), m = Math.round((a - d) * 60);
   return `${d + (m === 60 ? 1 : 0)}°${String(m % 60).padStart(2, '0')}′ ${v >= 0 ? pos : neg}`;
 }
+
+// Roma's last voyage, 9 September 1943: from La Spezia (sailed ~03:00) for La Maddalena, turned back west along the
+// north coast of Sardinia on news that the Germans held it, attacked off the Asinara from ~15:30 (Bagnasco & de
+// Toro; Wikipedia). The track is drawn through the places named, not plotted from a log.
+CHARTS.romaLast = {
+  name: 'Залив Асинара · 9 сентября 1943',
+  view: { lat: [38.4, 44.6], lon: [6.2, 11.4] },
+  places: [
+    { lat: 41 + 9.5 / 60, lon: 8 + 17.6 / 60, kind: 'sink', label: 'Roma затонул ≈16:12', note: '41°09′28″ с. ш. 8°17′35″ в. д. (место останков по Wikipedia) · найдены в 2012 г. на глубине около 1 000 м' },
+    { lat: 44.10, lon: 9.82, kind: 'port', label: 'Специя' },
+    { lat: 41.21, lon: 9.41, kind: 'port', label: 'Ла-Маддалена (занята немцами)' },
+    { lat: 41.06, lon: 8.27, kind: 'point', label: 'о. Асинара' },
+  ],
+  tracks: [
+    { name: 'Итальянский флот', color: '#8fc4ff', dashed: true, pts: [[44.05, 9.8], [42.9, 9.55], [41.5, 9.45], [41.3, 9.2], [41.2, 8.5], [41.16, 8.3]] },
+  ],
+  arrows: [{ from: [43.3, 5.2], to: [41.4, 8.4], color: '#ff8f80', label: 'Do 217 из III./KG 100 (Истр)' }],
+};
+
+// Cape Matapan, 28-29 March 1941. The places of the Italian cruisers' loss are Wikipedia's geotags for Zara and
+// Pola (Fiume's taken next to Zara's); the British approach from the south-east is drawn schematically.
+CHARTS.zaraLast = {
+  name: 'Мыс Матапан · 28–29 марта 1941',
+  view: { lat: [34.4, 37.0], lon: [19.6, 23.4] },
+  places: [
+    { lat: 35 + 20 / 60, lon: 20 + 57 / 60, kind: 'sink', label: 'Zara · 02:30–02:40', note: '35°20′ с. ш. 20°57′ в. д. (геометка Wikipedia)' },
+    { lat: 35 + 19 / 60, lon: 20 + 59 / 60, kind: 'sink', label: 'Pola · 04:03', note: '35°19′ с. ш. 20°59′ в. д. (геометка Wikipedia)' },
+    { lat: 35.36, lon: 20.92, kind: 'sink', label: 'Fiume · ≈23:15', note: 'место приблизительно, рядом с «Зарой»' },
+    { lat: 36.39, lon: 22.48, kind: 'point', label: 'мыс Матапан' },
+  ],
+  tracks: [],
+  arrows: [{ from: [34.9, 21.9], to: [35.3, 21.05], color: '#8fc4ff', label: 'Линкоры Каннингема (схема)' }],
+};
+
+CHARTS.polaLast = CHARTS.zaraLast;
+
+// The River Plate, 13-17 December 1939: the battle off the estuary on the 13th (its place as usually given), Graf Spee's
+// run into Montevideo, and the roads where she was scuttled (her wreck). The tracks are drawn through these places.
+CHARTS.grafspeeLast = {
+  name: 'Ла-Плата · 13–17 декабря 1939',
+  view: { lat: [-36.2, -33.6], lon: [-58.8, -50.2] },
+  places: [
+    { lat: -(34 + 58 / 60), lon: -(56 + 18 / 60), kind: 'sink', label: 'Затоплен 17.12 · 20:55', note: '34°58′ ю. ш. 56°18′ з. д. · глубина около 11 м' },
+    { lat: -34.9, lon: -56.21, kind: 'port', label: 'Монтевидео' },
+    { lat: -34.6, lon: -58.38, kind: 'port', label: 'Буэнос-Айрес' },
+    { lat: -34.57, lon: -51.3, kind: 'point', label: 'Бой у Ла-Платы · 13.12 (≈ место)' },
+  ],
+  tracks: [
+    { name: 'Admiral Graf Spee', color: '#ff8f80', dashed: false, pts: [[-34.57, -51.3], [-34.8, -53.5], [-34.95, -55.5], [-34.9, -56.21], [-34.97, -56.3]] },
+  ],
+  arrows: [],
+};

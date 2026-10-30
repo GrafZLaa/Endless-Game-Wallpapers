@@ -390,6 +390,29 @@ export const FINAL_FLEETS = {
     // Prinz Eugen gave gunfire support in the Gulf of Gdańsk until 20 April 1945; here off the landward bow
     { name:'Prinz Eugen', model:'eugen', bearing:300, range:4200, course:245, speed:5 },
   ],
+  romaLast: [
+    // her sisters of the 9th Division, Italia (ex-Littorio, herself hit forward by a Fritz X at ~16:29) and Vittorio
+    // Veneto, held on westward; the cruisers and three destroyers turned back for survivors later (bearings, ranges
+    // and speeds illustrative). No Italian destroyer or cruiser model: they are not shown.
+    { name:'Italia', model:'roma', bearing:250, range:5200, course:268, speed:18 },
+    { name:'Vittorio Veneto', model:'roma', bearing:236, range:7800, course:268, speed:18 },
+  ],
+  zaraLast: [
+    // Pola, stopped since the aerial torpedo of the evening, a few kilometres off (the wrecks' geotags ~3.5 km apart);
+    // Jervis (J class: drawn by the Tribal-class model) moving off after her torpedoes. Places illustrative.
+    { name:'Pola', model:'pola', bearing:125, range:3600, course:110, speed:0 },
+    { name:'Jervis', model:'tribal', bearing:300, range:2600, course:120, speed:6 },
+  ],
+  polaLast: [
+    // Jervis (J class: drawn by the Tribal-class model) lighting her, Nubian (Tribal class) firing (places illustrative)
+    { name:'Jervis', model:'tribal', bearing:75, range:700, course:200, speed:0 },
+    { name:'Nubian', model:'tribal', bearing:165, range:1300, course:250, speed:4 },
+  ],
+  grafspeeLast: [
+    // Cumberland (County class: drawn by the Norfolk model) of Harwood's squadron off the estuary; Ajax and Achilles
+    // (Leander class) have no model and are not shown. Bearing and range illustrative.
+    { name:'Cumberland', model:'norfolk', bearing:120, range:17000, course:250, speed:10 },
+  ],
   shinanoLast: [
     // (110 deg to port of Shinano's bow, 33 m from her centre: clear of the port bilge lifted out by the list)
     { name:'Yukikaze', model:'kagero45', bearing:181, range:33, course:291, speed:0 },
@@ -444,15 +467,19 @@ export function sceneVessel(settings) {
   if(settings.scenario==='akagiLast')return 'akagi';if(settings.scenario==='kagaLast')return 'kaga';
   if(settings.scenario==='scharnhorstLast')return 'scharnhorst';
   if(settings.scenario==='hannoverLast')return 'hannover';if(settings.scenario==='satsumaLast')return 'satsuma';
+  if(settings.scenario==='romaLast')return 'roma';
+  if(settings.scenario==='zaraLast')return 'zara';
+  if(settings.scenario==='polaLast')return 'pola';
+  if(settings.scenario==='grafspeeLast')return 'grafspee';
   if(settings.scenario==='yamato45') return 'yamato';
   if(settings.scenario==='may27'||settings.scenario==='may26'||settings.scenario==='may24'||settings.scenario==='may24after') return 'bismarck';
   return FOCUS_VESSELS.includes(settings.vessel) ? settings.vessel : 'bismarck';
 }
 // historical scenes available for a focus ship
-export const VESSEL_SCENARIOS = { scharnhorst:['scharnhorstLast'], bismarck:['may24','may24after','may26','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], shinano:['shinanoLast'], akagi:['akagiLast'], kaga:['kagaLast'], hannover:['hannoverLast'], satsuma:['satsumaLast'], re2005:[] };
+export const VESSEL_SCENARIOS = { scharnhorst:['scharnhorstLast'], bismarck:['may24','may24after','may26','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], shinano:['shinanoLast'], akagi:['akagiLast'], kaga:['kagaLast'], hannover:['hannoverLast'], satsuma:['satsumaLast'], re2005:[], roma:['romaLast'], zara:['zaraLast'], pola:['polaLast'], grafspee:['grafspeeLast'] };
 export function sceneLayout(settings) {
   if(VESSELS[sceneVessel(settings)]?.aircraft)return 'solo';
-  if(['bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
+  if(['bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast','grafspeeLast','polaLast','zaraLast','romaLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
   if(settings.scenario==='may24'||settings.scenario==='may24after')return 'pair';if(settings.scenario==='yamato45')return 'ring';
   if(settings.freeFormation==='ring'&&settings.vessel==='yamato')return 'ring';
   if(settings.freeFormation==='pair'&&settings.vessel==='bismarck')return 'pair';
@@ -466,4 +493,4 @@ export const COMPARISON_ORDER = ['hannover','satsuma','yamato','bismarck','schar
 export function comparisonOrder(settings){const selected=new Set([sceneVessel(settings),...comparisonIds(settings)]);
   return [...COMPARISON_ORDER.filter(id=>selected.has(id)),...FOCUS_VESSELS.filter(id=>selected.has(id)&&!COMPARISON_ORDER.includes(id))];}
 export function comparisonGap(settings,id){const value=Number(settings.comparisonGaps?.[id]);return Number.isFinite(value)?Math.max(50,Math.min(10000,value)):200;}
-export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24','may24after','may26','may27','bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }
+export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24','may24after','may26','may27','bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast','grafspeeLast','polaLast','zaraLast','romaLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }

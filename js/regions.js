@@ -62,6 +62,16 @@ export const REGIONS = {
   // Sea over the Okinawa Trough north-west of Okinawa (Kuroshio water, ~22 deg C in April). Seasonal estimates.
   gdansk: region({ name: 'Гданьский залив · у Хеля', latitude: 54.82, longitude: 19.07, timezone: 2, temperature: 4, chl: 2.5 }),
   okinawaTrough: region({ name: 'Восточно-Китайское море · северо-западнее Окинавы', latitude: 27.1, longitude: 126.4, timezone: 9, temperature: 22, chl: 0.12 }),
+  // the outer roads of Montevideo in the estuary of the River Plate, where Admiral Graf Spee was scuttled (her wreck,
+  // 11 m down: 34 deg 58'S 56 deg 18'W); brown, silty estuary water, ~21 deg C in December. The clock is set so that
+  // 20:55 falls at sunset, as the eye-witnesses describe it (Uruguay's wartime time zone not checked here).
+  laplata: region({ name: 'Ла-Плата · внешний рейд Монтевидео', latitude: -34.97, longitude: -56.3, timezone: -2.5, temperature: 21, chl: 2 }),
+  // south-west of Cape Matapan, where Zara, Pola and Fiume went down on the night of 28-29 March 1941 (the wrecks' places as
+  // Wikipedia's geotags give them, ~35 deg 20'N 20 deg 58'E); the open Ionian Sea in March, ~16 deg C (seasonal estimates)
+  matapan: region({ name: 'Ионическое море · юго-западнее мыса Матапан', latitude: 35.33, longitude: 20.96, timezone: 2, temperature: 16, chl: 0.1 }),
+  // the Gulf of Asinara off north-west Sardinia, where Roma sank (her wreck: 41 deg 9.5'N 8 deg 17.6'E): late-summer surface water ~24 deg C,
+  // clear, poor in plankton (seasonal estimates)
+  asinara: region({ name: 'Средиземное море · залив Асинара (Сардиния)', latitude: 41.16, longitude: 8.29, timezone: 2, temperature: 24, chl: 0.12 }),
   // (kept for saved settings that name them)
   sibuyan: region({ name: 'Море Сибуян · Филиппины', latitude: 13.12, longitude: 122.53, timezone: 9, temperature: 29, chl: 0.2 }),
   norwegianSea: region({ name: 'Норвежское море', latitude: 65.4, longitude: 6.2, timezone: 1, temperature: 6, chl: 0.4 }),

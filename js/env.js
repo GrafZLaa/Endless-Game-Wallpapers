@@ -74,6 +74,16 @@ export const WEATHER = {
   // north-west of Okinawa before dawn in April: the north-east monsoon dying away, broken cumulus, a moderate sea
   // from the north-east (climatology; no log)
   okinawaNight: { name:'Восточно-Китайское море · ночь, разорванные облака, умеренный ветер',coverage:.42,type:.5,density:.9,base:1100,thick:1700,cirrus:.15,wind:8,haze:1.8,fog:0,rain:0,lightning:0,swell:.9,foam:.9,swellPeriod:8 },
+  // 17 December 1939, a summer evening on the River Plate: fair, a light breeze, the haze of the estuary (photographs
+  // of the scuttling show a calm sea and a clear sky with low sun)
+  plataEvening: { name:'Ла-Плата · летний вечер, слабый ветер, дымка',coverage:.25,type:.4,density:.8,base:1200,thick:900,cirrus:.3,wind:4,haze:2.4,fog:0,rain:0,lightning:0,swell:.25,foam:.6,swellPeriod:5 },
+  // the night of 28-29 March 1941: dark, a calm sea, some haze; the British battleships found the Italian cruisers by
+  // radar and lit them with searchlights at a few kilometres (the accounts of the battle; climatology for the rest)
+  matapanNight: { name:'Ионическое море · тёмная ночь, штиль, лёгкая дымка',coverage:.2,type:.35,density:.7,base:1400,thick:900,cirrus:.2,wind:3,haze:1.6,fog:0,rain:0,lightning:0,swell:.3,foam:.6,swellPeriod:6 },
+  // 9 September 1943, the afternoon north of Sardinia: fair, high visibility - the Do 217s released their Fritz X
+  // from ~5,500-6,500 m and the bombs were tracked in the clear sky; a light north-westerly, a slight sea
+  // (accounts of the attack; climatology for the rest)
+  asinaraClear: { name:'Залив Асинара · ясно, слабый северо-западный ветер',coverage:.12,type:.3,density:.7,base:1500,thick:900,cirrus:.25,wind:5,haze:1.2,fog:0,rain:0,lightning:0,swell:.45,foam:.7,swellPeriod:6 },
   // the Norwegian Sea in March: broken to overcast low cloud, a fresh south-westerly, squalls (climatology)
   norwegianSpring: { name:'Норвежское море · низкая облачность, свежий ветер, шквалы',coverage:.82,type:.4,density:1.2,base:850,thick:2600,cirrus:0,wind:12,haze:2.6,fog:.00008,rain:.18,lightning:0,swell:1.5,foam:1.1,swellPeriod:10 },
   atlanticFinalModerate: {name:'Атлантика · 6–7 баллов',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:13,haze:2.3,fog:.00008,rain:.3,lightning:0,swell:1.2,foam:1.25,swellPeriod:11},
@@ -85,11 +95,11 @@ export const WEATHER_ORDER = ['clear', 'fair', 'cloudy', 'overcast', 'rain', 'ga
 // Only the May 27 clear-sector value has a historical distance anchor (Tovey: 12–13 miles).
 // These are rendering inputs, not reconstructed instrument readings; see HISTORICAL_NOTES.
 const VISIBILITY = {clear:[60,60],fair:[45,45],cloudy:[32,32],overcast:[25,25],
-  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[15,5],kii:[40,40],midway:[35,35],coldFront:[18,5],sibuyan:[40,40],norwegianSpring:[22,6],balticDawn:[14,14],okinawaNight:[30,30]};
+  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[15,5],kii:[40,40],midway:[35,35],coldFront:[18,5],sibuyan:[40,40],norwegianSpring:[22,6],balticDawn:[14,14],okinawaNight:[30,30],asinaraClear:[60,60],matapanNight:[20,20],plataEvening:[25,25]};
 for (const [key, [visibilityKm, rainVisibilityKm]] of Object.entries(VISIBILITY))
   Object.assign(WEATHER[key], {visibilityKm, rainVisibilityKm});
 // Effective fetch estimates keep the spectrum within a plausible sea-state range; not measured tracks.
-const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:110,denmark:120,tengo:120,tengoFinal:120,philippineSea:400,kii:150,midway:300,coldFront:260,sibuyan:60,norwegianSpring:300,balticDawn:90,okinawaNight:350};
+const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:110,denmark:120,tengo:120,tengoFinal:120,philippineSea:400,kii:150,midway:300,coldFront:260,sibuyan:60,norwegianSpring:300,balticDawn:90,okinawaNight:350,asinaraClear:160,matapanNight:200,plataEvening:60};
 for(const [key,fetchKm] of Object.entries(FETCH_KM))WEATHER[key].fetchKm=fetchKm;
 
 function weatherNoise(t, seed) {
@@ -266,6 +276,55 @@ export const SCENARIOS = {
     year:1945,latitude:54+49/60,longitude:19+4/60,timezone:2,dayOfYear:102,hours:6+40/60,
     weather:'balticDawn',windDir:135*Math.PI/180,swellDir:120*Math.PI/180,heading:Math.PI-245*Math.PI/180,
     speedKnots:0,listDegrees:12,trimMetres:-6,immersionMetres:2.6,motion:'disabled',oilSlick:true},
+  // Roma, 9 September 1943, 16:04 (Italian time, UTC+2), north of Sardinia. The day after the armistice the fleet from La
+  // Spezia, Bergamini in Roma, ran for La Maddalena; finding it taken by the Germans it turned west along the north
+  // coast of Sardinia for Bone. Do 217K-2s of III./KG 100 attacked Italia and Roma with the Fritz X guided bomb at 15:37:
+  // at ~15:52 one struck Roma between frames 100 and 108 and burst under her keel (the after engine room and two boiler
+  // rooms flooded); at ~16:02 the second struck between frames 123 and 136, forward; seconds later No.2 turret was
+  // blown over the side and the forward superstructure wrecked. Going down by the bow and listing ever more to
+  // starboard she "quickly capsized and broke in two" (Wikipedia, after Bagnasco & de Toro), at ~16:12 as usually
+  // given. 1,393 of 2,021 died (Mattesini; the inquest: 1,253 of 1,849), Bergamini with them. The place: the wreck's
+  // (found 2012, ~1,000 m). The list and trim at 16:04 are a reconstruction.
+  romaLast:{name:'9 сентября 1943 · Рома перед гибелью',vessel:'roma',region:'asinara',damage:'romaLast',hudDate:'9 сентября 1943 · UTC+2',
+      caption:['9 сентября 1943 · около 16:04','Через две минуты после второй управляемой бомбы Fritz X · башню № 2 выбросило за борт · горит, нос оседает, крен на правый борт · реконструкция'],
+    year:1943,latitude:41+9.5/60,longitude:8+17.6/60,timezone:2,dayOfYear:252,hours:16+4/60,
+    weather:'asinaraClear',windDir:315*Math.PI/180,swellDir:310*Math.PI/180,heading:Math.PI-268*Math.PI/180,
+    speedKnots:0,listDegrees:-7,trimMetres:3,immersionMetres:2.6,motion:'disabled',oilSlick:true},
+  // Zara, 29 March 1941, ~02:27 (Italian time, UTC+2), south-west of Cape Matapan. At about 22:30 on the 28th
+  // Warspite, Valiant and Barham, closing in the dark on radar, lit Zara and Fiume with searchlights and fired on them
+  // from 3-4 km: "four broadsides from Warspite and five more from Valiant in the span of just a few minutes" for Zara.
+  // Burning and stopped, she lay there for hours; at ~02:00 her captain decided she could not be saved and ordered
+  // her scuttled, and Jervis fired three torpedoes at her; "the demolition charges exploded in the magazines at 02:30,
+  // and within ten minutes, the ship capsized and sank". ~783 of 841 died, Admiral Cattaneo with them (Wikipedia).
+  // Her list and trim at 02:27, and the side she capsized to, are a reconstruction.
+  zaraLast:{name:'29 марта 1941 · Зара перед гибелью',vessel:'zara',region:'matapan',damage:'zaraLast',hudDate:'29 марта 1941 · UTC+2',
+      caption:['29 марта 1941 · около 02:27','Мыс Матапан · после расстрела британскими линкорами в 22:30 горит без хода · экипаж готовит затопление · реконструкция'],
+    year:1941,latitude:35+20/60,longitude:20+57/60,timezone:2,dayOfYear:88,hours:2+27/60,
+    weather:'matapanNight',windDir:300*Math.PI/180,swellDir:290*Math.PI/180,heading:Math.PI-110*Math.PI/180,
+    speedKnots:0,listDegrees:-7,trimMetres:1.5,immersionMetres:2.4,motion:'disabled',oilSlick:true},
+  // Pola, 29 March 1941, 03:59 (UTC+2). An aerial torpedo from a Swordfish of Formidable had stopped her on the evening
+  // of the 28th; Zara and Fiume, sent back to her, were destroyed. About ten minutes after midnight Havock found her
+  // dead in the water; her captain had ordered the seacocks opened and the crew to abandon ship. Jervis came alongside
+  // and took off 22 officers and 236 men; then Nubian "torpedoed the ship while Jervis illuminated her. Pola's
+  // magazines exploded and she sank at 04:03" (Wikipedia). 328 went down with her. Her trim and list at 03:59 are a
+  // reconstruction; Jervis's searchlight is not drawn.
+  polaLast:{name:'29 марта 1941 · Пола перед гибелью',vessel:'pola',region:'matapan',damage:'polaLast',hudDate:'29 марта 1941 · UTC+2',
+      caption:['29 марта 1941 · около 03:59','Мыс Матапан · без хода с вечера после торпеды «Суордфиша» · кингстоны открыты, экипаж снят · реконструкция'],
+    year:1941,latitude:35+19/60,longitude:20+59/60,timezone:2,dayOfYear:88,hours:3+59/60,
+    weather:'matapanNight',windDir:300*Math.PI/180,swellDir:290*Math.PI/180,heading:Math.PI-110*Math.PI/180,
+    speedKnots:0,listDegrees:-4,trimMetres:.5,immersionMetres:3.2,motion:'disabled',oilSlick:false},
+  // Admiral Graf Spee, 17 December 1939, 20:52 (local time; the clock set for sunset - see regions.js), the outer roads
+  // of Montevideo. After the battle of the River Plate of 13 December she put into Montevideo; given 72 hours by the
+  // Uruguayan government and believing a superior British force waited outside, Langsdorff took her out on the
+  // evening of the 17th, stopped her in the roads, took off the skeleton crew (an Argentine tug) and "scuttled at
+  // 20:55": her own charges and her munitions "sent jets of flame high into the air"; she "burned in the shallow
+  // water for the next two days" (Wikipedia). Some 20,000 people watched from the shore. No one died in the
+  // scuttling. The order of the explosions is a reconstruction.
+  grafspeeLast:{name:'17 декабря 1939 · затопление Адмирала Графа Шпее',vessel:'grafspee',region:'laplata',damage:'grafspeeLast',hudDate:'17 декабря 1939 · местное время',
+      caption:['17 декабря 1939 · около 20:52','Внешний рейд Монтевидео · экипаж снят, заряды заложены · затопление в 20:55 · реконструкция'],
+    year:1939,latitude:-(34+58/60),longitude:-(56+18/60),timezone:-2.5,dayOfYear:351,hours:20+52/60,
+    weather:'plataEvening',windDir:90*Math.PI/180,swellDir:100*Math.PI/180,heading:Math.PI-225*Math.PI/180,
+    speedKnots:0,listDegrees:0,trimMetres:0,immersionMetres:0,motion:'disabled',oilSlick:false},
 };
 export const TIMES = {
   dawn: 5.3, morning: 8.0, noon: 12.5, afternoon: 15.5, golden: 18.4, sunset: 19.6, dusk: 20.6, night: 23.5,

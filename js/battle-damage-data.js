@@ -623,6 +623,161 @@ export const FINAL_DAMAGE = {
   // through the 46 cm belt; a few strike the deck and the turret roofs and stop in the 20+ cm of armour, the rest
   // wreck what stands above it - the tower, the funnel, the 20.3 cm and 10 cm turrets, the AA - and 5-inch shells
   // from the cruisers and destroyers pepper it; nine Mk 15 torpedoes (seven to starboard). Which hits where: invented.
+  // Roma at 16:04, 9 September 1943 (UTC+2): the two Fritz X hits and the fires forward. Frames 100-108 (the first,
+  // burst under the keel) and 123-136 (the second, forward; No.2 turret blown over the side) are Wikipedia's (after
+  // Bagnasco & de Toro); on this model they are placed amidships and by No.2 turret - the frame spacing is not
+  // known here. Which side, the extent of each opening and of the wrecked tower: INFERRED.
+  romaLast: {
+    vessel:'roma',seed:9091943,
+    motion:{massRatio:1.2,rollStiffnessRatio:.55,heaveDamping:.45,pitchDamping:.4,rollDamping:.28,quadraticRoll:2.5},
+    fires:[
+      {id:'no2-magazine',position:[-2,14,28],width:12,height:20,intensity:1,smokeRate:10},
+      {id:'forward-tower',position:[-2,22,14],width:8,height:14,intensity:1,smokeRate:8},
+      {id:'stbd-side-forward',position:[-15,7,30],width:6,height:9,intensity:.95,smokeRate:5},
+      {id:'forecastle',position:[0,11,44],width:6,height:8,intensity:.8,smokeRate:4},
+      {id:'first-hit-amidships',position:[-9,13,-24],width:5,height:7,intensity:.8,smokeRate:4},
+    ],
+    fireZones:[
+      {c:[-2,14,28],r:[10,6,14],n:8,width:[1.2,3.5],intensity:[.6,1]},
+      {c:[-2,22,12],r:[6,8,8],n:4,width:[1,2.5],intensity:[.5,.9]},
+    ],
+    craterZones:[
+      {c:[-3,15,24],r:[12,8,20],n:14,dir:'any',size:[.4,1],core:[.25,.5],burning:.3,minY:9},
+    ],
+    strafe:[],
+    craters:[],
+    rigging:{share:.3,nearHit:.6},
+    woodDeckBelow:13,
+    deckWreck:[{c:[-2,30],r:[11,14],s:.9,char:.95},{c:[-8,-24],r:[4,5],s:.5,char:.6}],
+    hanging:[],
+    holeZones:[{c:[-8,8,28],r:[0,5,10],n:8,size:[.5,1.4],burning:.4}],
+    splinters:[{c:[-2,18,24],r:[14,10,20],s:1}],
+    debrisZones:[{c:[-2,12,30],r:[12,3,18],n:24}],
+    debris:[[-6,40],[4,36],[-10,20],[2,22]],
+    char:[
+      {c:[-2,14,28],r:[14,10,16],s:.98},{c:[-2,24,12],r:[8,14,10],s:.9},{c:[-15,6,30],r:[4,8,14],s:.9},
+      {c:[-8,13,-24],r:[5,4,5],s:.7},
+    ],
+    // No.2 turret (1,600 t) thrown overboard by its magazine: its gunhouse, guns and barrels gone
+    missingParts:[{pattern:'#(?:main_caliber_turret|main_caliber_gun|gun_barrel|gun_mask)_',box:[[-4.5,12.5,18],[4.5,22,42]],label:'No.2 turret, blown overboard'}],
+    // the forward tower above its lower levels wrecked by the blast (INFERRED extent)
+    missingRegions:[{box:[[-9,27,4],[9,48,21]],label:'forward tower above ~27 m, wrecked by the magazine explosion (extent inferred)'}],
+    holes:[
+      // 15:46: through the deck amidships, starboard, and out under the keel
+      {top:true,x:-8.5,z:-24,r:[1.2,1.6],kind:'armor',depth:3,label:'Fritz X 1, ~15:52: through the deck amidships (frames 100-108; side inferred)'},
+      {side:-1,y:-8,z:-24,r:[3,5],kind:'torpedo',depth:3,label:'Fritz X 1: burst under the keel (where the side opened: inferred)'},
+      // 15:52: forward by No.2 turret, starboard; the magazine blast opened the side and the deck
+      {top:true,x:-5,z:30,r:[4,6],kind:'structure',depth:4,burning:1,label:'Fritz X 2, ~16:02: forward (frames 123-136; side inferred)'},
+      {side:-1,y:4,z:28,r:[4,7],kind:'structure',depth:4,burning:1,label:'the blast forward: side opened (inferred)'},
+    ],
+    main:[[0,[0]],[0,[0]],[180,[0]]],
+    gunElevation:{secondary:[4,25],aa:[40,80]},
+    engagement:{low:{side:-1,share:.2,elevation:[25,45]},dive:{share:.6,elevation:[55,82],along:.3},
+      strafe:{elevation:[30,60]},stowed:{z:[-45,-15],share:.2},spread:{radius:9,bearing:16,elevation:12}},
+    lightAA:{elevation:[40,80],wrecked:.4},
+    casualties:null,
+  },
+  // Zara at 02:27, 29 March 1941: the 15-inch broadsides of Warspite and Valiant at 3-4 km (~22:30), hours of fire. The
+  // number and the places of the hits are not recorded; the hits below are spread over the side the battleships
+  // fired at, its side (starboard) INFERRED, each place illustrative.
+  zaraLast: {
+    vessel:'zara',seed:29031941,
+    motion:{massRatio:1.15,rollStiffnessRatio:.6,heaveDamping:.4,pitchDamping:.35,rollDamping:.25,quadraticRoll:2},
+    // (hours after the gunfire the fires have burnt down to the glow of a gutted ship: the accounts saw her burning
+    // from miles off, not a blaze from end to end)
+    fires:[
+      {id:'amidships',position:[-2,12,-2],width:6,height:8,intensity:.55,smokeRate:6},
+      {id:'bridge',position:[0,18,18],width:4,height:6,intensity:.5,smokeRate:4},
+      {id:'stbd-side',position:[-9,6,8],width:3,height:4,intensity:.45,smokeRate:3},
+      {id:'aft',position:[-2,9,-28],width:3,height:5,intensity:.45,smokeRate:3},
+    ],
+    fireZones:[{c:[-2,11,0],r:[8,5,30],n:6,width:[.6,1.6],intensity:[.3,.6]}],
+    craterZones:[{c:[-6,10,0],r:[6,6,40],n:12,dir:'any',size:[.5,1.2],core:[.3,.6],burning:.3,minY:3}],
+    strafe:[],
+    craters:[],
+    rigging:{share:.35,nearHit:.6},
+    woodDeckBelow:9,
+    deckWreck:[{c:[-2,0],r:[8,26],s:.8,char:.95},{c:[0,18],r:[6,6],s:.6,char:.8}],
+    hanging:[],
+    holeZones:[{c:[-10,5,0],r:[0,4,36],n:12,size:[.6,1.6],burning:.4}],
+    splinters:[{c:[-2,12,0],r:[10,8,40],s:1}],
+    debrisZones:[{c:[-2,8,0],r:[8,3,30],n:20}],
+    debris:[[-4,10],[2,-14],[-6,24],[4,-30]],
+    char:[{c:[-2,11,0],r:[11,9,36],s:.97},{c:[0,18,18],r:[6,9,8],s:.9},{c:[-10,5,0],r:[2,6,36],s:.9}],
+    holes:[
+      ...[[5,30],[6,10],[4,-6],[5,-26],[3,40]].map(([y,z],i)=>({side:-1,y,z,r:[1.6,2.4],kind:'armor',depth:2.4,burning:i%2?.6:1,label:'15-inch shell '+(i+1)+' (~22:30; place illustrative)'})),
+      ...[[0,18],[-3,4],[2,-14]].map(([x,z],i)=>({top:true,x,z,r:[1.6,2.2],kind:'armor',depth:2.2,burning:1,label:'15-inch shell on the upper works '+(i+1)+' (place illustrative)'})),
+    ],
+    main:[[0,[0]],[0,[0]],[180,[0]],[180,[0]]],
+    gunElevation:{secondary:[0,20],aa:[0,40]},
+    lightAA:{elevation:[0,40],wrecked:.6},
+    casualties:null,
+  },
+  // Pola at 03:59, 29 March 1941: the aerial torpedo of the evening amidships (side and place INFERRED from her loss of
+  // power), no gunfire damage - the battleships did not fire on her. The fires come with the magazine explosion.
+  polaLast: {
+    vessel:'pola',seed:2903041,
+    motion:{massRatio:1.25,rollStiffnessRatio:.5,heaveDamping:.45,pitchDamping:.4,rollDamping:.28,quadraticRoll:2},
+    fires:[
+      {id:'magazine-fwd',position:[0,9,32],width:10,height:14,intensity:1,smokeRate:8,after:62},
+      {id:'forecastle',position:[-3,7,40],width:6,height:8,intensity:.9,smokeRate:4,after:64},
+    ],
+    fireZones:[],
+    craterZones:[],
+    strafe:[],
+    craters:[],
+    woodDeckBelow:9,
+    deckWreck:[],
+    hanging:[],
+    holeZones:[],
+    splinters:[],
+    debrisZones:[],
+    debris:[],
+    char:[{c:[-10,-2,-4],r:[2,4,8],s:.6}],
+    holes:[
+      {side:-1,y:-3,z:-4,r:[2.4,4.6],kind:'torpedo',depth:2.4,label:'aerial torpedo, 28 March evening, amidships (side and place inferred)'},
+    ],
+    main:[[0,[0]],[0,[0]],[180,[0]],[180,[0]]],
+    gunElevation:{secondary:[0,8],aa:[0,30]},
+    lightAA:{elevation:[0,30],wrecked:.1},
+    casualties:null,
+  },
+  // Admiral Graf Spee at 20:52, 17 December 1939: the damage of the River Plate (13 December) - about 20 hits of 8- and
+  // 6-inch shells - patched over in Montevideo; the fires after the scuttling charges. Which hits are drawn and where:
+  // illustrative (the forward hole and the hit amidships that wrecked the fuel-cleaning plant are the ones the accounts
+  // name; their sides INFERRED).
+  grafspeeLast: {
+    vessel:'grafspee',seed:17121939,
+    motion:{massRatio:1.1,rollStiffnessRatio:.7,heaveDamping:.4,pitchDamping:.35,rollDamping:.25,quadraticRoll:2},
+    fires:[
+      {id:'aft-magazine',position:[0,10,-40],width:10,height:16,intensity:1,smokeRate:9,after:180},
+      {id:'fwd-magazine',position:[0,10,44],width:9,height:14,intensity:1,smokeRate:8,after:183},
+      {id:'amidships',position:[0,14,-6],width:8,height:14,intensity:1,smokeRate:8,after:189},
+      {id:'tower',position:[0,20,20],width:6,height:10,intensity:.9,smokeRate:5,after:200},
+    ],
+    // (no fire zones: they burn from the start, and she was not burning before 20:55)
+    fireZones:[],
+    craterZones:[],
+    strafe:[],
+    craters:[],
+    woodDeckBelow:10,
+    deckWreck:[],
+    hanging:[],
+    holeZones:[],
+    splinters:[{c:[0,13,10],r:[8,8,30],s:.5}],
+    debrisZones:[],
+    debris:[],
+    char:[{c:[1,3,62],r:[2,3,3],s:.4}],
+    holes:[
+      {side:1,y:2.5,z:62,r:[1.2,2],kind:'armor',depth:2,label:'Exeter 8-inch, 13 December: forward, at the waterline (side inferred)'},
+      {top:true,x:-3,z:-8,r:[1,1.4],kind:'armor',depth:2,label:'8-inch, 13 December: amidships, the fuel-cleaning plant (place inferred)'},
+      ...[[2,-30],[-4,14],[3,30]].map(([x,z],i)=>({top:true,x,z,r:[.6,.9],kind:'armor',depth:1.2,label:'6-inch, 13 December '+(i+1)+' (place illustrative)'})),
+    ],
+    main:[[0,[0]],[180,[0]]],
+    gunElevation:{secondary:[0,5],aa:[0,10]},
+    lightAA:{elevation:[0,10],wrecked:0},
+    casualties:null,
+  },
   satsumaLast: {
     vessel:'satsuma',seed:8041945,
     motion:{massRatio:1.22,rollStiffnessRatio:.55,heaveDamping:.45,pitchDamping:.4,rollDamping:.28,quadraticRoll:2.5},

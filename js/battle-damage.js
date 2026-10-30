@@ -608,6 +608,8 @@ export function applyBattleDamage(ship,id,patch,cached=null,override=null){
       // A local geometry bound is not its height above the ship's baseline.
       o.geometry.computeBoundingBox();
       const box=o.geometry.boundingBox.clone().applyMatrix4(modelInverse.clone().multiply(o.matrixWorld));
+      // (part.box: only the parts whose middle lies in it - one turret of several named alike, Roma's No.2)
+      if(part.box){const c=box.getCenter(new T.Vector3()),[lo,hi]=part.box;if(c.x<lo[0]||c.x>hi[0]||c.y<lo[1]||c.y>hi[1]||c.z<lo[2]||c.z>hi[2])return;}
       if(box.min.y>=(part.above??-Infinity))o.visible=false;
     });
   }

@@ -88,6 +88,96 @@ export const SINKINGS = {
   // The water poured in through the open No.2 lift well and an exhaust vent as she went over, drawing men in.
   // The list is negative here: to starboard. Its growth from ~40 deg at 10:50, the speed of the roll and the plunge
   // are reconstructions between those statements.
+  // Roma, 9 September 1943, from 16:04 (UTC+2): two minutes after the second Fritz X, No.2 turret gone over the side,
+  // burning forward; "the battleship began to go down by the bow while listing more and more to starboard. The ship
+  // quickly capsized and broke in two" (Wikipedia, after Bagnasco & de Toro), ~16:12 as usually given. The rate of the
+  // roll, the attitude of the plunge and the moment of the break are a reconstruction; the break is drawn without a
+  // new blast (silent).
+  roma: {
+    clock: [16, 4, 0], date: '9 сентября 1943', reset: '⟲ С 16:04', start: 0,
+    hint: 'С 16:04 «Рома» теряет ход: около 16:02 вторая управляемая бомба Fritz X попала в носовую часть, через секунды башню № 2 выбросило за борт, носовая надстройка разрушена, нос горит. Оседая носом и кренясь всё больше на правый борт, корабль быстро опрокидывается, переламывается и около 16:12 тонет. Погибли 1 393 человека из 2 021 (по пересчёту Маттезини), среди них адмирал Бергамини. По Wikipedia (Bagnasco & de Toro); темп крена — реконструкция.',
+    // [s after 16:04:00, list (deg, + to port: here negative, to starboard), trim by the stern (deg: negative, down by the bow), immersion (m)]
+    keys: [
+      [0, null, null, null], [90, -11, -1.4, 3], [180, -16, -2, 3.4], [270, -24, -2.8, 4.1], [340, -37, -3.6, 5.1],
+      [385, -60, -4.4, 6.4], [412, -92, -5.4, 7.7], [432, -124, -7, 9.2], [448, -148, -9.5, 11.4], [462, -162, -15, 22],
+      [476, -168, -23, 48], [500, -170, -30, 120], [560, -168, -33, 360],
+    ],
+    turrets: {},
+    explosions: [{ t: 444, at: [0, -2, 30], scale: .2, break: true, silent: true }],
+    break: { z: 37, gone: 22 },
+    gone: 480, end: 560,
+    phases: [
+      [0, 'Ход потерян · нос горит, башни № 2 нет · крен на правый борт ~7°, нос оседает'],
+      [180, 'Около 16:07 · крен около 16° · вода у правого борта бака'],
+      [340, 'Крен быстро растёт · корабль ложится на правый борт'],
+      [412, 'Опрокидывается'],
+      [444, 'Корпус переломился в носовой части'],
+      [480, 'Около 16:12 · скрылся под водой · глубина около 1 000 м'],
+    ],
+  },
+  // Zara, 29 March 1941, from 02:27 (UTC+2): stopped and burning since the battleships' gunfire of ~22:30. "The
+  // demolition charges exploded in the magazines at 02:30, and within ten minutes, the ship capsized and sank"
+  // (Wikipedia). Which magazines, the side she went over to and the rate of the roll are a reconstruction.
+  zara: {
+    clock: [2, 27, 0], date: '29 марта 1941', reset: '⟲ С 02:27', start: 0,
+    hint: 'С 02:27 «Зара» горит без хода: около 22:30 линкоры «Уорспайт» и «Вэлиант», найдя её радаром, осветили её прожекторами и расстреляли с 3–4 км. Около 02:00 командир приказал затопить корабль; «Джервис» выпустил по нему три торпеды. В 02:30 взрываются подрывные заряды в погребах; через десять минут крейсер опрокидывается и тонет. Погибли около 783 человек из 841, среди них адмирал Каттанео. По Wikipedia; какие погреба и на какой борт он лёг — реконструкция.',
+    // [s after 02:27:00, list (deg, + to port: here negative, to starboard), trim by the stern (deg: negative, down by the bow), immersion (m)]
+    keys: [
+      [0, null, null, null], [150, -8, -.4, 2.5], [240, -13, -1.1, 3.2], [420, -27, -2.1, 4.3], [560, -52, -2.9, 5.9],
+      [640, -92, -3.8, 7.8], [690, -132, -5.5, 10.2], [730, -158, -11, 19], [760, -167, -19, 44], [780, -170, -25, 78],
+      [840, -168, -30, 250],
+    ],
+    turrets: {},
+    explosions: [{ t: 180, at: [0, -1, 34], scale: .55 }],
+    gone: 780, end: 840,
+    phases: [
+      [0, 'Горит без хода после расстрела в 22:30 · экипаж оставляет корабль'],
+      [180, '02:30 · взрываются подрывные заряды в погребах'],
+      [420, 'Крен на правый борт быстро растёт'],
+      [640, 'Опрокидывается'],
+      [780, 'Около 02:40 · скрылся под водой'],
+    ],
+  },
+  // Pola, 29 March 1941, from 03:59 (UTC+2): abandoned, her seacocks open; Nubian's torpedo, her magazines explode, she
+  // sinks at 04:03 (Wikipedia). The moment of the hit, which magazines and how she went down are a reconstruction.
+  pola: {
+    clock: [3, 59, 0], date: '29 марта 1941', reset: '⟲ С 03:59', start: 0,
+    hint: 'С 03:59 «Пола» стоит без хода: торпеда «Суордфиша» с «Формидебла» остановила её ещё вечером, командир приказал открыть кингстоны, «Джервис» снял 22 офицера и 236 матросов. Теперь «Нубиэн» торпедирует её, пока «Джервис» освещает крейсер; погреба взрываются, и в 04:03 он тонет. С кораблём погибли 328 человек. По Wikipedia; как именно он затонул — реконструкция.',
+    keys: [
+      [0, null, null, null], [60, -4.5, -.2, 3.3], [100, -10, -1, 4.5], [140, -24, -2, 6.4], [180, -52, -3.8, 8.8],
+      [210, -92, -6.5, 12.5], [230, -128, -11, 21], [243, -148, -17, 40], [260, -158, -24, 90], [320, -160, -30, 250],
+    ],
+    turrets: {},
+    explosions: [{ t: 62, at: [0, -1, 34], scale: .7 }],
+    gone: 243, end: 320,
+    phases: [
+      [0, 'Без хода, кингстоны открыты · экипаж снят · «Джервис» освещает крейсер'],
+      [60, 'Торпеда «Нубиэна» · взрываются погреба'],
+      [140, 'Крен на правый борт быстро растёт'],
+      [210, 'Опрокидывается'],
+      [243, '04:03 · скрылся под водой'],
+    ],
+  },
+  // Admiral Graf Spee, 17 December 1939, from 20:52: scuttled in 11 m of water. At 20:55 her charges and her own
+  // munitions blow up (Wikipedia); she settles on the bottom on an even keel, her upper works above the water, and
+  // burns. Which compartments went first and how far she settled are a reconstruction.
+  grafspee: {
+    clock: [20, 52, 0], date: '17 декабря 1939', reset: '⟲ С 20:52', start: 0,
+    hint: 'С 20:52 «Адмирал граф Шпее» стоит на внешнем рейде Монтевидео: экипаж снят аргентинским буксиром, заряды заложены, с берега смотрят около 20 000 человек. В 20:55 заряды и боеприпасы взрываются, выбрасывая столбы пламени; корабль садится на грунт на глубине около 11 м и горит ещё двое суток. Погибших не было; через три дня командир Лангсдорф застрелился в Буэнос-Айресе. По Wikipedia; порядок взрывов — реконструкция.',
+    keys: [
+      [0, null, null, null], [180, 0, 0, 0], [200, .8, -.2, 1.2], [260, 1.6, -.5, 2.6], [360, 2.2, -.8, 3.4],
+      [480, 2.6, -1, 3.8], [900, 2.8, -1, 3.9],
+    ],
+    turrets: {},
+    explosions: [{ t: 180, at: [0, 0, -40], scale: .7 }, { t: 183, at: [0, 0, 44], scale: .55 }, { t: 189, at: [0, 2, -6], scale: .4 }],
+    gone: 1e9, end: 900,
+    phases: [
+      [0, 'Экипаж снят · корабль стоит на рейде · с берега смотрят около 20 000 человек'],
+      [180, '20:55 · взрываются заряды и боеприпасы'],
+      [260, 'Садится на грунт на ровном киле · горит'],
+      [480, 'Надстройки над водой · пожар продлится двое суток'],
+    ],
+  },
   shinano: {
     clock: [10, 50, 0], date: '29 ноября 1944', reset: '⟲ С 10:50', start: 0,
     hint: 'С 10:50 «Синано» без хода, крен на правый борт около 37° и растёт; у высокого левого борта «Юкикадзэ» снимает людей, «Хамакадзэ» и «Исокадзэ» подбирают людей из воды. В 10:57 корабль опрокидывается на правый борт вверх килем, несколько минут качается перевёрнутым, затем нос поднимается и он уходит под воду кормой (combinedfleet по японским документам; донесение «Хамакадзэ»). Погибли 1 435 из 2 515, спасены 1 080. Скорость крена между 10:25 и 10:57 и угол погружения — реконструкция.',
@@ -537,9 +627,10 @@ export class Sinking {
     const blasts = this.plan.explosions ?? [];
     while (this.exploded < blasts.length && this.t >= blasts[this.exploded].t) {
       const e = blasts[this.exploded++], at = s.model.localToWorld(new T.Vector3(...e.at)); at.y = Math.max(at.y, 2);
-      app.effects.explode?.(at, e.scale ?? 1, e);
+      // (silent: the hull giving way where it was already gutted, no new blast - Roma: plan.break with no explosion)
+      if (!e.silent) app.effects.explode?.(at, e.scale ?? 1, e);
       const tear = this.tears?.[this.exploded - 1]; if (tear) releaseTear(tear, s, app.scene);
-      app.audio?.event?.('explosion', at, e.scale ?? 1);
+      app.audio?.event?.(e.silent ? 'crash' : 'explosion', at, e.scale ?? 1);
       // (the men on the hull over the magazine thrown off, and off the fore part as it breaks away: crew-sinking.js)
       s.crew?.leaving?.blast?.(e.at[2], e.break ? this.plan.break : null);
       if (e.break && this.plan.break) { this.breakHull(at); this.brokeAt = this.t; }
