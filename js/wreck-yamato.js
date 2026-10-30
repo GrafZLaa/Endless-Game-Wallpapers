@@ -19,6 +19,7 @@
 // internal structure are rebuilt in wreck-yamato-damage.js. These are interpreted surfaces, not a survey scan.
 import * as T from 'three';
 import { wreckGrowth } from './wreck-life.js';
+import { copyMaterial } from './material-copy.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { splitWreckPlane } from './wreck-cut.js';
 import { detachParts } from './detach-parts.js';
@@ -63,7 +64,11 @@ const SPLAY = { z0: -72 };
 //   baked    - the bow part as built in Blender (tools/blender/yamato_bow.py -> assets/yamato/wreck-bow.glb) in
 //              place of the bending here (rebuildBow is what is shown until the file has come)
 //   plain    - diagnostic intact fragments (disabled in the delivered reconstruction)
-export const STEPS = { plain: false, baked: false, bowCollapse: true, open: true, hole: true, stern: true, bowSide: true, bowFront: true };
+//   bakedAfter - the after part as built in Blender (tools/blender/yamato_wreck.py -> assets/yamato/wreck-after.glb): the
+//              stern block upturned with the magazine's hole and the bent stern, forward of it the hull broken into
+//              plates heaped on the bottom (the museum's diorama of the 2016 survey); the bow part from the same script
+//              (wreck-bow.glb). The JS steps open/hole/stern stand in only if the files are missing.
+export const STEPS = { plain: false, baked: true, bakedAfter: true, bowCollapse: true, open: false, hole: false, stern: false, bowSide: true, bowFront: true };
 // where the after part ends while it is whole, or where its stern block ends once it is opened
 const AFT_END = () => STEPS.open ? SPLAY.z0 : BREAK.gone;
 // where fragments lie thickest (the model's photographs); the three largest go to the first three
@@ -80,14 +85,26 @@ const BARBETTE = { z: 52.6, r: 8.6 };
 // model's own coordinates and with the ship's own material names. Fetched when the scene with the wreck opens, so it
 // is there before anyone goes down.
 const BAKED = { url: 'assets/yamato/wreck-bow.glb', scene: null, loading: null };
-function bakedBow(model) {
+const BAKED_AFTER = { url: 'assets/yamato/wreck-after.glb', scene: null, loading: null };
+// The model's plating is one-sided: on the baked parts the ship's materials are drawn from both faces, the inner face
+// dark (wreck.js: WRECK_BACKDARK), so no opening shows the water through the far side of the hull.
+function twoSided(keep) {
+  const made = new Map();
+  return (m) => {
+    if (!m || m.userData?.wreckInterior) return m;
+    if (!made.has(m)) { const c = copyMaterial(m); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.side = T.DoubleSide; c.userData.wreckBackDark = true; made.set(m, c); (keep.ownedMaterials ??= []).push(c); }
+    return made.get(m);
+  };
+}
+function bakedBow(model, keep) {
+  const inner = twoSided(keep);
   const mats = new Map(), out = [], strip = [];
   model.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) if (m?.name && !mats.has(m.name)) mats.set(m.name, m); });
   const dark = Object.assign(new T.MeshStandardMaterial({ color: 0x1d1a16, roughness: 1, metalness: .15, side: T.DoubleSide }), { userData: { wreckInterior: true } });
   BAKED.scene.updateMatrixWorld(true);
   BAKED.scene.traverse((o) => {
     if (!o.isMesh) return;
-    const pick = (m) => (m.name === 'wreck-interior' ? dark : mats.get(m.name) ?? dark);
+    const pick = (m) => (m.name === 'wreck-interior' ? dark : inner(mats.get(m.name)) ?? dark);
     const mesh = new T.Mesh(o.geometry, Array.isArray(o.material) ? o.material.map(pick) : pick(o.material));
     mesh.matrixAutoUpdate = false; mesh.matrix.copy(o.matrixWorld); mesh.name = 'wreck-bow:' + o.name;
     mesh.castShadow = mesh.receiveShadow = true;
@@ -105,9 +122,12 @@ export const YAMATO_WRECK = {
   floor: { base: [.40, .41, .37], churned: [.34, .35, .31] },
   states: { fresh: 1945, found: 2016, now: 2026 },
   years: { fresh: '7 апреля 1945 · после оседания на дно', found: '2016 · по обследованию', now: '2026 · реконструкция старения' },
-  hint: 'Останки на глубине около 345 м по обследованию 2016 года (ROV «Хакуё», г. Курэ) и модели 1/350 музея «Ямато». Кормовая часть лежит вверх дном, корма на восток; носовая (~90 м) — в ~70 м южнее, носом на запад, с креном около 45° на правый борт; барбет № 1 цел. Верх башни № 2 к северу, её нижняя часть у излома носовой части, башня № 1 далеко на юго-востоке. Разрушения носа и распластанной кормовой части построены отдельной геометрией по общим формам этих материалов; детали изгибов приблизительны. Положения прочитаны по фотографиям модели. По видео обследования 2016 года (Музей «Ямато», части 1 и 2): обшивка ржаво-бурая под зернистой коркой, густо усеяна мелкими белыми актиниями и губками, на торчащих обломках — перистые мягкие кораллы, дно — тёмный оливково-серый ил; их число и места — иллюстрация.',
+  hint: 'Останки на глубине около 345 м по обследованию 2016 года (ROV «Хакуё», г. Курэ) и модели 1/350 музея «Ямато». Кормовая часть лежит вверх дном, корма на восток; носовая (~90 м) — в ~70 м южнее, носом на запад, с креном около 45° на правый борт; барбет № 1 цел. Верх башни № 2 к северу, её нижняя часть у излома носовой части, башня № 1 далеко на юго-востоке. Обе части собраны заново в Blender из самой игровой модели по диораме музея: кормовая часть — целый перевёрнутый кормовой блок с пробоиной погреба и загнутой кормой, а впереди него корпус разломан на большие листы, лежащие грудой; носовая часть — сорванные и вдавленные листы левого борта, разломанная на плиты палуба, вырванный правый борт и его полоса рядом, целые барбет № 1, форштевень с хризантемой и бульб. Как именно корпус разломан на листы и куда они легли — иллюстрация по диораме и рендерам, не обмер. Положения прочитаны по фотографиям модели. По видео обследования 2016 года (Музей «Ямато», части 1 и 2): обшивка ржаво-бурая под зернистой коркой, густо усеяна мелкими белыми актиниями и губками, на торчащих обломках — перистые мягкие кораллы, дно — тёмный оливково-серый ил; их число и места — иллюстрация.',
 
-  preload() { if (STEPS.baked) BAKED.loading ??= new GLTFLoader().loadAsync(BAKED.url).then((g) => { BAKED.scene = g.scene; }, (e) => console.warn('wreck-bow.glb:', e?.message ?? e)); },
+  preload() {
+    if (STEPS.baked) BAKED.loading ??= new GLTFLoader().loadAsync(BAKED.url).then((g) => { BAKED.scene = g.scene; }, (e) => console.warn('wreck-bow.glb:', e?.message ?? e));
+    if (STEPS.bakedAfter) BAKED_AFTER.loading ??= new GLTFLoader().loadAsync(BAKED_AFTER.url).then((g) => { BAKED_AFTER.scene = g.scene; }, (e) => console.warn('wreck-after.glb:', e?.message ?? e));
+  },
   build(abyss, ship, plan, keep) {
     const model = ship.model; model.updateMatrixWorld(true);
     // (window.WRECK_TIMING: how long each step takes, to the console)
@@ -154,20 +174,38 @@ export const YAMATO_WRECK = {
     {
       const inv = model.matrixWorld.clone().invert(), meshes = [];
       model.traverse((o) => { if (!o.isMesh || skip(o)) return; for (let a = o; a; a = a.parent) if (!a.visible) return; meshes.push(o); });
-      if (!STEPS.plain) for (const o of meshes) {
+      if (!STEPS.plain && !(STEPS.bakedAfter && BAKED_AFTER.scene)) for (const o of meshes) {
         const g = tear(o.geometry, inv.clone().multiply(o.matrixWorld), { cut: AFT_END(), side: -1, seed: 2.1, band: 8, flare: 3, crumple: 1.2 });
         if (!g) continue; if (keep.geometry.get(o) !== o.geometry) o.geometry.dispose(); o.geometry = g;
       }
     }
     if (STEPS.stern) bendStern(model, keep, skip, ship.zMin);
     if (STEPS.hole) portHole(model, keep, skip, profile);
+    // the after part baked: what is left of the model's after hull hidden (its screws and rudders stay, upturned with
+    // her), the Blender-built part in its place, in the model's own frame
+    if (STEPS.bakedAfter && BAKED_AFTER.scene) {
+      const own = new Set(); for (const r of [...(ship.props ?? []), ...(ship.rudders ?? [])]) r.node?.traverse((o) => own.add(o));
+      model.traverse((o) => { if (o.isMesh && !own.has(o) && !/^wreck-/.test(o.name)) hide(o); });
+      const inner = twoSided(keep), mats = new Map();
+      model.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) if (m?.name && !mats.has(m.name)) mats.set(m.name, m); });
+      const dark = Object.assign(new T.MeshStandardMaterial({ color: 0x1d1a16, roughness: 1, metalness: .15, side: T.DoubleSide }), { userData: { wreckInterior: true } });
+      (keep.ownedMaterials ??= []).push(dark);
+      BAKED_AFTER.scene.updateMatrixWorld(true);
+      BAKED_AFTER.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        const pick = (m) => (m.name === 'wreck-interior' ? dark : inner(mats.get(m.name)) ?? dark);
+        const mesh = new T.Mesh(o.geometry, Array.isArray(o.material) ? o.material.map(pick) : pick(o.material));
+        mesh.matrixAutoUpdate = false; mesh.matrix.copy(o.matrixWorld); mesh.name = 'wreck-after:' + o.name; mesh.castShadow = mesh.receiveShadow = true;
+        model.add(mesh); keep.added.push(mesh);
+      });
+    }
     mark('hole');
 
     // the bow part: the break just aft of No.1 barbette (the barbette left round), the starboard side blown out,
     // a bite out of the port side, the crack behind the bulbous bow and the bow bent down
     const barbette = (p) => Math.hypot(p.x, p.z - BARBETTE.z) < BARBETTE.r && p.y > -6;
     let bakedStrip = null;
-    if (STEPS.baked && BAKED.scene) { for (const p of fore) p.geometry.dispose(); fore.length = 0; const b = bakedBow(model); fore.push(...b.fore); bakedStrip = b.strip; }
+    if (STEPS.baked && BAKED.scene) { for (const p of fore) p.geometry.dispose(); fore.length = 0; const b = bakedBow(model, keep); fore.push(...b.fore); bakedStrip = b.strip; }
     else if (!STEPS.plain) {
       for (const p of fore) {
         let g = tear(p.geometry, p.matrix, { cut: BREAK.fore, side: 1, seed: 5.3, band: 6, flare: 2, crumple: .8, protect: barbette });
