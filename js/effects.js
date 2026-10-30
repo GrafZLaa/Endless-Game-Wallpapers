@@ -175,7 +175,10 @@ class ParticleSystem {
     this.mesh = new THREE.Mesh(g, material);
     this.mesh.frustumCulled = false;
   }
-  add(p) { if (this.list.length < this.max) this.list.push(p); }
+  // tag: set while an event emits (explode, torpedoHit, burst, the blast's own update), so that a replay can take
+  // back what the event threw up and leave the funnel smoke and the fires
+  add(p) { if (this.tag) p.tag = this.tag; if (this.list.length < this.max) this.list.push(p); }
+  drop(tag) { this.list = this.list.filter((p) => p.tag !== tag); }
   shift(dx, dz) { for (const p of this.list) { p.pos.x -= dx; p.pos.z -= dz; } }
   update(dt, wind, cam, sort) {
     const alive = this.list;let count=0;
@@ -575,7 +578,14 @@ export class Effects {
     }
     this.blasts = this.blasts.filter((b) => b.age < 600);
   }
-  clearBlasts() { this.blasts = []; if (this.flash) this.flash.intensity = 0; if (this.shockRing) this.shockRing.visible = this.shockDome.visible = false; }
+  // the sinking played back from its start (sinking.js reset): the blasts, everything they and the torpedo hits,
+  // splashes and the boil threw up, and the white water they left on the sea (the slick of a holed ship grows
+  // back at once, as when the scene is loaded)
+  clearBlasts() {
+    this.blasts = []; if (this.flash) this.flash.intensity = 0; if (this.shockRing) this.shockRing.visible = this.shockDome.visible = false;
+    this.smoke.drop('event'); this.spray.drop('event');
+    const wake = this.app.wake; if (wake) { wake.clear(); if (wake.oilSeep) wake.oilWarm = true; }
+  }
 
   // A torpedo against the side: the charge goes off under water, so no flame - the sea thrown up alongside in a
   // white wall some 20-50 m high and 20-30 m long against the plating (photographs of torpedo hits in the war:
@@ -767,4 +777,13 @@ export class Effects {
       this.boltMat.color.setRGB(k * 0.8, k * 0.85, k);
     } else this.bolt.visible = false;
   }
+}
+
+// what an event throws up is tagged, so that clearBlasts can take it back (ParticleSystem.add)
+for (const name of ['explode', 'torpedoHit', 'burst', 'updateBlasts']) {
+  const f = Effects.prototype[name];
+  Effects.prototype[name] = function (...args) {
+    this.smoke.tag = this.spray.tag = 'event';
+    try { return f.apply(this, args); } finally { this.smoke.tag = this.spray.tag = null; }
+  };
 }
