@@ -68,6 +68,12 @@ export const WEATHER = {
   // 24 October 1944 in the Sibuyan Sea, where Musashi went down: the American pilots attacked in fair weather and
   // good visibility; by evening a light wind, scattered cumulus, a low sea (estimates, no log to hand)
   sibuyan: { name:'Море Сибуян · ясно, редкие кучевые, слабый ветер',coverage:.32,type:.5,density:.9,base:900,thick:1800,cirrus:.25,wind:4,haze:1.8,fog:0,rain:0,lightning:0,swell:.35,foam:.8,swellPeriod:6 },
+  // the Gulf of Gdańsk at dawn in mid-April: a light south-easterly off the land, stratocumulus breaking up, the
+  // haze of a cold sea; a short, low Baltic sea (climatology; no log)
+  balticDawn: { name:'Гданьский залив · рассвет, слабый ветер с берега, дымка',coverage:.55,type:.45,density:1,base:700,thick:1500,cirrus:.2,wind:5,haze:3.2,fog:.00004,rain:0,lightning:0,swell:.35,foam:.7,swellPeriod:5 },
+  // north-west of Okinawa before dawn in April: the north-east monsoon dying away, broken cumulus, a moderate sea
+  // from the north-east (climatology; no log)
+  okinawaNight: { name:'Восточно-Китайское море · ночь, разорванные облака, умеренный ветер',coverage:.42,type:.5,density:.9,base:1100,thick:1700,cirrus:.15,wind:8,haze:1.8,fog:0,rain:0,lightning:0,swell:.9,foam:.9,swellPeriod:8 },
   // the Norwegian Sea in March: broken to overcast low cloud, a fresh south-westerly, squalls (climatology)
   norwegianSpring: { name:'Норвежское море · низкая облачность, свежий ветер, шквалы',coverage:.82,type:.4,density:1.2,base:850,thick:2600,cirrus:0,wind:12,haze:2.6,fog:.00008,rain:.18,lightning:0,swell:1.5,foam:1.1,swellPeriod:10 },
   atlanticFinalModerate: {name:'Атлантика · 6–7 баллов',coverage:.94,type:.35,density:1.3,base:610,thick:3200,cirrus:0,wind:13,haze:2.3,fog:.00008,rain:.3,lightning:0,swell:1.2,foam:1.25,swellPeriod:11},
@@ -79,11 +85,11 @@ export const WEATHER_ORDER = ['clear', 'fair', 'cloudy', 'overcast', 'rain', 'ga
 // Only the May 27 clear-sector value has a historical distance anchor (Tovey: 12–13 miles).
 // These are rendering inputs, not reconstructed instrument readings; see HISTORICAL_NOTES.
 const VISIBILITY = {clear:[60,60],fair:[45,45],cloudy:[32,32],overcast:[25,25],
-  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[15,5],kii:[40,40],midway:[35,35],coldFront:[18,5],sibuyan:[40,40],norwegianSpring:[22,6]};
+  rain:[18,5],storm:[14,2.5],fog:[.6,.6],gale:[23,8],atlantic:[23,10],atlanticGale:[23,7],atlanticFinal:[18,5],atlanticFinalModerate:[18,5],denmark:[30,30],tengo:[20,12],tengoFinal:[16,7],philippineSea:[15,5],kii:[40,40],midway:[35,35],coldFront:[18,5],sibuyan:[40,40],norwegianSpring:[22,6],balticDawn:[14,14],okinawaNight:[30,30]};
 for (const [key, [visibilityKm, rainVisibilityKm]] of Object.entries(VISIBILITY))
   Object.assign(WEATHER[key], {visibilityKm, rainVisibilityKm});
 // Effective fetch estimates keep the spectrum within a plausible sea-state range; not measured tracks.
-const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:110,denmark:120,tengo:120,tengoFinal:120,philippineSea:400,kii:150,midway:300,coldFront:260,sibuyan:60,norwegianSpring:300};
+const FETCH_KM={clear:120,fair:120,cloudy:120,overcast:160,rain:160,storm:220,fog:120,gale:180,atlantic:180,atlanticGale:260,atlanticFinal:260,atlanticFinalModerate:110,denmark:120,tengo:120,tengoFinal:120,philippineSea:400,kii:150,midway:300,coldFront:260,sibuyan:60,norwegianSpring:300,balticDawn:90,okinawaNight:350};
 for(const [key,fetchKm] of Object.entries(FETCH_KM))WEATHER[key].fetchKm=fetchKm;
 
 function weatherNoise(t, seed) {
@@ -234,25 +240,32 @@ export const SCENARIOS = {
     speedKnots:0,listDegrees:8,trimMetres:-3,immersionMetres:2.6,motion:'disabled',oilSlick:true},
   // HYPOTHESES: the two designs were never built (H-44: German studies of 1941-44; A-150: the Japanese design of
   // 1941, abandoned in 1942). Each is put where a ship of her kind met her end, and drawn after that ship.
-  // A-150 in Musashi's place, Sibuyan Sea, 24 October 1944: Musashi, hit by some 19 torpedoes and 17 bombs (the
-  // count varies by source) in five attacks of TF 38, stopped, down by the bow with the forecastle awash to No.1
-  // turret; 19:15 a list to port of about 12 deg, then rising; ~19:30 "capsized to port and sank bow first" at
-  // ~19:36 (combinedfleet TROM, JST); Kiyoshimo and Hamakaze stood by. The pose and timing follow her; the
-  // greater beam and displacement of A-150 would have changed both - not reckoned.
-  satsumaLast:{name:'24 октября 1944 · A-150 перед гибелью (гипотеза)',vessel:'satsuma',region:'sibuyan',damage:'satsumaLast',hudDate:'24 октября 1944 · JST · гипотеза',
-      caption:['24 октября 1944 · около 19:25 JST · гипотеза','A-150 на месте «Мусаси» · море Сибуян · ~19 торпед и 17 бомб · крен на левый борт, нос уходит под воду'],
-    year:1944,latitude:13+7/60,longitude:122+32/60,timezone:9,dayOfYear:298,hours:19+25/60,
-    weather:'sibuyan',windDir:20*Math.PI/180,swellDir:40*Math.PI/180,heading:Math.PI-55*Math.PI/180,
-    speedKnots:0,listDegrees:20,trimMetres:16,immersionMetres:2.6,motion:'disabled',oilSlick:true},
-  // H-44 off Norway, 15 March 1945 (date, place and attack invented): a strike of British and American carrier
-  // aircraft such as Tirpitz and Yamato drew - torpedoes in numbers into one side (here starboard: Yamato's
-  // attackers chose port), bombs wrecking the superstructure and the AA positions. Prinz Eugen stands by. She
-  // capsizes to starboard and goes down by the stern; no magazine explosion. All of it a reconstruction by analogy.
-  hannoverLast:{name:'15 марта 1945 · H-44 перед гибелью (гипотеза)',vessel:'hannover',region:'norwegianSea',damage:'hannoverLast',hudDate:'15 марта 1945 · UTC+1 · гипотеза',
-      caption:['15 марта 1945 · около 14:30 · гипотеза','H-44 у берегов Норвегии · удар британских и американских авианосцев · 12 торпед в правый борт · крен растёт'],
-    year:1945,latitude:65+24/60,longitude:6+12/60,timezone:1,dayOfYear:74,hours:14+30/60,
-    weather:'norwegianSpring',windDir:45*Math.PI/180,swellDir:40*Math.PI/180,heading:Math.PI-20*Math.PI/180,
-    speedKnots:0,listDegrees:-18,trimMetres:-10,immersionMetres:3.2,motion:'disabled',oilSlick:true},
+  // A-150 (the 8 x 51 cm variant): HYPOTHESIS, 8 April 1945, 02:40 JST, ~150 km north-west of Okinawa. The surface
+  // battle the US Navy planned for 7 April: Spruance first meant to meet Yamato with Deyo's TF 54 - the old battleships
+  // and cruisers of the Okinawa bombardment - before Mitscher's carriers struck first. Here the A-150 runs south by
+  // night, out of the carriers' reach till dawn, and meets TF 54 at ~01:30. At 18-20 km under star shell the 14 and
+  // 16-inch shells do not get through her 46 cm belt but wreck the superstructure, the funnel, the secondary turrets
+  // and the AA; the destroyers' torpedo attacks put seven Mk 15s into her starboard side, two to port. She is stopped,
+  // down by the bow, listing to starboard. Place, date and every hit invented; ranges and weapons from TF 54.
+  satsumaLast:{name:'8 апреля 1945 · A-150 перед гибелью (гипотеза)',vessel:'satsuma',region:'okinawaTrough',damage:'satsumaLast',hudDate:'8 апреля 1945 · JST · гипотеза',
+      caption:['8 апреля 1945 · около 02:40 JST · гипотеза','A-150 (8 × 51 см) северо-западнее Окинавы · ночной бой с линкорами Дейо · 9 торпед эсминцев · крен на правый борт'],
+    year:1945,latitude:27+6/60,longitude:126+24/60,timezone:9,dayOfYear:98,hours:2+40/60,
+    weather:'okinawaNight',windDir:45*Math.PI/180,swellDir:40*Math.PI/180,heading:Math.PI-140*Math.PI/180,
+    speedKnots:0,listDegrees:-14,trimMetres:7,immersionMetres:2.4,motion:'disabled',oilSlick:true,
+    // star shell from TF 54's destroyers and cruisers, as at Surigao (representative values: starshell.js)
+    starshell:{interval:[6,14],burn:[32,42],candela:[2.5e5,4.5e5],height:[350,550],range:[400,1600],descent:4.5,drift:.5,tof:[9,16],max:5,smoke:.4}},
+  // H-44: HYPOTHESIS, 12 April 1945, 06:40 (UTC+2, German summer time from 2 April), the Gulf of Gdańsk off Hel. Too
+  // deep (12.7-13.5 m) for Gotenhafen's or Swinemünde's basins, she lies in the open bay as a floating battery for the
+  // army round Hel and the evacuation convoys, as Prinz Eugen, Lützow and Schlesien did in March and April 1945. The
+  // Soviet Baltic Fleet's answer: a submarine's salvo at night (three torpedoes aft, port side: shafts and steering),
+  // then at dawn A-20G torpedo bombers of the 8th Mine-Torpedo Air Division from seaward (five aerial torpedoes, port
+  // side; two FAB-1000 skip-bombed into the hull) and Il-2s over the AA positions. Her 33 cm of deck keeps the bombs
+  // out of the magazines; she dies of flooding. Date, place and attack invented; the weapons are the Baltic Fleet's.
+  hannoverLast:{name:'12 апреля 1945 · H-44 перед гибелью (гипотеза)',vessel:'hannover',region:'gdansk',damage:'hannoverLast',hudDate:'12 апреля 1945 · UTC+2 · гипотеза',
+      caption:['12 апреля 1945 · около 06:40 · гипотеза','H-44 в Гданьском заливе у Хеля · торпеды подлодки ночью и торпедоносцев A-20 на рассвете · все в левый борт'],
+    year:1945,latitude:54+49/60,longitude:19+4/60,timezone:2,dayOfYear:102,hours:6+40/60,
+    weather:'balticDawn',windDir:135*Math.PI/180,swellDir:120*Math.PI/180,heading:Math.PI-245*Math.PI/180,
+    speedKnots:0,listDegrees:12,trimMetres:-6,immersionMetres:2.6,motion:'disabled',oilSlick:true},
 };
 export const TIMES = {
   dawn: 5.3, morning: 8.0, noon: 12.5, afternoon: 15.5, golden: 18.4, sunset: 19.6, dusk: 20.6, night: 23.5,

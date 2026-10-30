@@ -23,51 +23,55 @@ const D = Math.PI / 180;
 
 export const SINKINGS = {
   scharnhorst:SCHARNHORST_SINKING,
-  // HYPOTHESES: the unbuilt designs (env.js satsumaLast, hannoverLast), each sinking as the ship she stands for.
-  // A-150 as Musashi (combinedfleet TROM, JST): 19:15 a list to port of ~12 deg, the forecastle awash to No.1
-  // turret; ~19:30 the list ~30 deg; she "capsized to port and sank bow first" at ~19:36. From 19:25 here; the
-  // rate of the roll and the plunge between those times are a reconstruction.
+  // HYPOTHESES: the unbuilt designs (env.js satsumaLast, hannoverLast). Their own ends, reasoned from their size and
+  // armour and the weapons that met them; no ship's record behind any figure.
+  // A-150, 8 April 1945, from 02:40 JST: nine torpedoes of TF 54's destroyers, seven to starboard, two of them forward:
+  // down by the bow, the list to starboard growing as the flooding outruns the counterflooding; she rolls over to
+  // starboard and goes down bow first. Her 46 cm belt and armoured deck keep the shells out of the magazines: no
+  // explosion. Rate of the roll and the plunge: a reconstruction.
   satsuma: {
-    clock: [19, 25, 0], date: '24 октября 1944', reset: '⟲ С 19:25', start: 0,
-    hint: 'Гипотеза: A-150 на месте «Мусаси». С 19:25 крен на левый борт растёт, бак уже под водой; около 19:35 корабль опрокидывается на левый борт и уходит носом. Время и форма погружения — по «Мусаси», а не расчёт для A-150.',
-    // [s after 19:25:00, list to port (deg), trim by the stern (deg: negative, down by the bow), immersion (m)]
+    clock: [2, 40, 0], date: '8 апреля 1945', reset: '⟲ С 02:40', start: 0,
+    hint: 'Гипотеза: A-150 никогда не строился. Ночной бой северо-западнее Окинавы: снаряды линкоров Дейо не пробили 46-см пояс, но разбили надстройки; девять торпед эсминцев, семь в правый борт. С 02:40 крен на правый борт растёт, нос оседает; около 02:51 корабль опрокидывается на правый борт и уходит носом. Погреба не взрываются. Время и углы — реконструкция.',
+    // [s after 02:40:00, list (deg, + to port: here negative, to starboard), trim by the stern (deg: negative, down by the bow), immersion (m)]
     keys: [
-      [0, null, null, null], [120, 24, -3.6, 3.0], [240, 29, -4.2, 3.6], [330, 36, -5, 4.3], [400, 48, -6, 5.2],
-      [450, 66, -7.5, 6.4], [480, 92, -9, 7.6], [505, 125, -12, 9], [525, 152, -16, 12], [545, 168, -22, 20],
-      [565, 172, -30, 40], [590, 172, -38, 90], [630, 170, -42, 220], [700, 166, -42, 500],
+      [0, null, null, null], [150, -18, -1.8, 2.9], [300, -24, -2.4, 3.4], [420, -32, -3.2, 4.1], [500, -44, -4.2, 5],
+      [550, -62, -5.5, 6.2], [585, -90, -7, 7.4], [610, -122, -9.5, 8.8], [635, -150, -13, 11.5], [660, -166, -19, 18],
+      [690, -171, -27, 38], [720, -172, -35, 85], [760, -170, -40, 210], [830, -167, -41, 480],
     ],
     turrets: {},
-    gone: 590, end: 680,
+    gone: 720, end: 800,
     phases: [
-      [0, 'Без хода · крен на левый борт ~20° · бак под водой до первой башни · «Киёсимо» и «Хамакадзэ» рядом'],
-      [240, 'Около 19:29 · крен около 30° · люди уходят к высокому правому борту'],
-      [400, 'Крен быстро растёт · нос глубже'],
-      [480, 'Около 19:33 · опрокидывается на левый борт'],
-      [545, 'Вверх килем · уходит носом, корма поднимается'],
-      [590, 'Около 19:35 · скрылся под водой · море Сибуян'],
+      [0, 'Без хода · крен на правый борт ~14° · нос осел · вспышки орудий Дейо за горизонтом, осветительные снаряды над кораблём'],
+      [300, 'Около 02:45 · крен около 24° · вода у правого борта бака'],
+      [500, 'Крен быстро растёт · люди уходят к высокому левому борту'],
+      [585, 'Около 02:50 · опрокидывается на правый борт'],
+      [660, 'Вверх килем · уходит носом, корма поднимается'],
+      [720, 'Около 02:52 · скрылся под водой · северо-западнее Окинавы, ~1 600 м'],
     ],
   },
-  // H-44 (hypothesis): capsizing to starboard, after the torpedoes on that side, and going down by the stern, as
-  // Bismarck and Shinano did; no magazine explosion. Times and angles invented, from 14:30.
+  // H-44, 12 April 1945, from 06:40 (UTC+2): eight torpedoes into the port side, three aft. Listing to port and down by
+  // the stern; at 104 m of water the 345 m hull cannot sink level: her stern strikes the bottom while her bow still
+  // stands out of the sea (as Britannic's bow struck at 120 m), she hangs so for a minute, the hull girder fails abaft
+  // the after superstructure, and she rolls over to port and goes down. No magazine explosion. A reconstruction.
   hannover: {
-    clock: [14, 30, 0], date: '15 марта 1945', reset: '⟲ С 14:30', start: 0,
-    hint: 'Гипотеза: H-44 никогда не был построен. С 14:30 крен на правый борт растёт; корабль опрокидывается на правый борт и уходит кормой. Время и углы — реконструкция по аналогии, а не расчёт.',
-    // [s after 14:30:00, list (deg, + to port: here negative, to starboard), trim by the stern (deg), immersion (m)]
+    clock: [6, 40, 0], date: '12 апреля 1945', reset: '⟲ С 06:40', start: 0,
+    hint: 'Гипотеза: H-44 никогда не был построен. Гданьский залив у Хеля: ночью — торпеды подлодки в корму, на рассвете — торпедоносцы A-20 и штурмовики Ил-2; все торпеды в левый борт. С 06:40 крен на левый борт и дифферент на корму растут. Глубина здесь 104 м, а корпус длиной 345 м: корма ударяется о дно, пока нос ещё над водой, корпус ломается за кормовой надстройкой, корабль переворачивается на левый борт и уходит. Время и углы — реконструкция.',
+    // [s after 06:40:00, list (deg, + to port), trim by the stern (deg), immersion (m)]
     keys: [
-      [0, null, null, null], [150, -23, 1.9, 3.6], [300, -30, 2.2, 4.1], [420, -40, 2.5, 4.8], [500, -55, 2.9, 5.6],
-      [550, -78, 3.4, 6.6], [585, -110, 4, 7.8], [610, -145, 5, 9], [630, -168, 6, 10.5], [700, -176, 8, 12],
-      [760, -177, 14, 20], [790, -176, 26, 45], [820, -175, 34, 110], [880, -172, 36, 300], [960, -168, 35, 600],
+      [0, null, null, null], [180, 16, 1.6, 3.2], [360, 21, 2.4, 4.2], [480, 28, 3.6, 5.8], [560, 35, 6, 8.5],
+      [620, 41, 10, 14], [660, 46, 16, 24], [700, 50, 21, 38], [760, 54, 22, 41], [800, 70, 21, 45],
+      [830, 105, 17, 52], [855, 140, 12, 62], [880, 166, 7, 76], [920, 176, 3, 96],
     ],
     turrets: {},
-    gone: 820, end: 900,
+    gone: 900, end: 940,
     phases: [
-      [0, 'Без хода · крен на правый борт ~18° · пожары у кормовой трубы и в основании башни · Prinz Eugen рядом'],
-      [300, 'Около 14:35 · крен около 30° · вода у правого борта палубы'],
-      [500, 'Крен быстро растёт'],
-      [585, 'Около 14:40 · опрокидывается на правый борт'],
-      [630, 'Вверх килем · корпус качается на волне'],
-      [760, 'Корма уходит, нос поднимается'],
-      [820, 'Около 14:44 · скрылся под водой · Норвежское море'],
+      [0, 'Без хода · крен на левый борт ~12° · дифферент на корму · пожары на зенитных площадках · Prinz Eugen у берега'],
+      [360, 'Около 06:46 · крен около 21° · корма оседает'],
+      [560, 'Корма быстро уходит под воду'],
+      [700, 'Около 06:52 · корма ударилась о дно на 104 м; нос стоит над водой'],
+      [800, 'Корпус ломается за кормовой надстройкой · корабль валится на левый борт'],
+      [880, 'Вверх килем · нос уходит'],
+      [900, 'Около 06:55 · скрылся под водой · Гданьский залив'],
     ],
   },
   // Taihō, 19 June 1944 (JST): dead in the water since the 14:32 vapour explosion, burning from the island forward,

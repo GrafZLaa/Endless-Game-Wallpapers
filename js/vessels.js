@@ -312,15 +312,16 @@ export const FINAL_FLEETS = {
   // quarter, parallel, bows the same way; Hamakaze and Isokaze, whose tow by the bow had parted, stand off ahead
   // and on the low starboard bow picking men out of the water. Ranges and bearings apart from Yukikaze's are
   // illustrative. All three by the Kagerō-class 1945 model (Yukikaze herself; the 1944 fits differed in light AA).
-  // The hypothetical scenes (env.js). A-150 as Musashi at ~19:25: Kiyoshimo and Hamakaze stood by her to the end
-  // and took off her men (combinedfleet TROM); here off her high starboard side. H-44 with Prinz Eugen standing
-  // by (there is no German destroyer model to hand). Bearings and ranges illustrative.
+  // The hypothetical scenes (env.js): A-150 north-west of Okinawa by night, H-44 in the Gulf of Gdańsk at dawn.
   satsumaLast: [
-    { name:'Kiyoshimo', model:'kiyoshimo', bearing:250, range:650, course:120, speed:0 },
-    { name:'Hamakaze', model:'kagero45', bearing:330, range:1300, course:80, speed:2 },
+    // her two surviving escorts standing by in the dark, as Yamato's did (Fuyutsuki and Yukikaze came through Ten-Go);
+    // TF 54 itself is beyond the horizon, seen by its gun flashes and star shell. Bearings and ranges illustrative.
+    { name:'Fuyutsuki', model:'akizuki', bearing:70, range:900, course:320, speed:3 },
+    { name:'Yukikaze', model:'kagero45', bearing:160, range:1500, course:300, speed:2 },
   ],
   hannoverLast: [
-    { name:'Prinz Eugen', model:'eugen', bearing:250, range:3600, course:190, speed:6 },
+    // Prinz Eugen gave gunfire support in the Gulf of Gdańsk until 20 April 1945; here off the landward bow
+    { name:'Prinz Eugen', model:'eugen', bearing:300, range:4200, course:245, speed:5 },
   ],
   shinanoLast: [
     // (110 deg to port of Shinano's bow, 33 m from her centre: clear of the port bilge lifted out by the list)

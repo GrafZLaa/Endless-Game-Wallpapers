@@ -695,6 +695,11 @@ export class Settings {
       ['island','Остров',isA],['exhaust','Борт у дымохода',isA],['fold','Вывернутая палуба',isA],['hole','Пробоина у кормы',isK],['casemates','Казематы',isK],
       ['deck','Сверху'],['debris','Лист палубы у левого борта',isA],['debris','Длинный обломок палубы',isK]],
       id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&isM());
+    // (H-44 and A-150: never built, their wrecks invented, wreck-hypo.js)
+    buttons(bottom,[['overview','Общий вид'],['keel','Днище вверх'],['bow','Нос'],['holes','Торпедные пробоины'],['break','Излом корпуса'],['stern','Оторванная корма'],['turret','Выпавшая башня']],
+      id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&app.ship.id==='hannover');
+    buttons(bottom,[['overview','Общий вид'],['holes','Пробоины левого борта'],['break','Излом у барбета № 1'],['bow','Оторванный нос'],['barbettes','Пустые барбеты'],['superstructure','Надстройка на грунте'],['tower','Верх башни-надстройки'],['stern','Корма'],['turret','Башня главного калибра']],
+      id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&app.ship.id==='satsuma');
     buttons(bottom,[['site','Весь участок'],['top','Над местом гибели'],['surface','У поверхности']],id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep);
     slider(bottom,'Дистанция камеры',()=>app.rig.orbit.tDist,x=>{app.rig.orbit.tDist=x;},.5,12000,.1,
       x=>x<1000?`${Math.round(x)} м`:`${(x/1000).toFixed(2)} км`,{log:true,defaultValue:255,when:()=>!!app.deep});

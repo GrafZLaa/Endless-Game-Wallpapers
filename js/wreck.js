@@ -20,6 +20,7 @@ import { SITE_HALF, buildSiteEdge } from './wreck-site.js';
 import { YAMATO_WRECK } from './wreck-yamato.js';
 import { SCHARNHORST_WRECK } from './wreck-scharnhorst.js';
 import { AKAGI_WRECK, KAGA_WRECK } from './wreck-midway.js';
+import { H44_WRECK, A150_WRECK } from './wreck-hypo.js';
 
 const D = Math.PI / 180;
 
@@ -59,6 +60,9 @@ export const WRECKS = {
   // not found: hypotheses (wreck-carriers.js)
   taiho: TAIHO_WRECK,
   shinano: SHINANO_WRECK,
+  // never built: their ends and wrecks invented (wreck-hypo.js)
+  hannover: H44_WRECK,
+  satsuma: A150_WRECK,
 };
 
 // value noise, for the shape of the bottom

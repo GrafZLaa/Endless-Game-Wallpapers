@@ -57,8 +57,12 @@ export const REGIONS = {
   // ~22 deg C at the surface, clear blue water -> ~0.07 mg/m3 (seasonal estimates, not 1942 measurements)
   midway: region({ name: 'Тихий океан · северо-западнее Мидуэя', latitude: 30.4, longitude: -179.3, timezone: -12, temperature: 22, chl: 0.07 }),
   kii: region({ name: 'Тихий океан · у полуострова Кии', latitude: 33.12, longitude: 137.07, timezone: 9, temperature: 21, chl: 0.15 }),
-  // the hypothetical last scenes of the two unbuilt designs: the Sibuyan Sea, an inland sea of the Philippines
-  // (warm, greener water than the open Pacific), and the Norwegian Sea off Trøndelag in March (seasonal estimates)
+  // the hypothetical last scenes of the two unbuilt designs (env.js): the Gulf of Gdańsk off Hel in April - the
+  // brackish, green-brown Baltic, ~4 deg C at the surface in spring, turbid with the spring bloom - and the East China
+  // Sea over the Okinawa Trough north-west of Okinawa (Kuroshio water, ~22 deg C in April). Seasonal estimates.
+  gdansk: region({ name: 'Гданьский залив · у Хеля', latitude: 54.82, longitude: 19.07, timezone: 2, temperature: 4, chl: 2.5 }),
+  okinawaTrough: region({ name: 'Восточно-Китайское море · северо-западнее Окинавы', latitude: 27.1, longitude: 126.4, timezone: 9, temperature: 22, chl: 0.12 }),
+  // (kept for saved settings that name them)
   sibuyan: region({ name: 'Море Сибуян · Филиппины', latitude: 13.12, longitude: 122.53, timezone: 9, temperature: 29, chl: 0.2 }),
   norwegianSea: region({ name: 'Норвежское море', latitude: 65.4, longitude: 6.2, timezone: 1, temperature: 6, chl: 0.4 }),
 };

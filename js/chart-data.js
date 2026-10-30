@@ -100,6 +100,33 @@ export const CHARTS = {
   },
 };
 CHARTS.akagiLast = CHARTS.kagaLast;
+// HYPOTHESES (env.js): the unbuilt designs' invented ends. H-44 in the Gulf of Gdańsk off Hel, 12 April 1945 (GEBCO
+// 2020: 104 m); A-150 north-west of Okinawa, 8 April 1945 (GEBCO 2020: ~1 620 m, the Okinawa Trough), where TF 54
+// would have met Yamato had the carriers not struck first.
+CHARTS.hannoverLast = {
+  name: 'Гданьский залив · 12 апреля 1945 · гипотеза',
+  view: { lat: [54.25, 55.05], lon: [18.3, 19.95] },
+  places: [
+    { lat: 54 + 49 / 60, lon: 19 + 4 / 60, kind: 'sink', label: 'H-44 затонул 12.04 06:55 (гипотеза)', note: '54°49′ с. ш. 19°04′ в. д. · глубина 104 м по GEBCO 2020 · место и время придуманы' },
+    { lat: 54.608, lon: 18.801, kind: 'port', label: 'Хель' },
+    { lat: 54.52, lon: 18.55, kind: 'port', label: 'Готенхафен (Гдыня)' },
+    { lat: 54.35, lon: 18.65, kind: 'port', label: 'Данциг' },
+    { lat: 54.64, lon: 19.89, kind: 'port', label: 'Пиллау' },
+  ],
+  tracks: [],
+  arrows: [{ from: [55.0, 19.7], to: [54.86, 19.15], color: '#ff8f80', label: 'Торпедоносцы A-20 и штурмовики Ил-2 Балтийского флота · с моря (гипотеза)' }],
+};
+CHARTS.satsumaLast = {
+  name: 'Северо-западнее Окинавы · 8 апреля 1945 · гипотеза',
+  view: { lat: [25.8, 28.6], lon: [125.2, 128.4] },
+  places: [
+    { lat: 27.1, lon: 126.4, kind: 'sink', label: 'A-150 затонул 8.04 02:52 (гипотеза)', note: '27°06′ с. ш. 126°24′ в. д. · глубина ~1 620 м по GEBCO 2020 · место и время придуманы' },
+    { lat: 26.35, lon: 127.74, kind: 'port', label: 'Окинава · пляжи Хагуси' },
+    { lat: 26.9, lon: 126.85, kind: 'point', label: '≈ TF 54 Дейо (гипотеза)', note: 'старые линкоры и крейсера обстрела Окинавы; 7 апреля их готовили против «Ямато»' },
+  ],
+  tracks: [],
+  arrows: [{ from: [28.4, 125.5], to: [27.15, 126.35], color: '#ff8f80', label: 'Ночной прорыв A-150 к Окинаве (гипотеза)' }],
+};
 
 // The Denmark Strait, 23-24 May 1941. The German line is drawn dashed, an order of events along the course of
 // ~220° the scene uses: the place of Suffolk's sighting on the evening of the 23rd is not given in the sources

@@ -33,15 +33,15 @@ const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
 const R = (i, k = 0) => hash(i * 1.37 + k * 3.1 + .9, i * 2.71 - k * 1.3 + .4);
 
 // the baked wreck: fetched when the scene opens (Abyss constructor), so it is there before anyone goes down
-const BAKED = {};
-function preload(id) {
+export const BAKED = {};
+export function preload(id) {
   const b = BAKED[id] ??= { scene: null, loading: null };
   b.loading ??= new GLTFLoader().loadAsync(`assets/${id}/wreck.glb`).then((g) => { b.scene = g.scene; }, (e) => console.warn(`${id}/wreck.glb:`, e?.message ?? e));
 }
 
 // the meshes of the baked file, by its top-level objects, with the ship's own materials (by name); the shell's dark
-// inner face and the floor left inside get materials of their own
-function bakedParts(id, model, keep) {
+// inner face and the floor left inside get materials of their own (the pieces apart too, with twoSidedDebris)
+export function bakedParts(id, model, keep, twoSidedDebris = false) {
   const mats = new Map();
   model.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) if (m?.name && !mats.has(m.name)) mats.set(m.name, m); });
   const dark = Object.assign(new T.MeshStandardMaterial({ color: 0x1d1a16, roughness: 1, metalness: .15 }), { userData: { wreckInterior: true } });
@@ -61,7 +61,7 @@ function bakedParts(id, model, keep) {
   const out = new Map(), scene = BAKED[id].scene;
   scene.updateMatrixWorld(true);
   for (const top of scene.children) {
-    const list = []; hull = !top.name.startsWith('debris-');
+    const list = []; hull = twoSidedDebris || !top.name.startsWith('debris-');
     top.traverse((o) => {
       if (!o.isMesh) return;
       const mesh = new T.Mesh(o.geometry, Array.isArray(o.material) ? o.material.map(pick) : pick(o.material));
@@ -76,7 +76,7 @@ function bakedParts(id, model, keep) {
 
 // the generic wreckage of a debris field (plates, beams, burnt aircraft from the hangars) in clusters, each an oval
 // about a point in the hull's frame (+x port, +z bow, metres); never inside the hull's outline
-function scatter(abyss, keep, plan, mat) {
+export function scatter(abyss, keep, plan, mat) {
   const s = abyss.app.ship;
   let i = 0;
   for (const c of plan.field) {

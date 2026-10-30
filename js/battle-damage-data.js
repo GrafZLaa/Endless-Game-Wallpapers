@@ -617,132 +617,136 @@ export const FINAL_DAMAGE = {
     // in the burnt hangars - none drawn on the open deck after nine hours of fire
     casualties:{posts:{},dead:[],wounded:[],living:[],leaving:0,helpers:0,nearHits:0,swimmers:{n:0,dead:0,port:0,starboard:0,range:[3,10],reserve:0}},
   },
-  // HYPOTHESES (env.js): the two unbuilt designs at the end of a ship of their kind. Places of hits by analogy,
-  // fitted to each model (deck ~7.9 m and beam +-20 m on A-150, ~8.2 m and +-25.8 m on H-44); no record exists.
-  // A-150 as Musashi, 24 October 1944: torpedoes into both sides, more to port, the forward ones flooding her
-  // down by the bow; bombs on the forecastle, on No.1 turret's roof (Musashi's first hit did not get through),
-  // round the bridge (one killed most of the bridge staff) and over the AA positions; fires amidships. The 19
-  // torpedoes and 17 bombs are Musashi's usual count; which ones are drawn where is illustrative.
+  // HYPOTHESES (env.js): the two unbuilt designs, each at its own end. No record exists; the places of the hits are
+  // fitted to each model (deck ~7.9 m and beam +-20 m on A-150, ~8.2 m and +-25.8 m on H-44).
+  // A-150, 8 April 1945, a night battle with TF 54: 14 and 16-inch AP from 18-20 km, falling at 20-30 deg, do not get
+  // through the 46 cm belt; a few strike the deck and the turret roofs and stop in the 20+ cm of armour, the rest
+  // wreck what stands above it - the tower, the funnel, the 20.3 cm and 10 cm turrets, the AA - and 5-inch shells
+  // from the cruisers and destroyers pepper it; nine Mk 15 torpedoes (seven to starboard). Which hits where: invented.
   satsumaLast: {
-    vessel:'satsuma',seed:24101944,
+    vessel:'satsuma',seed:8041945,
     motion:{massRatio:1.22,rollStiffnessRatio:.55,heaveDamping:.45,pitchDamping:.4,rollDamping:.28,quadraticRoll:2.5},
     fires:[
-      {id:'funnel-base',position:[2,15,-10],width:6,height:8,intensity:.9,smokeRate:5,smoke:'white'},
-      {id:'fore-superstructure',position:[7,14,18],width:4,height:6,intensity:.85,smokeRate:3},
-      {id:'aft-aa-port',position:[11,10,-30],width:3,height:5,intensity:.8,smokeRate:2.5,smoke:'white'},
-      {id:'port-amidships',position:[12,10,5],width:4,height:5,intensity:.75,smokeRate:2,smoke:'white'},
-      {id:'aft-superstructure',position:[-4,14,-38],width:4,height:6,intensity:.7,smokeRate:2.5},
+      {id:'funnel',position:[0,16,-12],width:6,height:8,intensity:.95,smokeRate:5},
+      {id:'tower',position:[0,22,14],width:5,height:7,intensity:.85,smokeRate:4},
+      {id:'stbd-secondary',position:[-12,11,-30],width:4,height:5,intensity:.8,smokeRate:2.5,smoke:'white'},
+      {id:'stbd-amidships',position:[-14,10,2],width:4,height:5,intensity:.75,smokeRate:2,smoke:'white'},
+      {id:'aft-superstructure',position:[0,14,-42],width:4,height:6,intensity:.7,smokeRate:2.5},
     ],
     fireZones:[
-      {c:[3,12,-8],r:[11,4,16],n:6,width:[.8,2.2],intensity:[.45,.9],smoke:'white'},
-      {c:[0,12,-34],r:[12,4,10],n:4,width:[.8,1.8],intensity:[.4,.8],smoke:'white'},
-      {c:[6,13,18],r:[6,3,6],n:2,width:[.8,1.4],intensity:[.4,.65]},
+      {c:[-4,13,-10],r:[12,5,18],n:6,width:[.8,2.2],intensity:[.45,.9]},
+      {c:[0,18,14],r:[6,6,6],n:3,width:[.8,1.6],intensity:[.4,.75]},
+      {c:[-8,11,-34],r:[8,4,10],n:3,width:[.8,1.6],intensity:[.4,.75],smoke:'white'},
     ],
+    // 5-inch and splinter damage all over the upper works and the decks
     craterZones:[
-      {c:[0,12,-12],r:[14,5,26],n:9,dir:'any',size:[.45,.9],core:[.3,.5],burning:.25,minY:8},
-      {c:[0,10,-30],r:[13,3,14],n:5,dir:'top',size:[.6,1.6],core:[.2,.35],burning:.3,minY:7},
-      {c:[0,9,60],r:[12,3,30],n:4,dir:'top',size:[.6,1.5],core:[.2,.3],burning:.15,minY:6},
+      {c:[0,14,-6],r:[16,8,34],n:16,dir:'any',size:[.35,.75],core:[.25,.45],burning:.2,minY:8},
+      {c:[0,10,60],r:[14,3,40],n:6,dir:'top',size:[.4,1],core:[.2,.35],burning:.1,minY:6},
+      {c:[0,10,-80],r:[14,3,30],n:5,dir:'top',size:[.4,1],core:[.2,.35],burning:.1,minY:6},
     ],
-    strafe:[[14,-40,4,15],[-14,-40,-4,15],[10,-30,-10,10],[12,30,4,-20],[-12,30,-4,-20],[6,-60,6,-15]],
+    strafe:[],
     craters:[],
-    rigging:{share:.12,nearHit:.45},
+    rigging:{share:.25,nearHit:.55},
     woodDeckBelow:10,
     deckWreck:[
-      {c:[0,95],r:[11,18],s:.55,char:.5},{c:[4,-30],r:[12,12],s:.6,char:.8},{c:[10,0],r:[8,22],s:.5,char:.7},
-      {c:[-9,-12],r:[6,16],s:.35,char:.5},{c:[0,-110],r:[10,12],s:.3,char:.35},
+      {c:[-6,-10],r:[12,16],s:.55,char:.7},{c:[0,14],r:[8,8],s:.5,char:.75},{c:[-8,-34],r:[8,10],s:.45,char:.6},
+      {c:[4,60],r:[10,12],s:.3,char:.3},{c:[0,-80],r:[10,10],s:.3,char:.3},
     ],
     hanging:[],
     holeZones:[
-      {c:[0,14,-10],r:[0,6,14],n:9,size:[.3,.9],burning:.2},
-      {c:[0,18,18],r:[0,6,7],n:5,size:[.25,.7]},
-      {c:[0,13,-36],r:[0,5,8],n:5,size:[.3,.8],burning:.2},
+      {c:[0,20,14],r:[0,9,7],n:9,size:[.3,1],burning:.2},
+      {c:[0,15,-12],r:[0,6,10],n:7,size:[.3,.9],burning:.2},
+      {c:[0,13,-40],r:[0,5,8],n:5,size:[.3,.8]},
     ],
-    splinters:[{c:[0,12,-10],r:[15,6,26],s:1},{c:[0,18,18],r:[8,12,8],s:.8},{c:[0,12,-35],r:[12,6,10],s:.8}],
-    debrisZones:[{c:[0,9,-25],r:[12,4,18],n:20},{c:[0,9,60],r:[11,3,25],n:10}],
+    splinters:[{c:[0,14,-6],r:[18,8,34],s:1},{c:[0,22,14],r:[8,12,8],s:.9},{c:[0,12,-40],r:[12,6,10],s:.8}],
+    debrisZones:[{c:[0,9,-15],r:[14,4,24],n:22},{c:[0,9,50],r:[12,3,20],n:8}],
     char:[
-      {c:[2,15,-10],r:[14,11,18],s:.95},{c:[8,12,18],r:[10,10,10],s:.8},{c:[10,10,-30],r:[10,7,14],s:.85},
-      {c:[-8,12,-36],r:[9,8,10],s:.7},{c:[18,-2,10],r:[5,7,70],s:.6},{c:[-18,-2,-10],r:[5,7,50],s:.5},
+      {c:[0,16,-12],r:[14,11,16],s:.95},{c:[0,22,14],r:[10,14,10],s:.85},{c:[-12,11,-30],r:[9,7,12],s:.8},
+      {c:[-18,-2,10],r:[5,7,80],s:.6},
     ],
-    folds:[{c:[2,14,-10],r:[7,8,9],shift:[.8,-1.1,-.4]},{c:[11,10,-28],r:[6,4,9],shift:[.6,-.7,.3]}],
+    folds:[{c:[0,20,14],r:[6,8,6],shift:[-.6,-1.2,.3]},{c:[-10,11,-30],r:[6,4,8],shift:[-.6,-.7,.3]}],
     holes:[
-      // eleven to port and eight to starboard (the split of Musashi's hits varies by account; illustrative)
-      ...[100,82,60,38,20,4,-14,-30,-52,-74,-96].map((z,i)=>({side:1,y:-3-((i*7)%3)*.6,z,r:[2.5,5],kind:'torpedo',depth:2.5,label:'torpedo '+(i+1)+', port'})),
-      ...[92,66,30,8,-22,-44,-70,-104].map((z,i)=>({side:-1,y:-3.2-((i*5)%3)*.5,z,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'torpedo '+(i+1)+', starboard'})),
-      {side:1,y:12,z:-10,r:[2,3.4],kind:'structure',depth:3,label:'superstructure amidships, bombs',burning:1},
-      {side:-1,y:13,z:18,r:[1.6,2.6],kind:'structure',depth:2.8,label:'forward superstructure, the bomb that killed the bridge staff'},
-      // seventeen bombs
-      ...[[3,118],[-6,108],[8,96],[-4,84],[2,70],[11,40],[-10,36],[6,22],[-7,16],[12,4],[-12,-2],[9,-18],[-9,-24],[11,-34],[-5,-44],[4,-96],[-6,-118]]
-        .map(([x,z],i)=>({top:true,x,z,r:[1.3+(i%3)*.3,2+(i%3)*.4],kind:'bomb',depth:2.3,label:'bomb '+(i+1),...(i%4===0?{burning:.6}:{})})),
+      // nine Mk 15 torpedoes: seven to starboard, two to port
+      ...[112,86,48,10,-28,-66,-104].map((z,i)=>({side:-1,y:-3.6-((i*5)%3)*.5,z,r:[2.5,5],kind:'torpedo',depth:2.5,label:'torpedo '+(i+1)+', starboard'})),
+      ...[70,-50].map((z,i)=>({side:1,y:-4,z,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'torpedo '+(i+8)+', port'})),
+      // heavy shells into the upper works: the tower, the funnel, the starboard 20.3 cm turret's position, aft
+      {side:-1,y:20,z:16,r:[1.6,2.6],kind:'structure',depth:3,label:'16-inch, tower',burning:1},
+      {side:-1,y:15,z:-12,r:[2,3.2],kind:'structure',depth:3,label:'14-inch, funnel base',burning:1},
+      {side:-1,y:12,z:-32,r:[1.6,2.6],kind:'structure',depth:2.8,label:'14-inch, starboard secondary turret'},
+      {side:1,y:14,z:-42,r:[1.4,2.4],kind:'structure',depth:2.6,label:'14-inch, after superstructure'},
+      // (the belt hits that did not get through leave no hole: none drawn)
+      // plunging hits on the deck and the turret roofs, stopped by the armour; and the superstructure deck
+      ...[[4,78],[-6,58],[2,38],[-8,-58],[6,-76],[-3,-96],[8,-4],[-10,20]]
+        .map(([x,z],i)=>({top:true,x,z,r:[1.2+(i%3)*.3,1.9+(i%3)*.4],kind:'bomb',depth:1.6,label:'shell '+(i+1)+', from above',...(i%3===0?{burning:.5}:{})})),
     ],
-    // the four twin 51 cm turrets on their last targets: aircraft, with San-shiki shells, until power failed;
-    // angles illustrative within -5..+45 deg
-    main:[[-35,[6,18]],[30,[22,10]],[140,[12,4]],[170,[3,3]]],
-    gunElevation:{secondary:[4,30],aa:[18,82]},
-    engagement:{low:{side:1,share:.4,elevation:[1,14]},dive:{share:.35,elevation:[48,86],along:.6},
-      strafe:{elevation:[16,42]},stowed:{z:[-40,-20],share:.3},spread:{radius:9,bearing:16,elevation:12}},
-    lightAA:{elevation:[12,78],wrecked:.25},
-    debris:[[8,-30],[-8,-28],[10,-12],[-10,-8],[6,22],[-6,18]],
+    // the four twin 51 cm turrets on the battleships to starboard, at the low angle of a 20 km night action
+    main:[[-38,[6,4]],[-44,[7,6]],[-128,[6,5]],[-136,[5,5]]],
+    gunElevation:{secondary:[2,12],aa:[2,30]},
+    engagement:{low:{side:-1,share:.6,elevation:[1,10]},dive:{share:.1,elevation:[20,40],along:.4},
+      strafe:{elevation:[5,20]},stowed:{z:[-40,-20],share:.2},spread:{radius:9,bearing:16,elevation:8}},
+    lightAA:{elevation:[2,30],wrecked:.4},
+    debris:[[-8,-30],[-10,-8],[4,14],[-6,18],[0,-42],[6,-12]],
     casualties:null,
   },
-  // H-44 off Norway, 15 March 1945 (hypothesis): twelve torpedoes, nine into the starboard side, the after ones
-  // flooding her by the stern; ten bombs on the superstructure, the funnels and the AA positions; fires aft and
-  // amidships. Places by analogy with Yamato's last battle, fitted to the model.
+  // H-44, 12 April 1945, the Gulf of Gdańsk: three submarine torpedoes aft (53-39, ~300 kg) and five aerial torpedoes
+  // (45-36AN, ~200 kg) into the port side; two FAB-1000 skip-bombed into the hull above the belt; Il-2s with rockets
+  // and PTAB over the AA positions and the superstructure. The 33 cm of deck keeps everything out of the vitals.
   hannoverLast: {
-    vessel:'hannover',seed:15031945,
+    vessel:'hannover',seed:12041945,
     motion:{massRatio:1.2,rollStiffnessRatio:.55,heaveDamping:.45,pitchDamping:.4,rollDamping:.28,quadraticRoll:2.5},
     fires:[
-      {id:'aft-funnel',position:[-4,17,-24],width:6,height:8,intensity:.9,smokeRate:5},
-      {id:'tower-base',position:[-6,16,30],width:5,height:7,intensity:.85,smokeRate:4},
-      {id:'aa-starboard-amidships',position:[-17,12,0],width:4,height:5,intensity:.8,smokeRate:2.5,smoke:'white'},
-      {id:'aa-starboard-aft',position:[-17,12,-40],width:3,height:5,intensity:.75,smokeRate:2,smoke:'white'},
-      {id:'aft-superstructure',position:[2,15,-48],width:5,height:6,intensity:.7,smokeRate:3},
+      {id:'aa-port-amidships',position:[18,12,0],width:4,height:5,intensity:.85,smokeRate:2.5,smoke:'white'},
+      {id:'aa-port-aft',position:[18,12,-42],width:3,height:5,intensity:.8,smokeRate:2,smoke:'white'},
+      {id:'port-side-bomb',position:[24,6,36],width:4,height:6,intensity:.9,smokeRate:3},
+      {id:'tower-base',position:[4,16,30],width:4,height:6,intensity:.7,smokeRate:3},
+      {id:'aft-superstructure',position:[2,15,-48],width:4,height:6,intensity:.7,smokeRate:2.5},
     ],
     fireZones:[
-      {c:[-6,14,-24],r:[12,4,16],n:6,width:[.9,2.4],intensity:[.45,.9]},
-      {c:[-12,12,0],r:[10,3,20],n:5,width:[.8,2],intensity:[.4,.85],smoke:'white'},
-      {c:[-6,16,30],r:[8,4,8],n:3,width:[.8,1.6],intensity:[.4,.7]},
+      {c:[14,12,-10],r:[10,3,30],n:6,width:[.8,2],intensity:[.4,.85],smoke:'white'},
+      {c:[4,16,30],r:[7,4,7],n:3,width:[.8,1.5],intensity:[.4,.7]},
     ],
+    // rockets and PTAB: many small craters over the AA positions and the upper works, mostly to port
     craterZones:[
-      {c:[-4,13,-10],r:[18,5,36],n:12,dir:'any',size:[.45,.95],core:[.3,.5],burning:.25,minY:9},
-      {c:[0,12,-40],r:[16,4,16],n:5,dir:'top',size:[.6,1.6],core:[.2,.35],burning:.3,minY:8},
-      {c:[0,11,80],r:[14,3,30],n:3,dir:'top',size:[.6,1.4],core:[.2,.3],burning:.15,minY:8},
+      {c:[10,13,-10],r:[16,5,40],n:18,dir:'any',size:[.3,.6],core:[.2,.35],burning:.2,minY:9},
+      {c:[6,11,60],r:[14,3,30],n:6,dir:'top',size:[.3,.6],core:[.2,.3],burning:.1,minY:8},
     ],
-    strafe:[[-20,-50,-6,20],[20,-50,6,20],[-14,-35,14,5],[-18,40,-6,-20],[18,40,6,-20],[-8,-70,-8,-20]],
+    strafe:[[22,-60,8,30],[20,-30,4,30],[22,20,6,20],[18,60,4,-20],[10,-80,2,20]],
     craters:[],
-    rigging:{share:.12,nearHit:.45},
+    rigging:{share:.15,nearHit:.45},
     woodDeckBelow:12,
     deckWreck:[
-      {c:[-6,-24],r:[14,14],s:.6,char:.8},{c:[-12,0],r:[9,26],s:.55,char:.7},{c:[-4,32],r:[10,10],s:.5,char:.7},
-      {c:[0,-50],r:[12,10],s:.45,char:.6},{c:[0,90],r:[12,14],s:.3,char:.35},
+      {c:[14,0],r:[9,26],s:.45,char:.6},{c:[12,-42],r:[8,10],s:.4,char:.6},{c:[4,30],r:[8,8],s:.35,char:.5},
     ],
     hanging:[],
     holeZones:[
-      {c:[0,16,-24],r:[0,7,14],n:9,size:[.3,.9],burning:.2},
-      {c:[0,20,30],r:[0,8,8],n:6,size:[.25,.7]},
-      {c:[0,14,-48],r:[0,5,8],n:5,size:[.3,.8],burning:.2},
+      {c:[0,16,30],r:[0,6,6],n:4,size:[.25,.6]},
+      {c:[0,14,-48],r:[0,5,8],n:4,size:[.25,.6]},
     ],
-    splinters:[{c:[-6,13,-10],r:[20,6,36],s:1},{c:[0,22,30],r:[9,14,9],s:.8},{c:[0,14,-45],r:[14,6,12],s:.8}],
-    debrisZones:[{c:[-6,10,-20],r:[16,4,22],n:24},{c:[0,10,40],r:[14,3,20],n:12}],
+    splinters:[{c:[12,13,-10],r:[16,6,40],s:1},{c:[4,18,30],r:[8,10,8],s:.7}],
+    debrisZones:[{c:[12,10,-10],r:[12,4,30],n:18}],
     char:[
-      {c:[-4,17,-24],r:[15,12,18],s:.95},{c:[-6,17,30],r:[12,16,10],s:.8},{c:[-16,11,0],r:[10,7,26],s:.85},
-      {c:[2,14,-48],r:[11,8,10],s:.75},{c:[-24,-2,-10],r:[5,8,80],s:.6},{c:[24,-2,20],r:[5,8,40],s:.45},
+      {c:[18,12,0],r:[10,7,26],s:.85},{c:[18,12,-42],r:[8,6,10],s:.75},{c:[24,6,36],r:[5,8,10],s:.8},
+      {c:[26,-2,-60],r:[5,7,60],s:.6},
     ],
-    folds:[{c:[-4,17,-24],r:[8,9,10],shift:[-.9,-1.2,-.4]},{c:[-16,11,-2],r:[7,4,10],shift:[-.7,-.8,.3]}],
+    folds:[{c:[22,6,36],r:[5,5,7],shift:[-.8,-.4,.2]}],
     holes:[
-      ...[118,90,62,34,12,-8,-30,-56,-84].map((z,i)=>({side:-1,y:-4-((i*7)%3)*.6,z,r:[2.5,5],kind:'torpedo',depth:2.5,label:'torpedo '+(i+1)+', starboard'})),
-      ...[70,-20,-100].map((z,i)=>({side:1,y:-4.2,z,r:[2.4,4.8],kind:'torpedo',depth:2.5,label:'torpedo '+(i+1)+', port'})),
-      {side:-1,y:13,z:-24,r:[2,3.4],kind:'structure',depth:3,label:'after funnel and AA, bombs',burning:1},
-      {side:-1,y:15,z:30,r:[1.6,2.6],kind:'structure',depth:2.8,label:'tower base, bomb'},
-      ...[[-6,32],[-10,22],[-14,6],[-8,-6],[-16,-18],[-4,-26],[-12,-38],[6,-46],[4,96],[-6,-110]]
-        .map(([x,z],i)=>({top:true,x,z,r:[1.4+(i%3)*.3,2.1+(i%3)*.4],kind:'bomb',depth:2.4,label:'bomb '+(i+1),...(i%3===0?{burning:.6}:{})})),
+      // the submarine's three, aft (shafts, steering), and the five aerial torpedoes, all port
+      ...[-150,-128,-104].map((z,i)=>({side:1,y:-6-(i%2)*.6,z,r:[2.6,5.2],kind:'torpedo',depth:2.6,label:'submarine torpedo '+(i+1)+', port'})),
+      ...[96,58,18,-26,-62].map((z,i)=>({side:1,y:-3.2-((i*5)%3)*.4,z,r:[2.2,4.2],kind:'torpedo',depth:2.2,label:'aerial torpedo '+(i+1)+', port'})),
+      // two FAB-1000 skip-bombed into the side above the belt
+      {side:1,y:6,z:36,r:[2.2,3.6],kind:'structure',depth:3.2,label:'FAB-1000, skip-bombed, forward',burning:1},
+      {side:1,y:5.5,z:-18,r:[2.2,3.6],kind:'structure',depth:3.2,label:'FAB-1000, skip-bombed, amidships',burning:1},
+      // Il-2 bombs and rockets on the decks and upper works: small, mostly to port
+      ...[[16,10],[14,-6],[18,-24],[12,-40],[20,-52],[8,22],[10,64],[-6,-30]]
+        .map(([x,z],i)=>({top:true,x,z,r:[.8+(i%3)*.2,1.3+(i%3)*.3],kind:'bomb',depth:1.4,label:'Il-2 bomb '+(i+1),...(i%3===0?{burning:.5}:{})})),
     ],
-    // the four twin turrets turned to starboard, where the attacks came from; angles illustrative
-    main:[[-55,[8,3]],[-70,[14,10]],[-115,[5,9]],[-130,[2,2]]],
-    gunElevation:{secondary:[4,30],aa:[18,82]},
-    engagement:{low:{side:-1,share:.42,elevation:[1,14]},dive:{share:.33,elevation:[48,86],along:.6},
-      strafe:{elevation:[16,42]},stowed:{z:[-45,-15],share:.3},spread:{radius:9,bearing:16,elevation:12}},
-    lightAA:{elevation:[12,78],wrecked:.25},
-    debris:[[-10,-24],[-14,-10],[-12,4],[-8,28],[6,-46],[-6,-40]],
+    // the four twin turrets on the seaward side, where the aircraft came from: low, for the barrage
+    main:[[70,[4,3]],[82,[6,5]],[108,[5,6]],[118,[3,3]]],
+    gunElevation:{secondary:[4,25],aa:[10,70]},
+    engagement:{low:{side:1,share:.6,elevation:[1,14]},dive:{share:.2,elevation:[30,60],along:.5},
+      strafe:{elevation:[10,35]},stowed:{z:[-45,-15],share:.2},spread:{radius:9,bearing:16,elevation:12}},
+    lightAA:{elevation:[8,60],wrecked:.3},
+    debris:[[16,-10],[18,-30],[14,10],[20,-50]],
     casualties:null,
   },
   yamatoLast: {
