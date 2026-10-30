@@ -18,6 +18,7 @@ import { wreckHull } from './wreck-hull.js';
 import { SITE_HALF, buildSiteEdge } from './wreck-site.js';
 import { YAMATO_WRECK } from './wreck-yamato.js';
 import { SCHARNHORST_WRECK } from './wreck-scharnhorst.js';
+import { AKAGI_WRECK, KAGA_WRECK } from './wreck-midway.js';
 
 const D = Math.PI / 180;
 
@@ -51,6 +52,9 @@ export const WRECKS = {
   },
   yamato: YAMATO_WRECK,
   scharnhorst:SCHARNHORST_WRECK,
+  // found in 2019, surveyed in 2023; the cuts and the places of the pieces inferred (wreck-midway.js)
+  akagi: AKAGI_WRECK,
+  kaga: KAGA_WRECK,
   // not found: hypotheses (wreck-carriers.js)
   taiho: TAIHO_WRECK,
   shinano: SHINANO_WRECK,

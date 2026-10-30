@@ -81,7 +81,7 @@ export class Game {
     if (!show) return;
     // (the years of the wreck's states from its plan, wreck.js: Taihō and Shinano, never found, have no 'found')
     const plan = WRECKS[app.ship.id], st = plan?.states ?? {}, years = Object.fromEntries(Object.entries(st).map(([k, v]) => [k, String(v)]));
-    const titles = { fresh: 'Сразу после гибели', found: app.ship.id === 'yamato' ? 'По обследованию 2016 года' : app.ship.id==='scharnhorst'?'По обследованию 2000 года':'Как нашёл Баллард в 1989 году', now: plan?.hint?.startsWith('Гипотеза') ? 'Сегодня: гипотеза, реконструкция старения' : 'Сегодня: реконструкция старения' };
+    const titles = { fresh: 'Сразу после гибели', found: plan?.foundTitle ?? (app.ship.id === 'yamato' ? 'По обследованию 2016 года' : app.ship.id==='scharnhorst'?'По обследованию 2000 года':'Как нашёл Баллард в 1989 году'), now: plan?.hint?.startsWith('Гипотеза') ? 'Сегодня: гипотеза, реконструкция старения' : 'Сегодня: реконструкция старения' };
     for (const b of sb.children) {
       const id = b.dataset.id, surface = ['play', 'rate1', 'rate4', 'rate12', 'reset', 'down'].includes(id);
       b.classList.toggle('hidden', deep ? surface : !surface || (id === 'down' && !app.abyss));

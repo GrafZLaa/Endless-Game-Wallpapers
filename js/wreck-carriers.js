@@ -40,7 +40,7 @@ const R = (i, k = 0) => hash(i * 1.37 + k * 3.1 + .2, i * 2.71 - k * 1.3 + .7);
 
 // The bottom about a carrier's wreck: the slope, its swells, the crater she made and the sediment thrown out round
 // it (heaviest where she struck first), heaped against her sides; for one that slid, the trough she cut.
-function bed(abyss, x, z) {
+export function bed(abyss, x, z) {
   const plan = abyss.app.ship && abyss.plan, o = abyss.origin;
   const r = new T.Vector3(x - o.x, 0, z - o.z), u = r.dot(abyss.down);
   let y = -abyss.tanS * u + 4 * fbm(x / 280, z / 280, 3) + .45 * fbm(x / 9, z / 9, 2);
@@ -75,7 +75,7 @@ function bed(abyss, x, z) {
 
 // a piece laid on the bottom where the plan puts it (metres east and north of the hull's centre), on its side
 // (lie, about its own length), turned to heading, settled into the silt so no end stands off it
-function lay(abyss, keep, g, [e, n, lie = 0, heading = 0], sink = .6) {
+export function lay(abyss, keep, g, [e, n, lie = 0, heading = 0], sink = .6) {
   g.updateMatrixWorld(true);
   const box = new T.Box3().setFromObject(g), c = box.getCenter(new T.Vector3());
   if (box.isEmpty()) return null;
@@ -96,7 +96,7 @@ function lay(abyss, keep, g, [e, n, lie = 0, heading = 0], sink = .6) {
 }
 
 // ---------------------------------------------------------------- the debris field, built
-function plate(w, l, seed) {
+export function plate(w, l, seed) {
   const g = new T.BoxGeometry(w, .09, l, Math.max(2, Math.round(w)), 1, Math.max(2, Math.round(l))), p = g.attributes.position;
   // bent and buckled: torn deck plating does not lie flat
   for (let i = 0; i < p.count; i++) {
@@ -105,9 +105,9 @@ function plate(w, l, seed) {
   }
   g.computeVertexNormals(); return g;
 }
-function girder(l) { return new T.BoxGeometry(.35, .7, l); }
+export function girder(l) { return new T.BoxGeometry(.35, .7, l); }
 // a carrier aircraft burnt in the hangar and broken in the fall: the fuselage in two, a wing torn off
-function aircraftWreck(mat, seed) {
+export function aircraftWreck(mat, seed) {
   const g = new T.Group();
   const f1 = new T.Mesh(new T.CylinderGeometry(.55, .62, 4.2, 10, 1, true).rotateX(Math.PI / 2), mat); g.add(f1);
   const f2 = new T.Mesh(new T.CylinderGeometry(.18, .5, 3.4, 8, 1, true).rotateX(Math.PI / 2), mat);
@@ -130,7 +130,7 @@ function ohka(mat, seed) {
 }
 
 // a point in the hull's own frame (+x port, +z bow, metres from the origin) as metres east and north
-const toSite = (abyss, x, z) => { const h = abyss.heading; return [x * Math.cos(h) + z * Math.sin(h), x * Math.sin(h) - z * Math.cos(h)]; };
+export const toSite = (abyss, x, z) => { const h = abyss.heading; return [x * Math.cos(h) + z * Math.sin(h), x * Math.sin(h) - z * Math.cos(h)]; };
 
 function field(abyss, keep, plan, mat) {
   const f = plan.field, s = abyss.app.ship, L = s.zMax - s.zMin, zc = (s.zMax + s.zMin) / 2;

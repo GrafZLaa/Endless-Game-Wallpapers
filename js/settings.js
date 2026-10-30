@@ -689,6 +689,12 @@ export class Settings {
       id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&app.ship.id==='scharnhorst');
     buttons(bottom,[['overview','Общий вид'],['bow','Нос'],['stern','Корма'],['island','Остров'],['deck','Полётная палуба'],['debris',()=>app.ship.id==='shinano'?'Сорванный остров':'Упавшая мачта']].map(([id,n])=>[id,typeof n==='function'?n():n]),
       id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&isC());
+    // (Akagi and Kaga: found in 2019, surveyed in 2023, wreck-midway.js)
+    const isM=()=>app.ship.id==='akagi'||app.ship.id==='kaga',isA=()=>app.ship.id==='akagi',isK=()=>app.ship.id==='kaga';
+    buttons(bottom,[['overview','Общий вид'],['bow','Нос'],['stern','Корма'],['middle','Разрушенная середина',isA],['middle','Открытый корпус',isK],
+      ['island','Остров',isA],['exhaust','Борт у дымохода',isA],['hole','Пробоина у кормы',isK],['casemates','Казематы',isK],
+      ['deck','Сверху'],['debris','Лист палубы у левого борта',isA],['debris','Длинный обломок палубы',isK]],
+      id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep&&isM());
     buttons(bottom,[['site','Весь участок'],['top','Над местом гибели'],['surface','У поверхности']],id=>app.abyss?.viewId===id,id=>app.abyss?.view(id),'two',()=>!!app.deep);
     slider(bottom,'Дистанция камеры',()=>app.rig.orbit.tDist,x=>{app.rig.orbit.tDist=x;},.5,12000,.1,
       x=>x<1000?`${Math.round(x)} м`:`${(x/1000).toFixed(2)} км`,{log:true,defaultValue:255,when:()=>!!app.deep});
