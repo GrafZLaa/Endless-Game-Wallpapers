@@ -4,6 +4,13 @@ import { SCHARNHORST_DAMAGE } from './scharnhorst-data.js';
 // fireZones / craterZones / splinters / debrisZones are filled by a seeded scatter onto the real model
 // surfaces (battle-damage.js): the zone is the claim, the individual mark inside it is illustrative.
 export const FINAL_DAMAGE = {
+  takaoLast:{vessel:'takao',seed:29101946,
+    motion:{massRatio:1.08,rollStiffnessRatio:.8,heaveDamping:.4,pitchDamping:.4,rollDamping:.3,quadraticRoll:2},
+    fires:[],fireZones:[],craterZones:[],strafe:[],craters:[],woodDeckBelow:6,deckWreck:[],hanging:[],holeZones:[],splinters:[],debrisZones:[],debris:[],char:[],
+    // INFERRED illustrative shell openings, not a historical hit plan/count. No live fire or blast added.
+    holes:[-36,-8,28].map(z=>({side:-1,y:1,z,r:[.35,.45],kind:'armor',depth:.6,label:'Newfoundland shell hole (placement/count inferred)'})),
+    main:[[0,[0]],[180,[0]]],gunElevation:{secondary:[0,0],aa:[0,0]},lightAA:{elevation:[0,0],wrecked:0},casualties:null,
+  },
   scharnhorstLast:SCHARNHORST_DAMAGE,
   // Lindemann's damage signal, transmitted by Prinz Eugen at 09:50: through-hit
   // in XX–XXI (port entry, starboard exit above the armoured deck), and XIII–XIV

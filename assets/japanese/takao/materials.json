@@ -1,0 +1,556 @@
+{
+  "8536786f-7c42-49e2-b052-18305db6698e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "cruiser_takao_c_camo_warshipgray.jpg",
+    "spec": "cruiser_takao_n_s.jpg",
+    "normal": "cruiser_takao_n.jpg",
+    "ao": "cruiser_takao_ao.jpg"
+  },
+  "42bc8285-0a2c-4818-953d-a434415b8821": {
+    "color": [
+      0.624,
+      1.0,
+      1.0
+    ],
+    "opacity": 0.1,
+    "map": "porthole_glass_c.jpg",
+    "spec": "porthole_glass_n_s.jpg",
+    "normal": "porthole_glass_n.jpg",
+    "alpha": "porthole_glass_c_a.png"
+  },
+  "cfeb9e63-9f70-4ae2-a4cb-9556ff43f5a4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "cruiser_takao_c_camo_warshipgray.jpg",
+    "spec": "cruiser_takao_n_s.jpg",
+    "normal": "cruiser_takao_n.jpg",
+    "ao": "cruiser_takao_ao.jpg"
+  },
+  "af5e232d-8e8c-4a10-aa69-20ab6ba7e0e0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "net_f_c.jpg",
+    "spec": "net_f_n_s.jpg",
+    "normal": "net_f_n_n.jpg",
+    "ao": "net_f_n_ao.jpg",
+    "alpha": "net_f_c_a.png"
+  },
+  "e4ecf91f-97c2-477a-bece-d8c4a66c6c98": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "cruiser_takao_c_camo_wood.jpg",
+    "spec": "cruiser_takao_n_s.jpg",
+    "normal": "cruiser_takao_n.jpg",
+    "ao": "cruiser_takao_ao.jpg"
+  },
+  "d76d32f4-f315-48a4-94e8-bc7b0cdcffdd": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "headlight_glass_c.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n_n.jpg",
+    "ao": "headlight_glass_n_ao.jpg"
+  },
+  "506c5726-8c44-4e23-b86a-0025d9001a87": {
+    "color": [
+      0.38,
+      0.702,
+      1.0
+    ],
+    "opacity": 0.1,
+    "map": "headlight_glass_c.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n.jpg",
+    "alpha": "headlight_glass_c_a.png"
+  },
+  "b86805ce-1623-4c8f-9ac1-a95e8f65c284": {
+    "color": [
+      0.294,
+      0.278,
+      0.051
+    ],
+    "opacity": 1.0,
+    "map": "rope_c.jpg",
+    "alpha": "rope_c_a.png"
+  },
+  "da6e18a9-0794-4dac-8e37-5f6dc8138bbd": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "cruiser_takao_c_camo_warshipgray.jpg",
+    "spec": "cruiser_takao_n_s.jpg",
+    "normal": "cruiser_takao_n.jpg",
+    "ao": "cruiser_takao_ao.jpg"
+  },
+  "031868d1-c52c-4228-80dc-8059abbdc3bb": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "cruiser_takao_c_camo_lower_hull_red.jpg",
+    "spec": "cruiser_takao_n_s.jpg",
+    "normal": "cruiser_takao_n.jpg",
+    "ao": "cruiser_takao_ao.jpg"
+  },
+  "d81e7501-c3ad-4dbf-bfad-2f4bb3bdc6af": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "cruiser_takao_c_camo_linoleum.jpg",
+    "spec": "cruiser_takao_n_s.jpg",
+    "normal": "cruiser_takao_n.jpg",
+    "ao": "cruiser_takao_ao.jpg"
+  },
+  "6b3ffd67-7e78-4442-bb26-5da441811522": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "cruiser_takao_c_camo_warshipgray.jpg",
+    "spec": "cruiser_takao_n_s.jpg",
+    "normal": "cruiser_takao_n.jpg",
+    "ao": "cruiser_takao_ao.jpg"
+  },
+  "2130f98b-7d7d-44b7-9a40-fe9b3bc1d325": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "net_c_c.jpg",
+    "spec": "net_c_n_s.jpg",
+    "normal": "net_c_n_n.jpg",
+    "ao": "net_c_n_ao.jpg",
+    "alpha": "net_c_c_a.png"
+  },
+  "2875ece7-86b2-4484-9ed6-a631ad47aa68": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "cruiser_takao_c_camo_warshipgray.jpg",
+    "spec": "cruiser_takao_n_s.jpg",
+    "normal": "cruiser_takao_n.jpg",
+    "ao": "cruiser_takao_ao.jpg"
+  },
+  "06a92eaf-2c84-447e-b713-814b81d02fe3": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_203mm_type3_c_camo_warshipgray.jpg",
+    "spec": "turret_203mm_type3_n_s.jpg",
+    "normal": "turret_203mm_type3_n.jpg",
+    "ao": "turret_203mm_type3_ao.jpg"
+  },
+  "e08d2204-7534-4a3d-9fcc-69c9bd1c1b56": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_203mm_type3_c_camo_warshipgray.jpg",
+    "spec": "turret_203mm_type3_n_s.jpg",
+    "normal": "turret_203mm_type3_n.jpg",
+    "ao": "turret_203mm_type3_ao.jpg"
+  },
+  "eba44c23-c856-434d-8031-2596b30d9d24": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rifled_barrel_c_c.jpg",
+    "spec": "rifled_barrel_c_n_s.jpg",
+    "normal": "rifled_barrel_c_n_n.jpg",
+    "ao": "rifled_barrel_c_n_ao.jpg"
+  },
+  "64ed3819-c1d3-4a6d-a461-1a03fbdd9bb6": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_203mm_type3_c_camo_warshipgray.jpg",
+    "spec": "turret_203mm_type3_n_s.jpg",
+    "normal": "turret_203mm_type3_n.jpg",
+    "ao": "turret_203mm_type3_ao.jpg"
+  },
+  "b8904c6e-e57f-47b5-8d33-9d7b9ca62cd9": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_triplex_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_triplex_25mm_type96_n_s.jpg",
+    "normal": "turret_triplex_25mm_type96_n.jpg",
+    "ao": "turret_triplex_25mm_type96_ao.jpg"
+  },
+  "0b810c61-bcf7-4551-8c2f-a66a1366d339": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "sight_navy_01_c.jpg",
+    "spec": "sight_navy_01_n_s.jpg",
+    "normal": "sight_navy_01_n_n.jpg",
+    "ao": "sight_navy_01_n_ao.jpg",
+    "alpha": "sight_navy_01_c_a.png"
+  },
+  "b987dbb5-56ca-48e5-aba9-100fa2e79d5b": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "mg_25mm_type96_n_s.jpg",
+    "normal": "mg_25mm_type96_n.jpg",
+    "ao": "mg_25mm_type96_ao.jpg"
+  },
+  "4d44ef2e-13ea-4196-a2a7-3890c7e0c6ef": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_11m_motorboat_c_camo_warshipdeepgray.jpg",
+    "spec": "lifeboat_japan_11m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_11m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_11m_motorboat_ao.jpg"
+  },
+  "9341f8b8-6c9f-4823-b6f7-5d3137fb7bc3": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_11m_motorboat_c_camo_lower_hull_red.jpg",
+    "spec": "lifeboat_japan_11m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_11m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_11m_motorboat_ao.jpg"
+  },
+  "03b20851-eaaf-4e8e-ace0-513f96662fe7": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_11m_motorboat_c_camo_wood.jpg",
+    "spec": "lifeboat_japan_11m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_11m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_11m_motorboat_ao.jpg"
+  },
+  "e83ce086-72c2-41cf-9c52-f770cda6235c": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_11m_motorboat_c_camo_warshipdeepgray.jpg",
+    "spec": "lifeboat_japan_11m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_11m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_11m_motorboat_ao.jpg"
+  },
+  "1b7ad854-a1d4-4359-a20a-34f3a1315766": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_11m_motorboat_c_camo_lower_hull_red.jpg",
+    "spec": "lifeboat_japan_11m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_11m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_11m_motorboat_ao.jpg"
+  },
+  "f9c86a81-f84b-424a-8310-85c37ebbdd05": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_11m_motorboat_c_camo_warshipdeepgray.jpg",
+    "spec": "lifeboat_japan_11m_motorboat_n_s.jpg",
+    "normal": "lifeboat_japan_11m_motorboat_n.jpg",
+    "ao": "lifeboat_japan_11m_motorboat_ao.jpg"
+  },
+  "aed58045-82ef-432b-8455-11dedf5f1375": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_25mm_type96_c_camo_warshipdeepgray.jpg",
+    "spec": "turret_25mm_type96_n_s.jpg",
+    "normal": "turret_25mm_type96_n.jpg",
+    "ao": "turret_25mm_type96_ao.jpg"
+  },
+  "1fed3ae0-445e-4c1f-8f14-45af24e510ee": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_25mm_type96_c_camo_warshipdeepgray.jpg",
+    "spec": "turret_25mm_type96_n_s.jpg",
+    "normal": "turret_25mm_type96_n.jpg",
+    "ao": "turret_25mm_type96_ao.jpg"
+  },
+  "95bc1828-ed02-43d2-a3a7-edc45da49e85": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "mg_25mm_type96_c_camo_warshipdeepgray.jpg",
+    "spec": "mg_25mm_type96_n_s.jpg",
+    "normal": "mg_25mm_type96_n.jpg",
+    "ao": "mg_25mm_type96_ao.jpg"
+  },
+  "772c75f6-106c-4f7a-88b0-44385d7495a3": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "tt_quad_610mm_type8_c_camo_warshipgray.jpg",
+    "spec": "tt_quad_610mm_type8_n_s.jpg",
+    "normal": "tt_quad_610mm_type8_n.jpg",
+    "ao": "tt_quad_610mm_type8_ao.jpg"
+  },
+  "36b13725-767b-4fa7-99a5-18dec4976073": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "tt_quad_610mm_type8_c_camo_warshipgray.jpg",
+    "spec": "tt_quad_610mm_type8_n_s.jpg",
+    "normal": "tt_quad_610mm_type8_n.jpg",
+    "ao": "tt_quad_610mm_type8_ao.jpg"
+  },
+  "8c743bc2-e5fb-48f0-b032-ece8193e86e7": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "tt_quad_610mm_type8_c_camo_warshipgray.jpg",
+    "spec": "tt_quad_610mm_type8_n_s.jpg",
+    "normal": "tt_quad_610mm_type8_n.jpg",
+    "ao": "tt_quad_610mm_type8_ao.jpg"
+  },
+  "21b566b7-7046-4cb5-9c83-146f8013e5a2": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_twin_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_twin_25mm_type96_n_s.jpg",
+    "normal": "turret_twin_25mm_type96_n.jpg",
+    "ao": "turret_twin_25mm_type96_ao.jpg"
+  },
+  "52074b44-9a28-4e64-829c-024ee77d17b8": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_twin_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_twin_25mm_type96_n_s.jpg",
+    "normal": "turret_twin_25mm_type96_n.jpg",
+    "ao": "turret_twin_25mm_type96_ao.jpg"
+  },
+  "959dd448-8247-4a24-bb04-c88e817c1a26": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_twin_25mm_type96_c_camo_warshipgray.jpg",
+    "spec": "turret_twin_25mm_type96_n_s.jpg",
+    "normal": "turret_twin_25mm_type96_n.jpg",
+    "ao": "turret_twin_25mm_type96_ao.jpg"
+  },
+  "72d56569-0a8e-4301-9f10-d4ce14529aca": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_127mm_type89_mod1b_twin_c_camo_warshipgray.jpg",
+    "spec": "turret_127mm_type89_mod1b_twin_n_s.jpg",
+    "normal": "turret_127mm_type89_mod1b_twin_n.jpg",
+    "ao": "turret_127mm_type89_mod1b_twin_ao.jpg"
+  },
+  "e7a77286-d1f1-4b5c-88ba-a1ca41e77f80": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_wood_9m_c_camo_warshipgray.jpg",
+    "spec": "lifeboat_japan_wood_9m_n_s.jpg",
+    "normal": "lifeboat_japan_wood_9m_n.jpg",
+    "ao": "lifeboat_japan_wood_9m_ao.jpg"
+  },
+  "59f19a04-726d-426c-a99d-42da3b1d2d01": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_wood_9m_c_camo_wood.jpg",
+    "spec": "lifeboat_japan_wood_9m_n_s.jpg",
+    "normal": "lifeboat_japan_wood_9m_n.jpg",
+    "ao": "lifeboat_japan_wood_9m_ao.jpg"
+  },
+  "e5e0971d-7996-404a-ba8d-679e57aca216": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rifled_barrel_a_c.jpg",
+    "spec": "rifled_barrel_a_n_s.jpg",
+    "normal": "rifled_barrel_a_n_n.jpg",
+    "ao": "rifled_barrel_a_n_ao.jpg"
+  },
+  "02988496-75d0-42c3-9155-452e5758eea7": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "airplane_japan_e13a1_c_camo_hullgreen.jpg",
+    "spec": "airplane_japan_e13a1_n_s.jpg",
+    "normal": "airplane_japan_e13a1_n.jpg",
+    "ao": "airplane_japan_e13a1_ao.jpg"
+  },
+  "50d13994-432e-44bb-aeac-5d0fa68eadf2": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "airplane_japan_e13a1_c_camo_inside_white.jpg",
+    "spec": "airplane_japan_e13a1_n_s.jpg",
+    "normal": "airplane_japan_e13a1_n.jpg",
+    "ao": "airplane_japan_e13a1_ao.jpg"
+  },
+  "36632bbb-806e-4d86-ba29-c92f6114e9e7": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_12m_motortboat_c_camo_black_a26f.jpg",
+    "spec": "lifeboat_japan_12m_motortboat_n_s.jpg",
+    "normal": "lifeboat_japan_12m_motortboat_n.jpg",
+    "ao": "lifeboat_japan_12m_motortboat_ao.jpg"
+  },
+  "03328c22-27c6-4317-89ed-0cf44a1a6860": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_12m_motortboat_c_camo_black_a26f.jpg",
+    "spec": "lifeboat_japan_12m_motortboat_n_s.jpg",
+    "normal": "lifeboat_japan_12m_motortboat_n.jpg",
+    "ao": "lifeboat_japan_12m_motortboat_ao.jpg"
+  },
+  "b15e7746-bdc6-4b93-b7aa-9a94adb7e95f": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "lifeboat_japan_12m_motortboat_c_camo_black_a26f.jpg",
+    "spec": "lifeboat_japan_12m_motortboat_n_s.jpg",
+    "normal": "lifeboat_japan_12m_motortboat_n.jpg",
+    "ao": "lifeboat_japan_12m_motortboat_ao.jpg"
+  },
+  "16498c43-e780-4c9e-96ad-ac0f3662cfdc": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "flag_c.jpg",
+    "spec": "flag_n_s.jpg",
+    "normal": "flag_n_n.jpg",
+    "ao": "flag_n_ao.jpg",
+    "alpha": "flag_c_a.png"
+  }
+}

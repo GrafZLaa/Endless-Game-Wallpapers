@@ -647,7 +647,7 @@ export class Effects {
       // a ship lying stopped in a final scene (her boilers out or shut down: Taiho after the 14:32 explosion,
       // Bismarck after the scuttling order) has only a thin wisp of the last warmth from her funnel
       const dead = ship === app.ship && app.scenario?.motion === 'disabled' ? .08 : 1;
-      const rate = (8+19*Math.sqrt(load)) * this.smokeAmount * pulse * dead * (ship.definition.escort ? Math.min(1, Math.sqrt(width / 6)) : 1);
+      const rate = ship.definition.funnels?.length ? (8+19*Math.sqrt(load)) * this.smokeAmount * pulse * dead * (ship.definition.escort ? Math.min(1, Math.sqrt(width / 6)) : 1) : 0;
       ship.smokeAcc = (ship.smokeAcc??0)+dt*rate;
       const funnel=ship.definition.funnels;
       while (ship.smokeAcc > 1) {

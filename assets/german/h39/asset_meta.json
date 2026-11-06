@@ -1,0 +1,39 @@
+{
+  "id": "h39",
+  "name": "H-39",
+  "kind": "ship",
+  "path": "assets/german/h39",
+  "model": "ship.glb",
+  "sourceArchive": "H-39.zip",
+  "sourceSha256": "8aa4be577382f19bc02f6c5afb212fe0a44e06a18701e52b5da4aea55cd29d1e",
+  "modelSha256": "5f920ffde9ae4fcf19c45e9b1e9de6ec4585eb54788475db2397c1f7e63d2651",
+  "bounds": {
+    "min": [
+      -19.0722599029541,
+      -10.533309936523438,
+      -138.2050018310547
+    ],
+    "max": [
+      19.0722599029541,
+      53.179080963134766,
+      142.52769470214844
+    ]
+  },
+  "extent": [
+    38.1445198059082,
+    63.7123908996582,
+    280.7326965332031
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 386,
+  "materialCount": 43,
+  "vertices": 613664,
+  "sourceTriangles": 487834,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Playable vessel; orthographic scans and model-metre comparison.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

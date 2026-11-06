@@ -1,6 +1,7 @@
 // The ship's card (key I): what is known of the ship in focus - in short, her figures (and where the model
 // departs from them), her service and her end, the scenes of her here, her wreck, the model, the sources - and
 // a line on each ship about her in the scene. Content: ship-cards.js.
+import { DrawingCompare } from './drawing-compare.js';
 import { Tool } from './controls.js';
 import { SHIP_CARDS, COMPANION_NOTES } from './ship-cards.js';
 import { SHIP_STORIES } from './ship-stories.js';
@@ -24,7 +25,9 @@ export class CardTool extends Tool {
     });
   }
   card() { return SHIP_CARDS[this.app.ship.id] ?? null; }
+  show(on = !this.open) { super.show(on); if (!on) { this.comparator?.dispose(); this.comparator=null; } }
   refresh() {
+    this.comparator?.dispose(); this.comparator=null;
     const c = this.card(), app = this.app;
     for (const [id, b] of this.tabs) {
       b.classList.toggle('on', id === this.tab);
@@ -52,11 +55,13 @@ export class CardTool extends Tool {
       if (skins.length > 1) h += `<div class="card-skins">${skins.map((s) => `<button type="button" class="p-btn${s === this.skin ? ' on' : ''}" data-skin="${esc(s)}">${esc(app.skinList?.find(k=>k.id===s)?.name??s)}</button>`).join('')}</div>`;
       const pick = (view) => list.find((d) => d.view === view && d.skin === this.skin) ?? list.find((d) => d.view === view);
       const shown = ['side', 'top', 'front', 'rear'].map(pick).filter(Boolean);
-      const names={side:'Левый борт',top:'Сверху',front:'С носа',rear:'С кормы'};
+      h += '<h4>Сравнение размеров</h4><div class="drawing-compare"></div><details><summary>Отдельные сканы</summary>';
+      const names={side:'Правый борт',top:'Сверху',front:'С носа',rear:'С кормы'};
       h += shown.length ? '<div class="card-views">'+shown.map((d) => `<figure class="card-view card-view-${d.view}"><img class="card-draw card-draw-${d.view}" src="${esc(d.file)}" loading="lazy" decoding="async" alt="${esc(names[d.view]??d.view)}" title="Щелчок — во весь экран"><figcaption>${esc(names[d.view]??d.view)}</figcaption></figure>`).join('') + '</div><p class="p-hint">Ортогональные виды самой модели программы, в её метрах: длина и ширина измерены по модели, КВЛ — расчётная ватерлиния. Это скан модели, а не исторический чертёж.</p>' : '<p>Чертежей этого корабля ещё нет.</p>';
+      h += '</details>';
     } else if (this.tab === 'scenes') {
       const list = VESSEL_SCENARIOS[app.ship.id] ?? [];
-      h += list.length ? `<ul class="card-list">${list.map((id) => { const s = SCENARIOS[id]; return `<li${id === app.settings.scenario ? ' class="on"' : ''}><b>${esc(s.name)}</b><br>${esc(s.caption.join(' · '))}</li>`; }).join('')}</ul><p class="p-hint">Сцену можно выбрать в «Пульте» → «Сцена». Источники и допущения каждой сцены — там же, «О сцене».</p>` : '<p>Исторических сцен у этого корабля нет: он не был построен. Он показан в свободном режиме.</p>';
+      h += list.length ? `<ul class="card-list">${list.map((id) => { const s = SCENARIOS[id]; return `<li${id === app.settings.scenario ? ' class="on"' : ''}><b>${esc(s.name)}</b><br>${esc(s.caption.join(' · '))}</li>`; }).join('')}</ul><p class="p-hint">Сцену можно выбрать в «Пульте» → «Сцена». Источники и допущения каждой сцены — там же, «О сцене».</p>` : '<p>Отдельных исторических сцен для этого корабля пока нет. Он доступен в свободном режиме.</p>';
     } else if (this.tab === 'wreck') {
       h += `<p>${esc(c.wreck)}</p>`;
     } else if (this.tab === 'model') {
@@ -69,6 +74,7 @@ export class CardTool extends Tool {
     }
     this.content.innerHTML = h;
     this.root.classList.toggle('wide', this.tab === 'drawings' || this.tab === 'history');
+    if(this.tab==='drawings') this.comparator=new DrawingCompare(this.content.querySelector('.drawing-compare'), app.ship.id, this.compareState??=( {} ));
     for (const b of this.content.querySelectorAll('[data-skin]')) b.addEventListener('click', () => { this.skin = b.dataset.skin; this.refresh(); });
     for (const im of this.content.querySelectorAll('.card-draw')) im.addEventListener('click', () => {
       const v = document.createElement('div'); v.className = 'card-lightbox'; v.innerHTML = `<img src="${im.getAttribute('src')}">`;

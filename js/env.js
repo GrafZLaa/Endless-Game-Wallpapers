@@ -122,6 +122,14 @@ function weatherNoise(t, seed) {
 
 // Evidence and uncertainty are recorded in HISTORICAL_NOTES.md. No exact track survives here.
 export const SCENARIOS = {
+  // TROM Hackett/Kingsepp: Kingston valves opened in the afternoon; Newfoundland gunfire;
+  // sank stern first at 18:38, 29 October 1946, 03-05-05N 100-41-00E.
+  // INFERRED: initial 18:30 pose, heading, weather and every intermediate attitude.
+  takaoLast:{name:'29 октября 1946 · затопление Такао',vessel:'takao',region:'malacca',damage:'takaoLast',hudDate:'29 октября 1946 · малайское время UTC+7:30',
+    caption:['29 октября 1946 · около 18:30','Затопление у Малайи · кингстоны открыты, обстрел HMS Newfoundland · в 18:38 ушёл кормой · поза и погода условны'],
+    year:1946,latitude:3+5/60+5/3600,longitude:100+41/60,timezone:7.5,dayOfYear:302,hours:18.5,
+    weather:'fair',windDir:90*Math.PI/180,swellDir:90*Math.PI/180,heading:Math.PI-250*Math.PI/180,
+    speedKnots:0,listDegrees:1,trimMetres:-2,immersionMetres:1,motion:'disabled',oilSlick:false},
   scharnhorstLast: SCHARNHORST_SCENE,
   may27: {
     name: '27 мая · перед последним боем',

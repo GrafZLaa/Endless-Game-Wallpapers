@@ -330,6 +330,9 @@ export class Ship {
     this.turrets=new Turrets(this);
     if(!this.lightweight)await this.turrets.load();
     mark(this.id + ':turrets');
+    // Takao's postwar scuttling: no operational seaplanes or Japanese ensign.
+    // The remaining export fit is approximate; see the scene hint and card.
+    if(this.battleDamage==='takaoLast')this.model.traverse(o=>{if(/aircraft|flag/i.test(o.name))o.visible=false;});
     // (the plating cut open by the battle: from the store if an earlier visit cut this same hull - damage-cache.js)
     if(this.battleDamage||this.surfaceDamage){
       const id=this.battleDamage??this.surfaceDamage,key='final:'+id,cached=await cacheGet(key);

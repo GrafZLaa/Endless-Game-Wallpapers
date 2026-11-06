@@ -82,6 +82,8 @@ export const REGIONS = {
   // the Gulf of Asinara off north-west Sardinia, where Roma sank (her wreck: 41 deg 9.5'N 8 deg 17.6'E): late-summer surface water ~24 deg C,
   // clear, poor in plankton (seasonal estimates)
   asinara: region({ name: 'Средиземное море · залив Асинара (Сардиния)', latitude: 41.16, longitude: 8.29, timezone: 2, temperature: 24, chl: 0.12 }),
+  // Seasonal water parameters inferred, not a weather observation of 29 October 1946.
+  malacca: region({name:'Малаккский пролив · у Малайи',latitude:3.08472,longitude:100.68333,timezone:7.5,temperature:29,chl:.35}),
   // (kept for saved settings that name them)
   sibuyan: region({ name: 'Море Сибуян · Филиппины', latitude: 13.12, longitude: 122.53, timezone: 9, temperature: 29, chl: 0.2 }),
   norwegianSea: region({ name: 'Норвежское море', latitude: 65.4, longitude: 6.2, timezone: 1, temperature: 6, chl: 0.4 }),

@@ -1,0 +1,39 @@
+{
+  "id": "ford",
+  "name": "USS_Gerald_Ford",
+  "kind": "ship",
+  "path": "assets/american/ford",
+  "model": "ship.glb",
+  "sourceArchive": "USS_Gerald_Ford.zip",
+  "sourceSha256": "3f9d342b6614443159ce222c2f5ec814ec6cfbcd45be44fe7e203eafb2640576",
+  "modelSha256": "b146840f51221599de3133acd3c82999958eb50a914fe063d86cb027271af011",
+  "bounds": {
+    "min": [
+      -43.95092010498047,
+      -12.964090347290039,
+      -175.03201293945312
+    ],
+    "max": [
+      46.264671325683594,
+      64.81781768798828,
+      164.89663696289062
+    ]
+  },
+  "extent": [
+    90.21559143066406,
+    77.78190612792969,
+    339.92864990234375
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 835,
+  "materialCount": 18,
+  "vertices": 476918,
+  "sourceTriangles": 400409,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Playable vessel; orthographic scans and model-metre comparison.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

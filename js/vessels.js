@@ -234,6 +234,18 @@ export const VESSELS = {
     funnels:[[0,26,-27],[0,26,-3]], bridge:[0,32.1,20], captainBridge:[-2,28.1,17], bridgeName:'Мостик', captainName:'Мостик · нижний ярус',
     bridgeLook:[0,8.1,252], captainBridgeLook:[-2,8.1,257], forecastle:[0,9.8,105], forecastleLook:[0,11,0],
     displacementTonnes:46400, draft:10.3, gm:2.4, rollRadius:.38, heelLever:6, periods:[8.6,8.1,15.5], exhaustWidth:5, ensign:'white_ensign.svg', ensignAspect:2, propRpm:240, rudderMax:35 },
+  h39: { name:'H-39 (проект 1939)', shp:165000, base:'assets/german/h39/', model:'ship.glb', maxSpeed:30, noCrew:true, crewStations:false,
+    funnels:[[0,26.7,4],[0,25.2,-23]], bridge:[0,37.9,19], captainBridge:[0,25.9,22], bridgeName:'Мостик', captainName:'Нижний мостик',
+    bridgeLook:[0,8,280], captainBridgeLook:[0,8,280], forecastle:[0,9.4,125], forecastleLook:[0,11,0],
+    displacementTonnes:62600,draft:10,gm:2.5,rollRadius:.38,heelLever:7,periods:[9,8.5,16],exhaustWidth:5,propRpm:200,rudderMax:35 },
+  takao: { name:'Takao', shp:130000, base:'assets/japanese/takao/', model:'ship.glb', maxSpeed:35.5, noCrew:true, crewStations:false,
+    funnels:[[0,24.4,-36],[0,26.5,17]], bridge:[0,23.3,32], captainBridge:[0,25.6,30], bridgeName:'Мостик', captainName:'Нижний мостик',
+    bridgeLook:[0,6.5,210], captainBridgeLook:[0,6.5,210], forecastle:[0,8,90], forecastleLook:[0,9,0],
+    displacementTonnes:15200,draft:6.3,gm:1.3,rollRadius:.38,heelLever:4,periods:[7,6.7,12.5],exhaustWidth:3.5,ensign:'naval_ensign_1889.svg',ensignAspect:1.5,propRpm:300,rudderMax:35 },
+  ford: { name:'Gerald R. Ford · CVN-78', shp:260000, base:'assets/american/ford/', model:'ship.glb', maxSpeed:30, noCrew:true, crewStations:false,
+    funnels:[], bridge:[-24,38.6,-89], captainBridge:[-24,35.9,-88], bridgeName:'Ходовой мостик', captainName:'Остров · нижний ярус',
+    bridgeLook:[-20,19,200], captainBridgeLook:[-20,19,200], forecastle:[0,20,140], forecastleLook:[-24,38.6,-89],
+    displacementTonnes:101600,draft:12,gm:3.5,rollRadius:.38,heelLever:8,periods:[11,10,20],exhaustWidth:0,ensign:'us_ensign_50.svg',ensignAspect:1.9,propRpm:180,rudderMax:35 },
   // Ten-Go escorts (War Thunder models; see HISTORICAL_NOTES for the stand-ins). Funnel tops measured on
   // validation/side-view.html. Not selectable as the focus ship: there are no bridge views for them.
   yahagi: { name:'Yahagi', shp:100000, escort:true, base:'assets/tengo/agano/', model:'ship.glb', maxSpeed:35, scale:1.065,
@@ -501,6 +513,7 @@ export function sceneVessel(settings) {
   if(settings.scenario==='romaLast')return 'roma';
   if(settings.scenario==='zaraLast')return 'zara';
   if(settings.scenario==='polaLast')return 'pola';
+  if(settings.scenario==='takaoLast')return 'takao';
   if(settings.scenario==='grafspeeLast')return 'grafspee';
   if(settings.scenario==='shokakuLast')return 'shokaku';
   if(settings.scenario==='hiryuLast')return 'hiryu';
@@ -513,10 +526,10 @@ export function sceneVessel(settings) {
   return FOCUS_VESSELS.includes(settings.vessel) ? settings.vessel : 'bismarck';
 }
 // historical scenes available for a focus ship
-export const VESSEL_SCENARIOS = { scharnhorst:['scharnhorstLast'], bismarck:['may24','may24after','may26','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], shinano:['shinanoLast'], akagi:['akagiLast'], kaga:['kagaLast'], hannover:['hannoverLast'], satsuma:['satsumaLast'], re2005:[], roma:['romaLast'], zara:['zaraLast'], pola:['polaLast'], grafspee:['grafspeeLast'], shokaku:['shokakuLast'], hiryu:['hiryuLast'], fuso:['fusoLast'], kongo:['kongoLast'], shimakaze:['shimakazeLast'], akizuki44:['akizuki44Last'] };
+export const VESSEL_SCENARIOS = { scharnhorst:['scharnhorstLast'], bismarck:['may24','may24after','may26','may27','bismarckLast'], yamato:['yamato45','yamatoLast'], taiho:['taihoLast'], shinano:['shinanoLast'], akagi:['akagiLast'], kaga:['kagaLast'], hannover:['hannoverLast'], satsuma:['satsumaLast'], re2005:[], roma:['romaLast'], zara:['zaraLast'], pola:['polaLast'], takao:['takaoLast'], grafspee:['grafspeeLast'], shokaku:['shokakuLast'], hiryu:['hiryuLast'], fuso:['fusoLast'], kongo:['kongoLast'], shimakaze:['shimakazeLast'], akizuki44:['akizuki44Last'] };
 export function sceneLayout(settings) {
   if(VESSELS[sceneVessel(settings)]?.aircraft)return 'solo';
-  if(['bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast','akizuki44Last','shimakazeLast','kongoLast','fusoLast','hiryuLast','shokakuLast','grafspeeLast','polaLast','zaraLast','romaLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
+  if(['bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast','akizuki44Last','shimakazeLast','kongoLast','fusoLast','hiryuLast','shokakuLast','takaoLast','grafspeeLast','polaLast','zaraLast','romaLast'].includes(settings.scenario))return settings.finalFleet===false?'solo':'final';
   if(settings.scenario==='may24'||settings.scenario==='may24after')return 'pair';if(settings.scenario==='yamato45')return 'ring';
   if(settings.freeFormation==='ring'&&settings.vessel==='yamato')return 'ring';
   if(settings.freeFormation==='pair'&&settings.vessel==='bismarck')return 'pair';
@@ -530,4 +543,4 @@ export const COMPARISON_ORDER = ['hannover','satsuma','yamato','bismarck','schar
 export function comparisonOrder(settings){const selected=new Set([sceneVessel(settings),...comparisonIds(settings)]);
   return [...COMPARISON_ORDER.filter(id=>selected.has(id)),...FOCUS_VESSELS.filter(id=>selected.has(id)&&!COMPARISON_ORDER.includes(id))];}
 export function comparisonGap(settings,id){const value=Number(settings.comparisonGaps?.[id]);return Number.isFinite(value)?Math.max(50,Math.min(10000,value)):200;}
-export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24','may24after','may26','may27','bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast','akizuki44Last','shimakazeLast','kongoLast','fusoLast','hiryuLast','shokakuLast','grafspeeLast','polaLast','zaraLast','romaLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }
+export function sceneLoadKey(settings) { const layout=sceneLayout(settings),damage=['may24','may24after','may26','may27','bismarckLast','yamatoLast','taihoLast','shinanoLast','scharnhorstLast','akagiLast','kagaLast','hannoverLast','satsumaLast','akizuki44Last','shimakazeLast','kongoLast','fusoLast','hiryuLast','shokakuLast','takaoLast','grafspeeLast','polaLast','zaraLast','romaLast'].includes(settings.scenario)?'/'+settings.scenario:'';return `${sceneVessel(settings)}/${layout}${layout==='compare'?'/'+comparisonIds(settings).join(','):''}${damage}`; }

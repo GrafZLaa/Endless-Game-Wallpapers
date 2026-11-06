@@ -1,0 +1,219 @@
+{
+  "5943b6de-73bf-467c-b6f3-1bf8239fe1b1": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_25mm_bushmaster_mk38_mod2_c_camo_hazegray.jpg",
+    "spec": "turret_25mm_bushmaster_mk38_mod2_n_s.jpg",
+    "normal": "turret_25mm_bushmaster_mk38_mod2_n.jpg",
+    "ao": "turret_25mm_bushmaster_mk38_mod2_ao.jpg"
+  },
+  "8ca330c7-2ccb-48a7-85c9-29e75acc5399": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_25mm_bushmaster_mk38_mod2_c_camo_hazegray.jpg",
+    "spec": "turret_25mm_bushmaster_mk38_mod2_n_s.jpg",
+    "normal": "turret_25mm_bushmaster_mk38_mod2_n.jpg",
+    "ao": "turret_25mm_bushmaster_mk38_mod2_ao.jpg"
+  },
+  "59cf8445-9c28-4e07-b489-a2f5382000a4": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rocket_launcher_rim116_c_camo_hazegray.jpg",
+    "spec": "rocket_launcher_rim116_n_s.jpg",
+    "normal": "rocket_launcher_rim116_n.jpg",
+    "ao": "rocket_launcher_rim116_ao.jpg"
+  },
+  "90d92089-d2ec-4cb7-bfc3-80f63dcd25e8": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "9m311_rocket_c_ussr_camo_green.jpg",
+    "spec": "9m311_rocket_n_s.jpg",
+    "normal": "9m311_rocket_n.jpg",
+    "ao": "9m311_rocket_ao.jpg"
+  },
+  "06559caa-c501-45be-9db7-1a8f459515ac": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "aircraftcarrier_gerald_ford_deck_c_camo_navygrey_5.jpg",
+    "spec": "aircraftcarrier_gerald_ford_deck_n_s.jpg",
+    "normal": "aircraftcarrier_gerald_ford_deck_n.jpg",
+    "ao": "aircraftcarrier_gerald_ford_deck_ao.jpg"
+  },
+  "0d50edd0-548b-40b3-a4a2-fdebd5ab37ce": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "aircraftcarrier_gerald_ford_body_c_camo_navygrey_5.jpg",
+    "spec": "aircraftcarrier_gerald_ford_body_n_s.jpg",
+    "normal": "aircraftcarrier_gerald_ford_body_n.jpg",
+    "ao": "aircraftcarrier_gerald_ford_body_ao.jpg"
+  },
+  "a829dc0e-f91e-4c6b-a99c-f26fda5ee687": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "aircraftcarrier_gerald_ford_body_c_camo_coperoyd.jpg",
+    "spec": "aircraftcarrier_gerald_ford_body_n_s.jpg",
+    "normal": "aircraftcarrier_gerald_ford_body_n.jpg",
+    "ao": "aircraftcarrier_gerald_ford_body_ao.jpg"
+  },
+  "a9bc2e19-871e-4c9f-83c3-64f1e35bd20e": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "aircraftcarrier_gerald_ford_body_c_camo_darkgrey_5d.jpg",
+    "spec": "aircraftcarrier_gerald_ford_body_n_s.jpg",
+    "normal": "aircraftcarrier_gerald_ford_body_n.jpg",
+    "ao": "aircraftcarrier_gerald_ford_body_ao.jpg"
+  },
+  "49c4c893-3699-4fd4-b806-c4a193100dfa": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_20mm_mk15_phalanx_ciws_c_camo_navygrey_5.jpg",
+    "spec": "turret_20mm_mk15_phalanx_ciws_n_s.jpg",
+    "normal": "turret_20mm_mk15_phalanx_ciws_n.jpg",
+    "ao": "turret_20mm_mk15_phalanx_ciws_ao.jpg"
+  },
+  "8c0e86a9-8977-428b-8ce3-49947c15714d": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "turret_20mm_mk15_phalanx_ciws_c_camo_navygrey_5.jpg",
+    "spec": "turret_20mm_mk15_phalanx_ciws_n_s.jpg",
+    "normal": "turret_20mm_mk15_phalanx_ciws_n.jpg",
+    "ao": "turret_20mm_mk15_phalanx_ciws_ao.jpg"
+  },
+  "7a6bdf92-b1a0-4383-bfe5-de33d1d902f8": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "rocket_launcher_sea_sparrow_c_camo_hazegray.jpg",
+    "spec": "rocket_launcher_sea_sparrow_n_s.jpg",
+    "normal": "rocket_launcher_sea_sparrow_n.jpg",
+    "ao": "rocket_launcher_sea_sparrow_ao.jpg"
+  },
+  "5b4ea39a-ecb9-4a21-bde5-48741ed29045": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "aircraftcarrier_gerald_ford_deck_c_camo_asphaltgreen.jpg",
+    "spec": "aircraftcarrier_gerald_ford_deck_n_s.jpg",
+    "normal": "aircraftcarrier_gerald_ford_deck_n.jpg",
+    "ao": "aircraftcarrier_gerald_ford_deck_ao.jpg"
+  },
+  "edbb3bd2-95a5-4776-ab60-6c9c5330a053": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1.0,
+    "map": "rope_c.jpg",
+    "alpha": "rope_c_a.png"
+  },
+  "40eb6c92-c21d-4cf8-95f0-4bc57b8bfdec": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "net_c_c.jpg",
+    "spec": "net_c_n_s.jpg",
+    "normal": "net_c_n_n.jpg",
+    "ao": "net_c_n_ao.jpg",
+    "alpha": "net_c_c_a.png"
+  },
+  "705d4c78-8162-4427-81ec-e1c6b6a338e0": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "net_f_c.jpg",
+    "spec": "net_f_n_s.jpg",
+    "normal": "net_f_n_n.jpg",
+    "ao": "net_f_n_ao.jpg",
+    "alpha": "net_f_c_a.png"
+  },
+  "8f2f3320-9c2d-4ea7-8a47-4a51cef4f4f8": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "headlight_glass_c.jpg",
+    "spec": "headlight_glass_n_s.jpg",
+    "normal": "headlight_glass_n_n.jpg",
+    "ao": "headlight_glass_n_ao.jpg"
+  },
+  "469aed22-773a-412b-ae5e-cdbcdcf7e6cd": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "opacity": 0.1,
+    "map": "porthole_glass_c.jpg",
+    "spec": "porthole_glass_n_s.jpg",
+    "normal": "porthole_glass_n.jpg",
+    "alpha": "porthole_glass_c_a.png"
+  },
+  "67e08689-1fda-407d-bb49-b8272f6370da": {
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "opacity": 1,
+    "map": "flag_c.jpg",
+    "spec": "flag_n_s.jpg",
+    "normal": "flag_n_n.jpg",
+    "ao": "flag_n_ao.jpg",
+    "alpha": "flag_c_a.png"
+  }
+}

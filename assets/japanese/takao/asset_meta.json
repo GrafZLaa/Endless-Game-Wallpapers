@@ -1,0 +1,39 @@
+{
+  "id": "takao",
+  "name": "IJN_Takao",
+  "kind": "ship",
+  "path": "assets/japanese/takao",
+  "model": "ship.glb",
+  "sourceArchive": "IJN_Takao.zip",
+  "sourceSha256": "91f4bffa8823c344026fb6341c209d44d7f5f0abfa6ed3e82d9719fb18f64e85",
+  "modelSha256": "b26fbfba4f432885f70effce13c0a7a72248d021f1a604bd4c9c00d5f4aa79e3",
+  "bounds": {
+    "min": [
+      -16.77153778076172,
+      -7.523036003112793,
+      -102.07000732421875
+    ],
+    "max": [
+      16.77542495727539,
+      35.85686111450195,
+      105.03699493408203
+    ]
+  },
+  "extent": [
+    33.54696273803711,
+    43.37989807128906,
+    207.10699462890625
+  ],
+  "axes": "Source OBJ preserved: X lateral, Y up, Z longitudinal. No historical rescale or mirror applied.",
+  "meshCount": 374,
+  "materialCount": 46,
+  "vertices": 535195,
+  "sourceTriangles": 457512,
+  "lineRecordsOmitted": 0,
+  "source": "User-supplied download; original authorship/licensing not established by conversion.",
+  "integration": "Playable vessel; orthographic scans and model-metre comparison.",
+  "limitations": [
+    "OBJ line primitives omitted (possible rigging).",
+    "No animation rig or historical configuration validation."
+  ]
+}

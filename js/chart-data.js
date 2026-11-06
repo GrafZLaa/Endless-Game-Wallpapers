@@ -312,3 +312,7 @@ CHARTS.akizuki44Last = {
   tracks: [],
   arrows: [{ from: [18.8, 127.8], to: [20.4, 126.6], color: '#8fc4ff', label: 'удары TF 38' }],
 };
+
+// Position and date from Takao TROM. No invented towing track or firing-ship position.
+CHARTS.takaoLast={name:'Затопление Такао · 29 октября 1946',view:{lat:[2.7,3.5],lon:[100.3,101.5]},
+ places:[{lat:3+5/60+5/3600,lon:100+41/60,kind:'sink',label:'Такао · 18:38 · кормой вперёд',note:'По TROM Combined Fleet. Направление корпуса, крен и промежуточная осадка — допущения.'},{lat:3,lon:101.4,kind:'port',label:'Порт-Суэттенхэм (Порт-Кланг)'}],tracks:[],arrows:[]};

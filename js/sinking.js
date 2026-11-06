@@ -22,6 +22,14 @@ import { SCHARNHORST_SINKING } from './scharnhorst-data.js';
 const D = Math.PI / 180;
 
 export const SINKINGS = {
+  // The endpoint and stern-first sinking are documented in Takao's TROM. The motion
+  // before 18:38 is INFERRED. No evidence for capsize or magazine detonation is claimed.
+  takao:{clock:[18,30,0],date:'29 октября 1946',reset:'⟲ С 18:30',start:0,approximateClock:true,
+    hint:'29 октября 1946: открыты кингстоны, HMS Newfoundland обстреливает крейсер. По TROM Combined Fleet «Такао» ушёл кормой в 18:38 в точке 03°05′05″ с. ш. 100°41′ в. д. Начало показа в 18:30, промежуточные углы и осадка, курс, погода и места снарядных пробоин условны. Точная конфигурация корпуса и вооружения в 1946 году не восстановлена. Останки на дне не моделируются без данных обследования.',
+    keys:[[0,null,null,null],[120,2,1.5,2],[240,3,3,3.8],[330,4,6,6.5],[390,5,10,12],[435,6,16,25],[465,6,21,48],[480,6,24,110],[500,6,24,180]],
+    turrets:{},gone:480,end:500,
+    phases:[[0,'Кингстоны открыты · экипаж снят · около 18:30 — условное начало'],[240,'Корма оседает · темп затопления и крен условны'],[390,'Погружается кормой · промежуточная поза условна'],[480,'18:38 по TROM · затонул кормой · Малаккский пролив']],
+  },
   scharnhorst:SCHARNHORST_SINKING,
   // HYPOTHESES: the unbuilt designs (env.js satsumaLast, hannoverLast). Their own ends, reasoned from their size and
   // armour and the weapons that met them; no ship's record behind any figure.

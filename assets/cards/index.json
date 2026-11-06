@@ -626,5 +626,71 @@
    "skin": null,
    "file": "assets/cards/lion/rear.jpg"
   }
+ ],
+ "h39": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/h39/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/h39/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/h39/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/h39/rear.jpg"
+  }
+ ],
+ "takao": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/takao/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/takao/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/takao/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/takao/rear.jpg"
+  }
+ ],
+ "ford": [
+  {
+   "view": "side",
+   "skin": null,
+   "file": "assets/cards/ford/side.jpg"
+  },
+  {
+   "view": "top",
+   "skin": null,
+   "file": "assets/cards/ford/top.jpg"
+  },
+  {
+   "view": "front",
+   "skin": null,
+   "file": "assets/cards/ford/front.jpg"
+  },
+  {
+   "view": "rear",
+   "skin": null,
+   "file": "assets/cards/ford/rear.jpg"
+  }
  ]
 }
